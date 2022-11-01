@@ -1,0 +1,39 @@
+---
+publish: false
+kanban-plugin: basic
+---
+
+## Issues
+- [ ] **Grassroots to LambTracker Conversion**<br>Have 12 batches to do still. Then all Birth Notified and Stillborn lambs. Then all more recent sheep. 
+
+## Minimum to Convert
+- [ ] **animal_table**<br> must have Name, sex, DOB, birth type, rear type, death date and breeder
+- [ ] **location_history_table**<br> Must have all locations from all past owners
+- [ ] **ownership_history_table**<br> Must have all owners in sequence from all past owners
+- [ ] **Tags on Living Sheep**<br>Current tags and history if available on all alive sheep in the DB
+- [ ] **Web Code**<br> must have an on-line system to replace Ped-E-web
+- [ ] **Desktop Code**<br>handle animal transfers, births and deaths in an app. Can wait to add the member functions
+- [ ] **Registry Database**<br> Convert out of the LambTracker database into an AnimalTrakker database with the latest schema.
+
+## In Process
+
+- [ ] **Batch 8 Data**<br>Creating the input CSV files for batch 8.
+- [ ] **Plan for Recent Sheep**<br>Start planning how to handle the most recent sheep that were not in the original Grassroots Export.
+
+
+## Done
+- [ ] **up to Batch 7 of the sheep**<br> Didn't start the documentation in here until recently so a lot of sheep are in the database. 
+
+
+
+## Won't Do
+
+
+
+
+
+%% kanban:settings
+```
+{"kanban-plugin":"basic"}
+```
+%%
