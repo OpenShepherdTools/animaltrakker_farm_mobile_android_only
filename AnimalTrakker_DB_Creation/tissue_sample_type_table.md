@@ -26,6 +26,6 @@ INSERT INTO tissue_sample_type_table(id_tissuesampletypeid,tissue_sample_type_di
 INSERT INTO tissue_sample_type_table(id_tissuesampletypeid,tissue_sample_type_display_order,tissue_sample_type_name,tissue_sample_type_abbrev) VALUES (13,13,'Fetus','Fet');
 INSERT INTO tissue_sample_type_table(id_tissuesampletypeid,tissue_sample_type_display_order,tissue_sample_type_name,tissue_sample_type_abbrev) VALUES (14,14,'Whole Animal','Whole Animal');
 INSERT INTO tissue_sample_type_table(id_tissuesampletypeid,tissue_sample_type_display_order,tissue_sample_type_name,tissue_sample_type_abbrev) VALUES (15,15,'Preputial Scraping','Preputial');
-INSERT INTO tissue_sample_type_table(id_tissuesampletypeid,tissue_sample_type_display_order,tissue_sample_type_name,tissue_sample_type_abbrev) VALUES (16,15,'Semen','Sem');
+INSERT INTO tissue_sample_type_table(id_tissuesampletypeid,tissue_sample_type_display_order,tissue_sample_type_name,tissue_sample_type_abbrev) VALUES (16,16,'Semen','Sem');
 
 ```

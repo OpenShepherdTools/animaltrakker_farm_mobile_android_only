@@ -10,7 +10,7 @@ CREATE TABLE "registry_membership_region_table"
 	);
 ```
 
-Insert statements to pre-fill the table with defaults.
+Insert statements to pre-fill the table with defaults. Initially set as US timezones.
 ```SQL
 INSERT INTO registry_membership_region_table(id_registrymembershipregionid,id_contactsid,membership_region,membership_region_number, membership_region_display_order) 
 VALUES (1,1,'Eastern',1,1);

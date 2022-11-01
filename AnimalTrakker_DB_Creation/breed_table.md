@@ -372,5 +372,5 @@ INSERT INTO breed_table(id_breedid,breed_name,breed_abbrev,breed_display_order,r
 INSERT INTO breed_table(id_breedid,breed_name,breed_abbrev,breed_display_order,registry_id_contactsid,id_speciesid) VALUES (233,'Thoroughbred','TH',79,1,4);
 INSERT INTO breed_table(id_breedid,breed_name,breed_abbrev,breed_display_order,registry_id_contactsid,id_speciesid) VALUES (234,'Trakehner','TR',80,1,4);
 INSERT INTO breed_table(id_breedid,breed_name,breed_abbrev,breed_display_order,registry_id_contactsid,id_speciesid) VALUES (235,'Welsh Pony','WP',81,1,4);
-INSERT INTO 
+INSERT INTO breed_table(id_breedid,breed_name,breed_abbrev,breed_display_order,registry_id_contactsid,id_speciesid) VALUES (236,'Black Face Cross','BFXP',61,1,1);
 ```

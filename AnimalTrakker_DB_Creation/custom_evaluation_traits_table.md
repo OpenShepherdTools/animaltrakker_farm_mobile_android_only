@@ -8,4 +8,25 @@ CREATE TABLE "custom_evaluation_traits_table"
 	);
 ```
 
+Insert statements to pre-fill the table with defaults
+```SQL
+INSERT INTO custom_evaluation_traits_table(id_custom_evaluationtraitsid,id_traitid,custom_evaluation_item,custom_evaluation_order) 
+VALUES (1,4,'Satisfactory',1);
+INSERT INTO custom_evaluation_traits_table(id_custom_evaluationtraitsid,id_traitid,custom_evaluation_item,custom_evaluation_order) 
+VALUES (2,4,'Unsatisfactory',2);
+INSERT INTO custom_evaluation_traits_table(id_custom_evaluationtraitsid,id_traitid,custom_evaluation_item,custom_evaluation_order) 
+VALUES (3,4,'Recheck',3);
+INSERT INTO custom_evaluation_traits_table(id_custom_evaluationtraitsid,id_traitid,custom_evaluation_item,custom_evaluation_order) 
+VALUES (4,7,'Excellent',1);
+INSERT INTO custom_evaluation_traits_table(id_custom_evaluationtraitsid,id_traitid,custom_evaluation_item,custom_evaluation_order) 
+VALUES (5,7,'Satisfactory',2);
+INSERT INTO custom_evaluation_traits_table(id_custom_evaluationtraitsid,id_traitid,custom_evaluation_item,custom_evaluation_order) 
+VALUES (6,7,'Questionable',3);
+INSERT INTO custom_evaluation_traits_table(id_custom_evaluationtraitsid,id_traitid,custom_evaluation_item,custom_evaluation_order) 
+VALUES (7,7,'Unsatisfactory',4);
+INSERT INTO custom_evaluation_traits_table(id_custom_evaluationtraitsid,id_traitid,custom_evaluation_item,custom_evaluation_order) 
+VALUES (8,8,'Keep',1);
+INSERT INTO custom_evaluation_traits_table(id_custom_evaluationtraitsid,id_traitid,custom_evaluation_item,custom_evaluation_order) 
+VALUES (9,8,'Ship',2);
+
 ```

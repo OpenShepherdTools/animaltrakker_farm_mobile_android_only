@@ -22,5 +22,5 @@ INSERT INTO drug_location_table(id_druglocationid,drug_location_name,drug_locati
 INSERT INTO drug_location_table(id_druglocationid,drug_location_name,drug_location_abbrev,drug_location_display_order) VALUES (10,'Subcutaneous Right Side Behind Ear','SQ RS Ear',5);
 INSERT INTO drug_location_table(id_druglocationid,drug_location_name,drug_location_abbrev,drug_location_display_order) VALUES (11,'Subcutaneous Left Side Behind Ear','SQ LS Ear',6);
 INSERT INTO drug_location_table(id_druglocationid,drug_location_name,drug_location_abbrev,drug_location_display_order) VALUES (12,'Eye','Eye',12);
-
+INSERT INTO drug_location_table(id_druglocationid,drug_location_name,drug_location_abbrev,drug_location_display_order) VALUES (13,'Subcutaneous Neck','SQ Neck',13);
 ```

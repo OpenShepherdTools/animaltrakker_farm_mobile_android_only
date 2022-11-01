@@ -8,3 +8,9 @@ CREATE TABLE "flock_prefix_table"
 	, "id_contactsid" INTEGER NOT NUll
 	);
 ```
+
+Insert statements to pre-fill the table with defaults
+```SQL
+INSERT INTO flock_prefix_table (id_flockprefixid, flock_prefix, id_contactsid)
+VALUES (1, 'Desert Weyr', 3);
+```
