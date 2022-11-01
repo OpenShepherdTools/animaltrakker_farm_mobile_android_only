@@ -1,0 +1,56 @@
+---
+publish: false
+kanban-plugin: basic
+---
+
+## Ideas
+- [ ] **GIT for DB Creation**<br>Split my Rev 3 and Rev 4 database creation code into separate files and figure out how to get it under GIT control within Obsidian
+- [ ] **Predefined Contacts**<br>Update version 3 and 4 creation statements to include the predefined contact info
+- [ ] **FEC by Species**<br>Add the FEC by parasite species as test types
+- [ ] **Flock Book Query**<br>Design Query for printing flock books that show the ERRATA along with the original flock book volume number.
+- [ ] **County Presets**<br> Add all Utah Counties
+- [ ] **County Presets**<br> Add all Wyoming Counties
+- [ ] **County Presets**<br> Add all California Counties
+- [ ] **County Presets**<br> Add all Washington Counties
+- [ ] **County Presets**<br> Add all Vermont Counties
+- [ ] **County Presets**<br> Add all Michigan Counties
+- [ ] **County Presets**<br> Add all Pennsylvania Counties
+- [ ] **Refactor DB Schema**<br>Consider refactoring contact to handle N phone numbers, emails, websites and not restrict how many one person is allowed. We also need to look at multiple physical and mailing addresses
+- [ ] **Bug-Death Reasons et al**<br>Need to have a series of death reasons for a generic or not tied to a registry contact. There are more tables like that that may need a generic version of the data.
+- [ ] **Stillborn Query**<br>Design Query for getting all Stillborn Lambs Registration Info and adjust names in old database as required to meet new rules. See [[_Kanban_AnimalTrakker_Registry]] and [[_Kanban_AnimalTrakker_Web_App]]
+- [ ] **Combine DBs**<br>Start planning how to combine 2 or more AnimalTrakker databases into one with all the foreign key links.
+- [ ] **Split DBs**<br>Start planning how to split an AnimalTrakker database into 2 or more importable sets.
+- [ ] **LambTracker to AnimalTrakker Conversion**<br>Start planning for a program to convert the LambTracker DB structure into the AnimalTrakker database structure. Needed by November 2022.
+- [ ] **Test Database**<br>Create a good test database with all sorts of animals and data to test programs on.
+
+## In Process
+
+- [ ] **Birth Types**<br>Add more birth and rear types to cover pig litter sizes in the predefined table.
+- [ ] **CRDT as Primary Key?**<br>Investigate Conflict-free Replicated Data Type UUIDs as the primary keys for all tables to make every row in every table unique. Looking at type 4 UUIDs. Need to test them in both Mobile and Desktop apps
+- [ ] **EAR Model**<br>Start learning about the entity, attribute and relationship model for the refactoring of the database structure. Consider a dictionary of traits as an example.
+- [ ] **Multiple Premises**<br>How to handle multiple premises to a single contact. May need to redesign the tables again. People can have many premises. Also what if there is no premise ID available for historical locations/owners?
+- [ ] **Test/Form/Lab Cross Ref Table**<br>Create a new table that handles the cross reference of a test with the PDF file for the form for that test for each lab that can or does perform that test.
+
+
+## Done
+
+- [ ] **Tissue Tests**<br>Add FEC as a possible test. Consider adding all the specific tests from my LambTracker evaluations.
+- [ ] **BUG-Sheep Breed Display Order**<br>Correct Florida Cracker Sheep to be display Order 59 and Coopworth Sheep to be display order 60.
+- [ ] **BUG-Beefalo Abbreviation**<br>Fix Beefalo abbreviation in Breeds table to be BE not be
+- [ ] **Create Counties table**<br>Add a table for counties by state.
+- [ ] **County Presets**<br> Add all Colorado Counties
+- [ ] **Create Breed table**<br>Add all Livestock Conservancy Breeds and most common breeds for all species as a standard table. See approved abbreviations and breed in iPhone pix starting on 27 October 2021
+- [ ] **Create Defaults Table**<br>Define the fields that we need to have defaults for and write the table creation code.
+
+
+## Won't Do
+
+
+
+
+
+%% kanban:settings
+```
+{"kanban-plugin":"basic"}
+```
+%%
