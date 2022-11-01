@@ -1,12 +1,17 @@
 ---
+
 publish: false
 kanban-plugin: basic
+
 ---
 
 ## Issues
-- [ ] **Grassroots to LambTracker Conversion**<br>Have 12 batches to do still. Then all Birth Notified and Stillborn lambs. Then all more recent sheep. 
+
+- [ ] **Grassroots to LambTracker Conversion**<br>Have 12 batches to do still. Then all Birth Notified and Stillborn lambs. Then batch 19 which is the recent sheep.
+
 
 ## Minimum to Convert
+
 - [ ] **animal_table**<br> must have Name, sex, DOB, birth type, rear type, death date and breeder
 - [ ] **location_history_table**<br> Must have all locations from all past owners
 - [ ] **ownership_history_table**<br> Must have all owners in sequence from all past owners
@@ -15,15 +20,17 @@ kanban-plugin: basic
 - [ ] **Desktop Code**<br>handle animal transfers, births and deaths in an app. Can wait to add the member functions
 - [ ] **Registry Database**<br> Convert out of the LambTracker database into an AnimalTrakker database with the latest schema.
 
+
 ## In Process
 
 - [ ] **Batch 8 Data**<br>Creating the input CSV files for batch 8.
-- [ ] **Plan for Recent Sheep**<br>Start planning how to handle the most recent sheep that were not in the original Grassroots Export.
+- [ ] ** Batch 19 Data**<br>Create the inputs for batch 19
 
 
 ## Done
-- [ ] **up to Batch 7 of the sheep**<br> Didn't start the documentation in here until recently so a lot of sheep are in the database. 
 
+- [ ] **up to Batch 7 of the sheep**<br> Didn't start the documentation on the conversion until recently so a lot of sheep are already in the database.
+- [ ] **Plan for Recent Sheep**<br>Start planning how to handle the most recent sheep that were not in the original Grassroots Export. - **Created a new export file. Will start working to add sheep from newest to oldest so printing pedigrees works.**
 
 
 ## Won't Do
