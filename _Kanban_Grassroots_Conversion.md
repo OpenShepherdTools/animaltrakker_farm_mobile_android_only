@@ -7,7 +7,7 @@ kanban-plugin: basic
 
 ## Issues
 
-- [ ] **Grassroots to LambTracker Conversion**<br>Have 12 batches to do still. Then all Birth Notified and Stillborn lambs. Then batch 19 which is the recent sheep.
+- [ ] **Grassroots to LambTracker Conversion**<br>Have 11 batches left to do. Then all Birth Notified and Stillborn lambs. Then batch 19 which is the recent sheep.
 
 
 ## Minimum to Convert
@@ -23,7 +23,7 @@ kanban-plugin: basic
 
 ## In Process
 
-- [ ] **Batch 8 Data**<br>Creating the input CSV files for batch 8.
+- [ ] **Batch 8 Data**<br>Create the inputs for batch 8.
 - [ ] ** Batch 19 Data**<br>Create the inputs for batch 19
 
 
