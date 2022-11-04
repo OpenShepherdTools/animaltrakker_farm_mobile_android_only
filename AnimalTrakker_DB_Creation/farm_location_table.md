@@ -1,7 +1,7 @@
 ## farm_location_table
 ```SQL
 CREATE TABLE "farm_location_table" 
-	("id_farmlocationid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_farmlocationid" INTEGER PRIMARY KEY
 	, "farm_location_name" TEXT NOT NULL
 	, "farm_location_abbreviation" TEXT NOT NULL
 	, "id_contactsid" INTEGER NOT NULL

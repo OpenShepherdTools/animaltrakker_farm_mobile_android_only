@@ -1,7 +1,7 @@
 ## evaluation_trait_table
 ```SQL
 CREATE TABLE "evaluation_trait_table" 
-	("id_evaluationtraitid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_evaluationtraitid" INTEGER PRIMARY KEY
 	, "trait_name" TEXT NOT NULL
 	, "id_evaluationtraittypeid" INTEGER NOT NULL
 	, "evaluation_trait_display_order" INTEGER NOT NULL

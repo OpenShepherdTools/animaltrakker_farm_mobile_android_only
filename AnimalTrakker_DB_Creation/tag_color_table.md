@@ -1,7 +1,7 @@
 ## tag_color_table
 ```SQL
 CREATE TABLE "tag_color_table" 
-	( "id_tagcolorid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	( "id_tagcolorid" INTEGER PRIMARY KEY
 	, "tag_color_name" TEXT NOT NULL
 	, "tag_color_abbrev" TEXT NOT NULL
 	, "tag_color_display_order" INTEGER NOT NULL

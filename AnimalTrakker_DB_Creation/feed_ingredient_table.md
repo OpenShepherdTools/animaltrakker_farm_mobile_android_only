@@ -1,7 +1,7 @@
 ## feed_ingredient_table
 ```SQL
 CREATE TABLE "feed_ingredient_table" 
-	("id_feedingredientid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE 
+	("id_feedingredientid" INTEGER PRIMARY KEY 
 	,"feed_ingredient_name" TEXT NOT NULL 
 	,"feed_ingredient_contactsid" INTEGER NOT NULL
 	,"feed_ingredient_cost" REAL NOT NULL

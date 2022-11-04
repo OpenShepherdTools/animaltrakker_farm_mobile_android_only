@@ -2,7 +2,7 @@
 ```SQL
 --	id_contactsid is for the registry that this region applies to
 CREATE TABLE "registry_membership_region_table" 
-	("id_registrymembershipregionid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_registrymembershipregionid" INTEGER PRIMARY KEY
 	, "id_contactsid" INTEGER NOT NUll
 	, "membership_region" TEXT NOT NUll
 	, "membership_region_number" INTEGER NOT NUll

@@ -1,7 +1,7 @@
 ## units_table
 ```SQL
 CREATE TABLE "units_table" 
-	("id_unitsid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_unitsid" INTEGER PRIMARY KEY
 	, "units_name" TEXT NOT NULL
 	, "units_abbrev" TEXT NOT NULL
 	, "id_unitstypeid" INTEGER NOT NULL

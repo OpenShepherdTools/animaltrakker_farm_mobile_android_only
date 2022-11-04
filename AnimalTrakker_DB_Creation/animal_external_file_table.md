@@ -1,7 +1,7 @@
 ## animal_external_file_table
 ```SQL
 CREATE TABLE "animal_external_file_table" 
-	( "id_animalexternalfileid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	( "id_animalexternalfileid" INTEGER PRIMARY KEY
 	, "id_animalid" INTEGER NOT NULL
 	, "animal_external_file_name" TEXT NOT NULL
 	, "animal_external_file_path_from_root" TEXT NOT NULL

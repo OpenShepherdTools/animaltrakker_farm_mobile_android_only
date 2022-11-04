@@ -1,7 +1,7 @@
 ## id_type_table
 ```SQL
 CREATE TABLE "id_type_table" 
-	("id_idtypeid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_idtypeid" INTEGER PRIMARY KEY
 	, "id_type_name" TEXT NOT NULL
 	, "id_type_abbrev" TEXT NOT NULL
 	, "id_type_display_order" INTEGER NOT NULL

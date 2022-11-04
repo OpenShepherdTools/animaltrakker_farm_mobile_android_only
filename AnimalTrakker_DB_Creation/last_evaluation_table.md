@@ -2,7 +2,7 @@
 place to store the last set of evaluation criteria so we can reload it faster.
 ```SQL
 CREATE TABLE "last_evaluation_table" 
-	("id_lastevaluationid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE 
+	("id_lastevaluationid" INTEGER PRIMARY KEY
 	, "id_traitid" INTEGER NOT NULL
 	, "id_unitsid" INTEGER NOT NULL
 	);

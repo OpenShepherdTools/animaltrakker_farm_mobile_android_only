@@ -16,7 +16,7 @@
 --	Example: Trait is Udder Size 
 --		Options are No Udder, Small Udder, Medium Udder and Large Udder
 CREATE TABLE "animal_evaluation_table" 
-	("id_animalevaluationid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_animalevaluationid" INTEGER PRIMARY KEY
 	, "id_animalid" INTEGER NOT NULL 
 	, "trait_name01" INTEGER NOT NULL
 	, "trait_score01" REAL NOT NULL

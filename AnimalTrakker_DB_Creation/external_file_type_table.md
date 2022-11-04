@@ -1,7 +1,7 @@
 ## external_file_type_table
 ```SQL
 CREATE TABLE "external_file_type_table" 
-	("id_externalfiletypeid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_externalfiletypeid" INTEGER PRIMARY KEY
 	, "external_file_type" TEXT NOT NULL
 	, "external_file_type_suffix" TEXT NOT NULL
 	, "external_file_type_display_order" INTEGER NOT NULL

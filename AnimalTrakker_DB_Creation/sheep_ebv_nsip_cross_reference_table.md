@@ -1,7 +1,7 @@
 ## sheep_ebv_nsip_cross_reference_table
 ```SQL
 CREATE TABLE "sheep_ebv_nsip_cross_reference_table" 
-	("id_sheepebvnsipcrossreferenceid" INTEGER PRIMARY KEY NOT NULL
+	("id_sheepebvnsipcrossreferenceid" INTEGER PRIMARY KEY
 	, "animaltrakker_table_name" TEXT NOT NULL
 	, "animaltrakker_field_name" TEXT NOT NULL
 	, "lambplan_field_name" TEXT NOT NULL

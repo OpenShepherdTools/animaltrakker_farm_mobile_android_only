@@ -2,7 +2,7 @@
 Used in sheep to adjust fleece weights for age of the ewe. 
 ```SQL
 CREATE TABLE "sheep_fleece_weight_adjustment_table" 
-	("id_sheepfleeceweightadjustmentid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_sheepfleeceweightadjustmentid" INTEGER PRIMARY KEY
 	, "adjustment_name" TEXT NOT NULL
 	, "ewe_age_2yr" REAL NOT NULL
 	, "ewe_age_3yr" REAL NOT NULL

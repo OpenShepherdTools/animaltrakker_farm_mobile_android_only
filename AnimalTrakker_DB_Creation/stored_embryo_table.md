@@ -1,7 +1,7 @@
 ## stored_embryo_table
 ```SQL
 CREATE TABLE "stored_embryo_table" 
-	("id_storedembryoid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE 
+	("id_storedembryoid" INTEGER PRIMARY KEY
 	, "sire_id" INTEGER NOT NUll
 	, "dam_id" INTEGER NOT NUll
 	, "number_embryos_total" INTEGER NOT NUll

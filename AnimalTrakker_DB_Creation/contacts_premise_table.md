@@ -1,7 +1,7 @@
 ## contacts_premise_table
 ```SQL
 CREATE TABLE "contacts_premise_table" 
-	("id_contactspremiseid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_contactspremiseid" INTEGER PRIMARY KEY
 	, "id_contactsid" TEXT NOT NUll
 	, "id_contactsstateid" TEXT NOT NUll
 	, "state_premise_id" INTEGER NOT NUll -- Boolean TRUE or 1 if the premise id is a state assigned id

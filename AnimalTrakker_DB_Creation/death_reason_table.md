@@ -1,7 +1,7 @@
 ## death_reason_table
 ```SQL
 CREATE TABLE "death_reason_table" 
-	("id_deathreasonid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_deathreasonid" INTEGER PRIMARY KEY
 	, "death_reason" TEXT NOT NULL
 	, "id_registry_id_contactsid" INTEGER NOT NULL
 	, "death_reason_display_order" INTEGER NOT NULL

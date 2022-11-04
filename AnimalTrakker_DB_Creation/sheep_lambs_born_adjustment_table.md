@@ -2,7 +2,7 @@
 Used for sheep to adjust number of lambs born to account for breed and age of ewe. 
 ```SQL
 CREATE TABLE "sheep_lambs_born_adjustment_table" 
-	("id_sheeplambsbornadjustmentid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_sheeplambsbornadjustmentid" INTEGER PRIMARY KEY
 	, "adjustment_name" TEXT NOT NULL
 	, "ewe_age_1yr" REAL NOT NULL
 	, "ewe_age_2yr" REAL NOT NULL

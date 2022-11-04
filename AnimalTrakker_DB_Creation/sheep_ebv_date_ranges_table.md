@@ -1,7 +1,7 @@
 ## sheep_ebv_date_ranges_table
 ```SQL
 CREATE TABLE "sheep_ebv_date_ranges_table" 
-	("id_sheepebvdaterangesid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE 
+	("id_sheepebvdaterangesid" INTEGER PRIMARY KEY
 	, "age_name" TEXT NOT NULL
 	, "lambplan_minimum_days" INTEGER NOT NULL
 	, "lambplan_maximum_days" INTEGER NOT NULL

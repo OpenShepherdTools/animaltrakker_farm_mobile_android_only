@@ -2,7 +2,7 @@
 This table is defined based on NSIP and LambPlan EBV characteristics. For other species a separate EBV table will need to be created that tracks the EBVs that species uses.
 ```SQL
 CREATE TABLE "sheep_ebv_table" 
-	("id_sheepebvid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_sheepebvid" INTEGER PRIMARY KEY
 	, "sheep_id" INTEGER NOT NULL
 	, "ebv_date" TEXT NOT NULL
 	, "usa_maternal_index" REAL NOT NULL

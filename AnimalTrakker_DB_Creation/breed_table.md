@@ -1,7 +1,7 @@
 ## breed_table
 ```SQL
 CREATE TABLE "breed_table" 
-	("id_breedid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_breedid" INTEGER PRIMARY KEY
 	, "breed_name" TEXT NOT NULL
 	, "breed_abbrev" TEXT NOT NULL
 	, "breed_display_order" INTEGER NOT NULL

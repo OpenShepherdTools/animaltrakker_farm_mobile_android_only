@@ -2,7 +2,7 @@
 This was the lambing_history_table
 ```SQL
 CREATE TABLE "birthing_history_table" 
-	("id_birthinghistoryid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_birthinghistoryid" INTEGER PRIMARY KEY
 	, "birthing_date" TEXT NOT NUll
 	, "birthing_time" TEXT NOT NUll
 	, "dam_id" INTEGER NOT NUll

@@ -1,7 +1,7 @@
 ## cluster_name_table
 ```SQL
 CREATE TABLE "cluster_name_table"
-	("id_clusternameid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_clusternameid" INTEGER PRIMARY KEY
 	, "cluster_name" TEXT NOT NULL
 	, "id_clustercalculationtypeid" INTEGER NOT NULL
 	, "cluster_calculation_id_contactsid" INTEGER NOT NULL

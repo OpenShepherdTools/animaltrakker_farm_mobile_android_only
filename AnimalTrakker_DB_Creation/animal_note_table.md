@@ -1,7 +1,7 @@
 ## animal_note_table
 ```SQL
 CREATE TABLE "animal_note_table" 
-	("id_animalnoteid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_animalnoteid" INTEGER PRIMARY KEY
 	, "id_animalid" INTEGER NOT NUll
 	, "note_text" TEXT NOT NUll
 	, "note_date" TEXT NOT NUll

@@ -2,7 +2,7 @@
 ```SQL
 --	id_contactsid is for the registry that this membership status applies to
 CREATE TABLE "registry_membership_status_table" 
-	("id_registrymembershipstatusid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_registrymembershipstatusid" INTEGER PRIMARY KEY
 	, "id_contactsid" INTEGER NOT NUll
 	, "membership_status" TEXT NOT NUll
 	, "membership_status_abbrev" TEXT NOT NUll

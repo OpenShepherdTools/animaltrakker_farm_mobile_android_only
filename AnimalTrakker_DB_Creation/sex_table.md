@@ -1,7 +1,7 @@
 ## sex_table
 ```SQL
 CREATE TABLE "sex_table" 
-	("id_sexid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_sexid" INTEGER PRIMARY KEY
 	, "sex_name" TEXT NOT NULL 
 	, "sex_abbrev" TEXT NOT NULL
 	, "sex_standard" TEXT NOT NULL

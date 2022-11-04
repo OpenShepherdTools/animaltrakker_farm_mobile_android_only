@@ -1,7 +1,7 @@
 ## animal_ownership_history_table
 ```SQL
 CREATE TABLE "animal_ownership_history_table" 
-	("id_animalownershiphistoryid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_animalownershiphistoryid" INTEGER PRIMARY KEY
 	, "id_animalid" INTEGER NOT NUll
 	, "transfer_date" TEXT NOT NUll
 	, "from_id_contactsid" INTEGER NOT NUll

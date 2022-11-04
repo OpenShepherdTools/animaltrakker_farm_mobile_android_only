@@ -1,7 +1,7 @@
 ## tissue_sample_container_type_table
 ```SQL
 CREATE TABLE "tissue_sample_container_type_table"
-	( "id_tissuesamplecontainertypeid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	( "id_tissuesamplecontainertypeid" INTEGER PRIMARY KEY
 	, "tissue_sample_container_name" TEXT NOT NULL
 	, "tissue_sample_container_abbrev" TEXT NOT NULL
 	, "tissue_sample_container_display_order" INTEGER NOT NULL

@@ -1,7 +1,7 @@
 ## contacts_veterinarian_license_table
 ```SQL
 CREATE TABLE "contacts_veterinarian_license_table" 
-	("id_contactsveterinarianlicenseid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_contactsveterinarianlicenseid" INTEGER PRIMARY KEY
 	, "id_contactsid" TEXT NOT NUll
 	, "vet_license_type" INTEGER NOT NULL
 	, "vet_license_number" TEXT NOT NUll

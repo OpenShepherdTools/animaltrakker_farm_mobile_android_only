@@ -1,7 +1,7 @@
 ## contacts_country_table
 ```SQL
 CREATE TABLE "contacts_country_table" 
-	("id_contactscountryid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_contactscountryid" INTEGER PRIMARY KEY
 	, "country_name" TEXT NOT NULL
 	, "country_abbrev" TEXT NOT NULL
 	, "country_name_display_order" INTEGER NOT NULL 

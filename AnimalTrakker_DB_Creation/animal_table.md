@@ -7,7 +7,7 @@ Obviously pedigree breeders are more likely to have more accurate birthdates but
 --	The sire_id and dam_id are pointers into this table
 -- 	id_breeder_id_contactsid is a pointer into the contacts table of the person and location that is the breeder. 
 CREATE TABLE "animal_table" 
-	("id_animalid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_animalid" INTEGER PRIMARY KEY
 	, "animal_name" TEXT NOT NULL
 	, "id_sexid" INTEGER NOT NULL
 	, "birth_date" TEXT NOT NULL

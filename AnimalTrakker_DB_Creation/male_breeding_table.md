@@ -4,7 +4,7 @@ publish: false
 ## male_breeding_table
 ```SQL
 CREATE TABLE "male_breeding_table" 
-	("id_malebreedingid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_malebreedingid" INTEGER PRIMARY KEY
 	, "id_animalid" INTEGER NOT NUll
 	, "date_male_in" TEXT NOT NUll
 	, "time_male_in" TEXT NOT NUll

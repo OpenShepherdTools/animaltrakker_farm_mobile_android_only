@@ -1,7 +1,7 @@
 ## contacts_title_table
 ```SQL
 CREATE TABLE "contacts_title_table" 
-	("id_contactstitleid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_contactstitleid" INTEGER PRIMARY KEY
 	, "contacts_title" TEXT NOT NULL
 	, "contacts_title_display_order" INTEGER NOT NULL
 	);

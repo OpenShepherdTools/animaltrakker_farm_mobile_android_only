@@ -5,7 +5,7 @@
 --	All the location fields are pointers into the id_location_table
 --  All the contact fields are pointers into the contacts_table
 CREATE TABLE "animaltrakker_default_settings_table" 
-	("id_animaltrakkerdefaultsettingsid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_animaltrakkerdefaultsettingsid" INTEGER PRIMARY KEY
 	, "owner_id_contactsid" INTEGER NOT NULL
 	, "vet_id_contactsid" INTEGER NOT NULL
 	, "lab_id_contactsid" INTEGER NOT NULL

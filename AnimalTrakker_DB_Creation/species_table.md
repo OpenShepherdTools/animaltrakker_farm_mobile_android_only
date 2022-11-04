@@ -1,7 +1,7 @@
 ## species_table
 ```SQL
 CREATE TABLE "species_table" 
-	("id_speciesid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_speciesid" INTEGER PRIMARY KEY
 	, "species_common_name" TEXT NOT NULL
 	, "species_generic_name" TEXT NOT NULL
 	, "species_scientific_family" TEXT NOT NULL

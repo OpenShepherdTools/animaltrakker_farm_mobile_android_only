@@ -1,7 +1,7 @@
 ## transfer_reason_table
 ```SQL
 CREATE TABLE "transfer_reason_table" 
-	("id_transferreasonid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_transferreasonid" INTEGER PRIMARY KEY
 	, "transfer_reason" TEXT NOT NULL
 	, "id_contactsid" INTEGER NOT NULL
 	, "transfer_reason_display_order" INTEGER NOT NULL 

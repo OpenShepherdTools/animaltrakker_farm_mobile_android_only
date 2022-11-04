@@ -1,7 +1,7 @@
 ## lab_test_external_submission_form_table
 ```SQL
 CREATE TABLE "lab_test_external_submission_form_table" 
-	("id_labtestexternalsubmissionformid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_labtestexternalsubmissionformid" INTEGER PRIMARY KEY
 	, "id_externalfiletypeid" TEXT NOT NULL
 	, "id_tissuetestid" TEXT NOT NULL
 	, "id_contactsid" TEXT NOT NULL

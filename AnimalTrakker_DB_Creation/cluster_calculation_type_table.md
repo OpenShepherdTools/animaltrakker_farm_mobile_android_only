@@ -1,7 +1,7 @@
 ## cluster_calculation_type_table
 ```SQL
 CREATE TABLE "cluster_calculation_type_table" 
-	( "id_clustercalculationtypeid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	( "id_clustercalculationtypeid" INTEGER PRIMARY
 	, "cluster_calculation_type" TEXT NOT NULL
 	, "cluster_calcultion_type_display_order" INTEGER NOT NULL
 	)

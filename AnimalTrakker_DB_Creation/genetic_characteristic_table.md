@@ -2,7 +2,7 @@
 This table contains the names of the different genetic characteristic tables.
 ```SQL
 CREATE TABLE "genetic_characteristic_table"
-	("id_geneticcharacteristicid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_geneticcharacteristicid" INTEGER PRIMARY KEY
 	, "genetic_characteristic_table_name" TEXT NOT NULL
 	, "genetic_characteristic_table_display_order" INTEGER NOT NULL
 	);

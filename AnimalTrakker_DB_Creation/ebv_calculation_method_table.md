@@ -1,7 +1,7 @@
 ## ebv_calculation_method_table
 ```SQL
 CREATE TABLE "ebv_calculation_method_table"
-	("id_ebvcalculationmethodid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_ebvcalculationmethodid" INTEGER PRIMARY KEY
 	, "ebv_calculation_method" TEXT NOT NULL
 	, "ebv_calculation_method_display_order" INTEGER NOT NULL
 	);

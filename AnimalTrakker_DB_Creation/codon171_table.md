@@ -1,7 +1,7 @@
 ## codon171_table
 ```SQL
 CREATE TABLE "codon171_table" 
-	("id_codon171id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_codon171id" INTEGER PRIMARY KEY
 	, "codon171_alleles" TEXT NOT NULL
 	, "codon171_display_order" INTEGER NOT NULL
 	)

@@ -1,7 +1,7 @@
 ## service_type_table
 ```SQL
 CREATE TABLE "service_type_table" 
-	("id_servicetypeid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_servicetypeid" INTEGER PRIMARY KEY
 	, "service_type" TEXT NOT NULL
 	, "service_abbrev" TEXT NOT NULL
 	, "service_type_display_order" INTEGER NOT NULL

@@ -1,7 +1,7 @@
 ## owner_registration_table
 ```SQL
 CREATE TABLE "owner_registration_table" 
-	("id_ownerregistrationid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_ownerregistrationid" INTEGER PRIMARY KEY
 	, "id_contactsid" INTEGER NOT NULL 
 	, "membership_number" TEXT NOT NULL
 	, "id_registry_id_contactsid" INTEGER NOT NULL 

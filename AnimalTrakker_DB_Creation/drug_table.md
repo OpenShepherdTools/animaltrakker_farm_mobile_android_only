@@ -1,7 +1,7 @@
 ## drug_table
 ```SQL
 CREATE TABLE "drug_table" 
-	("id_drugid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NUll UNIQUE
+	("id_drugid" INTEGER PRIMARY KEY
 	, "id_drugtypeid" INTEGER NOT NUll
 	, "official_drug_name" TEXT NOT NUll
 	, "generic_drug_name" TEXT NOT NUll

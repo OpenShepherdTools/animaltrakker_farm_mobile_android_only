@@ -1,7 +1,7 @@
 ## genetic_characteristic_calculation_method_table
 ```SQL
 CREATE TABLE "genetic_characteristic_calculation_method_table"
-	("id_geneticcharacteristiccalculationmethodid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_geneticcharacteristiccalculationmethodid" INTEGER PRIMARY KEY
 	, "genetic_characteristic_calculation_method" TEXT NOT NULL
 	, "genetic_characteristic_calculation_method_display_order" INTEGER NOT NULL
 	);

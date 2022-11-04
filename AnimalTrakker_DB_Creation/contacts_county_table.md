@@ -1,7 +1,7 @@
 ## contacts_county_table
 ```SQL
 CREATE TABLE "contacts_county_table" 
-	("id_contactscountyid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_contactscountyid" INTEGER PRIMARY KEY
 	, "county_name" TEXT NOT NULL
 	, "county_abbrev" TEXT NOT NULL
 	, "id_contactsstateid"  INTEGER NOT NULL

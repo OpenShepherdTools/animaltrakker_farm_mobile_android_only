@@ -1,7 +1,7 @@
 ## stored_semen_table
 ```SQL
 CREATE TABLE "stored_semen_table" 
-	("id_storedsemenid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NUll UNIQUE
+	("id_storedsemenid" INTEGER PRIMARY KEY
 	, "id_animalid" INTEGER NOT NUll
 	, "number_straws" INTEGER NOT NUll
 	, "straws_per_insemination" TEXT NOT NUll 

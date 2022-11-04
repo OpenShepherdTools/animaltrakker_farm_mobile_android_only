@@ -2,7 +2,7 @@
 This will replace the Codon tables for sheep and is more generic to allow for other species genetic characteristics. This is the table that contains the results for individual animals.
 ```SQL
 CREATE TABLE "animal_genetic_characteristic_table"
-	("id_animalgeneticcharacteristicid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_animalgeneticcharacteristicid" INTEGER PRIMARY KEY
 	, "id_animalid" INTEGER NOT NULL
 	, "id_geneticcharacteristictableid" INTEGER NOT NULL
 	, "id_geneticcharacteristicvalueid" INTEGER NOT NULL

@@ -1,7 +1,7 @@
 ## contacts_state_table
 ```SQL
 CREATE TABLE "contacts_state_table" 
-	("id_contactsstateid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_contactsstateid" INTEGER PRIMARY KEY
 	, "state_name" TEXT NOT NULL
 	, "state_abbrev" TEXT NOT NULL
 	, "id_contactscountryid" INTEGER NOT NULL

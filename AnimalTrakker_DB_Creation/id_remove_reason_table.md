@@ -1,7 +1,7 @@
 ## id_remove_reason_table
 ```SQL
 CREATE TABLE "id_remove_reason_table" 
-	("id_idremovereasonid" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL UNIQUE
+	("id_idremovereasonid" INTEGER PRIMARY KEY
 	, "id_remove_reason" TEXT NOT NULL
 	, "id_remove_reason_display_order" INTEGER NOT NULL
 	, "id_contactsid" INTEGER NOT NULL
