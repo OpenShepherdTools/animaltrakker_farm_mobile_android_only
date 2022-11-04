@@ -1,10 +1,12 @@
 ---
+
 publish: false
 kanban-plugin: basic
+
 ---
 
 ## Ideas
-- [ ] **GIT for DB Creation**<br>Split my Rev 3 and Rev 4 database creation code into separate files and figure out how to get it under GIT control within Obsidian
+
 - [ ] **Predefined Contacts**<br>Update version 3 and 4 creation statements to include the predefined contact info
 - [ ] **FEC by Species**<br>Add the FEC by parasite species as test types
 - [ ] **Flock Book Query**<br>Design Query for printing flock books that show the ERRATA along with the original flock book volume number.
@@ -23,9 +25,9 @@ kanban-plugin: basic
 - [ ] **LambTracker to AnimalTrakker Conversion**<br>Start planning for a program to convert the LambTracker DB structure into the AnimalTrakker database structure. Needed by November 2022.
 - [ ] **Test Database**<br>Create a good test database with all sorts of animals and data to test programs on.
 
+
 ## In Process
 
-- [ ] **Birth Types**<br>Add more birth and rear types to cover pig litter sizes in the predefined table.
 - [ ] **CRDT as Primary Key?**<br>Investigate Conflict-free Replicated Data Type UUIDs as the primary keys for all tables to make every row in every table unique. Looking at type 4 UUIDs. Need to test them in both Mobile and Desktop apps
 - [ ] **EAR Model**<br>Start learning about the entity, attribute and relationship model for the refactoring of the database structure. Consider a dictionary of traits as an example.
 - [ ] **Multiple Premises**<br>How to handle multiple premises to a single contact. May need to redesign the tables again. People can have many premises. Also what if there is no premise ID available for historical locations/owners?
@@ -34,6 +36,8 @@ kanban-plugin: basic
 
 ## Done
 
+- [ ] **GIT for DB Creation**<br>Split my Rev 3 and Rev 4 database creation code into separate files and figure out how to get it under GIT control within Obsidian
+- [ ] **Birth Types**<br>Add more birth and rear types to cover pig litter sizes in the predefined table.
 - [ ] **Tissue Tests**<br>Add FEC as a possible test. Consider adding all the specific tests from my LambTracker evaluations.
 - [ ] **BUG-Sheep Breed Display Order**<br>Correct Florida Cracker Sheep to be display Order 59 and Coopworth Sheep to be display order 60.
 - [ ] **BUG-Beefalo Abbreviation**<br>Fix Beefalo abbreviation in Breeds table to be BE not be
