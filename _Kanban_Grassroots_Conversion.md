@@ -12,7 +12,7 @@ kanban-plugin: basic
 
 ## Minimum to Convert
 
-- [ ] **animal_table**<br> must have Name, sex, DOB, birth type, rear type, death date and breeder
+- [ ] **animal_table**<br> must have name, sex, birth date, birth type, rear type, sire, dam, death date and breeder fields filled out. Additional info can be added later. 
 - [ ] **location_history_table**<br> Must have all locations from all past owners
 - [ ] **ownership_history_table**<br> Must have all owners in sequence from all past owners
 - [ ] **Tags on Living Sheep**<br>Current tags and history if available on all alive sheep in the DB
@@ -23,8 +23,8 @@ kanban-plugin: basic
 
 ## In Process
 
-- [ ] **Batch 8 Data**<br>Create the inputs for batch 8.
-- [ ] ** Batch 19 Data**<br>Create the inputs for batch 19
+- [ ] **Batch 8 Data**<br>Madeline Create the inputs for batch 8.
+- [ ] **Batch 19 Data**<br>Oogie Create the inputs for batch 19
 
 
 ## Done

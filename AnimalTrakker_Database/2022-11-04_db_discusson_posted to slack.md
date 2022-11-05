@@ -1,0 +1,19 @@
+---
+publish: false
+---
+Posted to the AnimalTrakker slack channel in thread with David
+
+Re UUID conversion: My thinking is that for the lambing activity that the big ranch has already asked us for we will have 2-3 lambers collecting data on lambs. The only way to minimize (but not eliminate at this stage I'm afraid) the hassles of merging the databases is if each record or at least critical ones, have a UUID. However, it's never been tested with a live database and the mobile app. So before we even go down that path I have to verify a UUID based system will work in the mobile app without too much of a performance hit. The only large DB I have is for LambTracker, a totally different schema, but I'm planning on using your SQL code to do the conversion on a copy and then see if I can run the copy without any code changes in the app. If it works then we can add UUID to the AnimalTrakker DB schema more easily. 
+
+Part of the work I've been doing is to get all the AnimalTrakker table creation code under version control and into a place I can share it. Trying to keep the Google docs versions updated was too time consuming. There is so much outdated and superfluous stuff there that it's hard to find the current accurate info. 
+
+I just got a shared Git repository up on GitLab that is a version controlled part of my Obsidian vault. It can be opened as a separate vault as long as you add the .obsidian folder to your local copy gitignore. At least I was able to get it working here that way. Worst case it's folders of markdown so can be read by other tools. I am working on some DB updates to take it to version 5 but the latest deployed schema is version 4. I believe I have those versions tagged properly and V5 is in its own branch. I am adding all the other things that we need to share and will be phasing out the Google docs shared documents. We can still use Google for sharing executable files but the documentation is all being created in Obsidian and it's faster if I just make it there and make sure that all my updates are under version control. 
+
+I'm still not really understanding the EAV model based on this:
+"The more difficult problem is tracking what attributes of what rows have changed and the order of those changes. My suggestion of an E-A-V pattern model was intended to address this; by representing attributes of an entity as rows in a separate table rather than columns in a single table the problem of identifying and updating changed attributes is greatly simplified."
+
+Part of it is that there are very few tables where things get changed. Mostly I just add a new record with the new info and perhaps update a date of change type of field in the old record. The big part that changes rapidly is the alert field of an animal record but I am already considering making that a separate table. 
+
+I'm just not getting how the actual implementation in tables and fields really works from that description. The concept of extensible attributes makes sense but I can't see how it's actually implemented. I am not understanding your examples because I don't know what those would have looked like in a structure more like what I know how to build and access. I'm trying to learn as fast as I can but it's a major change in how I think and going very slowly. Old dog new tricks problem. :slightly_smiling_face: The issue is me, not the structure. 
+
+I am in the final stages of a 10+ year project to import breeding sheep from Canada. I have all my permits in place now, trailer ride and an appointment with the port vet for the crossing. I will be flying to Canada on Tuesday 8th, crossing the border on Thursday and then am 2-3 days from home once we are in the US. So I will have limited time to do anything from the 8th until perhaps the 13th. 

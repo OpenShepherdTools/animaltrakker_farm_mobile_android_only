@@ -7,7 +7,9 @@ kanban-plugin: basic
 
 ## Ideas
 
-- [ ] **Predefined Contacts**<br>Update version 3 and 4 creation statements to include the predefined contact info
+- [ ] **LambTracker to AnimalTrakker Conversion**<br>Start planning for a program to convert the LambTracker DB structure into the AnimalTrakker database structure. Needed by 30 November 2022.
+- [ ] **Refactor DB Schema**<br>Consider refactoring contact tables to handle N phone numbers, emails, websites and not restrict how many one person is allowed. We also need to look at multiple physical and mailing addresses. Similarly refactor the animal_table. The animal name needs to be a field that is tracked. For example different registries may have different names for the same animal. Other animal table changes include sex to handle castrations and spays with dates of each. Alerts and management group because those things change frequently over time.
+- [ ] **Consider changes to breed_table**<br>Consider changing the breed abbreviations to be 3 character ones that match the SheepGenomes table of breeds. Need to verify it will still work with USDA and Canadian official systems. See [[SheepGenomesDB_SheepBreedCodes.xlsx]] file for the codes. It also has different breeds than the US and Canadian systems. Missing a lot of ours and adding some we don't have. 
 - [ ] **FEC by Species**<br>Add the FEC by parasite species as test types
 - [ ] **Flock Book Query**<br>Design Query for printing flock books that show the ERRATA along with the original flock book volume number.
 - [ ] **County Presets**<br> Add all Utah Counties
@@ -17,12 +19,10 @@ kanban-plugin: basic
 - [ ] **County Presets**<br> Add all Vermont Counties
 - [ ] **County Presets**<br> Add all Michigan Counties
 - [ ] **County Presets**<br> Add all Pennsylvania Counties
-- [ ] **Refactor DB Schema**<br>Consider refactoring contact to handle N phone numbers, emails, websites and not restrict how many one person is allowed. We also need to look at multiple physical and mailing addresses
 - [ ] **Bug-Death Reasons et al**<br>Need to have a series of death reasons for a generic or not tied to a registry contact. There are more tables like that that may need a generic version of the data.
 - [ ] **Stillborn Query**<br>Design Query for getting all Stillborn Lambs Registration Info and adjust names in old database as required to meet new rules. See [[_Kanban_AnimalTrakker_Registry]] and [[_Kanban_AnimalTrakker_Web_App]]
 - [ ] **Combine DBs**<br>Start planning how to combine 2 or more AnimalTrakker databases into one with all the foreign key links.
 - [ ] **Split DBs**<br>Start planning how to split an AnimalTrakker database into 2 or more importable sets.
-- [ ] **LambTracker to AnimalTrakker Conversion**<br>Start planning for a program to convert the LambTracker DB structure into the AnimalTrakker database structure. Needed by November 2022.
 - [ ] **Test Database**<br>Create a good test database with all sorts of animals and data to test programs on.
 
 
@@ -37,6 +37,7 @@ kanban-plugin: basic
 ## Done
 
 - [ ] **GIT for DB Creation**<br>Split my Rev 3 and Rev 4 database creation code into separate files and figure out how to get it under GIT control within Obsidian
+- [ ] **Predefined Contacts**<br>Update version 3 and 4 creation statements to include the predefined contact info
 - [ ] **Birth Types**<br>Add more birth and rear types to cover pig litter sizes in the predefined table.
 - [ ] **Tissue Tests**<br>Add FEC as a possible test. Consider adding all the specific tests from my LambTracker evaluations.
 - [ ] **BUG-Sheep Breed Display Order**<br>Correct Florida Cracker Sheep to be display Order 59 and Coopworth Sheep to be display order 60.
