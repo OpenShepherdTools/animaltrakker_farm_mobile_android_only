@@ -7,7 +7,7 @@ kanban-plugin: basic
 
 ## Ideas
 
-- [ ] **LambTracker to AnimalTrakker Conversion**<br>Start planning for a program to convert the LambTracker DB structure into the AnimalTrakker database structure. Needed by 30 November 2022.
+- [ ] **LambTracker to AnimalTrakker Conversion**<br>Start planning for a program to convert the LambTracker DB structure into the AnimalTrakker database structure. Needed by 30 November 2022. <br>Canadian import delays meant this is at least a2 weeks behind. 
 - [ ] **Refactor DB Schema**<br>Consider refactoring contact tables to handle N phone numbers, emails, websites and not restrict how many one person is allowed. We also need to look at multiple physical and mailing addresses. Similarly refactor the animal_table. The animal name needs to be a field that is tracked. For example different registries may have different names for the same animal. Other animal table changes include sex to handle castrations and spays with dates of each. Alerts and management group because those things change frequently over time.
 - [ ] **Consider changes to breed_table**<br>Consider changing the breed abbreviations to be 3 character ones that match the SheepGenomes table of breeds. Need to verify it will still work with USDA and Canadian official systems. See [[SheepGenomesDB_SheepBreedCodes.xlsx]] file for the codes. It also has different breeds than the US and Canadian systems. Missing a lot of ours and adding some we don't have. 
 - [ ] **FEC by Species**<br>Add the FEC by parasite species as test types
