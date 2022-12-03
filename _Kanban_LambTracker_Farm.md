@@ -13,6 +13,7 @@ kanban-plugin: basic
 - [ ] **Bug-Animal Management Button colors** <br>in Animal Management Individual Management if you look up by Farm or by Name it does not show the button colors and status correctly. All are gray but active. 
 - [ ] **Bug-Evaluations**<br>adding weights does not put empty in the number sheep ranked and sheep rank fields. They are filled with NULL.
 - [ ] **Bug-Wean Box**<br>Should stay checked like the vaccine and wormer boxes in Individual Sheep management
+- [ ] **Bug-Manage DB Buttons**<br>Clean up the Manage database screen making the buttons larger and using color for the tasks
 
 
 ## Done
