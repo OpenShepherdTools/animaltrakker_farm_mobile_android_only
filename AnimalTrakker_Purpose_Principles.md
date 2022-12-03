@@ -1,0 +1,7 @@
+---
+publish: false
+--- 
+
+Purpose: The purpose of the AnimalTrakker™ system is to provide software tools and data bases that aid in the management of livestock. AnimalTrakker™ supports farmers and ranchers in their quest to provide animals with a healthy and comfortable life while continuing to provide food, fiber and other products for human use. AnimalTrakker™ focuses on these species, sheep, goats, cattle, horses, donkeys and pigs. AnimalTrakker™ is designed to provide the data to help farmers maintain genetic diversity in rare breeds. AnimalTrakker™ focuses on supporting smaller farms so they can compete on an even footing with big agribusiness  
+  
+Principles: AnimalTrakker™ is focused on maintaining individual privacy of the data. However, the tools provided are made freely available to anyone without cost. Our software packages are open source and the code is transparent so that it can be independently audited. While AnimalTrakker™ supports regulatory rules and provides required documentation according to current US and Canadian standards for treatments and movements of animals the primary principle is to make sure that animals are protected in the face of foreign animal diseases, environmental disasters and to protect the livelihood of the farmers raising them.
