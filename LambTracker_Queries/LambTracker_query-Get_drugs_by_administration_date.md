@@ -19,7 +19,7 @@ FROM sheep_table
 INNER JOIN sheep_drug_table ON sheep_table.sheep_id = sheep_drug_table.sheep_id
 INNER JOIN drug_table ON sheep_drug_table. drug_id = drug_table.id_drugid
 WHERE 
-	sheep_drug_table.drug_date_on LIKE "2022-07-24%" 
+	sheep_drug_table.drug_date_on LIKE "2022-11-28%" 
 --	Uncomment this to get a specific drug using the proper drug ID number
 --	AND sheep_drug_table.drug_id = 53
 --	Uncomment this to get all at a specific location 5 is by mouth
