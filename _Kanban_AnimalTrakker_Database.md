@@ -7,9 +7,9 @@ kanban-plugin: basic
 
 ## Ideas
 
-- [ ] **LambTracker to AnimalTrakker Conversion**<br>Start planning for a program to convert the LambTracker DB structure into the AnimalTrakker database structure. Needed by 30 November 2022. <br>Canadian import delays meant this is at least a2 weeks behind. 
+- [ ] **LambTracker to AnimalTrakker Conversion**<br>Start planning for a program to convert the LambTracker DB structure into the AnimalTrakker database structure. Needed by 30 November 2022. <br>Canadian import delays meant this is at least a2 weeks behind.
 - [ ] **Refactor DB Schema**<br>Consider refactoring contact tables to handle N phone numbers, emails, websites and not restrict how many one person is allowed. We also need to look at multiple physical and mailing addresses. Similarly refactor the animal_table. The animal name needs to be a field that is tracked. For example different registries may have different names for the same animal. Other animal table changes include sex to handle castrations and spays with dates of each. Alerts and management group because those things change frequently over time.
-- [ ] **Consider changes to breed_table**<br>Consider changing the breed abbreviations to be 3 character ones that match the SheepGenomes table of breeds. Need to verify it will still work with USDA and Canadian official systems. See [[SheepGenomesDB_SheepBreedCodes.xlsx]] file for the codes. It also has different breeds than the US and Canadian systems. Missing a lot of ours and adding some we don't have. 
+- [ ] **Consider changes to breed_table**<br>Consider changing the breed abbreviations to be 3 character ones that match the SheepGenomes table of breeds. Need to verify it will still work with USDA and Canadian official systems. See [[SheepGenomesDB_SheepBreedCodes.xlsx]] file for the codes. It also has different breeds than the US and Canadian systems. Missing a lot of ours and adding some we don't have.
 - [ ] **FEC by Species**<br>Add the FEC by parasite species as test types
 - [ ] **Flock Book Query**<br>Design Query for printing flock books that show the ERRATA along with the original flock book volume number.
 - [ ] **County Presets**<br> Add all Utah Counties
@@ -31,6 +31,7 @@ kanban-plugin: basic
 - [ ] **CRDT as Primary Key?**<br>Investigate Conflict-free Replicated Data Type UUIDs as the primary keys for all tables to make every row in every table unique. Looking at type 4 UUIDs. Need to test them in both Mobile and Desktop apps
 - [ ] **EAR Model**<br>Start learning about the entity, attribute and relationship model for the refactoring of the database structure. Consider a dictionary of traits as an example.
 - [ ] **Multiple Premises**<br>How to handle multiple premises to a single contact. May need to redesign the tables again. People can have many premises. Also what if there is no premise ID available for historical locations/owners?
+- [ ] **Codon 112**<br>Add a table for scrapie codon 112 which codes for either methionine (M) or threonine (T). All the Canadian sheep are MM at 112
 - [ ] **Test/Form/Lab Cross Ref Table**<br>Create a new table that handles the cross reference of a test with the PDF file for the form for that test for each lab that can or does perform that test.
 
 
