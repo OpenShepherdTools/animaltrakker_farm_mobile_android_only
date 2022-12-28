@@ -11,8 +11,8 @@ kanban-plugin: basic
 - [ ] **Webdown Updates**<br>Look into tools to start updating sheep from the old Webdowns from Grassroots
 - [ ] **Print Registrations**<br>Make the PDF include lines for the pedigree traceback
 - [ ] **Print Registrations**<br>Have a built in signature and title included so I don't have to sign all the papers.
-- [ ] **Stillborn Name Standard**<br>Set standard name for Stillborns based on flock, year and dam name
 - [ ] **Dead Sire Alerts**<br>Dead sires should be ok once and then other lambs within the timeframe ok. Grassroots asks for each lamb if the sire is dead
+- [ ] **Stillborn Name Standard**<br>Set standard name for Stillborns based on flock, year and dam name
 
 
 ## Issues
