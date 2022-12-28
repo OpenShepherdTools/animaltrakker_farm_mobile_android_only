@@ -10,4 +10,4 @@ tags:
 - [ ] #task Search for how to calculate inbreeding from relationship matrix #Context/Internet  ⏫
 # Mitch Action Items
 - [ ] Investigate PDF stuff for Print Registration 
-	- Will contain information on the animal, the pedigree, the id tags, registration number, the breeder and owner,  Codon genotypes birth and weaning weights, inbreedingd coefficient, perhaps cluster or bloodline, date of birth birth type 
+	- Example Registration paper will contain information on the animal, the pedigree, the id tags, registration number, the breeder, the current owner,  Codon genotypes for at least codons 171 and 136, birth and weaning weights if provided, inbreeding coefficient, perhaps cluster or bloodline, date of birth, birth type and maybe other data. It might end up being a 2 page document, one page on the front of the certificate paper that has the basic info and the back side may have the pedigree to make it easier to read. 
