@@ -15,4 +15,7 @@ The on-line version is really only read-only for the users. It's the offline reg
 
 I found this youtube video 
 https://www.youtube.com/watch?v=b5Ncv6_D0hU
-That describes using PHP and an Qlite database for a web app so we might be able to get away with keeping it all in one DB structure but not sure. This one was writing to the on-line DB which I do NOT want. 
+That describes using PHP and an SQlite database for a web app so we might be able to get away with keeping it all in one DB structure but not sure. This one was writing to the on-line DB which I do NOT want. 
+
+Then there is this which talks about using a python app to handle web stuff using an SQLite DB
+https://pwp.stevecassidy.net/bottle/bottle-sqlite/

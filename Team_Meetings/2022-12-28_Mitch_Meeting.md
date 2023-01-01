@@ -5,7 +5,7 @@ tags:
 - 
 ---
 # Oogie Action Items
-- [ ] #task Add birthdates to LambTracker database #Context/AnimalTrakker  ⏫
+- [x] #task Add birthdates to LambTracker database for all batches #Context/AnimalTrakker ⏫ ✅ 2022-12-30
 - [ ] Email the updated DB to Mitch #Context/Internet 
 - [ ] #task Search for how to calculate inbreeding from relationship matrix #Context/Internet  ⏫
 # Mitch Action Items

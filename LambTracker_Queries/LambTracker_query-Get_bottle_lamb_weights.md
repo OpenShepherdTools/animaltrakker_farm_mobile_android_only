@@ -61,6 +61,7 @@ INNER JOIN sheep_evaluation_table on sheep_table.sheep_id = sheep_evaluation_tab
 WHERE 
 --	Set this to be the range that includes the evaluation dates for the lambs for this year
 	sheep_evaluation_table.eval_date > "2022-11%" 
+--	AND sheep_table.sex = 
 	 
 --	Get only the records that record a weight in the trait_name11
 --	This will need to match whatever location you used for the weights
