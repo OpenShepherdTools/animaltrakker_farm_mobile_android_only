@@ -9,13 +9,18 @@ tags:
 # AnimalTrakker Database
 
 # Summary
-All the items required to convert the crrent Grassroots data out and into Lambtracker as a preliminary to getting it al into an AnimalTrakker database structure. 
+All the items required to convert the current Grassroots data out and into LambTracker as a preliminary to getting it all into an AnimalTrakker database structure. 
 # Milestones
 
+# Flock Book
+- [ ] #task Reprint Flock Book 5 after edits I made from the sheep_table inserts or else edit the existing volume 5 document #Context/Grassroots ⏫
+- [ ] #task Print Flock book 6  #Context/Grassroots ⏫
+- [ ] #task Do a trial print of Flock book 7 #Context/Grassroots
+- [ ] #task Start trying to replicate flock book 3 as a PDF file  #Context/Grassroots 
 # Misc Tasks
 - [x] #task Create task items to handle conversion of the 12 remaining batches of records out of Grassroots into LambTracker following [[Workflow_for_LambTracker_database_update]] #Context/Obsidian ✅ 2022-12-29
 
-# Create Update for Sheep Table for Batch 10
+# Create Update for sheep_table for Batch 10
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
 - [x] #task Insert Death Date from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-30
@@ -30,7 +35,7 @@ All the items required to convert the crrent Grassroots data out and into Lambtr
 - [x] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 10 #Context/Grassroots ✅ 2022-12-29
 - [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 10 #Context/Grassroots
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-29
-# Create Update for Sheep Table for Batch 11
+# Create Update for sheep_table for Batch 11
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 11 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
 - [x] #task Insert Death Date from 2021-02-24_animals_full for batch 11 #Context/Grassroots ✅ 2022-12-30
@@ -45,7 +50,7 @@ All the items required to convert the crrent Grassroots data out and into Lambtr
 - [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 11 #Context/Grassroots 
 - [x] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 11 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 11 #Context/Grassroots ✅ 2022-12-29
-# Create Update for Sheep Table for Batch 12
+# Create Update for sheep_table for Batch 12
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 12 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
 - [x] #task Insert Death Date from 2021-02-24_animals_full for batch 12 #Context/Grassroots ✅ 2022-12-30
@@ -60,7 +65,7 @@ All the items required to convert the crrent Grassroots data out and into Lambtr
 - [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 12 #Context/Grassroots 
 - [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 12 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 12 #Context/Grassroots ✅ 2022-12-29
-# Create Update for Sheep Table for Batch 13
+# Create Update for sheep_table for Batch 13
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 13 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
 - [x] #task Insert Death Date from 2021-02-24_animals_full for batch 13 #Context/Grassroots ✅ 2022-12-30
@@ -75,7 +80,7 @@ All the items required to convert the crrent Grassroots data out and into Lambtr
 - [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 13 #Context/Grassroots 
 - [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 13 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 13 #Context/Grassroots ✅ 2022-12-29
-# Create Update for Sheep Table for Batch 14
+# Create Update for sheep_table for Batch 14
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 14 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
 - [x] #task Insert Death Date from 2021-02-24_animals_full for batch 14 #Context/Grassroots ✅ 2022-12-30
@@ -90,7 +95,7 @@ All the items required to convert the crrent Grassroots data out and into Lambtr
 - [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 14 #Context/Grassroots 
 - [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 14 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 14 #Context/Grassroots ✅ 2022-12-29
-# Create Update for Sheep Table for Batch 15
+# Create Update for sheep_table for Batch 15
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 15 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
 - [ ] #task Insert Death Date from 2021-02-24_animals_full for batch 15 #Context/Grassroots 
@@ -105,7 +110,7 @@ All the items required to convert the crrent Grassroots data out and into Lambtr
 - [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 15 #Context/Grassroots 
 - [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 15 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 15 #Context/Grassroots ✅ 2022-12-29
-# Create Update for Sheep Table for Batch 16
+# Create Update for sheep_table for Batch 16
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 16 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
 - [ ] #task Insert Death Date from 2021-02-24_animals_full for batch 16 #Context/Grassroots 
@@ -120,7 +125,7 @@ All the items required to convert the crrent Grassroots data out and into Lambtr
 - [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 16 #Context/Grassroots 
 - [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 16 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 16 #Context/Grassroots ✅ 2022-12-29
-# Create Update for Sheep Table for Batch 17
+# Create Update for sheep_table for Batch 17
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 17 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
 - [ ] #task Insert Death Date from 2021-02-24_animals_full for batch 17 #Context/Grassroots 
@@ -135,7 +140,7 @@ All the items required to convert the crrent Grassroots data out and into Lambtr
 - [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 17 #Context/Grassroots 
 - [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 17 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 17 #Context/Grassroots ✅ 2022-12-29
-# Create Update for Sheep Table for Batch 18
+# Create Update for sheep_table for Batch 18
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 18 #Context/Grassroots
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
 - [ ] #task Insert Death Date from 2021-02-24_animals_full for batch 18 #Context/Grassroots
@@ -151,7 +156,7 @@ All the items required to convert the crrent Grassroots data out and into Lambtr
 - [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 18 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 18 #Context/Grassroots ✅ 2022-12-29
 
-# Create the update for the id_info_table for batch 9
+# Create Update for the id_info_table for batch xx (need to start with Batch 9)
 - [ ] Copy the sheep_id column and insert it in the sheep_id column for batch xx #Context/Grassroots 
 - [ ] Copy the date_of_bi column and insert it in the tag_date_on column for batch xx #Context/Grassroots 
 - [ ] Use the next 2 blank columns as working storage for batch xx #Context/Grassroots 
@@ -182,3 +187,169 @@ All the items required to convert the crrent Grassroots data out and into Lambtr
 - [ ] If you find any tags in the description field this is when I add them in by inserting a row and doing it manually for batch xx #Context/Grassroots 
 	- Usually there are so few that's the fastest way to do it.  
 - [ ] **I'll do this when I import the files as it may change if we have to replace any tags on our sheep in the meantime.** Fill in the id_infoid from the current database so as not to conflict with existing data.  #Context/Grassroots 
+
+# Create Update for the sheep_registration_table  for Batch 9
+- [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-02
+- [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the sheep_id column (not the whole column this time) and insert it in the sheep_id column after the red row. for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-02
+- [x] #task Copy the birth_noti column and insert it in the registration_date column. This is the date sheep were Birth Notified. for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the registered column (not the whole column this time) and insert it in the registration_date column after the red row. for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the reg_no field and insert it in the registration_number column in the second batch. for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-02
+- [x] #task Fill in the id_flock_bookid by copying the vol-no column and then doing a data text to columns. for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- This will convert flock books 1-5 into numbers. 
+- [x] #task Find and replace 6 with  50 because that is flock book number 0006 id_flock_bookid for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Go down the first batch and delete any rows that do not have a date in the registration_date column. for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- That will eliminate the sheep that were not birth notified before registration.
+- [x] #task Fill all the registration_contact fields with 25 for the ABWMSA Registry in both batches for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 1 for Birth Notify for the first batch. for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 2 for Registered or for Chocolate or White or UK as appropriate for the second batch  for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
+# Create Update for the sheep_registration_table  for Batch 10 
+- [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the sheep_id column (not the whole column this time) and insert it in the sheep_id column after the red row. for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the birth_noti column and insert it in the registration_date column. This is the date sheep were Birth Notified. for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the registered column (not the whole column this time) and insert it in the registration_date column after the red row. for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the reg_no field and insert it in the registration_number column in the second batch. for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the id_flock_bookid by copying the vol-no column and then doing a data text to columns. for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- This will convert flock books 1-5 into numbers. 
+- [x] #task Find and replace 6 with  50 because that is flock book number 0006 id_flock_bookid for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Go down the first batch and delete any rows that do not have a date in the registration_date column. for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- That will eliminate the sheep that were not birth notified before registration.
+- [x] #task Fill all the registration_contact fields with 25 for the ABWMSA Registry in both batches for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 1 for Birth Notify for the first batch. for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 2 for Registered or for Chocolate or White or UK as appropriate for the second batch  for batch 10 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
+# Create Update for the sheep_registration_table  for Batch 11
+- [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the sheep_id column (not the whole column this time) and insert it in the sheep_id column after the red row. for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the birth_noti column and insert it in the registration_date column. This is the date sheep were Birth Notified. for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the registered column (not the whole column this time) and insert it in the registration_date column after the red row. for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the reg_no field and insert it in the registration_number column in the second batch. for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the id_flock_bookid by copying the vol-no column and then doing a data text to columns. for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- This will convert flock books 1-5 into numbers. 
+- [x] #task Find and replace 6 with  50 because that is flock book number 0006 id_flock_bookid for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Go down the first batch and delete any rows that do not have a date in the registration_date column. for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- That will eliminate the sheep that were not birth notified before registration.
+- [x] #task Fill all the registration_contact fields with 25 for the ABWMSA Registry in both batches for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 1 for Birth Notify for the first batch. for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 2 for Registered or for Chocolate or White or UK as appropriate for the second batch for batch 11 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
+# Create Update for the sheep_registration_table  for Batch 12 
+- [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the sheep_id column (not the whole column this time) and insert it in the sheep_id column after the red row. for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the birth_noti column and insert it in the registration_date column. This is the date sheep were Birth Notified. for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the registered column (not the whole column this time) and insert it in the registration_date column after the red row. for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the reg_no field and insert it in the registration_number column in the second batch. for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the id_flock_bookid by copying the vol-no column and then doing a data text to columns. for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- This will convert flock books 1-5 into numbers. 
+- [x] #task Find and replace 6 with  50 because that is flock book number 0006 id_flock_bookid for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Go down the first batch and delete any rows that do not have a date in the registration_date column. for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- That will eliminate the sheep that were not birth notified before registration.
+- [x] #task Fill all the registration_contact fields with 25 for the ABWMSA Registry in both batches for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 1 for Birth Notify for the first batch. for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 2 for Registered or for Chocolate or White or UK as appropriate for the second batch  for batch 12 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
+# Create Update for the sheep_registration_table  for Batch 13
+- [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 13 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 13 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the sheep_id column (not the whole column this time) and insert it in the sheep_id column after the red row. for batch 13 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the birth_noti column and insert it in the registration_date column. This is the date sheep were Birth Notified. for batch 13 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the registered column (not the whole column this time) and insert it in the registration_date column after the red row. for batch 13 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the reg_no field and insert it in the registration_number column in the second batch. for batch 13 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the id_flock_bookid by copying the vol-no column and then doing a data text to columns. for batch 13 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- This will convert flock books 1-5 into numbers. 
+- [x] #task Find and replace 6 with  50 because that is flock book number 0006 id_flock_bookid for batch 13 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Go down the first batch and delete any rows that do not have a date in the registration_date column. for batch xx #Context/Grassroots ⏫ ✅ 2023-01-03
+	- That will eliminate the sheep that were not birth notified before registration.
+- [x] #task Fill all the registration_contact fields with 25 for the ABWMSA Registry in both batches for batch 13 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 1 for Birth Notify for the first batch. for batch xx #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 2 for Registered or for Chocolate or White or UK as appropriate for the second batch  for batch 13 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
+# Create Update for the sheep_registration_table  for Batch 14
+- [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the sheep_id column (not the whole column this time) and insert it in the sheep_id column after the red row. for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the birth_noti column and insert it in the registration_date column. This is the date sheep were Birth Notified. for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the registered column (not the whole column this time) and insert it in the registration_date column after the red row. for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the reg_no field and insert it in the registration_number column in the second batch. for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the id_flock_bookid by copying the vol-no column and then doing a data text to columns. for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- This will convert flock books 1-5 into numbers. 
+- [x] #task Find and replace 6 with  50 because that is flock book number 0006 id_flock_bookid for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Go down the first batch and delete any rows that do not have a date in the registration_date column. for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- That will eliminate the sheep that were not birth notified before registration.
+- [x] #task Fill all the registration_contact fields with 25 for the ABWMSA Registry in both batches for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 1 for Birth Notify for the first batch. for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 2 for Registered or for Chocolate or White or UK as appropriate for the second batch  for batch 14 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
+# Create Update for the sheep_registration_table  for Batch 15
+- [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the sheep_id column (not the whole column this time) and insert it in the sheep_id column after the red row. for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the birth_noti column and insert it in the registration_date column. This is the date sheep were Birth Notified. for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the registered column (not the whole column this time) and insert it in the registration_date column after the red row. for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the reg_no field and insert it in the registration_number column in the second batch. for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the id_flock_bookid by copying the vol-no column and then doing a data text to columns. for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- This will convert flock books 1-5 into numbers. 
+- [x] #task Find and replace 6 with  50 because that is flock book number 0006 id_flock_bookid for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Go down the first batch and delete any rows that do not have a date in the registration_date column. for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- That will eliminate the sheep that were not birth notified before registration.
+- [x] #task Fill all the registration_contact fields with 25 for the ABWMSA Registry in both batches for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 1 for Birth Notify for the first batch. for batch xx #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 2 for Registered or for Chocolate or White or UK as appropriate for the second batch  for batch 15 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
+# Create Update for the sheep_registration_table  for Batch 16
+- [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the sheep_id column (not the whole column this time) and insert it in the sheep_id column after the red row. for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the birth_noti column and insert it in the registration_date column. This is the date sheep were Birth Notified. for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the registered column (not the whole column this time) and insert it in the registration_date column after the red row. for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the reg_no field and insert it in the registration_number column in the second batch. for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the id_flock_bookid by copying the vol-no column and then doing a data text to columns. for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- This will convert flock books 1-5 into numbers. 
+- [x] #task Find and replace 6 with  50 because that is flock book number 0006 id_flock_bookid for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Go down the first batch and delete any rows that do not have a date in the registration_date column. for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- That will eliminate the sheep that were not birth notified before registration.
+- [x] #task Fill all the registration_contact fields with 25 for the ABWMSA Registry in both batches for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 1 for Birth Notify for the first batch. for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 2 for Registered or for Chocolate or White or UK as appropriate for the second batch  for batch 16 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
+# Create Update for the sheep_registration_table  for Batch 17 
+- [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the sheep_id column (not the whole column this time) and insert it in the sheep_id column after the red row. for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the birth_noti column and insert it in the registration_date column. This is the date sheep were Birth Notified. for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the registered column (not the whole column this time) and insert it in the registration_date column after the red row. for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the reg_no field and insert it in the registration_number column in the second batch. for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the id_flock_bookid by copying the vol-no column and then doing a data text to columns. for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- This will convert flock books 1-5 into numbers. 
+- [x] #task Find and replace 6 with  50 because that is flock book number 0006 id_flock_bookid for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Go down the first batch and delete any rows that do not have a date in the registration_date column. for batch 03 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- That will eliminate the sheep that were not birth notified before registration.
+- [x] #task Fill all the registration_contact fields with 25 for the ABWMSA Registry in both batches for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 1 for Birth Notify for the first batch. for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 2 for Registered or for Chocolate or White or UK as appropriate for the second batch  for batch 17 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
+# Create Update for the sheep_registration_table  for Batch 18
+- [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the sheep_id column (not the whole column this time) and insert it in the sheep_id column after the red row. for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the birth_noti column and insert it in the registration_date column. This is the date sheep were Birth Notified. for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the registered column (not the whole column this time) and insert it in the registration_date column after the red row. for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Copy the data in the reg_no field and insert it in the registration_number column in the second batch. for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the id_flock_bookid by copying the vol-no column and then doing a data text to columns. for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- This will convert flock books 1-5 into numbers. 
+- [x] #task Find and replace 6 with  50 because that is flock book number 0006 id_flock_bookid for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Go down the first batch and delete any rows that do not have a date in the registration_date column. for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- That will eliminate the sheep that were not birth notified before registration.
+- [x] #task Fill all the registration_contact fields with 25 for the ABWMSA Registry in both batches for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 1 for Birth Notify for the first batch. for batch xx #Context/Grassroots ⏫ ✅ 2023-01-03
+- [x] #task Fill in the registration type of 2 for Registered or for Chocolate or White or UK as appropriate for the second batch  for batch 18 #Context/Grassroots ⏫ ✅ 2023-01-03
+	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
+- 
+# Create the update for the sheep_registration_table for the birth notified sheep who were later registered
+- [ ] #task Cross reference all birth notified animals that eventually got registered in all batches with the list of old BN numbers and update the list to add their BN registrations. #Context/Grassroots ⏫
+- [ ] #task Create .CSV to insert all the registration and birth_notification updates for the sheep_registration_table. #Context/Grassroots ⏫
+- [ ] #task Run the insert code to do the update for the sheep_registration_table #Context/Grassroots ⏫
