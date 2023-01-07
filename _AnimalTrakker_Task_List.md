@@ -6,6 +6,7 @@ publish: false
 - [ ] #task Show Mitch how I do the Grassroots to Lambtracker conversion and ask for help in automating it. #Context/Grassroots 
 - [ ] #task  Show Dave the Grassroots Web app and the issues I'm trying to fix #Context/Grassroots 
 - [ ] #task Convert the Birth Notified and Stillborn registry records out of Grassroots and into LambTracker #Context/Grassroots
+- [ ] #task Send out the bull test update email to beta testers #Context/Internet 
 - [ ] #task Create a virgin rev 4 database #Context/AnimalTrakker 
 - [ ] #task Create Joe Sperry's database from Dr. Love's version #Context/AnimalTrakker 
 - [ ] #task Create Ernie's initial database from a virgin database #Context/AnimalTrakker 
@@ -14,6 +15,7 @@ publish: false
 - [ ]  #task Update database for Dr. Love #Context/AnimalTrakker 
 - [ ]  #task Update database for Dr. Beckett #Context/AnimalTrakker 
 - [ ] #task Start to compile a list of team members to recruit for AnimalTrakker #Context/InsideByMyself 
+- [ ] #task Locate the code for the tkinter screens for the Registry desktop #Context/AnimalTrakker ⏫
 
 # Oogie Completed Tasks
 

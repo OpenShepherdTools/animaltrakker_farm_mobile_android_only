@@ -98,10 +98,10 @@ SELECT
 
 INNER JOIN sheep_ownership_history_table ON sheep_table.sheep_id = sheep_ownership_history_table.sheep_id 
 INNER JOIN sheep_table ON sheep_table.sheep_id = last_movement_date.sheep_id
-INNER JOIN codon136_table ON sheep_table.codon136 = codon136_table.id_codon136id 
---INNER JOIN codon141_table ON sheep_table.codon141 = codon141_table.id_codon141id 
---INNER JOIN codon154_table ON sheep_table.codon154 = codon154_table.id_codon154id 
-INNER JOIN codon171_table ON sheep_table.codon171 = codon171_table.id_codon171id 
+LEFT JOIN codon136_table ON sheep_table.codon136 = codon136_table.id_codon136id 
+LEFT JOIN codon141_table ON sheep_table.codon141 = codon141_table.id_codon141id 
+LEFT JOIN codon154_table ON sheep_table.codon154 = codon154_table.id_codon154id 
+LEFT JOIN codon171_table ON sheep_table.codon171 = codon171_table.id_codon171id 
 LEFT JOIN birth_type_table ON sheep_table.birth_type = birth_type_table.id_birthtypeid 
 LEFT JOIN sex_table ON sheep_table.sex = sex_table.sex_sheepid 
 LEFT JOIN sheep_table AS sire_table ON sheep_table.sire_id = sire_table.sheep_id
@@ -119,7 +119,7 @@ LEFT OUTER JOIN sheep_ebv_table ON sheep_table.sheep_id = sheep_ebv_table.sheep_
 WHERE 
 	sheep_table.death_date = "" 
 	AND  sheep_ownership_history_table.to_id_contactsid = '1'  
--- Gets both Black Wlesh and White Welsh sheep
+-- Gets both Black Welsh and White Welsh sheep
 	AND (sheep_table.id_sheepbreedid = 1 or sheep_table.id_sheepbreedid = 5)
 	AND  last_movement_date.to_id_contactsid = 1
 
