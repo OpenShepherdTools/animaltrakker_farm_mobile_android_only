@@ -9,17 +9,30 @@ tags:
 # AnimalTrakker Database
 
 # Summary
-All the items required to convert the current Grassroots data out and into LambTracker as a preliminary to getting it all into an AnimalTrakker database structure. 
+All the items required to convert the current Grassroots data out and into LambTracker as a preliminary to getting it all into an AnimalTrakker database structure. The goal is to extract all data out of Grassroots. Verify all data and update based on recently acquired historical records. Import into a LambTracker database structure. Convert from a LambTracker database into an AnimalTrakker database. 
 # Milestones
 
 # Flock Book
-- [ ] #task Reprint Flock Book 5 after edits I made from the sheep_table inserts or else edit the existing volume 5 document #Context/Grassroots ⏫
-- [ ] #task Print Flock book 6  #Context/Grassroots ⏫
+- [x] #task Move some of Flock Book 5 animals into Flock Book 6 and 7 #Context/Grassroots ✅ 2022-12-16
+- [ ] #task Reprint Flock Book 5 after edits I made from the sheep_table inserts or else edit the existing volume 5 document #Context/Grassroots 🔼
+- [ ] #task Do a trial print of Flock book 6 #Context/Grassroots
 - [ ] #task Do a trial print of Flock book 7 #Context/Grassroots
 - [ ] #task Start trying to replicate flock book 3 as a PDF file  #Context/Grassroots 
+- [ ] Publish Flock Book number 5 #Context/Grassroots 
+- [ ] Publish Flock Book number 6 #Context/Grassroots 
 # Misc Tasks
 - [x] #task Create task items to handle conversion of the 12 remaining batches of records out of Grassroots into LambTracker following [[Workflow_for_LambTracker_database_update]] #Context/Obsidian ✅ 2022-12-29
-
+- [x] #task Alert members that everything will be down for conversion #Context/Internet ✅ 2022-11-07
+- [ ] #task Create a simple LambTracker DB using UUIDs for the primary keys and see whether it works with existing mobile code #Context/MiscMac 
+- [ ] #task Create a simple AnimalTrakker DB using UUIDs for the primary keys and see whether it works with existing desktop code #Context/MiscMac 
+- [ ] #task Find and fix all the gestational errors in the existing Grassroots database #Context/Grassroots 
+	- paper with errors in paper action support file
+- [ ] #task Create a test Canvas file of the DB links for foreign keys #Context/Obsidian 
+- [ ] #task Update death dates of Val Fiddler's sheep #Context/Grassroots 
+- [ ] #task Update death dates of Czack's sheep #Context/Grassroots
+- [ ] #task Update death dates of Andriano's sheep #Context/Grassroots
+- [ ] #task Update death dates of Irene's sheep #Context/Grassroots
+ 
 # Create Update for sheep_table for Batch 10
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
@@ -351,5 +364,6 @@ All the items required to convert the current Grassroots data out and into LambT
 - 
 # Create the update for the sheep_registration_table for the birth notified sheep who were later registered
 - [ ] #task Cross reference all birth notified animals that eventually got registered in all batches with the list of old BN numbers and update the list to add their BN registrations. #Context/Grassroots ⏫
-- [ ] #task Create .CSV to insert all the registration and birth_notification updates for the sheep_registration_table. #Context/Grassroots ⏫
-- [ ] #task Run the insert code to do the update for the sheep_registration_table #Context/Grassroots ⏫
+- [ ]  Create .CSV to insert all the registration and birth_notification updates for the sheep_registration_table. #Context/Grassroots ⏫
+- [ ]  Run the insert code to do the update for the sheep_registration_table #Context/Grassroots ⏫
+
