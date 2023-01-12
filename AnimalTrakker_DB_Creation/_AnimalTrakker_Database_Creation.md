@@ -56,7 +56,7 @@ Contacts can be owners, registries, veterinarians, sales barns, slaughterhouses 
 ![[animaltrakker_default_settings]]
 ![[03_Active_Projects/AnimalTrakker_Shared/AnimalTrakker_DB_Creation/birth_type_table]]
 ![[breed_table]]
-![[cluster_calculation_type_table]]
+![[03_Active_Projects/AnimalTrakker_Shared/AnimalTrakker_DB_Creation/cluster_calculation_type_table]]
 ![[cluster_name_table]]
 ![[coat_color_table]]
 ![[contacts_title_table]]
@@ -101,7 +101,7 @@ Contacts can be owners, registries, veterinarians, sales barns, slaughterhouses 
 ![[units_type_table]]
 ![[veterinarian_license_type_table]]
 # Sheep Specific Tables - 11
-![[codon136_table]]
+![[03_Active_Projects/AnimalTrakker_Shared/AnimalTrakker_DB_Creation/codon136_table]]
 ![[codon141_table]]
 ![[codon154_table]]
 ![[codon171_table]]
