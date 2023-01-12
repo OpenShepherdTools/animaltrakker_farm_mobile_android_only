@@ -9,7 +9,11 @@ tags:
 # AnimalTrakker Database
 
 # Summary
-All the items required to convert the current Grassroots data out and into LambTracker as a preliminary to getting it all into an AnimalTrakker database structure. The goal is to extract all data out of Grassroots. Verify all data and update based on recently acquired historical records. Import into a LambTracker database structure. Convert from a LambTracker database into an AnimalTrakker database. 
+All the items required to convert the current Grassroots data out and into LambTracker as a preliminary to getting it all into an AnimalTrakker database structure. 
+1. Extract all data out of Grassroots. 
+2. Verify all data and update based on recently acquired historical records. 
+3. Import into a LambTracker database structure. 
+4. Convert from a LambTracker database into an AnimalTrakker database. 
 # Milestones
 
 # Flock Book
@@ -32,7 +36,9 @@ All the items required to convert the current Grassroots data out and into LambT
 - [ ] #task Update death dates of Czack's sheep #Context/Grassroots
 - [ ] #task Update death dates of Andriano's sheep #Context/Grassroots
 - [ ] #task Update death dates of Irene's sheep #Context/Grassroots
- 
+ - [ ] #task Update death dates of Irene's sheep #Context/Grassroots 
+ - [ ] #task Add ERRATA and Corrected prefix of breeder for Dowkes Flock Book 5 for sheep_ids 9612 -009083, 9613 009084, 9614 009085 9615 009086 #Context/Grassroots 
+ - [ ] #task Add ERRATA and corrected birthdates for 5909 Delilah, all the WKW sheep all the Kenny Rogers SGS sheep #Context/Grassroots 
 # Create Update for sheep_table for Batch 10
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
@@ -201,6 +207,8 @@ All the items required to convert the current Grassroots data out and into LambT
 	- Usually there are so few that's the fastest way to do it.  
 - [ ] **I'll do this when I import the files as it may change if we have to replace any tags on our sheep in the meantime.** Fill in the id_infoid from the current database so as not to conflict with existing data.  #Context/Grassroots 
 
+
+Starting with Batch 11 the BN sheep are in a separate sheet completely. 
 # Create Update for the sheep_registration_table  for Batch 9
 - [x] #task Copy the sheep_id column and insert it in the sheep_id column for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-02
 - [x] #task Highlight the next empty row red to distinguish between birth notify batch and the register batch for batch 9 #Context/Grassroots ⏫ ✅ 2023-01-03

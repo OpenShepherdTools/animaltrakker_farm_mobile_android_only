@@ -3,7 +3,7 @@ publish: false
 ---
 #AOF/LambTracker_AnimalTrakker
 # AnimalTrakker Database Table Definitions
-![[version]]
+![[AnimalTrakker_db_version]]
 ![[General Rules]]
 # Individual Animal Tables - 26
 This group contains information about individual animals. The tables frequently use pointers into reference tables rather than duplicate data in each animal record.
@@ -54,7 +54,7 @@ Contacts can be owners, registries, veterinarians, sales barns, slaughterhouses 
 ![[registry_membership_type_table]]
 # General Information Tables - 47
 ![[animaltrakker_default_settings]]
-![[birth_type_table]]
+![[03_Active_Projects/AnimalTrakker_Shared/AnimalTrakker_DB_Creation/birth_type_table]]
 ![[breed_table]]
 ![[cluster_calculation_type_table]]
 ![[cluster_name_table]]

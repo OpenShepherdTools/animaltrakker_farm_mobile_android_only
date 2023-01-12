@@ -13,7 +13,7 @@ tags:
 # Milestones
 
 # Tasks
-- [ ] #task Email the BWMS breeder at the Rosamond Gifford Zoo and ask about ZIMS and the ISIS database and genetic calculations #Context/Internet  
+- [ ] #task Email the BWMS breeder at the Rosamond Gifford Zoo and ask about ZIMS and the ISIS database and SPARKS genetic calculations including inbreeding #Context/Internet  
 - [ ] #task Finish the MVP specs for the AnimalTrakker registry Desktop #Context/Obsidian
 # Summary
 
