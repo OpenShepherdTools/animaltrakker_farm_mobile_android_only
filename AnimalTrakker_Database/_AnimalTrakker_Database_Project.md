@@ -1,4 +1,4 @@
----
+- [ ] #task --
 publish: false
 aliases: [ ]
 startdate:  2022-12-28
@@ -371,7 +371,7 @@ Starting with Batch 11 the BN sheep are in a separate sheet completely.
 	- Fill in the id_sheep_registrationtypeid by cross referencing the sheep_registration_type_table to get the correct id_sheep_registrationtypeid to enter in as the id_sheep_registrationtypeid in the sheep_registration_table. 
 - 
 # Create the update for the sheep_registration_table for the birth notified sheep who were later registered
-- [ ] #task Cross reference all birth notified animals that eventually got registered in all batches with the list of old BN numbers and update the list to add their BN registrations. #Context/Grassroots ⏫
-- [ ]  Create .CSV to insert all the registration and birth_notification updates for the sheep_registration_table. #Context/Grassroots ⏫
-- [ ]  Run the insert code to do the update for the sheep_registration_table #Context/Grassroots ⏫
+- [ ] #task Cross reference all birth notified animals that eventually got registered in all batches with the list of old BN numbers and update the list to add their BN registrations. #Context/Grassroots
+- [ ] #task Create .CSV to insert all the registration and birth_notification updates for the sheep_registration_table. #Context/Grassroots
+- [ ] #task Run the insert code to do the update for the sheep_registration_table #Context/Grassroots
 

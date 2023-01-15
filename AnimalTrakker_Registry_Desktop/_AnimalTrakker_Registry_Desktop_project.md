@@ -14,7 +14,11 @@ tags:
 
 # Tasks
 - [ ] #task Email the BWMS breeder at the Rosamond Gifford Zoo and ask about ZIMS and the ISIS database and SPARKS genetic calculations including inbreeding #Context/Internet  
-- [ ] #task Finish the MVP specs for the AnimalTrakker registry Desktop #Context/Obsidian
+- [ ] #task Finish the MVP specs for the AnimalTrakker Registry Desktop #Context/Obsidian
+- [ ] #task Write the query for Mitch to get the animal_id, sire_id and dam id and Grassroots inbreeding coefficient. #Context/AnimalTrakker 
+- [ ] #task Create a separate GitLab repo for AnimalTrakker Registry Desktop #Context/Internet 
+- [ ] #task Create separate GitLab repo for AnimalTrakker Farm Desktop #Context/Internet 
+- [ ] #task Create separate GitLab repo for AnimalTrakker Breeding Soundness Desktop #Context/Internet 
 # Summary
 
 # Documents
