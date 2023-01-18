@@ -7,15 +7,16 @@ These are based on ewes owned by breeder at time of birth and sired by rams also
 	2. Birth Notify names are temporary and may not be the final name for the animal. 
 # Procedure
 1. Log in and select births from main screen
-2. Present user with a list of females alive and owned by them
-3. User selects the mother
-4. Present user with a list of rams owned by them with an option to search among all rams
+2. Present the user with a search box for the mothers or an option to see a list of them all
+3. Present user with a list of females alive and owned by them
+4. User selects the mother
+5. Present user with a list of rams owned by them with an option to search among all rams
 	1. If the ram is not owned by them then there needs to be a flag to verify the sire for the registrar.
-5. User selects the father
+6. User selects the father
 	1. Once a ram is selected at the father then for the subsequent births the same ram is automatically filled in but there must be a step to verify that the ram is correct before continuing to get the lamb information. Some sort of quick click so the user doesn't have to search among all rams for every birth. 
-6. Get the birth date - Use some sort of calendar picker
-7. Get number of lambs born - Note should indicate that ALL lambs from that birthing whether dead or alive must be reported. This is used to calculate the birth type field in the database. 
-8. Then for each lamb collect the following information
+7. Get the birth date - Use some sort of calendar picker
+8. Get number of lambs born - Note should indicate that ALL lambs from that birthing whether dead or alive must be reported. This is used to calculate the birth type field in the database. 
+9. Then for each lamb collect the following information
 	1. registration type
 		1. Can be either alive or stillborn
 		2. If stillborn we don't need as much information only the sex is required. 
@@ -51,5 +52,5 @@ These are based on ewes owned by breeder at time of birth and sired by rams also
 	6. Loop until the answer is no.
 	7. Before going back to the main menu present the user with a list and allow editing of any given animal individually.
 	8. To edit pre-fill the selections with the data on that animal and allow edits and changes.
-9. When done return to the main menu
-10. All the data are added to the file that the registrar will download for review before entry into the real database.
+10. When done return to the main menu
+11. All the data are added to the file that the registrar will download for review before entry into the real database.

@@ -13,3 +13,4 @@ tags:
 5. You can never have too many backups
 6. Never use a natural key in a database
 7. All software has bugs
+8. All hardware will fail
