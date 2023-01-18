@@ -14,6 +14,12 @@ Chute side data collection of animal and management data. The target computer is
 ## AnimalTrakker™ Farm Desktop
 Desktop software that the farmer, veterinarian or an animal health official can use to collect animal data, produce reports and transmit data in various formats to other systems such as laboratory specimen intake software or for official health certificates and disease tracebacks. Target computers include Macintosh, Linux and Windows operating systems.
 
+## AnimalTrakker Breeding Soundness Mobile
+Chute side data collection of bull and ram breeding soundness checks and Trich or B.ovis testing. Includes options to print barcode labels for sample tubes and bags. 
+
+## AnimalTrakker Breeding Soundness Desktop
+Desktop software for the veterinarian or an animal health official can use to collect animal data, produce reports and transmit data in various formats to other systems such as laboratory specimen intake software or for official health certificates and disease tracebacks. Target computers include Macintosh, Linux and Windows operating systems.
+
 ## AnimalTrakker™ Registry
 Desktop software that a registrar of purebred livestock can use to manage membership, document births, deaths and transfers of livestock, perform population genetic calculations and produce reports on bloodlines, population statistics and registration certificates as required. This is targeted for rare breed registries with less than 500,000 total animals in the historical population. Target computers include Macintosh, Linux and Windows operating systems.
 
