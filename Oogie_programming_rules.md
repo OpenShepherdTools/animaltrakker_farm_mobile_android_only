@@ -14,3 +14,6 @@ tags:
 6. Never use a natural key in a database
 7. All software has bugs
 8. All hardware will fail
+9. Sheep Happens
+10. Genetics is a Bitcht
+11. Beer Must Flow

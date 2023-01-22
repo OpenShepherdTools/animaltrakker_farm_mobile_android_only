@@ -12,7 +12,7 @@ The format of the download file is TBD but should probably be .CSV or plain text
 # Minimum Needed to Convert from Grassroots
 All entries should first verify that the person has paid dues and is a current member and if not should require that purchase membership is one task that will be done.
 
-Many of these will add things to a Paypal shopping cart
+Many of these will add things to a Paypal shopping cart. If there is anything in the cart the user must be prompted to pay before they can leave? or somehow get them to complete transactions. Current system often leaves stuff hanging and it's impossible to clean up later. 
 ## Members able to do the following tasks
 1. [[Collect_Birth_Notifications]]
 2. [[Collect_Registrations]] 

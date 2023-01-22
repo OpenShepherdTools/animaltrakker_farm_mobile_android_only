@@ -9,7 +9,7 @@ Allow breeders to purchase other items the registry may sell. These fees are for
 2. Present the user with a list of items for purchase
 	1. 1 Year Membership $20 
 	2. Purchase a Flock Book Volumes One and Two $50.00
-	3. Purchase a Flock Book Volume Three $50.00
+	3. Purchase a Flock Book Volume Three $50.00 (Disabled for now I have to figure out how to reprint it!)
 	4. Purchase a Flock Book Volume Four $50.00
 3. Ask for a quantity for any items selected
 4. Add the fees to the Paypal cart 

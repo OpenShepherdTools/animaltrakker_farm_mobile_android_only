@@ -31,14 +31,13 @@ All the items required to convert the current Grassroots data out and into LambT
 - [ ] #task Create a simple AnimalTrakker DB using UUIDs for the primary keys and see whether it works with existing desktop code #Context/MiscMac 
 - [ ] #task Find and fix all the gestational errors in the existing Grassroots database #Context/Grassroots 
 	- paper with errors in paper action support file
-- [ ] #task Create a test Canvas file of the DB links for foreign keys #Context/Obsidian 
+- [x] #task Create a test Canvas file of the DB links for foreign keys #Context/Obsidian ✅ 2023-01-18 **Tested and it fails miserably**
 - [ ] #task Update death dates of Val Fiddler's sheep #Context/Grassroots 
 - [ ] #task Update death dates of Czack's sheep #Context/Grassroots
 - [ ] #task Update death dates of Andriano's sheep #Context/Grassroots
 - [ ] #task Update death dates of Irene's sheep #Context/Grassroots
- - [ ] #task Update death dates of Irene's sheep #Context/Grassroots 
- - [ ] #task Add ERRATA and Corrected prefix of breeder for Dowkes Flock Book 5 for sheep_ids 9612 -009083, 9613 009084, 9614 009085 9615 009086 #Context/Grassroots 
- - [ ] #task Add ERRATA and corrected birthdates for 5909 Delilah, all the WKW sheep all the Kenny Rogers SGS sheep #Context/Grassroots 
+- [ ] #task Add ERRATA and Corrected prefix of breeder for Dowkes Flock Book 5 for sheep_ids 9612 -009083, 9613 009084, 9614 009085 9615 009086 #Context/Grassroots 
+ - [ ] #task Add ERRATA and corrected birthdates for 5909 Delilah, all the WKW sheep and  all the Kenny Rogers SGS sheep #Context/Grassroots 
 # Create Update for sheep_table for Batch 10
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
