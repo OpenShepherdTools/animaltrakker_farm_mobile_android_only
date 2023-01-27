@@ -1,4 +1,4 @@
-# AnimalTrakker Web App
+3# AnimalTrakker Web App
 #AOF/LambTracker_AnimalTrakker
 
 ## General Notes
@@ -19,8 +19,8 @@ Many of these will add things to a Paypal shopping cart. If there is anything in
 3. [[Collect_Deaths]]
 4. [[Collect_Transfers]]
 5. [[Collect_ID_Updates]]
-6. [[Purchase_other_items]]
-7. [[Checkout_and_Pay]]
+6. [[Purchase_other_items]] on hold for now
+7. [[Checkout_and_Pay]] on hold for now 
 8. [[Mark_animals_for_sale_or_stud]]
 9. [[Change_Contact_Information]] 
 10. [[Display_Flock_Data]] 
