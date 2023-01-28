@@ -3,10 +3,10 @@
 --	id_contactsid is for the registry that this region applies to
 CREATE TABLE "registry_membership_region_table" 
 	("id_registrymembershipregionid" INTEGER PRIMARY KEY
-	, "id_contactsid" INTEGER NOT NUll
-	, "membership_region" TEXT NOT NUll
-	, "membership_region_number" INTEGER NOT NUll
-	, "membership_region_display_order" INTEGER NOT NUll
+	, "id_contactsid" INTEGER NOT NULL
+	, "membership_region" TEXT NOT NULL
+	, "membership_region_number" INTEGER NOT NULL
+	, "membership_region_display_order" INTEGER NOT NULL
 	);
 ```
 

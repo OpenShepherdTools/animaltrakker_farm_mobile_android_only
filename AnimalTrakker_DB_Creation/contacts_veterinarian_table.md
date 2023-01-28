@@ -2,6 +2,6 @@
 ```SQL
 CREATE TABLE "contacts_veterinarian_table" 
 	("id_contactsveterinarianid" INTEGER PRIMARY KEY
-	, "id_contactsid" TEXT NOT NUll
+	, "id_contactsid" TEXT NOT NULL
 	);
 ```

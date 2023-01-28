@@ -2,9 +2,9 @@
 ```SQL
 CREATE TABLE "contacts_veterinarian_license_table" 
 	("id_contactsveterinarianlicenseid" INTEGER PRIMARY KEY
-	, "id_contactsid" TEXT NOT NUll
+	, "id_contactsid" TEXT NOT NULL
 	, "vet_license_type" INTEGER NOT NULL
-	, "vet_license_number" TEXT NOT NUll
+	, "vet_license_number" TEXT NOT NULL
 	, "vet_license_state_submission_status" TEXT NOT NULL
 	, "vet_license_state" INTEGER NOT NULL
 	, "vet_license_expiration_date" TEXT NOT NULL

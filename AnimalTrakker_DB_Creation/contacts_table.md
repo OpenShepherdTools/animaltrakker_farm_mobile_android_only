@@ -2,35 +2,35 @@
 ```SQL
 CREATE TABLE "contacts_table" 
 	("id_contactsid" INTEGER PRIMARY KEY
-	, "contact_last_name" TEXT NOT NUll
-	, "contact_first_name" TEXT NOT NUll
-	, "contact_middle_name" TEXT NOT NUll
-	, "contact_title" INTEGER NOT NUll
-	, "contact_company" TEXT NOT NUll
-	, "contact_physical_address1" TEXT NOT NUll
-	, "contact_physical_address2" TEXT NOT NUll
-	, "contact_physical_city" TEXT NOT NUll
+	, "contact_last_name" TEXT NOT NULL
+	, "contact_first_name" TEXT NOT NULL
+	, "contact_middle_name" TEXT NOT NULL
+	, "contact_title" INTEGER NOT NULL
+	, "contact_company" TEXT NOT NULL
+	, "contact_physical_address1" TEXT NOT NULL
+	, "contact_physical_address2" TEXT NOT NULL
+	, "contact_physical_city" TEXT NOT NULL
 	-- state is a pointer into the contacts_state_table 
 	-- It's named here because of the different physical and mailing addresses
-	, "contact_physical_state" INTEGER NOT NUll 
-	, "contact_physical_postcode" TEXT NOT NUll
+	, "contact_physical_state" INTEGER NOT NULL 
+	, "contact_physical_postcode" TEXT NOT NULL
 	-- country is a pointer into the contacts_country_table 
 	-- It's named here because of the different physical and mailing addresses
-	, "id_contacts_physical_id_countryid" INTEGER NOT NUll
+	, "id_contacts_physical_id_countryid" INTEGER NOT NULL
 	, "id_contacts_physical_id_countyid" INTEGER NOT NULL 
-	, "contact_mailing_address1" TEXT NOT NUll
-	, "contact_mailing_address2" TEXT NOT NUll
-	, "contact_mailing_city" TEXT NOT NUll
-	, "contact_mailing_state" INTEGER NOT NUll
-	, "contact_mailing_postcode" TEXT NOT NUll
-	, "id_contacts_mailing_id_countryid" INTEGER NOT NUll
+	, "contact_mailing_address1" TEXT NOT NULL
+	, "contact_mailing_address2" TEXT NOT NULL
+	, "contact_mailing_city" TEXT NOT NULL
+	, "contact_mailing_state" INTEGER NOT NULL
+	, "contact_mailing_postcode" TEXT NOT NULL
+	, "id_contacts_mailing_id_countryid" INTEGER NOT NULL
 	, "id_contacts_mailing_id_countyid" INTEGER NOT NULL
-	, "contact_main_phone" TEXT NOT NUll
-	, "contact_cell_phone" TEXT NOT NUll
-	, "contact_fax" TEXT NOT NUll
-	, "contact_email1" TEXT NOT NUll
-	, "contact_email2" TEXT NOT NUll
-	, "contact_website" TEXT NOT NUll
+	, "contact_main_phone" TEXT NOT NULL
+	, "contact_cell_phone" TEXT NOT NULL
+	, "contact_fax" TEXT NOT NULL
+	, "contact_email1" TEXT NOT NULL
+	, "contact_email2" TEXT NOT NULL
+	, "contact_website" TEXT NOT NULL
 	);
 ```
 

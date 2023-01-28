@@ -4,9 +4,9 @@
 --	to enter notes on individual owners
 CREATE TABLE "owner_note_table" 
 	("id_ownernoteid" INTEGER PRIMARY KEY 
-	, "id_contactsid" INTEGER NOT NUll
-	, "owner_note_date" TEXT NOT NUll
-	, "owner_note_text" TEXT NOT NUll
-	, "id_registry_id_contactsid" INTEGER NOT NUll
+	, "id_contactsid" INTEGER NOT NULL
+	, "owner_note_date" TEXT NOT NULL
+	, "owner_note_text" TEXT NOT NULL
+	, "id_registry_id_contactsid" INTEGER NOT NULL
 	);
 ```

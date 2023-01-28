@@ -2,10 +2,10 @@
 ```SQL
 CREATE TABLE "coat_color_table" 
 	("id_coatcolorid" INTEGER PRIMARY KEY
-	, "coat_color" TEXT
-	, "coat_color_abbrev" TEXT
-	, "id_registry_id_contactsid" INTEGER
-	, "coat_color_display_order" INTEGER
+	, "coat_color" TEXT NOT NULL
+	, "coat_color_abbrev" TEXT NOT NULL
+	, "id_registry_id_contactsid" INTEGER NOT NULL
+	, "coat_color_display_order" INTEGER NOT NULL
 	)
 ```
 

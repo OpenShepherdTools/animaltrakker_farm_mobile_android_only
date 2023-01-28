@@ -3,10 +3,10 @@
 --	id_contactsid is for the registry that this membership type applies to
 CREATE TABLE "registry_membership_type_table"
 	("id_registrymembershiptypeid" INTEGER PRIMARY KEY
-	, "id_contactsid" INTEGER NOT NUll
-	, "membership_type" TEXT NOT NUll
-	, "membership_type_abbrev" TEXT NOT NUll
-	, "membership_type_display_order" INTEGER NOT NUll
+	, "id_contactsid" INTEGER NOT NULL
+	, "membership_type" TEXT NOT NULL
+	, "membership_type_abbrev" TEXT NOT NULL
+	, "membership_type_display_order" INTEGER NOT NULL
 	);
 ```
 

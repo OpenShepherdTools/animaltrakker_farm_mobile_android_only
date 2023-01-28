@@ -5,7 +5,7 @@ This can also be a herd prefix. Since AnimalTrakker started as a sheep program I
 CREATE TABLE "flock_prefix_table" 
 	("id_flockprefixid" INTEGER PRIMARY KEY
 	, "flock_prefix" TEXT NOT NULL 
-	, "id_contactsid" INTEGER NOT NUll
+	, "id_contactsid" INTEGER NOT NULL
 	);
 ```
 

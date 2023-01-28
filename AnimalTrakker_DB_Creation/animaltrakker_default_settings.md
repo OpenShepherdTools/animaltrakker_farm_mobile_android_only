@@ -13,7 +13,7 @@ CREATE TABLE "animaltrakker_default_settings_table"
 	, "id_contactsstateid" INTEGER NOT NULL
 	, "id_flockprefixid" INTEGER NOT NULL	
 	, "id_speciesid" INTEGER NOT NULL
-	, "id_breedid" INTEGER NOT NULL
+	, "id_breedid" TEXT NOT NULL FOREIGN KEY (id_breedid) REFERENCES breed_table(id_breedid
 	, "id_sexid" INTEGER NOT NULL	
 	, "early_gestation_length" INTEGER NOT NULL
 	, "late_gestation_length" INTEGER NOT NULL
