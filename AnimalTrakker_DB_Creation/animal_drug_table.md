@@ -2,7 +2,7 @@
 ```SQL
 CREATE TABLE "animal_drug_table"
 	("id_animaldrugid" INTEGER PRIMARY KEY
-	, "id_animalid" INTEGER NOT NULL
+	, "id_animalid" INTEGER NOT NULL FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, "id_drugid" INTEGER NOT NULL
 	, "drug_date_on" TEXT NOT NULL
 	, "drug_time_on" TEXT NOT NULL

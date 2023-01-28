@@ -2,8 +2,8 @@
 ```SQL
 CREATE TABLE "stored_embryo_table" 
 	("id_storedembryoid" INTEGER PRIMARY KEY
-	, "sire_id" INTEGER NOT NUll
-	, "dam_id" INTEGER NOT NUll
+	, "sire_id" INTEGER NOT NUll FOREIGN KEY (sire_id) REFERENCES animal_table(id_animalid)
+	, "dam_id" INTEGER NOT NUll  FOREIGN KEY (dam_id) REFERENCES animal_table(id_animalid)
 	, "number_embryos_total" INTEGER NOT NUll
 	, "goblet_identifier" TEXT NOT NUll
 	, "date_collected" TEXT NOT NUll

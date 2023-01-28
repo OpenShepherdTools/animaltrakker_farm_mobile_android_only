@@ -2,7 +2,7 @@
 ```SQL
 CREATE TABLE "animal_flock_prefix_table"
 	("id_animalflockprefixid" INTEGER PRIMARY KEY
-	, "id_animalid" INTEGER NOT NULL
+	, "id_animalid" INTEGER NOT NULL FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, "id_flockprefixid" INTEGER NOT NULL
 	)
 ```

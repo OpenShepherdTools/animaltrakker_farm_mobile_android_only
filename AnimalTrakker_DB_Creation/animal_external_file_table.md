@@ -2,7 +2,7 @@
 ```SQL
 CREATE TABLE "animal_external_file_table" 
 	( "id_animalexternalfileid" INTEGER PRIMARY KEY
-	, "id_animalid" INTEGER NOT NULL
+	, "id_animalid" INTEGER NOT NULL FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, "animal_external_file_name" TEXT NOT NULL
 	, "animal_external_file_path_from_root" TEXT NOT NULL
 	, "animalexternal_file_absolute_path" TEXT NOT NULL

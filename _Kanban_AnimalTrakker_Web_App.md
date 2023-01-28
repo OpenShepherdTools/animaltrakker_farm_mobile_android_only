@@ -12,6 +12,8 @@ kanban-plugin: basic
 - [ ] **Animal Deaths**<br>Require reason and full date for all deaths
 - [ ] **Stillborn Name Standard**<br>Set standard name for Stillborns based on flock, year and dam name see [[_Kanban_AnimalTrakker_Registry]] and [[_Kanban_AnimalTrakker_Database]]
 
+## In Process
+- [ ] **Major Screens**<br>Initial coding of major web screen designs. Just the basic structure.
 
 
 

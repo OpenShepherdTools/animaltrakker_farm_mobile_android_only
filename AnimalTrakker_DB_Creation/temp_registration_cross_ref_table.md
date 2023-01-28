@@ -3,7 +3,7 @@ This is being used as part of the conversion of the ABWMSA registry database out
 ```SQL
 CREATE TABLE "temp_registration_cross_ref_table" 
 	("id_tempcrossrefid" INTEGER PRIMARY KEY
-	, "id_animalid" INTEGER NOT NULL
+	, "id_animalid" INTEGER NOT NULL FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, "animal_reg_num" TEXT NOT NULL
 	, "sire_reg_num" TEXT NOT NULL
 	, "dam_reg_num" TEXT NOT NULL

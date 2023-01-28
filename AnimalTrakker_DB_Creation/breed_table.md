@@ -1,4 +1,6 @@
 ## breed_table
+List of all breeds that can be entered into the system. 
+
 ```SQL
 CREATE TABLE "breed_table" 
 	("id_breedid" INTEGER PRIMARY KEY

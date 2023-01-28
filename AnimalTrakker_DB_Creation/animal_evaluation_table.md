@@ -17,7 +17,7 @@
 --		Options are No Udder, Small Udder, Medium Udder and Large Udder
 CREATE TABLE "animal_evaluation_table" 
 	("id_animalevaluationid" INTEGER PRIMARY KEY
-	, "id_animalid" INTEGER NOT NULL 
+	, "id_animalid" INTEGER NOT NULL FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, "trait_name01" INTEGER NOT NULL
 	, "trait_score01" REAL NOT NULL
 	, "trait_name02" INTEGER NOT NULL

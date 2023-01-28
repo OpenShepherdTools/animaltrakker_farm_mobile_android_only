@@ -373,8 +373,13 @@ Starting with Batch 11 the BN sheep are in a separate sheet completely.
 - 
 # Create the update for the sheep_registration_table for the birth notified sheep who were later registered
 - [x] #task Cross reference all birth notified animals that eventually got registered in all batches with the list of old BN numbers and update the list to add their BN registrations. #Context/Grassroots ✅ 2023-01-26
-- [ ] Create .CSV to insert all the registration and birth_notification updates for the sheep_registration_table. #Context/Grassroots
-- [ ] Run the insert code to do the update for the sheep_registration_table #Context/Grassroots
-- [ ] Pull out of the sheep_registration_table all animals with final registration numbers of 009037 to 010480 and change their id_flock_book_id to be 50 for Flock Book 6. Must include their birth notification records too.
-- [ ] Pull out of the sheep_registration_table all animals with final registration numbers of 010481 to 011353 and change their id_flock_book_id to be 51 for Flock Book 7. Must include their birth notification records too.
+- [x] #task Create .CSV to insert all the registration and birth_notification updates for the sheep_registration_table. #Context/Grassroots ✅ 2023-01-267
+- [x] #task Run the insert code to do the update for the sheep_registration_table #Context/Grassroots ✅ 2023-01-26
+- [x] #task Pull out of the sheep_registration_table all animals with final registration numbers of 009037 to 010480 and change their id_flock_book_id to be 50 for Flock Book 6. Must include their birth notification records too. #Context/Grassroots ✅ 2023-01-26
+- [x] #task Pull out of the sheep_registration_table all animals with final registration numbers of 010481 to 011353 and change their id_flock_book_id to be 51 for Flock Book 7. Must include their birth notification records too. #Context/Grassroots ✅ 2023-01-26
 
+
+
+# Corrections
+- [ ] #task Fix BN numbers on Chocolate Welsh sheep once I decide on how to handle the BN in AnimalTrakker
+- [ ] 

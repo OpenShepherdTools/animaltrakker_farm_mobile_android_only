@@ -15,6 +15,5 @@ tags:
 7. All software has bugs
 8. All hardware will fail
 9. Sheep Happens
-10. Test early and test often
-11. Genetics is a Bitch
-12. Beer Must Flow
+10. Genetics is a Bitch
+11. Beer Must Flow

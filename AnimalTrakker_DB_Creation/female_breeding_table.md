@@ -2,7 +2,7 @@
 ```SQL
 CREATE TABLE "female_breeding_table" 
 	("id_femalebreedingid" INTEGER PRIMARY KEY
-	, "id_animalid" INTEGER NOT NUll
+	, "id_animalid" INTEGER NOT NULL FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, "id_malebreedingid" INTEGER NOT NUll
 	);
 ```
