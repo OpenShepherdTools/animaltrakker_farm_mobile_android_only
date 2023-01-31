@@ -35,17 +35,19 @@ All the items required to convert the current Grassroots data out and into LambT
 - [ ] #task Update death dates of Val Fiddler's sheep #Context/Grassroots 
 - [ ] #task Update death dates of Czack's sheep #Context/Grassroots
 - [ ] #task Update death dates of Andriano's sheep #Context/Grassroots
-- [ ] #task Update death dates of Irene's sheep #Context/Grassroots
+- [ ] #task Update death dates of Irene Banning's sheep #Context/Grassroots
 - [ ] #task Add ERRATA and Corrected prefix of breeder for Dowkes Flock Book 5 for sheep_ids 9612 -009083, 9613 009084, 9614 009085 9615 009086 #Context/Grassroots 
- - [ ] #task Add ERRATA and corrected birthdates for 5909 Delilah, all the WKW sheep and  all the Kenny Rogers SGS sheep #Context/Grassroots 
+ - [ ] #task Add ERRATA for the corrected birthdates for 5909 Delilah, all the WKW sheep and  all the Kenny Rogers SGS sheep #Context/Grassroots 
  - [ ] #task Get Mitch the DigitalOcean login info so he can deploy the Flask app on a new droplet #Context/Internet 
  - [x] #task Verify Triple R Bastion and Triple R Brynn breeder by dates of dam transfer. ✅ 2023-01-26
+# Rear type updates
+- [ ] #task Waiting for Mitch to write code to calculate the remaining missing birth and rear types. Verify by looking for additional stillborn or birth notified lambs on the same date out of the same dam for batches 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 and 20 #Context/WaitingFor 
 # Create Update for sheep_table for Batch 10
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-29
 	- For missing Birth Dates use info from the animal's progeny and the dams progeny to calculate a year of birth
 - [x] #task Insert Death Date from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-30
 	- For missing death date on status DEAD sheep we use either 15 or 20 years as the maximum age. 15 for ones that are shown dead but no date of death recorded and 20 for all new administrative deaths, For culled look at the last offspring and put the death date as administrative on the next January 1 in the year after the last offspring was born. Administrative Death dates are in format YYYY-01-01
-- [ ] #task Fill in the Death Reason from the notes or the actual reason for batch 10 #Context/Grassroots 
+- [x] #task Fill in the Death Reason from the notes or the actual reason for batch 10 #Context/Grassroots ✅ 2023-01-28
 	- If the reason has other notes like type of predator or an auction or sale name or an injury or disease add a note for that sheep in the update_sheep_note_table
 - [x] #task Insert id_flockprefixid from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-30
 - [x] #task Insert id_breederid from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-30
@@ -53,7 +55,6 @@ All the items required to convert the current Grassroots data out and into LambT
 - [x] #task Insert the birth_type from the litter_siz column from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Make all animals with a birth_type of 1 have a rear type of 1 for batch 10 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 10 #Context/Grassroots ✅ 2022-12-29
-- [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 10 #Context/Grassroots
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 10 #Context/Grassroots ✅ 2022-12-29
 # Create Update for sheep_table for Batch 11
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 11 #Context/Grassroots ✅ 2022-12-29
@@ -67,8 +68,8 @@ All the items required to convert the current Grassroots data out and into LambT
 - [x] #task Insert the sex from 2021-02-24_animals_full for batch 11 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Insert the birth_type from the litter_siz column from 2021-02-24_animals_full for batch 11 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Make all animals with a birth_type of 1 have a rear type of 1 for batch 11 #Context/Grassroots ✅ 2022-12-29
-- [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 11 #Context/Grassroots 
-- [x] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 11 #Context/Grassroots ✅ 2022-12-29
+- [x] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 11 #Context/Grassroots ✅ 2023-01-28
+
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 11 #Context/Grassroots ✅ 2022-12-29
 # Create Update for sheep_table for Batch 12
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 12 #Context/Grassroots ✅ 2022-12-29
@@ -97,8 +98,6 @@ All the items required to convert the current Grassroots data out and into LambT
 - [x] #task Insert the sex from 2021-02-24_animals_full for batch 13 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Insert the birth_type from the litter_siz column from 2021-02-24_animals_full for batch 13 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Make all animals with a birth_type of 1 have a rear type of 1 for batch 13 #Context/Grassroots ✅ 2022-12-29
-- [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 13 #Context/Grassroots 
-- [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 13 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 13 #Context/Grassroots ✅ 2022-12-29
 # Create Update for sheep_table for Batch 14
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 14 #Context/Grassroots ✅ 2022-12-29
@@ -112,8 +111,6 @@ All the items required to convert the current Grassroots data out and into LambT
 - [x] #task Insert the sex from 2021-02-24_animals_full for batch 14 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Insert the birth_type from the litter_siz column from 2021-02-24_animals_full for batch 14 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Make all animals with a birth_type of 1 have a rear type of 1 for batch 14 #Context/Grassroots ✅ 2022-12-29
-- [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 14 #Context/Grassroots 
-- [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 14 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 14 #Context/Grassroots ✅ 2022-12-29
 # Create Update for sheep_table for Batch 15
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 15 #Context/Grassroots ✅ 2022-12-29
@@ -127,8 +124,6 @@ All the items required to convert the current Grassroots data out and into LambT
 - [x] #task Insert the sex from 2021-02-24_animals_full for batch 15 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Insert the birth_type from the litter_siz column from 2021-02-24_animals_full for batch 15 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Make all animals with a birth_type of 1 have a rear type of 1 for batch 15 #Context/Grassroots ✅ 2022-12-29
-- [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 15 #Context/Grassroots 
-- [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 15 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 15 #Context/Grassroots ✅ 2022-12-29
 # Create Update for sheep_table for Batch 16
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 16 #Context/Grassroots ✅ 2022-12-29
@@ -142,8 +137,6 @@ All the items required to convert the current Grassroots data out and into LambT
 - [x] #task Insert the sex from 2021-02-24_animals_full for batch 16 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Insert the birth_type from the litter_siz column from 2021-02-24_animals_full for batch 16 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Make all animals with a birth_type of 1 have a rear type of 1 for batch 16 #Context/Grassroots ✅ 2022-12-29
-- [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 16 #Context/Grassroots 
-- [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 16 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 16 #Context/Grassroots ✅ 2022-12-29
 # Create Update for sheep_table for Batch 17
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 17 #Context/Grassroots ✅ 2022-12-29
@@ -157,8 +150,6 @@ All the items required to convert the current Grassroots data out and into LambT
 - [x] #task Insert the sex from 2021-02-24_animals_full for batch 17 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Insert the birth_type from the litter_siz column from 2021-02-24_animals_full for batch 17 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Make all animals with a birth_type of 1 have a rear type of 1 for batch 17 #Context/Grassroots ✅ 2022-12-29
-- [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 17 #Context/Grassroots 
-- [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 17 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 17 #Context/Grassroots ✅ 2022-12-29
 # Create Update for sheep_table for Batch 18
 - [x] #task Insert Birth Date from 2021-02-24_animals_full for batch 18 #Context/Grassroots
@@ -172,8 +163,6 @@ All the items required to convert the current Grassroots data out and into LambT
 - [x] #task Insert the sex from 2021-02-24_animals_full for batch 18 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Insert the birth_type from the litter_siz column from 2021-02-24_animals_full for batch 18 #Context/Grassroots ✅ 2022-12-29
 - [x] #task Make all animals with a birth_type of 1 have a rear type of 1 for batch 18 #Context/Grassroots ✅ 2022-12-29
-- [ ] #task Show the dam in 2021-02-24_animals_full and mark all animals with same birth date and same dam as 2 or 3 as appropriate for batch 18 #Context/Grassroots 
-- [ ] #task For the remaining missing rear types look up the dam in Grassroots and verify by looking for additional stillborn or birth notified lambs on the same date for batch 18 #Context/Grassroots 
 - [x] #task Fill in the inbreeding from 2021-02-24_animals_full for batch 18 #Context/Grassroots ✅ 2022-12-29
 
 # Create Update for the id_info_table for batch xx (need to start with Batch 9)

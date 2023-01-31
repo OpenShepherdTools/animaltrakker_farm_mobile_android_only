@@ -12,7 +12,7 @@ publish: false
 - [ ]  #task Update database for Dr. Love #Context/AnimalTrakker 
 - [ ]  #task Update database for Dr. Beckett #Context/AnimalTrakker 
 - [ ] #task Start to compile a list of team members to recruit for AnimalTrakker #Context/InsideByMyself 
-- [ ] #task Locate the code for the tkinter screens for the Registry desktop #Context/AnimalTrakker ⏫
+- [ ] #task Locate the code for the tkinter screens for the Registry desktop #Context/AnimalTrakker
 
 
 # Oogie Completed Tasks
