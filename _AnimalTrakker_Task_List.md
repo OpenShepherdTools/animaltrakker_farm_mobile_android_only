@@ -4,7 +4,7 @@ publish: false
 # Oogie Tasks
 - [ ] #task Convert the Stillborn registry records out of Grassroots and into LambTracker #Context/Grassroots
 - [ ] #task Convert the Birth Notified registry records out of Grassroots and into LambTracker #Context/Grassroots 
-- [ ] #task Create a virgin rev 4 database #Context/AnimalTrakker 
+- [x] #task Create a virgin rev 4 database #Context/AnimalTrakker ✅ 2023-01-31
 - [ ] #task Create Joe Sperry's database from Dr. Love's version #Context/AnimalTrakker 
 - [ ] #task Create Ernie's initial database from a virgin database #Context/AnimalTrakker 
 - [ ] #task Create Terri's database from Geri's version but delete the Sperry data. #Context/AnimalTrakker 

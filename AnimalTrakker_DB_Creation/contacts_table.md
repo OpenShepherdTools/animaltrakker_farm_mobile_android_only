@@ -1,3 +1,5 @@
+#wip lots of chnges need to be made here. Need rev 4 inserts added but may all change when this table gets refactored.
+
 ## contacts_table
 ```SQL
 CREATE TABLE "contacts_table" 
