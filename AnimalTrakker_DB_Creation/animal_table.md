@@ -20,10 +20,12 @@ CREATE TABLE "animal_table"
 	, "weaned_date" TEXT NOT NULL
 	, "death_date" TEXT NOT NULL
 	, "id_deathreasonid" INTEGER NOT NULL
-	, "sire_id" INTEGER NOT NULL FOREIGN KEY (sire_id) REFERENCES animal_table(id_animalid)
-	, "dam_id" INTEGER NOT NULL FOREIGN KEY (dam_id) REFERENCES animal_table(id_animalid)
+	, "sire_id" INTEGER NOT NULL 
+	, "dam_id" INTEGER NOT NULL 
 	, "id_breeder_id_contactsid" INTEGER NOT NULL
 	, "id_managementgroupid" INTEGER NOT NULL
 	, "alert" TEXT NOT NULL
-	)
+	, FOREIGN KEY (sire_id) REFERENCES animal_table(id_animalid)
+	, FOREIGN KEY (dam_id) REFERENCES animal_table(id_animalid)
+	);
 ```

@@ -2,7 +2,7 @@
 ```SQL
 CREATE TABLE "stored_semen_table" 
 	("id_storedsemenid" INTEGER PRIMARY KEY
-	, "id_animalid" INTEGER NOT NULL FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
+	, "id_animalid" INTEGER NOT NULL 
 	, "number_straws" INTEGER NOT NULL
 	, "straws_per_insemination" TEXT NOT NULL 
 	, "id_semenextenderid" INTEGER NOT NULL
@@ -15,6 +15,7 @@ CREATE TABLE "stored_semen_table"
 	, "time_collected" TEXT NOT NULL
 	, "owner_id_contactsid" INTEGER NOT NULL
 	, "id_animalbreedid" INTEGER NOT NULL
+	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	);
 ```
 

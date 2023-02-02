@@ -13,5 +13,5 @@ CREATE TABLE "birthing_history_table"
 	, "gestation_length" INTEGER NOT NULL
 	, "birthing_id_contactsid" INTEGER NOT NULL
 	, "id_malebreedingid" INTEGER NOT NULL
-	)
+	);
 ```

@@ -3,7 +3,7 @@ This table is defined based on NSIP and LambPlan EBV characteristics. For other 
 ```SQL
 CREATE TABLE "sheep_ebv_table" 
 	("id_sheepebvid" INTEGER PRIMARY KEY
-	, "id_animalid" INTEGER NOT NULL FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
+	, "id_animalid" INTEGER NOT NULL 
 	, "ebv_date" TEXT NOT NULL
 	, "usa_maternal_index" REAL NOT NULL
 	, "maternal_dollar_index" REAL NOT NULL
@@ -187,5 +187,6 @@ CREATE TABLE "sheep_ebv_table"
 	, "carcass_fat_acc" REAL NOT NULL
 	, "carcass_eye_muscle_depth" REAL NOT NULL
 	, "carcass_eye_muscle_depth_acc" REAL NOT NULL
+	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	);
 ```

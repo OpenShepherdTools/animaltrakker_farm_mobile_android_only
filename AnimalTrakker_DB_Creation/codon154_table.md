@@ -4,7 +4,7 @@ CREATE TABLE "codon154_table"
 	("id_codon154id" INTEGER PRIMARY KEY
 	,"codon154_alleles" TEXT NOT NULL
 	,"codon154_display_order" INTEGER NOT NULL
-	)
+	);
 ```
 
 Insert statements to pre-fill the table with defaults

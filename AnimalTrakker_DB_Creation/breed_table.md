@@ -9,7 +9,7 @@ CREATE TABLE "breed_table"
 	, "breed_display_order" INTEGER NOT NULL
 	, "registry_id_contactsid" INTEGER NOT NULL
 	, "id_speciesid" INTEGER NOT NULL
-	)
+	);
 ```
 
 Insert statements to pre-fill the table with defaults.
