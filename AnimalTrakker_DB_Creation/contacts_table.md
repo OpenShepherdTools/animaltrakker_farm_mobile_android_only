@@ -1,4 +1,4 @@
-#wip lots of chnges need to be made here. Need rev 4 inserts added but may all change when this table gets refactored.
+#wip lots of changes need to be made here. Need rev 4 inserts added but they will all change when this table gets refactored so decided to hold off for now. I need to decide whether to insert the other alpha tester people or not. It would be easier to do if we had the UUID as primary key implemented. 
 
 ## contacts_table
 ```SQL
@@ -118,4 +118,3 @@ VALUES (13,'Isaacs','Karissa','','','Flock 54 Superior Farms'
 		
 ```
 
-- TODO Decide whether to insert the other alpha tester people or not.
