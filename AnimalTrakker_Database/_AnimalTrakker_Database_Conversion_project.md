@@ -369,6 +369,6 @@ Starting with Batch 11 the BN sheep are in a separate sheet completely.
 
 
 
-# Corrections
-- [ ] #task Fix BN numbers on Chocolate Welsh sheep once I decide on how to handle the BN in AnimalTrakker
-- [ ] 
+# Corrections - Make tasks once done with major updates. 
+- [ ] Fix BN numbers on Chocolate Welsh sheep once I decide on how to handle the BN in AnimalTrakker #Context/AnimalTrakker 
+- [ ] Update Codon 112 table All the Canadian sheep are MM at 112 #Context/AnimalTrakker 

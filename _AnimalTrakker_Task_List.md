@@ -4,18 +4,17 @@ publish: false
 # Oogie Tasks
 - [ ] #task Convert the Stillborn registry records out of Grassroots and into LambTracker #Context/Grassroots
 - [ ] #task Convert the Birth Notified registry records out of Grassroots and into LambTracker #Context/Grassroots 
-- [x] #task Create a virgin rev 4 database #Context/AnimalTrakker ✅ 2023-01-31
 - [ ] #task Create Joe Sperry's database from Dr. Love's version #Context/AnimalTrakker 
 - [ ] #task Create Ernie's initial database from a virgin database #Context/AnimalTrakker 
 - [ ] #task Create Terri's database from Geri's version but delete the Sperry data. #Context/AnimalTrakker 
-- [ ] #task Update database for Dr. Rolfe #Context/AnimalTrakker 
 - [ ]  #task Update database for Dr. Love #Context/AnimalTrakker 
 - [ ]  #task Update database for Dr. Beckett #Context/AnimalTrakker 
 - [ ] #task Start to compile a list of team members to recruit for AnimalTrakker #Context/InsideByMyself 
 - [ ] #task Locate the code for the tkinter screens for the Registry desktop #Context/AnimalTrakker
-
-
+- [ ] #task Help Mitch A. Get all his Git Issues solved so he can create and update repositories easily. #Context/Internet 
 # Oogie Completed Tasks
+- [x] #task Update database for Dr. Rolfe #Context/AnimalTrakker ✅ 2023-02-02
+- [x] #task Create a virgin rev 4 database #Context/AnimalTrakker ✅ 2023-01-31
 - [x] #task Draw the Birth Notify screen and email to Mitch #Context/MiscMac ⏫ ✅ 2023-01-26
 - [x] #task Draw the Registration screen and email to Mitch #Context/MiscMac ⏫ ✅ 2023-01-26
 - [x] #task Draw the Deaths screen and email to Mitch #Context/MiscMac ⏫ ✅ 2023-01-26
