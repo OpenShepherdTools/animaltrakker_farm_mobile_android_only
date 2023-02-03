@@ -18,4 +18,8 @@ INSERT INTO genetic_characteristic_table (id_geneticcharacteristicid, genetic_ch
 VALUES (3, 'codon154_table', 3);
 INSERT INTO genetic_characteristic_table (id_geneticcharacteristicid, genetic_characteristic_table_name, genetic_characteristic_table_display_order)
 VALUES (4, 'codon171_table', 4);
+INSERT INTO genetic_characteristic_table (id_geneticcharacteristicid, genetic_characteristic_table_name, genetic_characteristic_table_display_order)
+VALUES (5, 'codon112_table', 5);
+INSERT INTO genetic_characteristic_table (id_geneticcharacteristicid, genetic_characteristic_table_name, genetic_characteristic_table_display_order)
+VALUES (6, 'horn_type_table', 6);
 ```

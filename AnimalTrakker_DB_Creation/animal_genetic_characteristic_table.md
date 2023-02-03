@@ -10,5 +10,6 @@ CREATE TABLE "animal_genetic_characteristic_table"
 	, "genetic_characteristic_date" TEXT NOT NULL
 	, "genetic_characteristic_time" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
+	, FOREIGN KEY (id_geneticcharacteristictableid) REFERENCES animal_table(id_animalid)
 	);
 ```

@@ -11,5 +11,6 @@ CREATE TABLE "animal_external_file_table"
 	, "animalexternal_file_time" TEXT NOT NULL
 	, "id_animalexternalfiletypeid" INTEGER NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
+	, FOREIGN KEY (id_animalexternalfiletypeid) REFERENCES external_file_type_table(id_externalfiletypeid)
 	);
 ```
