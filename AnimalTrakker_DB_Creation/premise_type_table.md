@@ -1,0 +1,18 @@
+---
+publish: false
+---
+```SQL
+CREATE TABLE "premise_type_table"
+	("id_premisetypeid" INTEGER PRIMARY KEY
+	, "premise_type" TEXT NOT NULL
+	, "premise_display_order" INTEGER NOT NULL
+	);
+```
+
+Insert statements to pre-fill the table with defaults
+```SQL
+INSERT INTO
+premise_type_table(id_premisetypeid,premise_type,premise_display_order) VALUES (1,'Physical',1);
+INSERT INTO
+premise_type_table(id_premisetypeid,premise_type,premise_display_order) VALUES (2,'Mailing',2);
+```

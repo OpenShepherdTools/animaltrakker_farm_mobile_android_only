@@ -37,7 +37,7 @@ This group contains information about individual animals. The tables frequently 
 Contacts can be owners, registries, veterinarians, sales barns, slaughterhouses etc. 
 ![[contacts_table]]
 ![[contacts_note_table]]
-![[contacts_premise_table]]
+![[contact_premise_table]]
 ![[contacts_veterinarian_table]]	
 ![[contacts_veterinarian_license_table]]		
 ![[contacts_laboratory_table]]

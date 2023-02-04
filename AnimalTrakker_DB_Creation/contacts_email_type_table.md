@@ -1,0 +1,24 @@
+---
+publish: false
+---
+# contacts_email_type_table
+```SQL
+CREATE TABLE "contact_email_type_table" 
+	("id_contactemailtypeid" INTEGER PRIMARY KEY
+	, "email_type" TEXT NOT NULL
+	, "email_type_display_order" INTEGER NOT NULL
+	);
+```
+
+Insert statements to pre-fill the table with defaults
+```SQL
+INSERT INTO
+contact_email_type_table (id_contactemailtypeid, email_type, email_type_display_order)
+VALUES (1,'Primary',1);
+INSERT INTO
+contact_email_type_table (id_contactemailtypeid, email_type, email_type_display_order)
+VALUES (2,'Work',2);
+INSERT INTO
+contact_email_type_table (id_contactemailtypeid, email_type, email_type_display_order)
+VALUES (3,'Home',3);
+```

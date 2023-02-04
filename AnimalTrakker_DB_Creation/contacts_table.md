@@ -1,4 +1,4 @@
-#wip lots of changes need to be made here. Need rev 4 inserts added but they will all change when this table gets refactored so decided to hold off for now. I need to decide whether to insert the other alpha tester people or not. It would be easier to do if we had the UUID as primary key implemented. 
+#wip This is actually going away as a table after the rev 5 refactoring for premises and multiple tables. 
 
 ## contacts_table
 ```SQL
@@ -35,8 +35,6 @@ CREATE TABLE "contacts_table"
 	, "contact_website" TEXT NOT NULL
 	);
 ```
-
-Add an Unknown contact for animal breed table. Add in all current vet contacts and AnimalTrakker support. 
 
 Insert statements to pre-fill the table with defaults
 ```SQL
