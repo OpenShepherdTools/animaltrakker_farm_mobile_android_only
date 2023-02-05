@@ -1,9 +1,11 @@
 ---
 publish: false
 ---
+# contact_table
+
 ```SQL
 CREATE TABLE "contact_table" 
-	("id_contactsid" INTEGER PRIMARY KEY
+	("id_contactid" INTEGER PRIMARY KEY
 	, "contact_last_name" TEXT NOT NULL
 	, "contact_first_name" TEXT NOT NULL
 	, "contact_middle_name" TEXT NOT NULL
@@ -15,7 +17,7 @@ CREATE TABLE "contact_table"
 
 ```SQL
 INSERT INTO contact_table
-	(id_contactsid
+	(id_contactid
 	, contact_last_name
 	, contact_first_name
 	, contact_middle_name

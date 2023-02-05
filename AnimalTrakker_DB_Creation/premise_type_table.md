@@ -1,6 +1,7 @@
 ---
 publish: false
 ---
+# premise_type_table
 ```SQL
 CREATE TABLE "premise_type_table"
 	("id_premisetypeid" INTEGER PRIMARY KEY

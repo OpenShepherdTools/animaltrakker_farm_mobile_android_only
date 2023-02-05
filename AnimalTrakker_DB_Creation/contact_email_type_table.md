@@ -1,7 +1,7 @@
 ---
 publish: false
 ---
-# contacts_email_type_table
+# contact_email_type_table
 ```SQL
 CREATE TABLE "contact_email_type_table" 
 	("id_contactemailtypeid" INTEGER PRIMARY KEY

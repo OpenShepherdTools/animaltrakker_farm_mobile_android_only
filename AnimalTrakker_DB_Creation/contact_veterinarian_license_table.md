@@ -1,8 +1,8 @@
-## contacts_veterinarian_license_table
+## contacs_veterinarian_license_table
 ```SQL
-CREATE TABLE "contacts_veterinarian_license_table" 
-	("id_contactsveterinarianlicenseid" INTEGER PRIMARY KEY
-	, "id_contactsid" TEXT NOT NULL
+CREATE TABLE "contact_veterinarian_license_table" 
+	("id_contactveterinarianlicenseid" INTEGER PRIMARY KEY
+	, "id_contactid" TEXT NOT NULL
 	, "vet_license_type" INTEGER NOT NULL
 	, "vet_license_number" TEXT NOT NULL
 	, "vet_license_state_submission_status" TEXT NOT NULL
