@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## premise_table
 Mailing type addresses will not have a premise ID or  locations but it's easier to keep all address stuff in one place instead of splitting it across several additional tables. NOT NULL can be an empty field
 
@@ -19,7 +25,7 @@ CREATE TABLE "premise_table"
 	, "premise_postcode" TEXT NOT NULL
 	, "premise_id_countyid" INTEGER NOT NULL 
 	, "premise_id_countryid" INTEGER NOT NULL 
-	, FOREIGN KEY (id_premisetypeid) REFERENCES premise_type_table(id_premisetypeid)
+	, FOREIGN KEY (id_premisetypeid) REFERENCES premise_type_table (id_premisetypeid)
 	, FOREIGN KEY (latitude_units) REFERENCES units_table (id_unitsid)
 	, FOREIGN KEY (longitude_units) REFERENCES units_table (id_unitsid)
 	, FOREIGN KEY (premise_state) REFERENCES contact_state_table (id_contactstateid)

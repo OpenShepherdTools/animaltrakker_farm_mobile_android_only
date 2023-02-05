@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## tissue_sample_type_table
 ```SQL
 CREATE TABLE "tissue_sample_type_table"

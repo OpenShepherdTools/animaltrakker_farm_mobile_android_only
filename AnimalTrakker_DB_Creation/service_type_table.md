@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## service_type_table
 ```SQL
 CREATE TABLE "service_type_table" 

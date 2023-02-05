@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## id_color_table
 ```SQL
 CREATE TABLE "id_color_table" 

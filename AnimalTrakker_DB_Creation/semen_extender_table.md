@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## semen_extender_table
 ```SQL
 CREATE TABLE "semen_extender_table" (

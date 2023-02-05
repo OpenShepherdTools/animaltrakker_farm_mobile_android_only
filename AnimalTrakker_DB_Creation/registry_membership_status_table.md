@@ -1,22 +1,29 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## registry_membership_status_table
 ```SQL
---	id_contactsid is for the registry that this membership status applies to
+--	id_contactid is for the registry that this membership status applies to
 CREATE TABLE "registry_membership_status_table" 
 	("id_registrymembershipstatusid" INTEGER PRIMARY KEY
-	, "id_contactsid" INTEGER NOT NULL
+	, "id_contactid" INTEGER NOT NULL
 	, "membership_status" TEXT NOT NULL
 	, "membership_status_abbrev" TEXT NOT NULL
 	, "membership_status_display_order" INTEGER NOT NULL
+	, FOREIGN KEY (id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```
 
 Insert statements to pre-fill the table with defaults 
 ```SQL
-INSERT INTO registry_membership_status_table(id_registrymembershipstatusid,id_contactsid,membership_status,membership_status_abbrev, membership_status_display_order) 
+INSERT INTO registry_membership_status_table(id_registrymembershipstatusid,id_contactid,membership_status,membership_status_abbrev, membership_status_display_order) 
 VALUES (1,1,'On Hold','H',2);
-INSERT INTO registry_membership_status_table(id_registrymembershipstatusid,id_contactsid,membership_status,membership_status_abbrev, membership_status_display_order) 
+INSERT INTO registry_membership_status_table(id_registrymembershipstatusid,id_contacid,membership_status,membership_status_abbrev, membership_status_display_order) 
 VALUES (2,1,'Active','A',1);
-INSERT INTO registry_membership_status_table(id_registrymembershipstatusid,id_contactsid,membership_status,membership_status_abbrev, membership_status_display_order) 
+INSERT INTO registry_membership_status_table(id_registrymembershipstatusid,id_contactid,membership_status,membership_status_abbrev, membership_status_display_order) 
 VALUES (3,1,'Resigned','R',3);
 
 ```

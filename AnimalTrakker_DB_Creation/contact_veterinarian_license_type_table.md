@@ -1,7 +1,13 @@
-## veterinarian_license_type_table
+---
+publish: false
+aliases: 
+tags:
+- 
+---
+## contact_veterinarian_license_type_table
 ```SQL
-CREATE TABLE "veterinarian_license_type_table" 
-	("id_veterinarianlicensetypeid" INTEGER PRIMARY KEY
+CREATE TABLE "contact_veterinarian_license_type_table" 
+	("id_contactveterinarianlicensetypeid" INTEGER PRIMARY KEY
 	, "vet_license_type" TEXT NOT NUll
 	);
 ```

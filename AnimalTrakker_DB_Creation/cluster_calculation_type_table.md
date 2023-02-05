@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## cluster_calculation_type_table
 ```SQL
 CREATE TABLE "cluster_calculation_type_table" 

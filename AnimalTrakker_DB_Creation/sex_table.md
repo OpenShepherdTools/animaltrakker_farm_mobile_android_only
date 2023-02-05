@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## sex_table
 ```SQL
 CREATE TABLE "sex_table" 

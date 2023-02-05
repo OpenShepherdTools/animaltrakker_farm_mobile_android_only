@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## id_location_table
 ```SQL
 CREATE TABLE "id_location_table" 

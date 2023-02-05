@@ -1,5 +1,8 @@
 ---
 publish: false
+aliases: 
+tags:
+- 
 ---
 # premise_type_table
 ```SQL

@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 # sheep_weaning_adjustment_table
 Used in sheep to adjust the weaning weight to account of age of dam, sex of lamb and birth and rear types.
 ```SQL

@@ -1,9 +1,16 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## custom_evaluation_number_options_table
 ```SQL
 CREATE TABLE "custom_evaluation_number_options_table"
 	("id_customevaluationnumberoptionsid" INTEGER PRIMARY KEY
-	, "id_traitid" INTEGER NOT NULL
-	, "custom_eval_number" Integer NOT NULL
+	, "id_evaluationtraitid" INTEGER NOT NULL
+	, "custom_eval_number" Integer NOT NULL --Number of choices for the custom evaluation
+	, FOREIGN KEY (id_evaluationtraitid) REFERENCES evaluation_trait_table(id_evaluationtraitid)
 	);
 ```
 

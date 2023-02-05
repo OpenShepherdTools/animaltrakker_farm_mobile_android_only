@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## sheep_lambs_born_adjustment_table
 Used for sheep to adjust number of lambs born to account for breed and age of ewe. 
 ```SQL

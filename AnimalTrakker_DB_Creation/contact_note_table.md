@@ -6,5 +6,6 @@ CREATE TABLE "contact_note_table"
 	, "contact_note_date" TEXT NOT NULL
 	, "contact_note_time" TEXT NOT NULL
 	, "contact_note" TEXT NOT NULL
+	, FOREIGN KEY (id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```

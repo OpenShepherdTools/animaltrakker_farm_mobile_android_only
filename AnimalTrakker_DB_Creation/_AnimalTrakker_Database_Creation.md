@@ -27,7 +27,7 @@ This group contains information about individual animals. The tables frequently 
 ![[animal_tissue_sample_taken_table]]
 ![[animal_tissue_test_request_table]]
 ![[animals_born_table]]
-![[birthing_history_table]]
+![[animal_birthing_history_table]]
 ![[female_breeding_table]]
 ![[male_breeding_table]]
 ![[stored_embryo_table]]
@@ -99,7 +99,7 @@ Contacts can be owners, registries, veterinarians, sales barns, slaughterhouses 
 ![[transfer_reason_table]]
 ![[units_table]]
 ![[units_type_table]]
-![[veterinarian_license_type_table]]
+![[contact_veterinarian_license_type_table]]
 # Sheep Specific Tables - 11
 ![[03_Active_Projects/AnimalTrakker_Shared/AnimalTrakker_DB_Creation/codon136_table]]
 ![[codon141_table]]

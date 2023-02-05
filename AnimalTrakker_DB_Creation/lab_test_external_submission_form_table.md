@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## lab_test_external_submission_form_table
 ```SQL
 CREATE TABLE "lab_test_external_submission_form_table" 
@@ -6,6 +12,9 @@ CREATE TABLE "lab_test_external_submission_form_table"
 	, "id_tissuetestid" TEXT NOT NULL
 	, "id_contactsid" TEXT NOT NULL
 	, "lab_submission_form_filename" TEXT NOT NULL
+	, FOREIGN KEY (id_externalfiletypeid) REFERENCES external_file_type_table(id_externalfiletypeid)
+	, FOREIGN KEY (id_tissuetestid) REFERENCES tissue_test_table(id_tissuetestid)
+	, FOREIGN KEY (id_contactsid) REFERENCES contacts_table(id_contactsid)
 	);
 ```
 

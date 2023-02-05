@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## drug_location_table
 ```SQL
 CREATE TABLE "drug_location_table" 

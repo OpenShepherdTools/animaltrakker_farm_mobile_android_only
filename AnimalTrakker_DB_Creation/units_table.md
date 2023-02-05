@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## units_table
 ```SQL
 CREATE TABLE "units_table" 
@@ -6,6 +12,7 @@ CREATE TABLE "units_table"
 	, "units_abbrev" TEXT NOT NULL
 	, "id_unitstypeid" INTEGER NOT NULL
 	, "units_display_order" INTEGER NOT NULL
+	, FOREIGN KEY (id_unitstypeid) REFERENCES units_type_table (id_unitstypeid)
 	);
 ```
 

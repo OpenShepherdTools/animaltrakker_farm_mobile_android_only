@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## ebv_calculation_method_table
 This stores the table names for where the various EBV data are located for each type of EMB data. The reason is that different systems report things differently and different things so we need to know what the options are. The species is defined by the animals that link to this table for their data. 
 ```SQL

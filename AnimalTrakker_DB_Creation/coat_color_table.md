@@ -4,8 +4,9 @@ CREATE TABLE "coat_color_table"
 	("id_coatcolorid" INTEGER PRIMARY KEY
 	, "coat_color" TEXT NOT NULL
 	, "coat_color_abbrev" TEXT NOT NULL
-	, "id_registry_id_contactsid" INTEGER NOT NULL
+	, "registry_id_contactid" INTEGER NOT NULL
 	, "coat_color_display_order" INTEGER NOT NULL
+		, FOREIGN KEY (registry_id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```
 

@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## stored_embryo_table
 ```SQL
 CREATE TABLE "stored_embryo_table" 
@@ -16,9 +22,18 @@ CREATE TABLE "stored_embryo_table"
 	, "id_vetcollectedid" INTEGER NOT NULL
 	, "number_embryos_per_straw" INTEGER NOT NULL
 	, "id_femalebreedingid" INTEGER NOT NULL
-	, "owner_id_contactsid" INTEGER NOT NULL
+	, "owner_at_collection_id_contactid" INTEGER NOT NULL
+	, "owner_id_contactid" INTEGER NOT NULL
 	, FOREIGN KEY (sire_id) REFERENCES animal_table(id_animalid)
 	, FOREIGN KEY (dam_id) REFERENCES animal_table(id_animalid)
+	, FOREIGN KEY (id_locationcollectedid) REFERENCES premise_table (id_premiseid)
+	, FOREIGN KEY (id_embryofreezingmethodid) REFERENCES embryo_freezing_method_table (id_embryofreezingmethodid) 
+	, FOREIGN KEY (id_embryogradeid) REFERENCES embryo_grade_table (id_embryogradeid)
+	, FOREIGN KEY (id_embryostageid) REFERENCES embryo_stage_table (id_embryostageid)
+	, FOREIGN KEY (id_vetcollectedid) REFERENCES contact_table (id_contactid)
+	, FOREIGN KEY (id_femalebreedingid) REFERENCES female_breeding_table (id_femalebreedingid)
+	, FOREIGN KEY (owner_at_collection_id_contactid) REFERENCES contact_table (id_contactid)
+	, FOREIGN KEY (owner_id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```
 

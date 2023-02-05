@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## sheep_fleece_weight_adjustment_table
 Used in sheep to adjust fleece weights for age of the ewe. 
 ```SQL

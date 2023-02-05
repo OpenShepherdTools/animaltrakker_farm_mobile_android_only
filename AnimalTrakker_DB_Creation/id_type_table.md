@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## id_type_table
 ```SQL
 CREATE TABLE "id_type_table" 

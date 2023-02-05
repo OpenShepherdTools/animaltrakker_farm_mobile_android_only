@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## temp_registration_cross_ref_table
 This is being used as part of the conversion of the ABWMSA registry database out of Grassroots and into AnimalTrakker and is a table in the LambTracker database structure. Will not be part of the normal AnimalTrakker database system. 
 ```SQL

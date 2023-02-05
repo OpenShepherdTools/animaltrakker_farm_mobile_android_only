@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## inbreeding_calculation_type_table
 ```SQL
 CREATE "inbreeding_calculation_type_table"

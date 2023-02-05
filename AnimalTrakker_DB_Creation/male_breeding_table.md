@@ -1,5 +1,8 @@
 ---
 publish: false
+aliases: 
+tags:
+- 
 ---
 ## male_breeding_table
 ```SQL
@@ -13,5 +16,7 @@ CREATE TABLE "male_breeding_table"
 	, "id_servicetypeid" INTEGER NOT NULL
 	, "id_storedsemenid" INTEGER NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
+	, FOREIGN KEY (id_servicetypeid) REFERENCES service_type_table(id_servicetypeid)
+	, FOREIGN KEY (id_storedsemenid) REFERENCES stored_semen_table(id_storedsemenid)
 	);
 ```

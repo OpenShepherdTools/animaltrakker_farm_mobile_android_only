@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## sheep_ebv_nsip_lambplan_cross_reference_table
 ```SQL
 CREATE TABLE "sheep_ebv_nsip_cross_reference_table" 

@@ -28,4 +28,6 @@ INSERT INTO genetic_characteristic_table (id_geneticcharacteristicid, genetic_ch
 VALUES (5, 'codon112_table', 5);
 INSERT INTO genetic_characteristic_table (id_geneticcharacteristicid, genetic_characteristic_table_name, genetic_characteristic_table_display_order)
 VALUES (6, 'horn_type_table', 6);
+INSERT INTO genetic_characteristic_table (id_geneticcharacteristicid, genetic_characteristic_table_name, genetic_characteristic_table_display_order)
+VALUES (7, 'coat_color_table', 7);
 ```

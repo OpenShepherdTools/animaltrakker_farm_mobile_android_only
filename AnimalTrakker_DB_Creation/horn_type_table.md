@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## horn_type_table
 ```SQL
 -- 	id_contactsid is a pointer to the registry that uses those horn types

@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## management_group_table
 ```SQL
 CREATE TABLE "management_group_table" 
@@ -5,5 +11,6 @@ CREATE TABLE "management_group_table"
 	, "management_group" TEXT NOT NULL
 	, "management_group_display_order" INTEGER NOT NULL
 	, "id_contactsid" INTEGER NOT NULL
+	, FOREIGN KEY (id_contactsid) REFERENCES contact_table (id_contactid)
 	);
 ```

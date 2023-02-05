@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## embryo_grade_table
 ```SQL
 CREATE TABLE "embryo_grade_table" 

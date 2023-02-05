@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 # General Rules
 Primary keys for all tables start with id_ followed by the table name without underscores and ending in id.
 

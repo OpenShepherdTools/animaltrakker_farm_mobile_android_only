@@ -1,10 +1,18 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## predefined_notes_table
+Predefined notes are associated  with individuals, registries, veterinarians and labs. They are general purpose and can be used for all sorts of thing. They are generally for when the same type of note is going to be used frequently to avoid differences in spelling, capitalization etc. 
 ```SQL
 CREATE TABLE "predefined_notes_table" 
 	("id_predefinednotesid" INTEGER PRIMARY KEY 
 	, "predefined_note_text" TEXT NOT NULL
 	, "id_contactid" INTEGER NOT NULL
 	, "predefined_note_display_order" INTEGER NOT NULL
+	, FOREIGN KEY (id_contactsid) REFERENCES contact_table (id_contactid)
 	);
 ```
 

@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## units_type_table
 ```SQL
 CREATE TABLE "units_type_table" 

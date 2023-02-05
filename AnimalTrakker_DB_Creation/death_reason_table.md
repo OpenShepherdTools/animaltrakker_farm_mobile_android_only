@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## death_reason_table
 ```SQL
 CREATE TABLE "death_reason_table" 
@@ -5,6 +11,7 @@ CREATE TABLE "death_reason_table"
 	, "death_reason" TEXT NOT NULL
 	, "id_registry_id_contactsid" INTEGER NOT NULL
 	, "death_reason_display_order" INTEGER NOT NULL
+	, FOREIGN KEY (id_registry_id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```
 

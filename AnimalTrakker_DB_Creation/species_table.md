@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## species_table
 ```SQL
 CREATE TABLE "species_table" 

@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## evaluation_trait_type_table
 ```SQL
 CREATE TABLE "evaluation_trait_type_table" 

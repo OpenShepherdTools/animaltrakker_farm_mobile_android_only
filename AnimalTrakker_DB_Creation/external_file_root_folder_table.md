@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## external_file_root_folder_table
 ```SQL
 CREATE TABLE "external_file_root_folder"

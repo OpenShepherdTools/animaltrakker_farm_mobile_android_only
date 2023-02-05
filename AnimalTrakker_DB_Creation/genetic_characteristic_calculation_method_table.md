@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## genetic_characteristic_calculation_method_table
 ```SQL
 CREATE TABLE "genetic_characteristic_calculation_method_table"

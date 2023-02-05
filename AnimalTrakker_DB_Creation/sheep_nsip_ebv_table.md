@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## sheep_nsip_ebv_table
 This table is defined based on NSIP and LambPlan EBV characteristics. For other species a separate EBV table will need to be created that tracks the EBVs that species uses.
 ```SQL

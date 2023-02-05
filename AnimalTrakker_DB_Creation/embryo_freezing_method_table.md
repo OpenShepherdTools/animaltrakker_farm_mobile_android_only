@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## embryo_freezing_method_table
 ```SQL
 CREATE TABLE "embryo_freezing_method_table" 
