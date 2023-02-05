@@ -11,6 +11,6 @@ Insert statements to pre-fill the table with defaults
 ```SQL
 INSERT INTO genetic_characteristic_calculation_method_table (id_geneticcharacteristiccalculationmethodid,genetic_characteristic_calculation_method,genetic_characteristic_calculation_method_display_order) VALUES (1,'DNA Sample',1);
 INSERT INTO genetic_characteristic_calculation_method_table(id_geneticcharacteristiccalculationmethodid,genetic_characteristic_calculation_method,genetic_characteristic_calculation_method_display_order) VALUES (2,'Pedigree Deduction',2);
-
+INSERT INTO genetic_characteristic_calculation_method_table(id_geneticcharacteristiccalculationmethodid,genetic_characteristic_calculation_method,genetic_characteristic_calculation_method_display_order) VALUES (3,'Observation',3);
 
 ```

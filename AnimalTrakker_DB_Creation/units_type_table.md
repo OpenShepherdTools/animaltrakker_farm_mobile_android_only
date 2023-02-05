@@ -19,4 +19,5 @@ INSERT INTO units_type_table(id_unitstypeid,unit_type_name,units_type_display_or
 INSERT INTO units_type_table(id_unitstypeid,unit_type_name,units_type_display_order) VALUES (7,'Count',7);
 INSERT INTO units_type_table(id_unitstypeid,unit_type_name,units_type_display_order) VALUES (8,'Percent',8);
 INSERT INTO units_type_table(id_unitstypeid,unit_type_name,units_type_display_order) VALUES (9,'Real Number',9);
+INSERT INTO units_type_table(id_unitstypeid,unit_type_name,units_type_display_order) VALUES (10,'Location Coordinates',10);
 ```

@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## genetic_characteristic_table
 This table contains the names of the different genetic characteristic tables.
 ```SQL

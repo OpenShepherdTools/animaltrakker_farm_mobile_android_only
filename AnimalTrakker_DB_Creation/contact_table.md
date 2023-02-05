@@ -1,7 +1,10 @@
 ---
 publish: false
+aliases: 
+tags:
+- 
 ---
-# contact_table
+## contact_table
 
 ```SQL
 CREATE TABLE "contact_table" 

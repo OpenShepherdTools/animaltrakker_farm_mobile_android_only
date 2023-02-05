@@ -18,7 +18,13 @@ CREATE TABLE "premise_table"
 	, "premise_state" INTEGER NOT NULL 
 	, "premise_postcode" TEXT NOT NULL
 	, "premise_id_countyid" INTEGER NOT NULL 
-	, "id_contactcountryid" INTEGER NOT NULL
+	, "premise_id_countryid" INTEGER NOT NULL 
+	, FOREIGN KEY (id_premisetypeid) REFERENCES premise_type_table(id_premisetypeid)
+	, FOREIGN KEY (latitude_units) REFERENCES units_table (id_unitsid)
+	, FOREIGN KEY (longitude_units) REFERENCES units_table (id_unitsid)
+	, FOREIGN KEY (premise_state) REFERENCES contact_state_table (id_contactstateid)
+	, FOREIGN KEY (premise_id_countyid) REFERENCES contact_county_table (id_contactcountyid)
+	, FOREIGN KEY (premise_id_countryid) REFERENCES contact_country_table (id_contactcountryid)
 	);
 ```
 

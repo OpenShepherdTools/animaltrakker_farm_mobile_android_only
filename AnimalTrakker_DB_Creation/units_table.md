@@ -37,4 +37,8 @@ INSERT INTO units_table(id_unitsid,units_name,units_abbrev,id_unitstypeid,units_
 INSERT INTO units_table(id_unitsid,units_name,units_abbrev,id_unitstypeid,units_display_order) VALUES (23,'Weeks','w',4,3);
 INSERT INTO units_table(id_unitsid,units_name,units_abbrev,id_unitstypeid,units_display_order) VALUES (24,'Seconds','s',4,6);
 INSERT INTO units_table(id_unitsid,units_name,units_abbrev,id_unitstypeid,units_display_order) VALUES (25,'Decimal Value','Value',9,9);
+INSERT INTO units_table(id_unitsid,units_name,units_abbrev,id_unitstypeid,units_display_order) VALUES (26,'Decimal Degrees','Dec Degrees',10,1);
+INSERT INTO units_table(id_unitsid,units_name,units_abbrev,id_unitstypeid,units_display_order) VALUES (27,'Decimal Minutes','Dec Minutes',10,2);
+INSERT INTO units_table(id_unitsid,units_name,units_abbrev,id_unitstypeid,units_display_order) VALUES (28,'Degrees Minutes Seconds','Deg Min Sec',10,3);
+
 ```

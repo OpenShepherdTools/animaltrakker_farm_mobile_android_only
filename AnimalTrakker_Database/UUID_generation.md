@@ -62,3 +62,6 @@ will return an uuid that you can, for example, print to the log:
 ```c
 D/~~~     ( 5065): uuid=418ebd25-4f6e-4431-b31e-784703ea6093
 ```
+
+# More UUID info in Android
+https://stackoverflow.com/questions/59572749/using-uuid-for-primary-key-using-room-with-android
