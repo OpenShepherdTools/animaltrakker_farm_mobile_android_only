@@ -2,10 +2,12 @@
 publish: false
 ---
 #AOF/LambTracker_AnimalTrakker
-# AnimalTrakker Database Table Definitions
+# AnimalTrakker Database Table Definitions - 3
+![[03_Active_Projects/AnimalTrakker_Shared/AnimalTrakker_DB_Creation/README]]
 ![[AnimalTrakker_db_version]]
 ![[General Rules]]
-# Individual Animal Tables - 26
+Total number of tables is 109
+# Animal Tables - 23
 This group contains information about individual animals. The tables frequently use pointers into reference tables rather than duplicate data in each animal record.
 ![[animal_table]]
 [[animal_birthing_history_table]]
@@ -26,14 +28,11 @@ This group contains information about individual animals. The tables frequently 
 ![[animal_registration_table]]
 ![[animal_tissue_sample_taken_table]]
 ![[animal_tissue_test_request_table]]
-![[animals_born_table]]
-![[animal_birthing_history_table]]
-![[drug_table]]
 ![[female_breeding_table]]
 ![[male_breeding_table]]
 ![[stored_embryo_table]]
 ![[stored_semen_table]]
-# Contact Tables - 7
+# Contact Tables - 11
 Contacts can be owners, registries, veterinarians, sales barns, slaughterhouses etc. 
 ![[contact_table]]
 ![[contact_email_table]]
@@ -44,6 +43,7 @@ Contacts can be owners, registries, veterinarians, sales barns, slaughterhouses 
 ![[contact_veterinarian_table]]	
 ![[contact_veterinarian_license_table]]	
 ![[contact_website_table]]
+![[predefined_notes_table]]
 ![[premise_table]]
 # Registry Specific Tables - 9
 ![[flock_book_table]]
@@ -55,7 +55,7 @@ Contacts can be owners, registries, veterinarians, sales barns, slaughterhouses 
 ![[registry_membership_region_table]]
 ![[registry_membership_status_table]]
 ![[registry_membership_type_table]]
-# General Information Tables - 47
+# General Information Tables - 50
 ![[animaltrakker_default_settings]]
 [[birth_type_table]]
 ![[breed_table]]
@@ -74,6 +74,7 @@ Contacts can be owners, registries, veterinarians, sales barns, slaughterhouses 
 ![[death_reason_table]]
 ![[drug_location_table]]
 ![[drug_type_table]]
+![[drug_table]]
 ![[ebv_calculation_method_table]]
 ![[embryo_freezing_method_table]]
 ![[embryo_grade_table]]
@@ -94,26 +95,23 @@ Contacts can be owners, registries, veterinarians, sales barns, slaughterhouses 
 ![[lab_test_external_submission_form_table]]
 ![[last_evaluation_table]]
 ![[management_group_table]]
-![[predefined_notes_table]]
 ![[premise_type_table]]
 ![[semen_extender_table]]
 ![[service_type_table]]
 ![[sex_table]]
 ![[species_table]]
-![[id_color_table]]
 ![[tissue_sample_container_type_table]]
 ![[tissue_sample_type_table]]
 ![[tissue_test_table]]
 ![[transfer_reason_table]]
 ![[units_table]]
 ![[units_type_table]]
-# Sheep Specific Tables - 11
+# Sheep Specific Tables - 12
 ![[codon112_table]]
 [[codon136_table]]
 ![[codon141_table]]
 ![[codon154_table]]
 ![[codon171_table]]
-![[sheep_lambs_born_adjustment_table]]
 ![[scrapie_flock_table]]
 ![[sheep_ebv_date_ranges_table]]
 ![[sheep_ebv_nsip_lambplan_cross_reference_table]]

@@ -32,6 +32,7 @@ kanban-plugin: basic
 - [ ] **Refactor Animals**<br>Refactor the animal_table. The animal name needs to be a field that is tracked. For example different registries may have different names for the same animal. Other animal table changes include sex to handle castrations and spays with dates of each. Alerts and management group because those things change frequently over time.
 - [ ] **Color as Genetic Characteristic**<br>Consider whether to make changes to the genetic characteristic tables to have color be one of the choices along with scrapie codons.
 - [ ] **Created and Modified Dates**<br>Add a created and last modified date time to all tables using  _YYYY-MM-DD HH:MM:SS_ as the text field to store each date
+- [ ] **Company as table?**<br>Decide whether to split out the company as a different set of tables. Must handle labs and veterinarians well if I do. 
 
 
 ## Done

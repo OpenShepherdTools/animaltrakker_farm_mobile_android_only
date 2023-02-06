@@ -19,4 +19,6 @@ INSERT INTO
 premise_type_table(id_premisetypeid,premise_type,premise_display_order) VALUES (1,'Physical',1);
 INSERT INTO
 premise_type_table(id_premisetypeid,premise_type,premise_display_order) VALUES (2,'Mailing',2);
+INSERT INTO
+premise_type_table(id_premisetypeid,premise_type,premise_display_order) VALUES (3,'Both',3);
 ```

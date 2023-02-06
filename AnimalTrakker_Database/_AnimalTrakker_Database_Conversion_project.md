@@ -27,8 +27,8 @@ All the items required to convert the current Grassroots data out and into LambT
 # Misc Tasks
 - [x] #task Create task items to handle conversion of the 12 remaining batches of records out of Grassroots into LambTracker following [[Workflow_for_LambTracker_database_update]] #Context/Obsidian ✅ 2022-12-29
 - [x] #task Alert members that everything will be down for conversion #Context/Internet ✅ 2022-11-07
-- [ ] #task Create a simple LambTracker DB using UUIDs for the primary keys and see whether it works with existing mobile code #Context/MiscMac 
-- [ ] #task Create a simple AnimalTrakker DB using UUIDs for the primary keys and see whether it works with existing desktop code #Context/MiscMac 
+- [ ] #task Create a simple LambTracker DB using UUIDs for the primary keys and see whether it works with existing mobile code #Context/AnimalTrakker  
+- [ ] #task Create a simple AnimalTrakker DB using UUIDs for the primary keys and see whether it works with existing desktop code #Context/AnimalTrakker  
 - [ ] #task Find and fix all the gestational errors in the existing Grassroots database #Context/Grassroots 
 	- paper with errors in paper action support file
 - [x] #task Create a test Canvas file of the DB links for foreign keys #Context/Obsidian ✅ 2023-01-18 **Tested and it fails miserably**

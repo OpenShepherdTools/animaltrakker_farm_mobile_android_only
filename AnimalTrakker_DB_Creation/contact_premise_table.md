@@ -12,3 +12,28 @@ CREATE TABLE "contact_premise_table"
 	, FOREIGN KEY (id_premiseid) REFERENCES premise_table (id_premiseid)
 	);
 ```
+
+Insert statements to pre-fill the table with defaults
+```SQL
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (1,2,1);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (2,3,2);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (3,4,3);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (4,5,4);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (5,6,5);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (6,7,6);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (7,8,7);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (8,9,8);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (9,10,9);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (10,11,10);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (11,12,11);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (12,13,12);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (13,14,13);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (14,15,14);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (15,16,15);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (16,17,16);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (17,18,17);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (18,10,18);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (19,18,19);
+INSERT INTO contact_premise_table(id_contactpremiseid,id_contactid,id_premiseid) VALUES (20,3,20);
+
+```

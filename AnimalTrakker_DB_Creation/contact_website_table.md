@@ -10,3 +10,12 @@ CREATE TABLE "contact_website_table"
 	, FOREIGN KEY (id_contactid) REFERENCES contact_table(id_contactid)
 	);
 ```
+
+Insert statements to pre-fill the table with defaults
+
+```SQL
+INSERT INTO contact_website_table(id_contactwebsiteid,id_contactid,contact_website) VALUES (1,2,'www.animaltrakker.com');
+INSERT INTO contact_website_table(id_contactwebsiteid,id_contactid,contact_website) VALUES (2,12,'www.GeneCheck.com');
+INSERT INTO contact_website_table(id_contactwebsiteid,id_contactid,contact_website) VALUES (3,13,'https://www.flock54.co');
+
+```

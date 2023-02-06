@@ -11,7 +11,7 @@ publish: false
 - [ ]  #task Update database for Dr. Beckett #Context/AnimalTrakker 
 - [ ] #task Start to compile a list of team members to recruit for AnimalTrakker #Context/InsideByMyself 
 - [ ] #task Locate the code for the tkinter screens for the Registry desktop #Context/AnimalTrakker
-- [ ] #task Help Mitch A. Get all his Git Issues solved so he can create and update repositories easily. #Context/Internet 
+- [x] #task Help Mitch A. Get all his Git Issues solved so he can create and update repositories easily. #Context/Internet ✅ 2023-02-06
 # Oogie Completed Tasks
 - [x] #task Update database for Dr. Rolfe #Context/AnimalTrakker ✅ 2023-02-02
 - [x] #task Create a virgin rev 4 database #Context/AnimalTrakker ✅ 2023-01-31

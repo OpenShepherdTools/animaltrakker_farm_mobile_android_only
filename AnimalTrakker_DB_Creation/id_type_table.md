@@ -30,5 +30,6 @@ INSERT INTO id_type_table(id_idtypeid,id_type_name,id_type_abbrev,id_type_displa
 INSERT INTO id_type_table(id_idtypeid,id_type_name,id_type_abbrev,id_type_display_order) VALUES (11,'NUES','NUES',11);
 INSERT INTO id_type_table(id_idtypeid,id_type_name,id_type_abbrev,id_type_display_order) VALUES (12,'Sale Order','Sale',12);
 INSERT INTO id_type_table(id_idtypeid,id_type_name,id_type_abbrev,id_type_display_order) VALUES (13,'Bangs','Bangs',13);
+INSERT INTO id_type_table(id_idtypeid,id_type_name,id_type_abbrev,id_type_display_order) VALUES (14,'Carcass Tag','Carcass Tag',14);
 
 ```

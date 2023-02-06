@@ -42,5 +42,13 @@ INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_t
 INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_test_name,tissue_test_abbrev) VALUES (23,23,'Fecal Egg Count','FEC');
 INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_test_name,tissue_test_abbrev) VALUES (24,24,'Fecal Egg Count McMasters','FEC M');
 INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_test_name,tissue_test_abbrev) VALUES (25,25,'Semen Analysis','Semen');
+INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_test_name,tissue_test_abbrev) VALUES (26,26,'FEC Strongyles','FEC Strongyles');
+INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_test_name,tissue_test_abbrev) VALUES (27,27,'FEC Nematodirus','FEC Nematodirus');
+INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_test_name,tissue_test_abbrev) VALUES (28,28,'FEC Trichuris spp','FEC Trichuris spp');
+INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_test_name,tissue_test_abbrev) VALUES (29,29,'FEC Capillarid','FEC Capillarid');
+INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_test_name,tissue_test_abbrev) VALUES (30,30,'FEC Moniezia','FEC Moniezia');
+INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_test_name,tissue_test_abbrev) VALUES (31,31,'FEC Elmeria','FEC Elmeria');
+INSERT INTO tissue_test_table(id_tissuetestid,tissue_test_display_order,tissue_test_name,tissue_test_abbrev) VALUES (32,32,'FEC Strongyloides','FEC Strongyloides');
+
 
 ```
