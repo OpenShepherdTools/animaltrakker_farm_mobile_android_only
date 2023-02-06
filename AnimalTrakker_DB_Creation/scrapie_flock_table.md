@@ -13,7 +13,7 @@ CREATE TABLE "scrapie_flock_table"
 	, "id_contactid" INTEGER NOT NULL
 	, "scrapie_flock_display_order" INTEGER NOT NULL
 	, FOREIGN KEY (id_contactid) REFERENCES contact_table (id_contactid)
-		);
+	);
 ```
 
 Insert statements to pre-fill the table with defaults

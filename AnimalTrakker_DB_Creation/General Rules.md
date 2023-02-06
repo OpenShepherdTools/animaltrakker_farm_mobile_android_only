@@ -18,7 +18,7 @@ NULL is not an allowed entry into any field.
 
 I realize that table and field names are very long. This is by design. I wanted to be sure that the casual reader understands what each table contains and how it is used. A bit of pain for the programmers now will save hours of "what is this table?" and "what is this field?"  questions in the future.
 
-There are total of 101 basic tables in the AnimalTrakker system.
+There are total of 107 basic tables in the AnimalTrakker system.
 
 Insert statements to pre-fill the table with defaults  
 Example:

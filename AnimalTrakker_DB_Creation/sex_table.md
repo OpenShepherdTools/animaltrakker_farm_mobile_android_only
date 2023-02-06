@@ -45,7 +45,6 @@ INSERT INTO sex_table(id_sexid,sex_name,sex_abbrev,sex_standard,sex_abbrev_stand
 INSERT INTO sex_table(id_sexid,sex_name,sex_abbrev,sex_standard,sex_abbrev_standard,sex_display_order,id_speciesid) VALUES (23,'Barrow','BW','Castrate','C',3,6);
 INSERT INTO sex_table(id_sexid,sex_name,sex_abbrev,sex_standard,sex_abbrev_standard,sex_display_order,id_speciesid) VALUES (24,'Unknown','U','Unknown','U',4,6);
 
-
 ```
 
 ![[sex_table]]

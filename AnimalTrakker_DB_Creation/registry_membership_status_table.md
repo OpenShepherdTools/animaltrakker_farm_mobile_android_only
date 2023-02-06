@@ -21,7 +21,7 @@ Insert statements to pre-fill the table with defaults
 ```SQL
 INSERT INTO registry_membership_status_table(id_registrymembershipstatusid,id_contactid,membership_status,membership_status_abbrev, membership_status_display_order) 
 VALUES (1,1,'On Hold','H',2);
-INSERT INTO registry_membership_status_table(id_registrymembershipstatusid,id_contacid,membership_status,membership_status_abbrev, membership_status_display_order) 
+INSERT INTO registry_membership_status_table(id_registrymembershipstatusid,id_contactid,membership_status,membership_status_abbrev, membership_status_display_order) 
 VALUES (2,1,'Active','A',1);
 INSERT INTO registry_membership_status_table(id_registrymembershipstatusid,id_contactid,membership_status,membership_status_abbrev, membership_status_display_order) 
 VALUES (3,1,'Resigned','R',3);
