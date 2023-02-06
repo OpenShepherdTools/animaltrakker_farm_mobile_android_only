@@ -23,7 +23,7 @@ CREATE TABLE "animal_table"
 	, "id_birthtypeid" INTEGER NOT NULL
 	, "birth_weight" REAL NOT NULL
 	, "birth_weight_id_unitsid" INTEGER NOT NULL
-	, "id_birthinghistoryid" INTEGER NOT NULL
+	, "id_animal_birthinghistoryid" INTEGER NOT NULL
 	, "birth_order" INTEGER NOT NULL 
 	, "rear_type" INTEGER NOT NULL
 	, "weaned_date" TEXT NOT NULL
@@ -47,7 +47,7 @@ CREATE TABLE "animal_table"
 	, FOREIGN KEY (dam_id) REFERENCES animal_table (id_animalid)
 	, FOREIGN KEY (foster_dam_id) REFERENCES animal_table (id_animalid)
 	, FOREIGN KEY (surrogate_dam_id) REFERENCES animal_table (id_animalid)
-	, FOREIGN KEY (id_breeder_id_contactsid) REFERENCES contact_table (id_contactid)
+	, FOREIGN KEY (id_breeder_id_contactid) REFERENCES contact_table (id_contactid)
 	, FOREIGN KEY (id_managementgroupid) REFERENCES management_group_table (id_managementgroupid)
 	);
 ```

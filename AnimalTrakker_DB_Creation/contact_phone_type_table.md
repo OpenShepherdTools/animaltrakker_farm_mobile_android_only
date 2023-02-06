@@ -16,18 +16,18 @@ INSERT INTO
 contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
 VALUES (1,'Primary',1);
 INSERT INTO
-contact_email_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
 VALUES (2,'Work',2);
 INSERT INTO
-contact_email_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
 VALUES (3,'Home',3);
 INSERT INTO
-contact_email_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
 VALUES (4,'Mobile',4);
 INSERT INTO
-contact_email_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
 VALUES (5,'Home Fax',5);
 INSERT INTO
-contact_email_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
-VALUES (5,'Work Fax',5);
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
+VALUES (6,'Work Fax',6);
 ```

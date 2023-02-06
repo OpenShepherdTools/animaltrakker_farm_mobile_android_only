@@ -11,7 +11,7 @@ CREATE TABLE "custom_evaluation_traits_table"
 	, "id_evaluationtraitid" INTEGER NOT NULL
 	, "custom_evaluation_item" TEXT NOT NULL
 	, "custom_evaluation_order" INTEGER NOT NULL
-	FOREIGN KEY (id_evaluationtraitid) REFERENCES evaluation_trait_table (id_evaluationtraitid)
+	, FOREIGN KEY (id_evaluationtraitid) REFERENCES evaluation_trait_table (id_evaluationtraitid)
 	);
 ```
 

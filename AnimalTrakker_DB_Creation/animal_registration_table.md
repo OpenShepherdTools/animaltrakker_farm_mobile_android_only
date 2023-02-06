@@ -21,7 +21,7 @@ CREATE TABLE "animal_registration_table"
 	, FOREIGN KEY (id_registry_id_contactid) REFERENCES contact_table (id_contactid)
 	, FOREIGN KEY (id_animalregistrationtypeid) REFERENCES registration_type_table (id_registrationtypeid)
 	, FOREIGN KEY (id_flockbookid) REFERENCES flock_book_table (id_flockbookid)
-	, FOREIGN KEY (id_breeder_id_contactsid) REFERENCES contact_table (id_contactid)
+	, FOREIGN KEY (id_breeder_id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```
 

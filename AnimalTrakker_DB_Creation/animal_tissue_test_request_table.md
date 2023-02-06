@@ -1,3 +1,9 @@
+---
+publish: false
+aliases: 
+tags:
+- 
+---
 ## animal_tissue_test_request_table
 ```SQL
 CREATE TABLE "animal_tissue_test_request_table"

@@ -27,7 +27,7 @@ CREATE TABLE "animal_birthing_history_table"
 	, FOREIGN KEY (surrogate_dam_id) REFERENCES animal_table (id_animalid)
 	, FOREIGN KEY (id_birthing_id_contactsid) REFERENCES contact_table (id_contactid)
 	, FOREIGN KEY (id_malebreedingid) REFERENCES male_breeding_table (id_malebreedingid)
-		);
+	);
 ```
 ### Notes
 This was originally called the lambing history table. 

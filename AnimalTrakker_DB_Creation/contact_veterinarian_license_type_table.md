@@ -14,7 +14,7 @@ CREATE TABLE "contact_veterinarian_license_type_table"
 	
 Insert statements to pre-fill the table with defaults
 ```SQL
-INSERT INTO veterinarian_license_type_table(vet_license_type) VALUES ('USDA LEVEL 1');
-INSERT INTO veterinarian_license_type_table(vet_license_type) VALUES ('USDA LEVEL 2');
-INSERT INTO veterinarian_license_type_table(vet_license_type) VALUES ('STATE');
+INSERT INTO contact_veterinarian_license_type_table(vet_license_type) VALUES ('USDA LEVEL 1');
+INSERT INTO contact_veterinarian_license_type_table(vet_license_type) VALUES ('USDA LEVEL 2');
+INSERT INTO contact_veterinarian_license_type_table(vet_license_type) VALUES ('STATE');
 ```
