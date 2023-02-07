@@ -18,8 +18,8 @@ CREATE TABLE "cluster_calculation_type_table"
 
 Insert statements to pre-fill the table with defaults
 ```SQL
-INSERT INTO cluster_calculation_type_table(id_clustercalculationtypeid,cluster_calculation_type,cluster_calculation_type_display_order) VALUES (1,'Wards Analysis',1);
-INSERT INTO cluster_calculation_type_table(id_clustercalculationtypeid,cluster_calculation_type,cluster_calculation_type_display_order) VALUES (2,'Pedigree Deduction',2);
-INSERT INTO cluster_calculation_type_table(id_clustercalculationtypeid,cluster_calculation_type,cluster_calculation_type_display_order) VALUES (3,'Founder Percentage',3);
-INSERT INTO cluster_calculation_type_table(id_clustercalculationtypeid,cluster_calculation_type,cluster_calculation_type_display_order) VALUES (4,'Owner Defined',4);
+INSERT INTO cluster_calculation_type_table(id_clustercalculationtypeid,cluster_calculation_type,cluster_calculation_type_display_order,created,modified) VALUES (1,'Wards Analysis',1,'','');
+INSERT INTO cluster_calculation_type_table(id_clustercalculationtypeid,cluster_calculation_type,cluster_calculation_type_display_order,created,modified) VALUES (2,'Pedigree Deduction',2,'','');
+INSERT INTO cluster_calculation_type_table(id_clustercalculationtypeid,cluster_calculation_type,cluster_calculation_type_display_order,created,modifiedr) VALUES (3,'Founder Percentage',3,'','');
+INSERT INTO cluster_calculation_type_table(id_clustercalculationtypeid,cluster_calculation_type,cluster_calculation_type_display_order,created,modified) VALUES (4,'Owner Defined',4,'','');
 ```
