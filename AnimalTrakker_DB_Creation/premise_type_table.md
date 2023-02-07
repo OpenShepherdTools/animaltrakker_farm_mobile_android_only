@@ -18,9 +18,10 @@ CREATE TABLE "premise_type_table"
 Insert statements to pre-fill the table with defaults
 ```SQL
 INSERT INTO
-premise_type_table(id_premisetypeid,premise_type,premise_display_order) VALUES (1,'Physical',1);
+premise_type_table(id_premisetypeid,premise_type,premise_display_order, created, modified)VALUES (1,'Physical',1, '', '');
 INSERT INTO
-premise_type_table(id_premisetypeid,premise_type,premise_display_order) VALUES (2,'Mailing',2);
+premise_type_table(id_premisetypeid,premise_type,premise_display_order, created, modified)VALUES (2,'Mailing',2, '', '');
 INSERT INTO
-premise_type_table(id_premisetypeid,premise_type,premise_display_order) VALUES (3,'Both',3);
+premise_type_table(id_premisetypeid,premise_type,premise_display_order, created, modified)VALUES (3,'Both',3, '', '');
+
 ```

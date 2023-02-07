@@ -11,8 +11,8 @@ CREATE TABLE "contact_veterinarian_table"
 
 Insert statements to pre-fill the table with defaults
 ```SQL
-INSERT INTO contact_veterinarian_table(id_contactveterinarianid, id_contactid) VALUES (1,2);
-INSERT INTO contact_veterinarian_table(id_contactveterinarianid, id_contactid) VALUES (2,8);
-INSERT INTO contact_veterinarian_table(id_contactveterinarianid, id_contactid) VALUES (3,17);
+INSERT INTO contact_veterinarian_table(id_contactveterinarianid, id_contactid, created, modified) VALUES (1,2, '', '');
+INSERT INTO contact_veterinarian_table(id_contactveterinarianid, id_contactid, created, modified) VALUES (2,8, '', '');
+INSERT INTO contact_veterinarian_table(id_contactveterinarianid, id_contactid, created, modified) VALUES (3,17, '', '');
 
 ```

@@ -23,7 +23,7 @@ CREATE TABLE "sheep_fleece_weight_adjustment_table"
 
 Insert statements to pre-fill the table with defaults
 ```SQL
-INSERT INTO sheep_fleece_weight_adjustment_table (id_sheepfleeceweightadjustmentid, adjustment_name, ewe_age_2yr, ewe_age_3yr, ewe_age_4_5yr, ewe_age_6_7yr, ewe_age_8yr_up, source_reference)
-VALUES (1, 'Generic', 1.07, 1.02, 1, 1.03, 1.05, '2015 Vol. 8 edition of the Sheep Production Manual page 52')
+INSERT INTO sheep_fleece_weight_adjustment_table (id_sheepfleeceweightadjustmentid, adjustment_name, ewe_age_2yr, ewe_age_3yr, ewe_age_4_5yr, ewe_age_6_7yr, ewe_age_8yr_up, source_reference, created, modified)
+VALUES (1, 'Generic', 1.07, 1.02, 1, 1.03, 1.05, '2015 Vol. 8 edition of the Sheep Production Manual page 52', '', '');
 
 ```

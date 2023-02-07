@@ -20,16 +20,17 @@ CREATE TABLE "registry_membership_type_table"
 
 Insert statements to pre-fill the table with defaults 
 ```SQL
-INSERT INTO registry_membership_type_table(id_registrymembershiptypeid,id_contactid,membership_type,membership_type_abbrev, membership_type_display_order) 
-VALUES (1,1,'Full','F',1);
-INSERT INTO registry_membership_type_table(id_registrymembershiptypeid,id_contactid,membership_type,membership_type_abbrev, membership_type_display_order) 
-VALUES (2,1,'Associate','A',2);
-INSERT INTO registry_membership_type_table(id_registrymembershiptypeid,id_contactid,membership_type,membership_type_abbrev, membership_type_display_order) 
-VALUES (3,1,'Youth','Y',3);
-INSERT INTO registry_membership_type_table(id_registrymembershiptypeid,id_contactid,membership_type,membership_type_abbrev, membership_type_display_order) 
-VALUES (4,1,'Life','Y',4);
-INSERT INTO registry_membership_type_table(id_registrymembershiptypeid,id_contactid,membership_type,membership_type_abbrev, membership_type_display_order) 
-VALUES (5,1,'Overseas','Y',5);
+INSERT INTO registry_membership_type_table(id_registrymembershiptypeid,id_contactid,membership_type,membership_type_abbrev, membership_type_display_order, created, modified)
+VALUES (1,1,'Full','F',1, '', '');
+INSERT INTO registry_membership_type_table(id_registrymembershiptypeid,id_contactid,membership_type,membership_type_abbrev, membership_type_display_order, created, modified)
+VALUES (2,1,'Associate','A',2, '', '');
+INSERT INTO registry_membership_type_table(id_registrymembershiptypeid,id_contactid,membership_type,membership_type_abbrev, membership_type_display_order, created, modified)
+VALUES (3,1,'Youth','Y',3, '', '');
+INSERT INTO registry_membership_type_table(id_registrymembershiptypeid,id_contactid,membership_type,membership_type_abbrev, membership_type_display_order, created, modified)
+VALUES (4,1,'Life','Y',4, '', '');
+INSERT INTO registry_membership_type_table(id_registrymembershiptypeid,id_contactid,membership_type,membership_type_abbrev, membership_type_display_order, created, modified)
+VALUES (5,1,'Overseas','Y',5, '', '');
+
 ```
 
 ![[../09_Attachments/2021-11-16_registry_membership_type_table.png]]

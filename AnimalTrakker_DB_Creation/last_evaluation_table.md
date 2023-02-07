@@ -20,25 +20,25 @@ CREATE TABLE "last_evaluation_table"
 
 Insert statements to pre-fill the table with defaults. Set everything to zeros. Only 20 entries allowed in this table. That's the total number of evaluation items.
 ```SQL
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (1,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (2,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (3,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (4,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (5,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (6,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (7,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (8,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (9,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (10,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (11,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (12,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (13,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (14,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (15,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (16,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (17,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (18,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (19,0,0);
-INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid) VALUES (20,0,0);
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (1,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (2,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (3,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (4,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (5,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (6,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (7,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (8,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (9,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (10,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (11,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (12,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (13,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (14,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (15,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (16,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (17,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (18,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (19,0,0, '', '');
+INSERT INTO last_evaluation_table(id_lastevaluationid,id_evaluationtraitid,id_unitsid, created, modified) VALUES (20,0,0, '', '');
 
 ```

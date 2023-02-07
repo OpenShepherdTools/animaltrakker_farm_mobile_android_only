@@ -11,7 +11,7 @@ kanban-plugin: basic
 
 ## In Process
 
-- [ ] **Bug-Ewe breeding error**<br>2022-01 Didn't get Asa Tie or Carra Sue as ewes we won to breed. Both are black, both had proper location and ownership records.
+- [ ] **Add Color in Lambing**<br> Add what color in lambing screen
 - [ ] **Bug-Ram Breeding Records**<br>Creating a new male breeding record pulls in all the rams we bred not just the ones we own to choose from.
 - [ ] **Bug-Show Pedigree**<br>show Pedigree code does not properly clear out empty pedigree places so shows an incorrect pedigree on the next animal searched for.
 - [ ] **Bug-Sell Animal**<br>Doesn't save the info on buyer or seller for multiple animals. Can't do a change of ownership and location separately.
@@ -23,6 +23,7 @@ kanban-plugin: basic
 
 ## Done
 
+- [ ] **Bug-Ewe breeding error**<br>2022-01 Didn't get Asa Tie or Carra Sue as ewes we want to breed. Both are black, both had proper location and ownership records.
 - [ ] **Birth Sex Radio Buttons**<br>Update Add Offspring screen to handle multiple species and proper sex names
 - [ ] **Bug-Location error on stillborn birth**<br>In birthing animal if a lamb is marked stillborn the system does not insert the proper location record showing the lamb from nothing to the location of birth. It does do the second one of location of birth to nothing correctly.
 - [ ] **Bug-Codon141**<br>Not calculated puts in null causes queries to fail later

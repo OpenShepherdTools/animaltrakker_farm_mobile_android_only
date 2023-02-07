@@ -15,21 +15,22 @@ CREATE TABLE "contact_phone_type_table"
 Insert statements to pre-fill the table with defaults
 ```SQL
 INSERT INTO
-contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
-VALUES (1,'Primary',1);
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order, created, modified)
+VALUES (1,'Primary',1, '', '');
 INSERT INTO
-contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
-VALUES (2,'Work',2);
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order, created, modified)
+VALUES (2,'Work',2, '', '');
 INSERT INTO
-contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
-VALUES (3,'Home',3);
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order, created, modified)
+VALUES (3,'Home',3, '', '');
 INSERT INTO
-contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
-VALUES (4,'Mobile',4);
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order, created, modified)
+VALUES (4,'Mobile',4, '', '');
 INSERT INTO
-contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
-VALUES (5,'Home Fax',5);
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order, created, modified)
+VALUES (5,'Home Fax',5, '', '');
 INSERT INTO
-contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order)
-VALUES (6,'Work Fax',6);
+contact_phone_type_table (id_contactphonetypeid, phone_type, phone_type_display_order, created, modified)
+VALUES (6,'Work Fax',6, '', '');
+
 ```

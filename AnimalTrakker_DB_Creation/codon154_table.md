@@ -12,21 +12,21 @@ CREATE TABLE "codon154_table"
 Insert statements to pre-fill the table with defaults
 ```SQL
 INSERT INTO
-codon154_table (id_codon154id, codon154_alleles, codon154_display_order)
-VALUES (1,'??',1);
+codon154_table (id_codon154id, codon154_alleles, codon154_display_order, created, modified)
+VALUES (1,'??',1,'','');
 INSERT INTO
-codon154_table (id_codon154id, codon154_alleles, codon154_display_order)
-VALUES (2,'RR',2);
+codon154_table (id_codon154id, codon154_alleles, codon154_display_order, created, modified)
+VALUES (2,'RR',2,'','');
 INSERT INTO
-codon154_table (id_codon154id, codon154_alleles, codon154_display_order)
-VALUES (3,'RH',3);
+codon154_table (id_codon154id, codon154_alleles, codon154_display_order, created, modified)
+VALUES (3,'RH',3,'','');
 INSERT INTO
-codon154_table (id_codon154id, codon154_alleles, codon154_display_order)
-VALUES (4,'R?',4);
+codon154_table (id_codon154id, codon154_alleles, codon154_display_order, created, modified)
+VALUES (4,'R?',4,'','');
 INSERT INTO
-codon154_table (id_codon154id, codon154_alleles, codon154_display_order)
-VALUES (5,'HH',5);
+codon154_table (id_codon154id, codon154_alleles, codon154_display_order, created, modified)
+VALUES (5,'HH',5,'','');
 INSERT INTO
-codon154_table (id_codon154id, codon154_alleles, codon154_display_order)
-VALUES (6,'H?',6);
+codon154_table (id_codon154id, codon154_alleles, codon154_display_order, created, modified)
+VALUES (6,'H?',6,'','');
 ```

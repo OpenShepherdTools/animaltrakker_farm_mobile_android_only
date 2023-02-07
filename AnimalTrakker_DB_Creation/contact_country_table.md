@@ -13,8 +13,8 @@ CREATE TABLE "contact_country_table"
 
 Insert statements to pre-fill the table with defaults
 ```SQL
-INSERT INTO contact_country_table(id_contactcountryid,country_name,country_abbrev,country_eid_prefix,country_name_display_order) VALUES (1,'United States','US',840,1);
-INSERT INTO contact_country_table(id_contactcountryid,country_name,country_abbrev,country_eid_prefix,country_name_display_order) VALUES (2,'Canada','Can',124,2);
-INSERT INTO contact_country_table(id_contactcountryid,country_name,country_abbrev,country_eid_prefix,country_name_display_order) VALUES (3,'United Kingdom','UK',826,3);
-INSERT INTO contact_country_table(id_contactcountryid,country_name,country_abbrev,country_eid_prefix,country_name_display_order) VALUES (4,'Mexico','Mex',484,4);
+INSERT INTO contact_country_table(id_contactcountryid,country_name,country_abbrev,country_eid_prefix,country_name_display_order, created, modified) VALUES (1,'United States','US',840,1,'','');
+INSERT INTO contact_country_table(id_contactcountryid,country_name,country_abbrev,country_eid_prefix,country_name_display_order, created, modified) VALUES (2,'Canada','Can',124,2,'','');
+INSERT INTO contact_country_table(id_contactcountryid,country_name,country_abbrev,country_eid_prefix,country_name_display_order, created, modified) VALUES (3,'United Kingdom','UK',826,3,'','');
+INSERT INTO contact_country_table(id_contactcountryid,country_name,country_abbrev,country_eid_prefix,country_name_display_order, created, modified) VALUES (4,'Mexico','Mex',484,4,'','');
 ```

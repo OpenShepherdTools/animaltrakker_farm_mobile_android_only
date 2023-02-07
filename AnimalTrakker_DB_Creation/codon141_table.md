@@ -12,21 +12,21 @@ CREATE TABLE "codon141_table"
 Insert statements to pre-fill the table with defaults
 ```SQL
 INSERT INTO
-codon141_table (id_codon141id, codon141_alleles, codon141_display_order)
-VALUES (1,'??',1);
+codon141_table (id_codon141id, codon141_alleles, codon141_display_order, created, modified)
+VALUES (1,'??',1,'','');
 INSERT INTO
-codon141_table (id_codon141id, codon141_alleles, codon141_display_order)
-VALUES (2,'FF',2);
+codon141_table (id_codon141id, codon141_alleles, codon141_display_order, created, modified)
+VALUES (2,'FF',2,'','');
 INSERT INTO
-codon141_table (id_codon141id, codon141_alleles, codon141_display_order)
-VALUES (3,'F?',3);
+codon141_table (id_codon141id, codon141_alleles, codon141_display_order, created, modified)
+VALUES (3,'F?',3,'','');
 INSERT INTO
-codon141_table (id_codon141id, codon141_alleles, codon141_display_order)
-VALUES (4,'FL',4);
+codon141_table (id_codon141id, codon141_alleles, codon141_display_order, created, modified)
+VALUES (4,'FL',4,'','');
 INSERT INTO
-codon141_table (id_codon141id, codon141_alleles, codon141_display_order)
-VALUES (5,'L?',5);
+codon141_table (id_codon141id, codon141_alleles, codon141_display_order, created, modified)
+VALUES (5,'L?',5,'','');
 INSERT INTO
-codon141_table (id_codon141id, codon141_alleles, codon141_display_order)
-VALUES (6,'LL',6);
+codon141_table (id_codon141id, codon141_alleles, codon141_display_order, created, modified)
+VALUES (6,'LL',6,'','');
 ```

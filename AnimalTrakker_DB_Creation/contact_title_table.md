@@ -12,21 +12,22 @@ CREATE TABLE "contact_title_table"
 Insert statements to pre-fill the table with defaults
 ```SQL
 INSERT INTO 
-contact_title_table(id_contacttitleid,contact_title,contact_title_display_order) 
-VALUES (1,'Mr.',3);
+contact_title_table(id_contacttitleid,contact_title,contact_title_display_order, created, modified) 
+VALUES (1,'Mr.',3, '', '');
 INSERT INTO
-contact_title_table(id_contacttitleid,contact_title,contact_title_display_order) 
-VALUES (2,'Ms.',1);
+contact_title_table(id_contacttitleid,contact_title,contact_title_display_order, created, modified)
+VALUES (2,'Ms.',1, '', '');
 INSERT INTO 
-contact_title_table(id_contacttitleid,contact_title,contact_title_display_order) 
-VALUES (3,'Mrs.',2);
+contact_title_table(id_contacttitleid,contact_title,contact_title_display_order, created, modified)
+VALUES (3,'Mrs.',2, '', '');
 INSERT INTO 
-contact_title_table(id_contacttitleid,contact_title,contact_title_display_order) 
-VALUES (4,'Mr. and Mrs.',4);
+contact_title_table(id_contacttitleid,contact_title,contact_title_display_order, created, modified) 
+VALUES (4,'Mr. and Mrs.',4, '', '');
 INSERT INTO 
-contact_title_table(id_contacttitleid,contact_title,contact_title_display_order) 
-VALUES (5,'Dr.',5);
+contact_title_table(id_contacttitleid,contact_title,contact_title_display_order, created, modified) 
+VALUES (5,'Dr.',5, '', '');
 INSERT INTO
-contact_title_table(id_contacttitleid,contact_title,contact_title_display_order)
-VALUES (6,'Unknown',6);
+contact_title_table(id_contacttitleid,contact_title,contact_title_display_order, created, modified)
+VALUES (6,'Unknown',6, '', '');
+
 ```

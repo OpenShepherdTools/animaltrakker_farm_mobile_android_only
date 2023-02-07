@@ -19,13 +19,13 @@ CREATE TABLE "ebv_calculation_method_table"
 
 Insert statements to pre-fill the table with defaults
 ```SQL
-INSERT INTO ebv_calculation_method_table(id_ebvcalculationmethodid, ebv_table_name,ebv_calculation_method_abbreviation,ebv_calculation_method_display_order) 
-VALUES (1,'sheep_nsip_ebv_table','NSIP',3);
-INSERT INTO ebv_calculation_method_table(id_ebvcalculationmethodid, ebv_table_name,ebv_calculation_method_abbreviation,ebv_calculation_method_display_order) 
-VALUES (2,'sheep_lambplan_ebv_table','LambPlan',2);
-INSERT INTO ebv_calculation_method_table(id_ebvcalculationmethodid, ebv_table_name,ebv_calculation_method_abbreviation,ebv_calculation_method_display_order) 
-VALUES (3,'sheep_bvest_ebv_table','BVest',1);
-INSERT INTO ebv_calculation_method_table(id_ebvcalculationmethodid, ebv_table_name,ebv_calculation_method_abbreviation,ebv_calculation_method_display_order) 
-VALUES (4,'sheep_signet_ebv_table','Signet',4);
+INSERT INTO ebv_calculation_method_table(id_ebvcalculationmethodid, ebv_table_name,ebv_calculation_method_abbreviation,ebv_calculation_method_display_order, created, modified) 
+VALUES (1,'sheep_nsip_ebv_table','NSIP',3, '', '');
+INSERT INTO ebv_calculation_method_table(id_ebvcalculationmethodid, ebv_table_name,ebv_calculation_method_abbreviation,ebv_calculation_method_display_order, created, modified) 
+VALUES (2,'sheep_lambplan_ebv_table','LambPlan',2, '', '');
+INSERT INTO ebv_calculation_method_table(id_ebvcalculationmethodid, ebv_table_name,ebv_calculation_method_abbreviation,ebv_calculation_method_display_order, created, modified) 
+VALUES (3,'sheep_bvest_ebv_table','BVest',1, '', '');
+INSERT INTO ebv_calculation_method_table(id_ebvcalculationmethodid, ebv_table_name,ebv_calculation_method_abbreviation,ebv_calculation_method_display_order, created, modified) 
+VALUES (4,'sheep_signet_ebv_table','Signet',4, '', '');
 
 ```

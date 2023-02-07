@@ -37,6 +37,5 @@ CREATE TABLE "stored_embryo_table"
 	, FOREIGN KEY (owner_at_collection_id_contactid) REFERENCES contact_table (id_contactid)
 	, FOREIGN KEY (owner_id_contactid) REFERENCES contact_table (id_contactid)
 	);
+	
 ```
-
-May need to remove the breed to allow for percentage breed embryos.

@@ -15,12 +15,13 @@ CREATE TABLE "contact_email_type_table"
 Insert statements to pre-fill the table with defaults
 ```SQL
 INSERT INTO
-contact_email_type_table (id_contactemailtypeid, email_type, email_type_display_order)
-VALUES (1,'Primary',1);
+contact_email_type_table (id_contactemailtypeid, email_type, email_type_display_order, created, modified)
+VALUES (1,'Primary',1, '', '');
 INSERT INTO
-contact_email_type_table (id_contactemailtypeid, email_type, email_type_display_order)
-VALUES (2,'Work',2);
+contact_email_type_table (id_contactemailtypeid, email_type, email_type_display_order, created, modified)
+VALUES (2,'Work',2, '', '');
 INSERT INTO
-contact_email_type_table (id_contactemailtypeid, email_type, email_type_display_order)
-VALUES (3,'Home',3);
+contact_email_type_table (id_contactemailtypeid, email_type, email_type_display_order, created, modified)
+VALUES (3,'Home',3, '', '');
+
 ```
