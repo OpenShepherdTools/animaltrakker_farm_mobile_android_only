@@ -68,6 +68,8 @@ CREATE TABLE "animal_evaluation_table"
 	, "eval_date" TEXT NOT NULL
 	, "eval_time" TEXT NOT NULL
 	, "age_in_days" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, FOREIGN KEY (trait_name01) REFERENCES evaluation_trait_table (id_evaluationtraitid)
 	, FOREIGN KEY (trait_name02) REFERENCES evaluation_trait_table (id_evaluationtraitid)

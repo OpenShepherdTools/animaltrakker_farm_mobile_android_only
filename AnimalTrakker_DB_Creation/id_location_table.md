@@ -11,6 +11,8 @@ CREATE TABLE "id_location_table"
 	, "id_location_name" TEXT NOT NULL DEFAULT ('Right Ear')
 	, "id_location_abbrev" TEXT (2) NOT NULL DEFAULT ('RE')
 	, "id_location_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

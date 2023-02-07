@@ -13,6 +13,8 @@ CREATE TABLE "registry_membership_region_table"
 	, "membership_region" TEXT NOT NULL
 	, "membership_region_number" INTEGER NOT NULL
 	, "membership_region_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```

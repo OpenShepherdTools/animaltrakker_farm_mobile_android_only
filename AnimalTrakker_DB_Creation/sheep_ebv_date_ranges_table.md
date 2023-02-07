@@ -18,6 +18,8 @@ CREATE TABLE "sheep_ebv_date_ranges_table"
 	, "lambplan_optimal_days" INTEGER NOT NULL
 	, "nsip_optimal_days" INTEGER NOT NULL
 	, "user_optimal_days" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

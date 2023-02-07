@@ -15,6 +15,8 @@ CREATE TABLE "animal_id_info_table"
 	, "id_scrapieflockid" INTEGER NOT NULL
 	, "official_id" INTEGER NOT NULL -- Boolean 1 = TRUE indicates ID is an official ID
 	, "id_idremovereasonid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, FOREIGN KEY (id_idtypeid) REFERENCES id_type_table(id_idtypeid)
 	, FOREIGN KEY (id_male_id_idcolorid) REFERENCES id_color_table(id_idcolorid)

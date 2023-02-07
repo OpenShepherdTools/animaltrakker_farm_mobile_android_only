@@ -75,6 +75,8 @@ CREATE TABLE "animaltrakker_default_settings_table"
 	, "id_deathreasonid" INTEGER NOT NULL
 	, "id_transferreasonid" INTEGER NOT NULL
 	, "user_system_serial_number" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (owner_id_contactid) REFERENCES contact_table (id_contactid)
 	, FOREIGN KEY (owner_id_premiseid) REFERENCES premise_table (id_premiseid)
 	, FOREIGN KEY (breeder_id_contactid) REFERENCES contact_table (id_contactid)

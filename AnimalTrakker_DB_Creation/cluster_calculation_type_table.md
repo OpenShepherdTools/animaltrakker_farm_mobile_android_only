@@ -10,7 +10,10 @@ CREATE TABLE "cluster_calculation_type_table"
 	( "id_clustercalculationtypeid" INTEGER PRIMARY KEY
 	, "cluster_calculation_type" TEXT NOT NULL
 	, "cluster_calculation_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
+
 ```
 
 Insert statements to pre-fill the table with defaults

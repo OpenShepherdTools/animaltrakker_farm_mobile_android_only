@@ -11,6 +11,8 @@ CREATE TABLE "service_type_table"
 	, "service_type" TEXT NOT NULL
 	, "service_abbrev" TEXT NOT NULL
 	, "service_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

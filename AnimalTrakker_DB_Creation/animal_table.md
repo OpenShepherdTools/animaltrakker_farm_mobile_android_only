@@ -37,6 +37,8 @@ CREATE TABLE "animal_table"
 	, "id_breeder_id_contactid" INTEGER NOT NULL
 	, "id_managementgroupid" INTEGER NOT NULL
 	, "alert" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_birthtypeid) REFERENCES birth_type_table (id_birthtypeid)
 	, FOREIGN KEY (birth_weight_id_unitsid) REFERENCES units_table (id_unitsid)
 	, FOREIGN KEY (birth_weight_id_unitsid) REFERENCES units_table (id_unitsid)

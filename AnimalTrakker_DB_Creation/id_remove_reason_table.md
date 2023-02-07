@@ -11,6 +11,8 @@ CREATE TABLE "id_remove_reason_table"
 	, "id_remove_reason" TEXT NOT NULL
 	, "id_remove_reason_display_order" INTEGER NOT NULL
 	, "id_contactid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```

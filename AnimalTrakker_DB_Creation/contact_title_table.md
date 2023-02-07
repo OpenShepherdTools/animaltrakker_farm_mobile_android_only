@@ -4,6 +4,8 @@ CREATE TABLE "contact_title_table"
 	("id_contacttitleid" INTEGER PRIMARY KEY
 	, "contact_title" TEXT NOT NULL
 	, "contact_title_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

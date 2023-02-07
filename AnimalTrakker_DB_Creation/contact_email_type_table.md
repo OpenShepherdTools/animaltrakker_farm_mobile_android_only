@@ -7,6 +7,8 @@ CREATE TABLE "contact_email_type_table"
 	("id_contactemailtypeid" INTEGER PRIMARY KEY
 	, "email_type" TEXT NOT NULL
 	, "email_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

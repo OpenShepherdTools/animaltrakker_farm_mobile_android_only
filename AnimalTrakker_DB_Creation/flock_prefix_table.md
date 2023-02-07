@@ -13,6 +13,8 @@ CREATE TABLE "flock_prefix_table"
 	, "flock_prefix" TEXT NOT NULL 
 	, "id_contactid" INTEGER NOT NULL
 	, "id_registry_id_contactid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_contactid) REFERENCES contact_table (id_contactid)
 	, FOREIGN KEY (id_registry_id_contactid) REFERENCES contact_table (id_contactid)	
 	);

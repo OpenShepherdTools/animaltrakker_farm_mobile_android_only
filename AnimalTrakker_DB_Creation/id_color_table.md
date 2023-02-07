@@ -11,6 +11,8 @@ CREATE TABLE "id_color_table"
 	, "id_color_name" TEXT NOT NULL
 	, "id_color_abbrev" TEXT NOT NULL
 	, "id_color_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

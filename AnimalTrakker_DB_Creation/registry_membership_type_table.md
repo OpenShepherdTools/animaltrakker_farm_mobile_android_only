@@ -13,6 +13,8 @@ CREATE TABLE "registry_membership_type_table"
 	, "membership_type" TEXT NOT NULL
 	, "membership_type_abbrev" TEXT NOT NULL
 	, "membership_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

@@ -21,6 +21,8 @@ CREATE TABLE "animal_birthing_history_table"
 	, "gestation_length" INTEGER NOT NULL
 	, "id_birthing_id_contactsid" INTEGER NOT NULL
 	, "id_malebreedingid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (sire_id) REFERENCES animal_table (id_animalid)
 	, FOREIGN KEY (dam_id) REFERENCES animal_table (id_animalid)
 	, FOREIGN KEY (foster_dam_id) REFERENCES animal_table (id_animalid)

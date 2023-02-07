@@ -11,6 +11,8 @@ CREATE TABLE "drug_location_table"
 	, "drug_location_name" TEXT NOT NULL
 	, "drug_location_abbrev" TEXT NOT NULL
 	, "drug_location_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

@@ -11,6 +11,8 @@ CREATE TABLE "tissue_sample_type_table"
 	, "tissue_sample_type_name" TEXT NOT NULL
 	, "tissue_sample_type_abbrev" TEXT NOT NULL
 	, "tissue_sample_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

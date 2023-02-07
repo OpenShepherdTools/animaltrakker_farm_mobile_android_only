@@ -4,6 +4,8 @@ CREATE TABLE "codon141_table"
 	("id_codon141id" INTEGER PRIMARY KEY
 	, "codon141_alleles" TEXT NOT NULL
 	, "codon141_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

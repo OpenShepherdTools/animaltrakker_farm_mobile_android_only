@@ -8,6 +8,8 @@ CREATE TABLE "animal_breed_table" (
 	, "id_animalid" INTEGER NOT NULL 
 	, "id_breedid" TEXT NOT NULL 
 	, "breed_percentage" REAL  NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, FOREIGN KEY (id_breedid) REFERENCES breed_table(id_breedid)
 	);

@@ -6,6 +6,8 @@ CREATE TABLE "contact_country_table"
 	, "country_abbrev" TEXT NOT NULL
 	, "country_eid_prefix" INTEGER NOT NULL
 	, "country_name_display_order" INTEGER NOT NULL 
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

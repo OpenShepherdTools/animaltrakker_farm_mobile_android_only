@@ -10,6 +10,8 @@ CREATE TABLE "units_type_table"
 	("id_unitstypeid" INTEGER PRIMARY KEY
 	, "unit_type_name" TEXT NOT NULL
 	, "units_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

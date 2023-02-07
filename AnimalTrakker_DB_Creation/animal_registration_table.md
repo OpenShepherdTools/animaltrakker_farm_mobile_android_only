@@ -17,6 +17,8 @@ CREATE TABLE "animal_registration_table"
 	, "registration_date" TEXT NOT NULL
 	, "registration_description" TEXT NOT NULL
 	, "id_breeder_id_contactid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, FOREIGN KEY (id_registry_id_contactid) REFERENCES contact_table (id_contactid)
 	, FOREIGN KEY (id_animalregistrationtypeid) REFERENCES registration_type_table (id_registrationtypeid)

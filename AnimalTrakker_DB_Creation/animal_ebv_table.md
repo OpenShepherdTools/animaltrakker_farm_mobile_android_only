@@ -6,6 +6,8 @@ CREATE TABLE "animal_ebv_table"
 	, "id_animalid" INTEGER NOT NULL 
 	, "animal_ebv_id_number" TEXT NOT NULL
 	, "id_ebvcalculationmethodid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, FOREIGN KEY (id_ebvcalculationmethodid) REFERENCES ebv_calculation_method_table(id_ebvcalculationmethodid)
 	);

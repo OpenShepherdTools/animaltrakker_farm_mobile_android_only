@@ -11,6 +11,8 @@ CREATE TABLE "id_type_table"
 	, "id_type_name" TEXT NOT NULL
 	, "id_type_abbrev" TEXT NOT NULL
 	, "id_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

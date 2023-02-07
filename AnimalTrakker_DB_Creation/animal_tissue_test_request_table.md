@@ -16,6 +16,8 @@ CREATE TABLE "animal_tissue_test_request_table"
 	, "tissue_test_results_date" TEXT NOT NULL
 	, "tissue_test_results_time" TEXT NOT NULL
 	, "id_tissue_test_results_id_animalexternalfileid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animaltissuesampletakenid) REFERENCES animal_tissue_sample_taken_table (id_animaltissuesampletakenid)
 	, FOREIGN KEY (id_tissuetestid) REFERENCES tissue_test_table (id_tissuetestid)
 	, FOREIGN KEY (id_contactlaboratoryid) REFERENCES contact_laboratory_table (id_contactlaboratoryid)

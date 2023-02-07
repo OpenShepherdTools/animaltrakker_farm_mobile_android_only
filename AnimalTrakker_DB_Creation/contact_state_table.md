@@ -6,6 +6,8 @@ CREATE TABLE "contact_state_table"
 	, "state_abbrev" TEXT NOT NULL
 	, "id_contactcountryid" INTEGER NOT NULL
 	, "contact_state_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_contactcountryid) REFERENCES contact_country_table (id_contactcountryid)
 	);
 ```

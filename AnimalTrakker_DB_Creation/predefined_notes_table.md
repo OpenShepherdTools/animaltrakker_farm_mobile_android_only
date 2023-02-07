@@ -12,6 +12,8 @@ CREATE TABLE "predefined_notes_table"
 	, "predefined_note_text" TEXT NOT NULL
 	, "id_contactid" INTEGER NOT NULL
 	, "predefined_note_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```

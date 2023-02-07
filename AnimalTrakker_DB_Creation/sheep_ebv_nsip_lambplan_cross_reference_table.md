@@ -11,6 +11,8 @@ CREATE TABLE "sheep_ebv_nsip_cross_reference_table"
 	, "animaltrakker_table_name" TEXT NOT NULL
 	, "animaltrakker_field_name" TEXT NOT NULL
 	, "lambplan_field_name" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

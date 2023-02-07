@@ -13,6 +13,8 @@ CREATE TABLE "species_table"
 	, "species_scientific_family" TEXT NOT NULL
 	, "species_scientific_sub_family" TEXT NOT NULL
 	, "species_scientific_name" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

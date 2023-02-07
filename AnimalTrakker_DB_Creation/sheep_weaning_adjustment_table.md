@@ -25,6 +25,8 @@ CREATE TABLE "sheep_weaning_adjustment_table"
 	, "birth_and_rear_32" REAL NOT NULL
 	, "birth_and_rear_33" REAL NOT NULL
 	, "source_reference" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

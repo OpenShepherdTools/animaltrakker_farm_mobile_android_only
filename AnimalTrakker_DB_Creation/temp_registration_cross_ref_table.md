@@ -13,6 +13,8 @@ CREATE TABLE "temp_registration_cross_ref_table"
 	, "animal_reg_num" TEXT NOT NULL
 	, "sire_reg_num" TEXT NOT NULL
 	, "dam_reg_num" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	);
 ```

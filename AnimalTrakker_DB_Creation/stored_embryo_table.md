@@ -24,6 +24,8 @@ CREATE TABLE "stored_embryo_table"
 	, "id_femalebreedingid" INTEGER NOT NULL
 	, "owner_at_collection_id_contactid" INTEGER NOT NULL
 	, "owner_id_contactid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (sire_id) REFERENCES animal_table(id_animalid)
 	, FOREIGN KEY (dam_id) REFERENCES animal_table(id_animalid)
 	, FOREIGN KEY (id_locationcollectedid) REFERENCES premise_table (id_premiseid)

@@ -21,6 +21,8 @@ CREATE TABLE "owner_registration_table"
 	, "id_registrymembershiptypeid" INTEGER NOT NULL
 	, "board_member" INTEGER NOT NULL --BOOLEAN TRUE = 1 for members of hthe Board of Directors of this registry
 	, "last_census" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_contactsid) REFERENCES contact_table (id_contactid)
 	, FOREIGN KEY (id_registry_id_contactsid) REFERENCES contact_table (id_contactid)
 	, FOREIGN KEY (id_registrymembershipregionid) REFERENCES registry_membership_region_table (id_registrymembershipregionid)

@@ -31,6 +31,8 @@ CREATE TABLE "drug_table"
 	, "off_label_vet_id_contactsid" INTEGER NOT NULL
 	, "user_drug_dosage" TEXT NOT NULL
 	, "user_task_name" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_drugtypeid) REFERENCES drug_type_table (id_drugtypeid)
 	, FOREIGN KEY (id_drug_cost_id_unitsid) REFERENCES units_table (id_unitsid)
 	, FOREIGN KEY (id_meat_withdrawal_id_unitsid) REFERENCES units_table (id_unitsid)

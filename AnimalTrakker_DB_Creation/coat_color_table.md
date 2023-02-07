@@ -6,7 +6,9 @@ CREATE TABLE "coat_color_table"
 	, "coat_color_abbrev" TEXT NOT NULL
 	, "id_registry_id_contactsid" INTEGER NOT NULL
 	, "coat_color_display_order" INTEGER NOT NULL
-		, FOREIGN KEY (id_registry_id_contactsid) REFERENCES contact_table (id_contactid)
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
+	, FOREIGN KEY (id_registry_id_contactsid) REFERENCES contact_table (id_contactid)
 	);
 ```
 

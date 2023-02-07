@@ -21,6 +21,8 @@ CREATE TABLE "stored_semen_table"
 	, "time_collected" TEXT NOT NULL
 	, "owner_at_collection_id_contactid" INTEGER NOT NULL
 	, "owner_id_contactid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table (id_animalid)
 	, FOREIGN KEY (id_semenextenderid) REFERENCES semen_extender_table (id_semenextenderid)
 	, FOREIGN KEY (id_locationcollectedid) REFERENCES premise_table (id_premiseid)

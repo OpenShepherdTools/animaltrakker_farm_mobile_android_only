@@ -12,6 +12,8 @@ CREATE TABLE "units_table"
 	, "units_abbrev" TEXT NOT NULL
 	, "id_unitstypeid" INTEGER NOT NULL
 	, "units_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_unitstypeid) REFERENCES units_type_table (id_unitstypeid)
 	);
 ```

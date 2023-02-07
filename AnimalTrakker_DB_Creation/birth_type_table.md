@@ -5,6 +5,8 @@ CREATE TABLE "birth_type_table"
 	, "birth_type" TEXT NOT NULL
 	, "birth_type_abbrev" TEXT NOT NULL
 	, "birth_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

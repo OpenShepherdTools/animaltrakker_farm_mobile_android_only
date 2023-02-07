@@ -12,6 +12,8 @@ CREATE TABLE "ebv_calculation_method_table"
 	, "ebv_table_name" TEXT NOT NULL
 	, "ebv_calculation_method_abbreviation" TEXT NOT NULL
 	, "ebv_calculation_method_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

@@ -8,7 +8,9 @@ tags:
 ```SQL
 CREATE TABLE "contact_veterinarian_license_type_table" 
 	("id_contactveterinarianlicensetypeid" INTEGER PRIMARY KEY
-	, "vet_license_type" TEXT NOT NUll
+	, "vet_license_type" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 	

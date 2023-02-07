@@ -16,6 +16,8 @@ CREATE TABLE "sheep_fleece_weight_adjustment_table"
 	, "ewe_age_6_7yr" REAL NOT NULL
 	, "ewe_age_8yr_up" REAL NOT NULL
 	, "source_reference" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

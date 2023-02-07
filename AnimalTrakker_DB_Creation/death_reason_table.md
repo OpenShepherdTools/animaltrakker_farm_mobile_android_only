@@ -11,6 +11,8 @@ CREATE TABLE "death_reason_table"
 	, "death_reason" TEXT NOT NULL
 	, "id_registry_id_contactid" INTEGER NOT NULL
 	, "death_reason_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_registry_id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```

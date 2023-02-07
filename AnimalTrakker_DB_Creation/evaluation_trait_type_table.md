@@ -10,6 +10,8 @@ CREATE TABLE "evaluation_trait_type_table"
 	("id_evaluationtraittypeid" INTEGER PRIMARY KEY
 	, "trait_type" TEXT NOT NULL
 	, "trait_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

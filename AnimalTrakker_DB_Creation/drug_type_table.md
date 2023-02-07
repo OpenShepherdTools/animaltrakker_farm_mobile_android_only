@@ -10,6 +10,8 @@ CREATE TABLE "drug_type_table"
 	("id_drugtypeid" INTEGER PRIMARY KEY
 	, "drug_type" TEXT NOT NULL
 	, "drug_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

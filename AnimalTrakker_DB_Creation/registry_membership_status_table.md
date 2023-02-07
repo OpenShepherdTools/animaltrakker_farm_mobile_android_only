@@ -13,6 +13,8 @@ CREATE TABLE "registry_membership_status_table"
 	, "membership_status" TEXT NOT NULL
 	, "membership_status_abbrev" TEXT NOT NULL
 	, "membership_status_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```

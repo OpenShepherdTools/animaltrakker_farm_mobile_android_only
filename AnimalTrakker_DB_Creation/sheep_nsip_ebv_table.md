@@ -193,6 +193,8 @@ CREATE TABLE "sheep_nsip_ebv_table"
 	, "carcass_fat_acc" REAL NOT NULL
 	, "carcass_eye_muscle_depth" REAL NOT NULL
 	, "carcass_eye_muscle_depth_acc" REAL NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	);
 ```

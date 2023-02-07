@@ -11,6 +11,8 @@ CREATE TABLE "evaluation_trait_table"
 	, "trait_name" TEXT NOT NULL
 	, "id_evaluationtraittypeid" INTEGER NOT NULL
 	, "evaluation_trait_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_evaluationtraittypeid) REFERENCES evaluation_trait_type_table (id_evaluationtraittypeid)
 	);
 ```

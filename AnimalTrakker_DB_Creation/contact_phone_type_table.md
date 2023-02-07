@@ -7,6 +7,8 @@ CREATE TABLE "contact_phone_type_table"
 	("id_contactphonetypeid" INTEGER PRIMARY KEY
 	, "phone_type" TEXT NOT NULL
 	, "phone_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

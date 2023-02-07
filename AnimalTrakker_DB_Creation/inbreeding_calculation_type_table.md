@@ -10,6 +10,8 @@ CREATE TABLE "inbreeding_calculation_type_table"
 	("id_inbreedingcalculationtypeid" INTEGER PRIMARY KEY
 	, "inbreeding_calculation_type" TEXT NOT NULL
 	, "inbreeding_calculation_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

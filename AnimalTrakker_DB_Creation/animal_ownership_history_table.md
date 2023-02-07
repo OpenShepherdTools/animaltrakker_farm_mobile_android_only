@@ -9,6 +9,8 @@ CREATE TABLE "animal_ownership_history_table"
 	, "id_transferreasonid" INTEGER NOT NULL
 	, "sell_price" REAL NOT NULL
 	, "sell_price_id_unitsid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table (id_animalid)
 	, FOREIGN KEY (from_id_contactid) REFERENCES contact_table (id_contactid)
 	, FOREIGN KEY (to_id_contactid) REFERENCES contact_table (id_contactid)

@@ -11,6 +11,8 @@ CREATE TABLE "external_file_type_table"
 	, "external_file_type" TEXT NOT NULL
 	, "external_file_type_suffix" TEXT NOT NULL
 	, "external_file_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

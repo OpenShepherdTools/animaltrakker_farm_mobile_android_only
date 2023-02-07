@@ -11,6 +11,8 @@ CREATE TABLE "animal_genetic_characteristic_table"
 	, "id_geneticcharacteristiccalculationmethodid" INTEGER NOT NULL
 	, "genetic_characteristic_date" TEXT NOT NULL
 	, "genetic_characteristic_time" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_animalid) REFERENCES animal_table(id_animalid)
 	, FOREIGN KEY (id_geneticcharacteristictableid) REFERENCES genetic_characteristic_table(id_geneticcharacteristictableid)
 	, FOREIGN KEY (id_geneticcharacteristiccalculationmethodid) REFERENCES genetic_characteristic_calculation_method_table(id_geneticcharacteristiccalculationmethodid)

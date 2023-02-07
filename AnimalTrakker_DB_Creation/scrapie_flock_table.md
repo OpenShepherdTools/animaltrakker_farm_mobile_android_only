@@ -12,6 +12,8 @@ CREATE TABLE "scrapie_flock_table"
 	, "scrapie_flockid" TEXT NOT NULL
 	, "id_contactid" INTEGER NOT NULL
 	, "scrapie_flock_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_contactid) REFERENCES contact_table (id_contactid)
 	);
 ```

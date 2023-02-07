@@ -10,6 +10,8 @@ CREATE TABLE "custom_evaluation_number_options_table"
 	("id_customevaluationnumberoptionsid" INTEGER PRIMARY KEY
 	, "id_evaluationtraitid" INTEGER NOT NULL
 	, "custom_eval_number" Integer NOT NULL --Number of choices for the custom evaluation
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_evaluationtraitid) REFERENCES evaluation_trait_table(id_evaluationtraitid)
 	);
 ```

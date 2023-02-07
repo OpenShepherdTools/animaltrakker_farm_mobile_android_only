@@ -14,6 +14,8 @@ CREATE TABLE "sex_table"
 	, "sex_abbrev_standard" TEXT NOT NULL
 	, "sex_display_order" INTEGER NOT NULL
 	, "id_speciesid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

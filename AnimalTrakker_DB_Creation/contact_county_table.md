@@ -6,6 +6,8 @@ CREATE TABLE "contact_county_table"
 	, "county_abbrev" TEXT NOT NULL
 	, "id_contactstateid"  INTEGER NOT NULL
 	, "contact_county_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

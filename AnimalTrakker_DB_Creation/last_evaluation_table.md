@@ -11,6 +11,8 @@ CREATE TABLE "last_evaluation_table"
 	("id_lastevaluationid" INTEGER PRIMARY KEY
 	, "id_evaluationtraitid" INTEGER NOT NULL
 	, "id_unitsid" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_evaluationtraitid) REFERENCES evaluation_trait_table (id_evaluationtraitid)
 	, FOREIGN KEY (id_unitsid) REFERENCES units_table (id_unitsid)
 	);

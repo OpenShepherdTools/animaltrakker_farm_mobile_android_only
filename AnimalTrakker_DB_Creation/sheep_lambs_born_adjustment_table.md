@@ -20,6 +20,8 @@ CREATE TABLE "sheep_lambs_born_adjustment_table"
 	, "ewe_age_8yr" REAL NOT NULL
 	, "ewe_age_9yr_up" REAL NOT NULL
 	, "source_reference" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

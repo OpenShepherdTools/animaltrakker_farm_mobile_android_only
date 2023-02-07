@@ -14,6 +14,8 @@ CREATE TABLE "contact_table"
 	, "contact_middle_name" TEXT NOT NULL
 	, "contact_title" INTEGER NOT NULL
 	, "contact_company" TEXT NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

@@ -11,6 +11,8 @@ CREATE TABLE tissue_test_table
 	, "tissue_test_name" TEXT NOT NULL
 	, "tissue_test_abbrev" TEXT NOT NULL
 	, "tissue_test_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	);
 ```
 

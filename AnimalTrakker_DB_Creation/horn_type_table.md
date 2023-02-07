@@ -14,6 +14,8 @@ CREATE TABLE "horn_type_table"
 	, "horn_type" TEXT NOT NULL
 	, "horn_type_abbrev" TEXT NOT NULL
 	, "horn_type_display_order" INTEGER NOT NULL
+	, "created" TEXT NOT NULL
+	, "modified" TEXT NOT NULL
 	, FOREIGN KEY (id_contactsid) REFERENCES contacts_table(id_contactsid)
 	);
 ```
