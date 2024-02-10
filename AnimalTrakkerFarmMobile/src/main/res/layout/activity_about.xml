@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" >
+
+    <TextView
+        android:id="@+id/version_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignLeft="@+id/tools_textView_about_name"
+        android:layout_below="@+id/tools_textView_about_name"
+        android:layout_marginTop="20dp"/>
+
+    <TextView
+        android:id="@+id/version"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignBaseline="@+id/version_label"
+        android:layout_alignBottom="@+id/version_label"
+        android:layout_marginLeft="0dp"
+        android:layout_toRightOf="@id/version_label" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignLeft="@+id/version_label"
+        android:layout_below="@+id/version_label"
+        android:layout_marginTop="5dp"
+        android:autoLink="web"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:text="@string/app_url" />
+
+    <TextView
+        android:id="@+id/tools_textView_about_name"
+        style="@android:style/TextAppearance.Large"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentLeft="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginLeft="80dp"
+        android:layout_marginTop="66dp"
+        android:text="@string/app_name" />
+
+</RelativeLayout>

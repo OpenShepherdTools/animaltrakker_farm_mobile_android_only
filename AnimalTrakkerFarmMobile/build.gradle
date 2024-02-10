@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+
+//    signingConfigs {
+//        debug {
+//            storeFile file('/home/kenm/AnimalTrakker/KeyStore.jks')
+//            storePassword 'LTPUx1191'
+//            keyAlias 'key0'
+//            keyPassword 'LTPUx1191'
+//        }
+//    }
+    compileSdkVersion 31
+
+    defaultConfig {
+        applicationId 'com.weyr_associates.animaltrakkerfarmmobile'
+        minSdkVersion 29
+        targetSdkVersion 31
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        signingConfig signingConfigs.debug
+        versionCode 10
+        versionName "0.1.9RC17-${getVersionCode(0)}"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            debuggable true
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildFeatures {
+        viewBinding true
+    }
+    namespace 'com.weyr_associates.animaltrakkerfarmmobile'
+}
+
+dependencies {
+    implementation project(':zxinglibweyr')
+    implementation 'androidx.appcompat:appcompat:1.4.1' // don't update to 1.6.1 yet
+    implementation 'com.google.android.material:material:1.5.0' // don't update to 1.9.0 yet
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation project(path: ':escposprinter')
+
+    implementation 'com.handheldgroup.tools:serialport:1.6.1'
+
+}
+
+def getVersionCode(offset = 0) {
+    def formattedDate = new Date().format('yyyy-MM-dd-HH:mm')
+    return formattedDate
+}

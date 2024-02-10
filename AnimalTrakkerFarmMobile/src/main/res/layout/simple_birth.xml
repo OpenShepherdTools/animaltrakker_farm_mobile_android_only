@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    android:orientation="vertical">
+
+    <GridLayout
+        android:id="@+id/grid1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:columnCount="1"
+        android:rowCount="2">
+
+        <TextView
+            android:layout_width="255dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="left"
+            android:layout_marginLeft = "10dp"
+            android:layout_column="0"
+            android:layout_row="0"
+            android:inputType="none"
+            android:textSize="20sp"
+            android:textColor= "@color/black"
+            android:text="@string/input_id_lbl" />
+
+
+        <EditText
+            android:id="@+id/inputText"
+            android:layout_width="255dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="left"
+            android:layout_marginLeft = "10dp"
+            android:layout_column="0"
+            android:layout_row="1"
+            android:enabled="true"
+            android:textSize="20sp"
+            android:textColor= "@color/black"
+            android:inputType="text"
+            android:typeface="monospace" >
+        </EditText>
+    </GridLayout>
+    <RelativeLayout
+        android:id="@+id/TopButtonRow"
+        android:orientation="horizontal"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content">
+        <Spinner
+            android:id="@+id/tag_type_spinner"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft = "10dp"
+            android:layout_alignParentLeft="true" />
+        <Button
+            android:id="@+id/look_up_animal_btn"
+            android:layout_width="100dp"
+            android:layout_height="60dp"
+            android:layout_toRightOf="@+id/tag_type_spinner"
+            android:onClick="lookForAnimal"
+            android:text="@string/look_up_animal_btn"
+            android:textSize="14dp" />
+        <Button
+            android:id="@+id/alert_btn"
+            android:layout_width="100dp"
+            android:layout_height="60dp"
+            android:layout_toRightOf="@+id/look_up_animal_btn"
+            android:onClick="showAlert"
+            android:text="@string/alert_btn"
+            android:textSize="14dp" />
+        <Button
+            android:id="@+id/scan_eid_btn"
+            android:layout_width="100dp"
+            android:layout_height="60dp"
+            android:layout_toRightOf="@+id/alert_btn"
+            android:onClick="scanEid"
+            android:text="@string/scan_eid_btn"
+            android:textSize="14dp" />
+    </RelativeLayout>
+    <GridLayout
+        android:id="@+id/secondRowButtons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:columnCount="4"
+        android:rowCount="1" >
+
+        <Button
+            android:id="@+id/prev_rec_btn"
+            android:layout_width="100dp"
+            android:layout_height="60dp"
+            android:layout_marginLeft = "10dp"
+            android:layout_column="0"
+            android:layout_gravity="left|top"
+            android:layout_row="0"
+            android:onClick="previousRecord"
+            android:text="@string/prev_rec_btn"
+            android:textSize="14dp" />
+
+        <Button
+            android:id="@+id/next_rec_btn"
+            android:layout_width="100dp"
+            android:layout_height="60dp"
+            android:layout_column="1"
+            android:layout_gravity="left|top"
+            android:layout_row="0"
+            android:onClick="nextRecord"
+            android:text="@string/next_rec_btn"
+            android:textSize="14dp" />
+
+        <Button
+            android:id="@+id/update_tag_btn"
+            android:layout_width="100dp"
+            android:layout_height="60dp"
+            android:layout_column="2"
+            android:layout_gravity="left|top"
+            android:layout_row="0"
+            android:onClick="updateTags"
+            android:text="@string/update_tag_btn"
+            android:textSize="14dp" />
+
+        <Button
+            android:id="@+id/update_database_btn"
+            android:layout_width="100dp"
+            android:layout_height="60dp"
+            android:layout_column="3"
+            android:layout_gravity="left|top"
+            android:layout_row="0"
+            android:onClick="updateDatabase"
+            android:text="@string/update_database_btn"
+            android:textSize="14dp" />
+    </GridLayout>
+    <GridLayout
+        android:id="@+id/grid2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="4">
+        <TextView
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft = "10dp"
+            android:layout_column="0"
+            android:layout_gravity="left"
+            android:layout_row="0"
+            android:inputType="none"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:textColor= "@color/black"
+            android:text="@string/tag_number_lbl" />
+        <TextView
+            android:layout_width="100dp"
+            android:layout_height="wrap_content"
+            android:layout_column="1"
+            android:layout_gravity="left"
+            android:layout_row="0"
+            android:inputType="none"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:textColor= "@color/black"
+            android:text="@string/tag_color_abbrev_lbl" />
+        <TextView
+            android:layout_width="80dp"
+            android:layout_height="wrap_content"
+            android:layout_column="2"
+            android:layout_gravity="left"
+            android:layout_row="0"
+            android:inputType="none"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:textColor= "@color/black"
+            android:text="@string/tag_location_abbrev_lbl" />
+        <TextView
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:layout_column="3"
+            android:layout_gravity="left|top"
+            android:layout_row="0"
+            android:inputType="none"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:textColor= "@color/black"
+            android:text="@string/tag_type_abbrev_lbl" />
+
+    </GridLayout>
+    <ListView
+        android:id="@android:id/list"
+        android:layout_height="wrap_content"
+        android:layout_width="fill_parent"
+        android:layout_marginLeft = "10dp">
+    </ListView>
+    <ScrollView
+        android:id="@+id/scroll01"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content">
+        <TableLayout
+            android:id="@+id/TableLayout01"
+            android:layout_width="fill_parent"
+            android:layout_height="150dp">
+        </TableLayout>
+    </ScrollView>
+    <RelativeLayout
+        android:id="@+id/lowerlayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    <TableLayout
+        android:id="@+id/grid4"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/BottomButtonBar"
+        android:stretchColumns="2"
+        android:gravity="center">
+
+        <TableRow android:gravity="center">
+            <TextView
+                android:layout_width="200dp"
+                android:layout_height="wrap_content"
+                android:inputType="none"
+                android:layout_weight="1"
+                android:text="@string/animal_note_lbl"
+                android:textStyle="bold" />
+        </TableRow>
+        <TableRow
+            android:gravity="center">
+            <ListView
+                android:id="@+id/notelist"
+                android:layout_width="200dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_gravity="left">
+            </ListView>
+        </TableRow>
+    </TableLayout>
+    <RelativeLayout
+        android:id="@+id/BottomButtonBar"
+        android:orientation="horizontal"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content">
+
+        <Button
+            android:id="@+id/clear_form_btn"
+            android:layout_width="100dp"
+            android:layout_height="50dp"
+            android:layout_alignParentBottom="true"
+            android:onClick="clearBtn"
+            android:text="@string/clear_btn"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/take_note_btn"
+            android:layout_width="100dp"
+            android:layout_height="50dp"
+            android:layout_toRightOf="@+id/clear_form_btn"
+            android:layout_alignParentBottom="true"
+            android:onClick="doNote"
+            android:text="@string/take_note_btn"
+            android:textSize="14sp" />
+
+    </RelativeLayout>
+    </RelativeLayout>
+
+</LinearLayout>

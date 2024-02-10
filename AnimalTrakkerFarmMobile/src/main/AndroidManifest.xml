@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+>
+
+
+    <uses-permission android:name="android.permission.MANAGE_INTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_INTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_INTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+                     android:usesPermissionFlags="neverForLocation"/>
+
+    <supports-screens
+        android:anyDensity="true"
+        android:largeScreens="true"
+        android:normalScreens="true"
+        android:smallScreens="true"
+        android:xlargeScreens="true" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/icon"
+        android:requestLegacyExternalStorage="true"
+        android:label="@string/app_name">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:screenOrientation="sensorPortrait" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.google.zxing.client.android.encode.EncodeActivity"
+            android:exported="true"
+            android:stateNotNeeded="true" >
+            <intent-filter>
+                <action android:name="weyr.LT.ENCODE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- This allows us to handle the Share button in Contacts. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/x-vcard" />
+            </intent-filter>
+            <!-- This allows us to handle sharing any plain text . -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.SetDefaults"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_set_defaults"
+            android:screenOrientation="sensorPortrait">
+        </activity>
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.LoadAnimalList"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_get_data"
+            android:screenOrientation="sensorPortrait" >
+        </activity>
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.FileList"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_load_animal_list"
+            android:screenOrientation="sensorPortrait" >
+        </activity>
+
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.BreedingSoundness"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_breeding_soundness"
+            android:screenOrientation="sensorPortrait" >
+        </activity>
+
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.AddOwner"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_add_owner"
+            android:screenOrientation="sensorPortrait" >
+        </activity>
+
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.AddAnimal"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_add_animal"
+            android:screenOrientation="sensorPortrait" >
+        </activity>
+
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.SimpleBirth"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_simple_birth"
+            android:screenOrientation="sensorPortrait" >
+        </activity>
+
+		<activity
+			android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|fontScale"
+			android:exported = "true"
+			android:name="com.weyr_associates.animaltrakkermobile.StartMenu"
+            android:screenOrientation="sensorPortrait">
+			<intent-filter>
+				<action android:name="android.intent.action.SEND"/>
+				<category android:name="android.intent.category.DEFAULT"/>
+				<data android:mimeType="image/jpeg" />
+				<data android:mimeType="image/jpg" />
+				<data android:mimeType="image/bmp" />
+				<data android:mimeType="image/png" />
+				<data android:mimeType="application/pdf" />
+			</intent-filter>
+		</activity>
+
+
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.UpdateTags"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_update_tags"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden" >
+        </activity>
+
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.ScanAndPrint"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_scan_and_print"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden" >
+        </activity>
+
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.Counter"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_counter"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden" >
+        </activity>
+
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.EditPreferences"
+            android:label="@string/app_name_settings" >
+        </activity>
+
+        <activity
+            android:name="com.weyr_associates.animaltrakkermobile.About"
+            android:label="@string/app_name_about" >
+        </activity>
+
+        <service
+            android:name="com.weyr_associates.animaltrakkermobile.eidService"
+            android:exported="true" >
+            <intent-filter>
+                <action android:name="com.weyr_associates.animaltrakkermobile.eidService" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.weyr_associates.animaltrakkermobile.scaleService"
+            android:exported="true" >
+            <intent-filter>
+                <action android:name="com.weyr_associates.animaltrakkermobile.scaleService" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.weyr_associates.animaltrakkermobile.baacodeService"
+            android:exported="true" >
+            <intent-filter>
+                <action android:name="com.weyr_associates.animaltrakkermobile.baacodeService" />
+            </intent-filter>
+        </service>
+    </application>
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SEND"/>
+        </intent>
+    </queries>
+</manifest>

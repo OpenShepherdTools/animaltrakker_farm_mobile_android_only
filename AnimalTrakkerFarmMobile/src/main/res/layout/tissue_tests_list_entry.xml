@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TableRow xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <CheckBox
+        android:id="@+id/checkBoxTissue"
+        android:layout_width="150dp"
+        android:layout_height="wrap_content"
+        android:text=""/>
+    <TextView
+        android:id="@+id/single_space1"
+        android:layout_width="5dp"
+        android:layout_height="wrap_content"
+        android:textSize="18sp" />
+    <Spinner
+        android:id="@+id/tissue_sample_type_spinner"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="left|center"
+        android:textSize="20sp" />
+
+    <Spinner
+        android:id="@+id/tissue_sample_test_spinner"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="left|center"
+        android:textSize="20sp" />
+
+    <Spinner
+        android:id="@+id/tissue_sample_container_spinner"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="left|center"
+        android:textSize="20sp" />
+
+    <EditText
+        android:id="@+id/container_id_number"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:layout_alignParentLeft="true"
+        android:enabled="true"
+        android:inputType="text"
+        android:textSize="24sp"
+        android:typeface="monospace" >
+    </EditText>
+    <Button
+        android:id="@+id/scan_tsu_btn"
+        android:layout_width="100dp"
+        android:layout_height="60dp"
+        android:layout_toRightOf="@+id/alert_btn"
+        android:onClick="scanTSU"
+        android:text="@string/scan_sample_container_btn"
+        android:textSize="14sp" />
+
+</TableRow>
