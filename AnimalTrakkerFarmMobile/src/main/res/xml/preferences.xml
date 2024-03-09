@@ -40,9 +40,11 @@
             android:key="filenamemod"
             android:title="File Name Modifier for Race Read Tags"
             android:inputType="number"
-            android:summary="0"></EditTextPreference>
+            android:summary="0">
 
-        <com.weyr_associates.animaltrakkermobile.BluetoothDevicePreference
+        </EditTextPreference>
+
+        <com.weyr_associates.animaltrakkerfarmmobile.BluetoothDevicePreference
             android:key="bluetooth_mac"
             android:title="Bluetooth Device"
             android:dialogTitle="Choose Bluetooth EID Reader Device"
@@ -63,7 +65,7 @@
         android:key="baacodesettings"
         android:title="BaaCode Settings">
 
-        <com.weyr_associates.animaltrakkermobile.BluetoothBaacodeDevicePreference
+        <com.weyr_associates.animaltrakkerfarmmobile.BluetoothBaacodeDevicePreference
             android:key="bluetooth2_mac"
             android:title="Bluetooth Device"
             android:dialogTitle="Choose Bluetooth BaaCode Reader Device"
@@ -84,7 +86,7 @@
         android:key="scalesettings"
         android:title="Scale Settings">
 
-        <com.weyr_associates.animaltrakkermobile.BluetoothScaleDevicePreference
+        <com.weyr_associates.animaltrakkerfarmmobile.BluetoothScaleDevicePreference
             android:key="bluetooth1_mac"
             android:title="Bluetooth Device"
             android:dialogTitle="Choose Bluetooth Scale Device"
@@ -94,7 +96,7 @@
     <PreferenceScreen
         android:key="labelsettings"
         android:title="Label Settings">
-        <com.weyr_associates.animaltrakkermobile.BluetoothPrinterDevicePreference
+        <com.weyr_associates.animaltrakkerfarmmobile.BluetoothPrinterDevicePreference
             android:key="bluetooth_printer"
             android:title="Bluetooth Device"
             android:dialogTitle="Choose Bluetooth Printer"
@@ -109,7 +111,11 @@
             android:title="Alternate Label"
             android:summary="Use soundness summary instead of text"
             />
-        <EditTextPreference android:key="label" android:title="Text to add to printed label" android:summary="Text to add to printed label"/>
+        <EditTextPreference
+            android:key="label"
+            android:title="Text to add to printed label"
+            android:summary="Text to add to printed label">
+        </EditTextPreference>
     </PreferenceScreen>
 
 </PreferenceScreen>

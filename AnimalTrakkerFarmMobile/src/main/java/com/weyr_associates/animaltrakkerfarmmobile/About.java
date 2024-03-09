@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkermobile;
+package com.weyr_associates.animaltrakkerfarmmobile;
 
 import android.app.Activity;
 import android.content.pm.PackageInfo;

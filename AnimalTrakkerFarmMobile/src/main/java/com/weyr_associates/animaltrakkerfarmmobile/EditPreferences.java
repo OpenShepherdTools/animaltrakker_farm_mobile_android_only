@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkermobile;
+package com.weyr_associates.animaltrakkerfarmmobile;
 
 import android.bluetooth.BluetoothAdapter;
 import android.content.SharedPreferences;
@@ -10,7 +10,7 @@ import android.preference.Preference;
 import android.preference.PreferenceActivity;
 //import android.preference.PreferenceGroup;
 import android.preference.PreferenceScreen;
-import com.weyr_associates.animaltrakkermobile.R;
+import com.weyr_associates.animaltrakkerfarmmobile.R;
 
 public class EditPreferences extends PreferenceActivity implements OnSharedPreferenceChangeListener {
 
