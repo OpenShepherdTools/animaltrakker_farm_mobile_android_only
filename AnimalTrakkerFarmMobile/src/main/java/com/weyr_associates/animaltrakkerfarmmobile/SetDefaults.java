@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkermobile;
+package com.weyr_associates.animaltrakkerfarmmobile;
 
 import android.R.layout;
 import android.app.Activity;
@@ -23,7 +23,7 @@ import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-import com.weyr_associates.animaltrakkermobile.databinding.EvalCustomItemBinding;
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.EvalCustomItemBinding;
 
 import java.util.ArrayList;
 import java.util.List;
