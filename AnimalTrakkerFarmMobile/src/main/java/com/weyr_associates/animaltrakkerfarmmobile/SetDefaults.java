@@ -96,9 +96,9 @@ public class SetDefaults extends Activity {
 			}
 
 //		Make the update database button green
-//			btn = (Button) findViewById(R.id.update_database_btn);
-//			btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-//			btn.setEnabled(true);
+			btn = (Button) findViewById(R.id.update_database_btn);
+			btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+			btn.setEnabled(true);
 
 // 		Fill the Species Spinner
 			Log.i("in create ", " ready to get species list");
@@ -168,7 +168,9 @@ public class SetDefaults extends Activity {
 
 				@Override
 				public void onNothingSelected(AdapterView<?> parentView) {
-					// your code here
+	// your code here
+
+
 				}
 			});
 
@@ -349,26 +351,28 @@ public class SetDefaults extends Activity {
 			// Fill the owner Spinner
 			owner_name_spinner = (Spinner) findViewById(R.id.owner_name_spinner);
 			possible_owners = new ArrayList<String>();
+			possible_owners_display_order = new ArrayList<String>();
 			possible_owners_id = new ArrayList<Integer>();
-			possible_owners_id_order = new ArrayList<String>();
 			//  Select the fields we need from the list of owners
 			cmd = "SELECT id_contactid, contact_first_name, contact_last_name from contact_table";
 			Log.i("fill owner spinner", "command is " + cmd);
 			ownercrsr = dbh.exec(cmd);
 			ownerCursor = (Cursor) ownercrsr;
 			dbh.moveToFirstRecord();
-			possible_owners_id.add(0);
+			possible_owners_display_order.add("owner display order");
 			possible_owners.add("Select a Ranch or Owner");
+			possible_owners_id.add (0);
 			for (ownerCursor.moveToFirst(); !ownerCursor.isAfterLast(); ownerCursor.moveToNext()) {
 				possible_owners_id.add(ownerCursor.getInt(0));
 				possible_owners.add(ownerCursor.getString(1) + " " + ownerCursor.getString(2));
+				//possible_owners_display_order.add();
 			}
 			// Creating adapter for spinner
 			dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, possible_owners);
 			dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
 			owner_name_spinner.setAdapter(dataAdapter);
 			//TODO: what about the default breeder?
-			default_owner = (animaltrakker_defaults.get(1));
+			default_owner = possible_owners_id.indexOf(animaltrakker_defaults.get(1));
 			owner_name_spinner.setSelection(default_owner);
 
 			//  Fill the Custom Evaluation Spinner
@@ -381,7 +385,7 @@ public class SetDefaults extends Activity {
 			evalcrsr = dbh.exec(cmd);
 			evalCursor = (Cursor) evalcrsr;
 			dbh.moveToFirstRecord();
-			possible_custom_evaluation.add("Select Breeding Evaluation");
+			possible_custom_evaluation.add("Select Custom Evaluation");
 			possible_custom_evaluation_id_order.add("possible_custom_evaluation_id_order");
 			possible_custom_evaluation_display_order.add("possible_custom_evaluation_display_order");
 			for (evalCursor.moveToFirst(); !evalCursor.isAfterLast(); evalCursor.moveToNext()) {
@@ -400,7 +404,9 @@ public class SetDefaults extends Activity {
 			evalcrsr2 = dbh.exec(cmd);
 			evalCursor2 = (Cursor) evalcrsr2;
 			dbh.moveToFirstRecord();
+			custom_evaluation_location = 0;
 			default_custom_evaluation = String.valueOf(evalCursor2.getInt(0));
+			Log.i("afterloop ", " which location " +custom_evaluation_location);
 			Log.i("afterloop ", " which eval " + evalCursor2.getString(0));
 			custom_evaluation_location = possible_custom_evaluation_id_order.indexOf(default_custom_evaluation);
 			Log.i("afterloop ", " eval loc " + custom_evaluation_location);
@@ -410,7 +416,7 @@ public class SetDefaults extends Activity {
 	}
 
 
-		public void updateDatabase (View v){
+		public void updateDatabase (View v) {
 			TextView TV;
 			String temp_string;
 			Log.i("in save ", " defaults stub ");
@@ -508,17 +514,21 @@ public class SetDefaults extends Activity {
 
 			owner_name_spinner = (Spinner) findViewById(R.id.owner_name_spinner);
 			which_owner = owner_name_spinner.getSelectedItemPosition();
-			which_owner = (possible_owners_id.get(which_owner));
+			which_owner = possible_owners_id.get(which_owner);
 			cmd = String.format("update animaltrakker_default_settings_table set owner_id_contactid = %s ", which_owner);
 			Log.i("update ", "command is " + cmd);
 			dbh.exec(cmd);
 
 			custom_evaluation_spinner = (Spinner) findViewById(R.id.custom_evaluation_spinner);
 			which_custom_test = custom_evaluation_spinner.getSelectedItemPosition();
-			which_custom_test = Integer.parseInt(possible_custom_evaluation_id_order.get(which_custom_test));
-			cmd = String.format("UPDATE last_evaluation_table SET id_evaluationtraitid = %s WHERE id_lastevaluationid = 16 ", which_custom_test);
-			Log.i("update ", "command is " + cmd);
-			dbh.exec(cmd);
+			//which_custom_test = Integer.parseInt(possible_custom_evaluation_id_order.get(which_custom_test));
+			if (which_custom_test == 0) {
+				Log.i("no test ", "no custom eval so don't update DB ");
+			} else {
+				cmd = String.format("UPDATE last_evaluation_table SET id_evaluationtraitid = %s WHERE id_lastevaluationid = 16 ", which_custom_test);
+				Log.i("update ", "command is " + cmd);
+				dbh.exec(cmd);
+			}
 		}
 		@Override
 		public void onDestroy () {
