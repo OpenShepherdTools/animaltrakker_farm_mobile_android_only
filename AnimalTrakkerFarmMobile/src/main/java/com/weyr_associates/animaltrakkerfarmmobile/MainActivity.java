@@ -232,7 +232,6 @@ public class MainActivity extends Activity {
             MainActivity.this.startActivity(i);
         }
         catch (Exception e) {
-            Log.i("Main", "exeption caught ");
             installDatabase();
         }
     }
@@ -306,6 +305,20 @@ public class MainActivity extends Activity {
             crsr = dbh.exec(cmd);
             Intent i = null;
             i = new Intent(MainActivity.this, SimpleBirth.class);
+            MainActivity.this.startActivity(i);
+        } catch (Exception e) {
+            installDatabase();
+        }
+    }
+    public void SimpleAddAnimal (View v) {
+        String cmd;
+        String dbname = getString(R.string.real_database_file);
+        try {
+            dbh = new DatabaseHandler(this, dbname);
+            cmd = "SELECT * FROM animaltrakker_default_settings_table";
+            crsr = dbh.exec(cmd);
+            Intent i = null;
+            i = new Intent(MainActivity.this, SimpleAddAnimal.class);
             MainActivity.this.startActivity(i);
         } catch (Exception e) {
             installDatabase();

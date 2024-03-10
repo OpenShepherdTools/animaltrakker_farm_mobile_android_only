@@ -146,6 +146,13 @@
         </activity>
 
         <activity
+            android:name="com.weyr_associates.animaltrakkerfarmmobile.SimpleAddAnimal"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_simple_add_animal"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden" >
+        </activity>
+        <activity
             android:name="com.weyr_associates.animaltrakkerfarmmobile.EditPreferences"
             android:label="@string/app_name_settings" >
         </activity>
@@ -159,7 +166,7 @@
             android:name="com.weyr_associates.animaltrakkerfarmmobile.eidService"
             android:exported="true" >
             <intent-filter>
-                <action android:name="com.weyr_associates.animaltrakkermobile.eidService" />
+                <action android:name="com.weyr_associates.animaltrakkerfarmmobile.eidService" />
             </intent-filter>
         </service>
 
@@ -167,7 +174,7 @@
             android:name="com.weyr_associates.animaltrakkerfarmmobile.scaleService"
             android:exported="true" >
             <intent-filter>
-                <action android:name="com.weyr_associates.animaltrakkermobile.scaleService" />
+                <action android:name="com.weyr_associates.animaltrakkerfarmmobile.scaleService" />
             </intent-filter>
         </service>
 
@@ -175,7 +182,7 @@
             android:name="com.weyr_associates.animaltrakkerfarmmobile.baacodeService"
             android:exported="true" >
             <intent-filter>
-                <action android:name="com.weyr_associates.animaltrakkermobile.baacodeService" />
+                <action android:name="com.weyr_associates.animaltrakkerfarmmobile.baacodeService" />
             </intent-filter>
         </service>
     </application>

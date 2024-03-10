@@ -45,6 +45,7 @@
     <string name="title_activity_print_label" translatable="false">Print Label</string>
     <string name="title_activity_simple_birth" translatable="false">Simple Births</string>
     <string name="title_activity_counter" translatable="false">Scan, Count and Log</string>
+    <string name="title_activity_simple_add_animal" translatable="false">Simnple Add Animal</string>
 
     <string name="set_defaults_btn" translatable="false">Set Defaults</string>
     <string name="alert_btn" translatable="false">Alert</string>
