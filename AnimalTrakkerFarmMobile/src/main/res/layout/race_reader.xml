@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical" >
+
+    <RelativeLayout
+        android:id="@+id/TopButtonRow"
+        android:orientation="horizontal"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content">
+
+    <Button
+        android:id="@+id/counter_btn"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft = "10dp"
+        android:onClick="start_counter"
+        android:text="@string/counter_btn"
+        android:textSize="24sp" />
+
+        <Button
+            android:id="@+id/bt_btn"
+            android:layout_width="25dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft = "280dp"
+            />
+
+
+    </RelativeLayout>
+
+    <GridLayout
+        android:id="@+id/grid2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:columnCount="5"
+        android:rowCount="5">
+
+
+        <TextView
+            android:id="@+id/tag_number_EID"
+            android:layout_width="225dp"
+            android:layout_height="match_parent"
+            android:layout_row="3"
+            android:layout_column="2"
+            android:layout_gravity="start"
+            android:layout_marginLeft="10dp"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:typeface="monospace" />
+
+        <TextView
+            android:id="@+id/num_animals"
+            android:layout_width="100dp"
+            android:layout_height="match_parent"
+            android:layout_row="3"
+            android:layout_column="3"
+            android:layout_gravity="start"
+            android:layout_marginLeft="20dp"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:typeface="monospace" />
+
+    </GridLayout>
+    <Button
+        android:id="@+id/stop_counter_btn"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft = "10dp"
+        android:onClick="stop_counter"
+        android:text="@string/stop_counter_btn"
+        android:textSize="24sp" />
+
+    <TextView
+        android:id="@+id/file_name"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_row="3"
+        android:layout_column="3"
+        android:layout_gravity="start"
+        android:layout_marginLeft="20dp"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:typeface="monospace" />
+
+</LinearLayout>
