@@ -254,10 +254,7 @@ public class AddAnimal extends Activity {
                 third_tag_type_spinner.setSelection(third_tag_type_id); // farm tag
 //                third_tag_type_spinner.setSelection(2);
         }
-//        third_tag_type = "Farm";
-//        third_tag_type_id = tag_types_id_order.indexOf(third_tag_type);
-//        third_tag_type_spinner.setSelection(third_tag_type_id); // Farm tag
-//        third_tag_type_spinner.setSelection(0);
+
 
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
@@ -644,7 +641,7 @@ public class AddAnimal extends Activity {
         third_tag_type_spinner = (Spinner) findViewById(R.id.third_tag_type_spinner);
         third_tag_type_id = third_tag_type_spinner.getSelectedItemPosition();
         if (third_tag_type_id == 0) {
-            Log.i("update DB ", "no second tag listed ");
+            Log.i("update DB ", "no third tag listed ");
         }else {
             Log.i("update DB ", "the tag type position is " + third_tag_type_id);
             third_tag_type_id = Integer.valueOf(tag_types_id_order.get(third_tag_type_id));
