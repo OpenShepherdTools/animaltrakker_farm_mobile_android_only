@@ -118,7 +118,7 @@ public class eidService extends Service {
 	boolean mByteReceivedBack;
 	final Object mByteReceivedBackSemaphore = new Object();
 
-	ToneGenerator toneG = new ToneGenerator(AudioManager.STREAM_ALARM, 100);
+	private static ToneGenerator toneG = new ToneGenerator(AudioManager.STREAM_ALARM, 100);
 
 	@Override
 	public IBinder onBind(Intent intent) {
@@ -193,7 +193,6 @@ public class eidService extends Service {
 	}
 
 	public static void Beep() {
-		ToneGenerator toneG = new ToneGenerator(AudioManager.STREAM_ALARM, 100);
 		toneG.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200);
 	}
 

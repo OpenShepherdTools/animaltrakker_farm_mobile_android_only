@@ -56,6 +56,6 @@ dependencies {
 }
 
 def getVersionCode(offset = 0) {
-    def formattedDate = new Date().format('yyyy-MM-dd-HH:mm')
+    def formattedDate = new Date().format('MMddHHmm')
     return formattedDate
 }
