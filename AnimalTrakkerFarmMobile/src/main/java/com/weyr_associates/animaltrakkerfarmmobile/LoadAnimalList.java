@@ -205,7 +205,7 @@ public class LoadAnimalList extends Activity {
         dbversion = cursor.getString(0);
         //dbversion = "4";
         Log.i("AddDefault", "DB version " + dbversion);
-//        todo need to also add which system this came from by the system number but not implemented yet.
+
         dbh = new DatabaseHandler(this, dbfile);
         // Get the defaults and fill the defaults list for use later.
         animaltrakker_defaults = new ArrayList<Integer>() ;
@@ -221,7 +221,8 @@ public class LoadAnimalList extends Activity {
         }
         String user_system_serial_number = String.valueOf(animaltrakker_defaults.get(77));
         Log.i("AddDefault", "serial Num " + user_system_serial_number);
-        String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER"+pkgversion+"_"+today+"_"+currentTimeString+".sqlite";
+      //  String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER"+pkgversion+"_"+today+"_"+currentTimeString+".sqlite";
+        String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER"+pkgversion+".sqlite";
         Log.i("backup", outFileName);
         // Open the empty db as the output stream
         OutputStream output;

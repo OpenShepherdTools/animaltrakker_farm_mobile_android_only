@@ -19,12 +19,12 @@
         android:text="@string/counter_btn"
         android:textSize="24sp" />
 
-        <Button
-            android:id="@+id/bt_btn"
-            android:layout_width="25dp"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft = "280dp"
-            />
+U    <Button
+        android:id="@+id/bt_btn"
+        android:layout_width="25dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft = "280dp"
+        />
 
 
     </RelativeLayout>
