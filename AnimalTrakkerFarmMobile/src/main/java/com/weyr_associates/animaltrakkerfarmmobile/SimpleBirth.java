@@ -128,6 +128,15 @@ public class SimpleBirth extends ListActivity {
             switch (msg.what) {
                 case eidService.MSG_UPDATE_STATUS:
                     Bundle b1 = msg.getData();
+                    String State;
+                    State = (b1.getString("stat"));
+                    if (State == "Connected"){
+                        btn = findViewById(R.id.bt_btn);
+                        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+                    } else {
+                        btn = findViewById(R.id.bt_btn);
+                        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+                    }
                     break;
                 case eidService.MSG_NEW_EID_FOUND:
                     Bundle b2 = msg.getData();
@@ -159,6 +168,16 @@ public class SimpleBirth extends ListActivity {
                     break;
                 case eidService.MSG_UPDATE_LOG_FULL:
 //				    Log.i("SimpleBirth ", "Log Full.");
+                    break;
+                case eidService.MSG_READER_CONNECTED:
+                    //             Log.e("Counter", "READER CONNECTED.");
+                    btn = findViewById(R.id.bt_btn);
+                    btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+                    break;
+                case eidService.MSG_READER_CONNECTING:
+                    //              Log.e("Counter", "READER CONNECTING.");
+                    btn = findViewById(R.id.bt_btn);
+                    btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
                     break;
                 case eidService.MSG_THREAD_SUICIDE:
 //				    Log.i("SimpleBirth", "Service informed Activity of Suicide.");
