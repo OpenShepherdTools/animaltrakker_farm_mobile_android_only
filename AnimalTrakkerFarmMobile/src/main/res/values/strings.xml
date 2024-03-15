@@ -34,7 +34,7 @@
 
     <string name="title_activity_add_owner" translatable="false">Add Ranch Owner</string>
     <string name="title_activity_bull_breeding_soundness" translatable="false">Bull Breeding Soundness</string>
-    <string name="title_activity_breeding_soundness" translatable="false">Breeding Soundness</string>
+    <string name="title_activity_breeding_soundness" translatable="false">Male Breeding Soundness</string>
     <string name="title_activity_get_data" translatable="false">Database Management</string>
     <string name="title_activity_set_defaults" translatable="false">Set Defaults</string>
     <string name="title_activity_tissue_sample" translatable="false">Tissue Sample</string>
@@ -45,7 +45,7 @@
     <string name="title_activity_print_label" translatable="false">Print Label</string>
     <string name="title_activity_simple_birth" translatable="false">Simple Births</string>
     <string name="title_activity_counter" translatable="false">Scan, Count and Log</string>
-    <string name="title_activity_simple_add_animal" translatable="false">Simnple Add Animal</string>
+    <string name="title_activity_simple_add_animal" translatable="false">Simple Add Animal</string>
 
     <string name="set_defaults_btn" translatable="false">Set Defaults</string>
     <string name="alert_btn" translatable="false">Alert</string>
