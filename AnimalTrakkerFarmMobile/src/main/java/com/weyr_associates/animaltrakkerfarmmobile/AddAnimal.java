@@ -567,9 +567,9 @@ public class AddAnimal extends Activity {
         birth_weight = "0";
         inbreeding = "0";
         birth_weight_id_unitsid = "0";
-        id_birthtypeid = 1;
+        id_birthtypeid = 42;
        // id_birthinghistoryid = "";
-        rear_type = 1;
+        rear_type = 42;
         id_deathreasonid = "0";
         // todo fix this to be generic not Sperry specific
         sire_id = 608; // Hard coded for unknown in Sperry DB to get running
@@ -577,12 +577,14 @@ public class AddAnimal extends Activity {
         foster_dam_id = 0;
         surrogate_dam_id = 0;
         hand_reared = "0";
-        birth_order = 1;
-        // todo these should come from defaults not be hard coded. Must fix ASAP
-        id_breeder_id_contactid = 14;
+        birth_order = 42;
+
+        id_breeder_id_contactid = animaltrakker_defaults.get(4);
+
+        //todo remove the management group info from here when I update the animal table to the latest schema
         id_managementgroupid = "0";
-        id_breeder_id_premiseid = "14";
-        id_owner_id_premiseid = "14";
+        id_breeder_id_premiseid = String.valueOf(animaltrakker_defaults.get(6));
+        id_owner_id_premiseid = String.valueOf(animaltrakker_defaults.get(3));
 
         String mytoday = Utilities.TodayIs();
         String mytime = Utilities.TimeIs();
