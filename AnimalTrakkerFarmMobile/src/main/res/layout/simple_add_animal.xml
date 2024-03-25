@@ -124,6 +124,7 @@
             android:layout_width="400dp"
             android:layout_height="wrap_content"
             android:layout_column="0"
+            android:layout_marginLeft = "10dp"
             android:layout_gravity="left|top"
             android:layout_row="0"
             android:inputType="none"
@@ -137,6 +138,7 @@
             android:id="@+id/owner_name_spinner"
             android:layout_width="400dp"
             android:layout_height="wrap_content"
+            android:layout_marginLeft = "10dp"
             android:layout_alignParentLeft="true"
             android:layout_column="0"
             android:layout_gravity="left"
@@ -154,6 +156,7 @@
             android:layout_width="140dp"
             android:layout_height="wrap_content"
             android:layout_column="0"
+            android:layout_marginLeft = "10dp"
             android:layout_gravity="left|top"
             android:layout_row="0"
             android:inputType="none"
@@ -189,7 +192,6 @@
         <TextView
             android:layout_width="210dp"
             android:layout_height="wrap_content"
-            android:layout_marginLeft = "10dp"
             android:layout_column="3"
             android:layout_gravity="left"
             android:layout_row="0"
@@ -201,9 +203,10 @@
 
         <Spinner
             android:id="@+id/first_tag_type_spinner"
-            android:layout_width="140dp"
+            android:layout_width="145dp"
             android:layout_height="wrap_content"
             android:layout_column="0"
+            android:layout_marginLeft = "10dp"
             android:layout_gravity="left|center"
             android:layout_row="1"
             android:layout_alignParentLeft="true" />
@@ -230,7 +233,6 @@
             android:id="@+id/first_new_tag_number"
             android:layout_width="210dp"
             android:layout_height="wrap_content"
-            android:layout_marginLeft = "10dp"
             android:layout_gravity="left"
             android:layout_column="3"
             android:layout_row="1"
@@ -243,10 +245,11 @@
 
         <Spinner
             android:id="@+id/second_tag_type_spinner"
-            android:layout_width="140dp"
+            android:layout_width="145dp"
             android:layout_height="wrap_content"
             android:layout_column="0"
             android:layout_gravity="left|center"
+            android:layout_marginLeft = "10dp"
             android:layout_row="2"
             android:layout_alignParentLeft="true" />
 
@@ -272,7 +275,6 @@
             android:id="@+id/second_new_tag_number"
             android:layout_width="210dp"
             android:layout_height="wrap_content"
-            android:layout_marginLeft = "10dp"
             android:layout_gravity="left"
             android:layout_column="3"
             android:layout_row="2"
@@ -285,9 +287,10 @@
 
         <Spinner
             android:id="@+id/third_tag_type_spinner"
-            android:layout_width="140dp"
-            android:layout_height="wrap_content"
+            android:layout_width="145dp"
+            android:layout_height="60dp"
             android:layout_column="0"
+            android:layout_marginLeft = "10dp"
             android:layout_gravity="left|center"
             android:layout_row="3"
             android:layout_alignParentLeft="true" />
@@ -314,7 +317,6 @@
             android:id="@+id/third_new_tag_number"
             android:layout_width="210dp"
             android:layout_height="wrap_content"
-            android:layout_marginLeft = "10dp"
             android:layout_gravity="left"
             android:layout_column="3"
             android:layout_row="3"

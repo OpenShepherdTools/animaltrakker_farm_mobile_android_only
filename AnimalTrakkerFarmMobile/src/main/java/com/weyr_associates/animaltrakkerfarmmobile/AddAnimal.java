@@ -83,7 +83,7 @@ public class AddAnimal extends Activity {
         Log.i("AddAnimal", " after get database file");
         dbh = new DatabaseHandler(this, dbfile);
         // Get the defaults and fill the defaults list for use later.
-      //todo Need to fix this to not have to know how many items are in the table s we may add things
+      //todo Need to fix this to not have to know how many items are in the table as we add things
       // Consider a hash table to mimic a Python dictionary with field names and values
         animaltrakker_defaults = new ArrayList<Integer>();
         cmd = "SELECT * FROM animaltrakker_default_settings_table";
@@ -572,8 +572,8 @@ public class AddAnimal extends Activity {
         rear_type = 42;
         id_deathreasonid = "0";
         // todo fix this to be generic not Sperry specific
-        sire_id = 608; // Hard coded for unknown in Sperry DB to get running
-        dam_id = 608; // Hard coded for unknown in Sperry DB to get running
+        sire_id = 608; // Hard coded for unknown animal
+        dam_id = 608; // Hard coded for unknown animal
         foster_dam_id = 0;
         surrogate_dam_id = 0;
         hand_reared = "0";
@@ -705,7 +705,8 @@ public class AddAnimal extends Activity {
             AlertDialog dialog = builder.create();
             dialog.show();
         }else {
-//       todo Doesn't handle an animal with nothing in either the year or month fields. Somehow it's miscalculating the proper birth date.
+//       todo Doesn't handle an animal with nothing in either the year or month fields.
+//        Somehow it's miscalculating the proper birth date.
             int animalyear = age_year_spinner.getSelectedItemPosition();
             animalyear = animalyear - 1;
             int animalmonth = age_month_spinner.getSelectedItemPosition();
