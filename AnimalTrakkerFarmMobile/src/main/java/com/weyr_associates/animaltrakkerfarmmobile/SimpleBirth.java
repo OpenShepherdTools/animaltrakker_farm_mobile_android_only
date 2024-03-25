@@ -169,6 +169,16 @@ public class SimpleBirth extends ListActivity {
                 case eidService.MSG_UPDATE_LOG_FULL:
 //				    Log.i("SimpleBirth ", "Log Full.");
                     break;
+                case eidService.MSG_READER_CONNECTED:
+                    //             Log.e("Counter", "READER CONNECTED.");
+                    btn = findViewById(R.id.bt_btn);
+                    btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+                    break;
+                case eidService.MSG_READER_CONNECTING:
+                    //              Log.e("Counter", "READER CONNECTING.");
+                    btn = findViewById(R.id.bt_btn);
+                    btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+                    break;
                 case eidService.MSG_THREAD_SUICIDE:
 //				    Log.i("SimpleBirth", "Service informed Activity of Suicide.");
                     doUnbindService();
