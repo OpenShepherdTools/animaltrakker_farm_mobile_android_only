@@ -1248,6 +1248,13 @@ public class SimpleBirth extends ListActivity {
         trait20_data = user_scores.get(4);
         Log.i("trait20_data ", String.valueOf(trait20_data));
 
+        // Calculate the age in days for this animal for this evaluation to fill the age_in_days field
+        cmd = String.format("SELECT julianday(birth_date) FROM animal_table WHERE id_animalid = '%s'", thisanimal_id);
+        Log.i("get birthdate eval ", cmd);
+        dbh.exec(cmd);
+        crsr3 = dbh.exec(cmd);
+        cursor3 = (Cursor) crsr3;
+        dbh.moveToFirstRecord();
         temp_integer = (int) Utilities.GetJulianDate() - (dbh.getInt(0));
         Log.i("get age in days ", String.valueOf(temp_integer));
         create_modified = mytoday + " " + mytime;

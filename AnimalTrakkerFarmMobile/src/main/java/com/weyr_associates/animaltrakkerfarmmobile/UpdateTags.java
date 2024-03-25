@@ -639,7 +639,7 @@ public class UpdateTags extends ListActivity {
                             tagok = true;
                             cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
                                             " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
-                                            "id_scrapieflockid, official_id, id_removeidreasonid) values " +
+                                            "id_scrapieflockid, official_id, id_idremoveidreasonid) values " +
                                             " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
                                     new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "");
@@ -678,7 +678,7 @@ public class UpdateTags extends ListActivity {
                             tagok = true;
                             cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
                                             " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
-                                            "id_scrapieflockid, official_id, id_removeidreasonid) values " +
+                                            "id_scrapieflockid, official_id, id_idremoveidreasonid) values " +
                                             " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
                                     new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "");
@@ -837,7 +837,7 @@ public class UpdateTags extends ListActivity {
                     tag_remove_reason_spinner = (Spinner) findViewById(R.id.tag_remove_reason_spinner);
                     // Get the tag remove reason here
                     tag_remove_reason_id = tag_remove_reason_spinner.getSelectedItemPosition();
-                    cmd = String.format("update animal_id_info_table set id_removeidreasonid = %s where id_animalidinfoid = %s ", tag_remove_reason_id, this_tag_id);
+                    cmd = String.format("update animal_id_info_table set id_idremoveidreasonid = %s where id_animalidinfoid = %s ", tag_remove_reason_id, this_tag_id);
                     dbh.exec(cmd);
                     // Set the remove tag spinner to no reason
                     // tag_remove_reason_spinner = (Spinner) findViewById(R.id.tag_remove_reason_spinner);
