@@ -220,7 +220,7 @@ public class MainActivity extends Activity {
             installDatabase();
         }
     }
-    public void BreedingSoundness(View v){
+    public void MaleBreeding(View v){
         String cmd;
         String dbname = getString(R.string.real_database_file);
         try {
@@ -228,7 +228,7 @@ public class MainActivity extends Activity {
             cmd = "SELECT * FROM animaltrakker_default_settings_table";
             crsr = dbh.exec(cmd);
             Intent i = null;
-            i = new Intent(MainActivity.this, BreedingSoundness.class);
+            i = new Intent(MainActivity.this, MaleBreeding.class);
             MainActivity.this.startActivity(i);
         }
         catch (Exception e) {

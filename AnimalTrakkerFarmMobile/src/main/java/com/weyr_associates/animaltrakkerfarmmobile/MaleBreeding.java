@@ -44,7 +44,7 @@ import java.util.Date;
 import java.time.LocalDate;
 import java.time.Period;
 
-public class BreedingSoundness extends ListActivity {
+public class MaleBreeding extends ListActivity {
     String cmd, tempText;
     String tempLabel;
     String[] radioBtnText;
@@ -172,42 +172,42 @@ public class BreedingSoundness extends ListActivity {
                 case scaleService.MSG_NEW_SCALE_FOUND:
                     Bundle b3 = msg.getData();
                     Weight = (b3.getString("info1"));
-//				    Log.i("BullTest", "Got Weight.");
+//				    Log.i("MaleBreeding", "Got Weight.");
 //				    We have a good whole Scale weight
                     gotWeight(null);
                     break;
                 case baacodeService.MSG_NEW_Baacode_FOUND:
                     Bundle b4 = msg.getData();
                     LastBAA = (b4.getString("info1"));
-                    Log.i("BullTest", "Got BaaCode.");
+                    Log.i("MaleBreeding", "Got BaaCode.");
 //				    We have a good baacode
                     gotBAA(null);
                     break;
                 case eidService.MSG_UPDATE_LOG_APPEND:
-//				    Log.i("BullTest ", "Add to Log.");
+//				    Log.i("MaleBreeding ", "Add to Log.");
                     break;
                 case baacodeService.MSG_UPDATE_LOG_APPEND:
-                    Log.i("BullTest", "Baacode data received");
+                    Log.i("MaleBreeding", "Baacode data received");
                     Bundle b5 = msg.getData();
-                    Log.i("BullTest", "BaaCode logappend.");
+                    Log.i("MaleBreeding", "BaaCode logappend.");
                     break;
                 case eidService.MSG_UPDATE_LOG_FULL:
-//				    Log.i("BullTest ", "Log Full.");
+//				    Log.i("MaleBreeding ", "Log Full.");
                     break;
                 case eidService.MSG_THREAD_SUICIDE:
-//				    Log.i("BullTest", "Service informed Activity of Suicide.");
+//				    Log.i("MaleBreeding", "Service informed Activity of Suicide.");
                     doUnbindService();
-                    stopService(new Intent(BreedingSoundness.this, eidService.class));
+                    stopService(new Intent(MaleBreeding.this, eidService.class));
                     break;
                 case baacodeService.MSG_THREAD_SUICIDE:
-//				    Log.i("BullTest", "Service informed Activity of Suicide.");
+//				    Log.i("MaleBreeding", "Service informed Activity of Suicide.");
                     doUnbindbaacodeService();
-                    stopService(new Intent(BreedingSoundness.this, baacodeService.class));
+                    stopService(new Intent(MaleBreeding.this, baacodeService.class));
                     break;
                 case scaleService.MSG_THREAD_SUICIDE:
-//				Log.i("BullTest", "Service informed Activity of Suicide.");
+//				Log.i("MaleBreeding", "Service informed Activity of Suicide.");
                     doUnbindScaleService();
-                    stopService(new Intent(BreedingSoundness.this, scaleService.class));
+                    stopService(new Intent(MaleBreeding.this, scaleService.class));
                     break;
                 default:
                     super.handleMessage(msg);
@@ -231,7 +231,7 @@ public class BreedingSoundness extends ListActivity {
     public ServiceConnection mConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName className, IBinder service) {
             mService = new Messenger(service);
-//			Log.i("BullTest", "At Service.");
+//			Log.i("MaleBreeding", "At Service.");
             try {
                 //Register client with service
                 Message msg = Message.obtain(null, eidService.MSG_REGISTER_CLIENT);
@@ -320,7 +320,7 @@ public class BreedingSoundness extends ListActivity {
             doBindService();
         } else {
 //			Log.i("Breeding", " eidService is not running, start it");
-            startService(new Intent(BreedingSoundness.this, eidService.class));
+            startService(new Intent(MaleBreeding.this, eidService.class));
             doBindService();
         }
         if (scaleService.isScaleRunning()) {
@@ -328,7 +328,7 @@ public class BreedingSoundness extends ListActivity {
             doBindScaleService();
         } else {
 //			Log.i("Breeding", " scaleService is not running, start it");
-            startService(new Intent(BreedingSoundness.this, scaleService.class));
+            startService(new Intent(MaleBreeding.this, scaleService.class));
             doBindScaleService();
         }
         if (baacodeService.isBaaRunning()) {
@@ -336,7 +336,7 @@ public class BreedingSoundness extends ListActivity {
             doBindbaacodeService();
         } else {
             Log.i("Breeding", " baacodeService is not running, start it");
-            startService(new Intent(BreedingSoundness.this, baacodeService.class));
+            startService(new Intent(MaleBreeding.this, baacodeService.class));
             Log.i("Breeding", "At baacodeService service started");
             doBindbaacodeService();
             Log.i("Breeding", "At baacodeService service bound");
@@ -533,7 +533,7 @@ public class BreedingSoundness extends ListActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bull_breeding_soundness);
         String dbname = getString(R.string.real_database_file);
-        Log.i("BullTest", "dbname is " + dbname);
+        Log.i("MaleBreeding", "dbname is " + dbname);
         String cmd;
         Button btn;
         TextView TV;
@@ -638,11 +638,11 @@ public class BreedingSoundness extends ListActivity {
         animal_breed_display_order.add("animal_breed_display_order");
         for (breedCursor.moveToFirst(); !breedCursor.isAfterLast(); breedCursor.moveToNext()) {
             animal_breed_id_order.add(breedCursor.getString(0));
-            Log.i("BreedingSoundness", "animal_breed_id_order " + breedCursor.getString(0));
+            Log.i("MaleBreeding", "animal_breed_id_order " + breedCursor.getString(0));
             animal_breed.add(breedCursor.getString(1));
-            Log.i("BreedingSoundness", "animal_breed" + breedCursor.getString(1));
+            Log.i("MaleBreeding", "animal_breed" + breedCursor.getString(1));
             animal_breed_display_order.add(breedCursor.getString(2));
-            Log.i("BreedingSoundness", "animal_breed_display_order " + breedCursor.getString(2));
+            Log.i("MaleBreeding", "animal_breed_display_order " + breedCursor.getString(2));
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, animal_breed);
@@ -676,11 +676,11 @@ public class BreedingSoundness extends ListActivity {
         // looping through all rows and adding to list
         for (tagCursor.moveToFirst(); !tagCursor.isAfterLast(); tagCursor.moveToNext()) {
             tag_types_id_order.add(tagCursor.getString(0));
-            Log.i("BreedingSoundness", "tag_types_id_order " + tagCursor.getString(0));
+            Log.i("MaleBreeding", "tag_types_id_order " + tagCursor.getString(0));
             tag_types.add(tagCursor.getString(1));
-            Log.i("BreedingSoundness", "tag_type" + tagCursor.getString(1));
+            Log.i("MaleBreeding", "tag_type" + tagCursor.getString(1));
             tag_types_display_order.add(tagCursor.getString(3));
-            Log.i("BreedingSoundness", "tag_types_display_order " + tagCursor.getString(3));
+            Log.i("MaleBreeding", "tag_types_display_order " + tagCursor.getString(3));
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_types);
@@ -736,7 +736,11 @@ public class BreedingSoundness extends ListActivity {
 //        FROM last_evaluation_table  LEFT JOIN evaluation_trait_table on
 //        evaluation_trait_table.id_evaluationtraitid = last_evaluation_table.id_traitid
 //        where  evaluation_trait_table.id_evaluationtraittypeid = 2 AND last_evaluation_table. id_traitid <> 0
-
+//todo Need to set this to pull one of the saved male breeding soundness evaluation sets. 
+        // Consider whether this is best added as part of setup to decide what male breeding soundness will get used?
+        //If so then have to figure out how to switch on the fly. 
+        //Use case is a ranch with both cattle and sheep and doing breeding soundness on both species 
+        // need 2 sets of evals and an easy way to switch between them 
         cmd = String.format("SELECT evaluation_trait_table.trait_name, evaluation_trait_table.id_evaluationtraitid " +
                 " FROM last_evaluation_table INNER JOIN evaluation_trait_table " +
                 "ON evaluation_trait_table.id_evaluationtraitid = last_evaluation_table.id_evaluationtraitid " +
@@ -749,22 +753,22 @@ public class BreedingSoundness extends ListActivity {
         dbh.moveToFirstRecord();
         for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
             data_trait_numbers.add(cursor.getInt(1));
-//        	Log.i("BullTest2", " trait number is " + String.valueOf(cursor.getInt(1)));
+//        	Log.i("MaleBreeding2", " trait number is " + String.valueOf(cursor.getInt(1)));
             data_evaluation_traits.add(cursor.getString(0));
-	    	Log.i("BullTest2", " trait name is " + cursor.getString(0));
+	    	Log.i("MaleBreeding2", " trait name is " + cursor.getString(0));
         }
-        Log.i("BreedingSoundness", "number of records in data traits cursor is " + String.valueOf(numberrealdataitems));
+        Log.i("MaleBreeding", "number of records in data traits cursor is " + String.valueOf(numberrealdataitems));
         LayoutInflater inflater = getLayoutInflater();
         for (int ii = 0; ii < numberrealdataitems; ii++) {
-//    		Log.i("BullTest" , " ii is " + String.valueOf(ii));
-//    		Log.i ("BullTest", " trait name is " + data_evaluation_traits.get(ii));
+//    		Log.i("MaleBreeding" , " ii is " + String.valueOf(ii));
+//    		Log.i ("MaleBreeding", " trait name is " + data_evaluation_traits.get(ii));
             TableLayout table = (TableLayout) findViewById(R.id.TableLayout02);
-//			Log.i("BullTest", " after TableLayout");
+//			Log.i("MaleBreeding", " after TableLayout");
             TableRow row = (TableRow) inflater.inflate(R.layout.eval_data_item_entry, table, false);
             tempLabel = data_evaluation_traits.get(ii);
-//	    	Log.i("BullTest", " tempLabel is " + tempLabel);
+//	    	Log.i("MaleBreeding", " tempLabel is " + tempLabel);
             ((TextView) row.findViewById(R.id.data_lbl)).setText(tempLabel);
-//	    	Log.i("BullTest", " after set text view");
+//	    	Log.i("MaleBreeding", " after set text view");
             table.addView(row);
         }
 
@@ -772,7 +776,6 @@ public class BreedingSoundness extends ListActivity {
         // todo hard coded for Breeding Soundness as the only trait for now. Also hard coded for the location of the traits in the database.
         //  Might need to fix once I fill the table with other defaults
         //todo consider how to implement when I combine database from LambTracker with several traits.
-        // Do I need to normalize all my database versions?
         // Should I implement some form of standard evaluation types that work for multiple species?
 
         cmd = String.format("SELECT evaluation_trait_table.trait_name, evaluation_trait_table.id_evaluationtraitid, " +
@@ -781,20 +784,20 @@ public class BreedingSoundness extends ListActivity {
                 " evaluation_trait_table.id_evaluationtraitid = last_evaluation_table.id_evaluationtraitid" +
                 " INNER JOIN custom_evaluation_number_options_table ON evaluation_trait_table.id_evaluationtraitid = " +
                 " custom_evaluation_number_options_table.id_evaluationtraitid WHERE evaluation_trait_table.id_evaluationtraittypeid = 3 ");
-//    	Log.i("BreedingTest", " cmd is " + cmd);
+//    	Log.i("MaleBreeding", " cmd is " + cmd);
         crsr = dbh.exec(cmd);
         cursor = (Cursor) crsr;
         numberuserdataitems = cursor.getCount(); // number of user defined traits to use
         dbh.moveToFirstRecord();
         for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
             user_evaluation_traits.add(cursor.getString(0));
-            Log.i("BreedingTest", " trait name is " + cursor.getString(0));
+            Log.i("MaleBreeding", " trait name is " + cursor.getString(0));
             user_trait_numbers.add(cursor.getInt(1));
-            Log.i("BreedingTest", " trait id number is " + String.valueOf(cursor.getInt(1)));
+            Log.i("MaleBreeding", " trait id number is " + String.valueOf(cursor.getInt(1)));
             user_trait_number_items.add(cursor.getInt(2));
-            Log.i("BreedingTest", " number of items for this trait is " + String.valueOf(cursor.getInt(2)));
+            Log.i("MaleBreeding", " number of items for this trait is " + String.valueOf(cursor.getInt(2)));
         }
-        Log.i("BreedingTest", "number of records in user traits cursor is " + String.valueOf(numberuserdataitems));
+        Log.i("MaleBreeding", "number of records in user traits cursor is " + String.valueOf(numberuserdataitems));
         inflater = getLayoutInflater();
         TableLayout table = (TableLayout) findViewById(R.id.TableLayout03);
         for (int ii = 0; ii < numberuserdataitems; ii++) {
@@ -814,7 +817,7 @@ public class BreedingSoundness extends ListActivity {
                     " from custom_evaluation_traits_table " +
                     " where custom_evaluation_traits_table.id_evaluationtraitid = '%s' " +
                     " order by custom_evaluation_traits_table.custom_evaluation_order ASC ", tempText);
-            Log.i("BreedingTest", " ready to get button text cmd is " + cmd);
+            Log.i("MaleBreeding", " ready to get button text cmd is " + cmd);
             crsr = dbh.exec(cmd);
             cursor = (Cursor) crsr;
             numbercustomdataitems = cursor.getCount();
@@ -828,12 +831,12 @@ public class BreedingSoundness extends ListActivity {
             radioGroup = ((RadioGroup) row.findViewById(R.id.radioGroup1));
             addRadioButtons(user_trait_number_items.get(ii), radioBtnText);
             table.addView(row);
-            Log.i("BreedingTest ", " after inflate the row");
+            Log.i("MaleBreeding ", " after inflate the row");
         }
         Log.i("TissueSample", " start of fill out the tissue sampling stuff ");
         //	Fill the sample Type Spinner
         sample_type_spinner = (Spinner) findViewById(R.id.sample_type_spinner);
-        Log.i("BullTest", " after get the place to fill the spinner ");
+        Log.i("MaleBreeding", " after get the place to fill the spinner ");
         sample_type = new ArrayList<String>();
         sample_type_id_order = new ArrayList<String>();
         sample_type_display_order = new ArrayList<String>();
@@ -997,8 +1000,8 @@ public class BreedingSoundness extends ListActivity {
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, possible_owners);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         owner_name_spinner.setAdapter(dataAdapter);
-        // TODO: 12/30/22 set the default owner name again this only works for people as owners.
-        //TODO: what about the default breeder?
+        // TODO: 12/30/22 set the default owner name again this only works for people as owners. Fix to handle companies as well
+        //TODO: Add the default breeder
         default_owner = (animaltrakker_defaults.get(1));
         owner_name_spinner.setSelection(possible_owners_id.indexOf(default_owner));
  //       owner_name_spinner.setSelection(default_owner);
@@ -1109,7 +1112,7 @@ public class BreedingSoundness extends ListActivity {
         temp1 = Integer.valueOf(temp2);
         Log.i("LookForAnimal", " got to LookForAnimal with Tag type id number of " + String.valueOf(temp1));
         exists = tableExists("animal_table");
-        // todo edit to add the Bangs tag option
+        // todo edit to add the Bangs tag option Wait till I get a new Bangs tag as they are 840 EID tags now
         if (exists){
             // In this case temp1 holds the id_typeid for the selected item.
             // It's not the display order but the real primary key into the id_type_table
@@ -1171,6 +1174,8 @@ public class BreedingSoundness extends ListActivity {
                         formatAnimalRecord(v);
                     }
                     break;
+                    //todo fix to look for common split types? Swallow tail and other notches
+                // for pigs we have to decode the notch into numbers
 //                case 6: //  Split ear
 //                    //	got a split
 //                    if( tag_num != null && tag_num.length() < 1 ){
@@ -1343,7 +1348,7 @@ public class BreedingSoundness extends ListActivity {
         catch(Exception r)
         {
             LastEID = "000_000000000000";
-            Log.v("fill LAST EID ", " in  BullTest test RunTimeException with all zeros" + r);
+            Log.v("fill LAST EID ", " in  MaleBreeding test RunTimeException with all zeros" + r);
         }
 
         try {
@@ -1396,7 +1401,7 @@ public class BreedingSoundness extends ListActivity {
         catch(Exception r)
         {
             ThirdTag = "Unknown" ;
-            Log.v("fill third tag ", " in breedingsoundness test RunTimeException with nines" + r);
+            Log.v("fill third tag ", " in MaleBreeding test RunTimeException with nines" + r);
         }
         // TODO This only works for animals owned by a person not a company
         try { //  Get the current owner for this animal and put the spinner to that
@@ -1506,7 +1511,7 @@ public class BreedingSoundness extends ListActivity {
                 String[] lines = EID.split("\n"); // works for both
                 String contents = LastEID.substring(0, 3) + LastEID.substring(4, 16);
 //                contents = contents + "_" + ThirdTag;
-                Log.i("BreedingSoundness", " contents " + contents);
+                Log.i("MaleBreeding", " contents " + contents);
                 Intent encodeIntent = new Intent("weyr.LT.ENCODE");
                 encodeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 encodeIntent.addCategory(Intent.CATEGORY_DEFAULT);
@@ -1516,7 +1521,7 @@ public class BreedingSoundness extends ListActivity {
                 encodeIntent.putExtra("ENCODE_AUTOPRINT", "false");
                 if (AutoPrint) {
                     encodeIntent.putExtra("ENCODE_AUTOPRINT", "true");
-                    Log.i("BreedingSoundness", " autoprint is true ");
+                    Log.i("MaleBreeding", " autoprint is true ");
                 }
 // TODO here is where we need to figure out what the placeholder 1234 444 444 needs to be for Geri's soundness summary
 // on entry to this screen we need to not enable the print button but wait till the database has
@@ -1524,35 +1529,35 @@ public class BreedingSoundness extends ListActivity {
 // this will probably require a query to find what info we want to summarize.
 
                 if (SoundnessSummary) {
-                    Log.i("BreedingSoundness", " soundness_summary is true ");
+                    Log.i("MaleBreeding", " soundness_summary is true ");
 
                     encodeIntent.putExtra("ENCODE_DATA1", summary_data);
                 } else {
-                    Log.i("BreedingSoundness", " soundness_summary is false ");
-                    Log.i("BreedingSoundness", "labeltext " + LabelText);
+                    Log.i("MaleBreeding", " soundness_summary is false ");
+                    Log.i("MaleBreeding", "labeltext " + LabelText);
                     encodeIntent.putExtra("ENCODE_DATA1", LabelText);
                 }
 
                 encodeIntent.putExtra("ENCODE_DATE", Utilities.TodayIs() + "  " + Utilities.TimeIs());
-                Log.i("BreedingSoundness", " before put extra sheepName ");
+                Log.i("MaleBreeding", " before put extra sheepName ");
 //                encodeIntent.putExtra("ENCODE_SHEEPNAME", "ThirdTag# = " + ThirdTag + " " + ThirdTagColor);
                 encodeIntent.putExtra("ENCODE_SHEEPNAME", ThirdTagType + " = " + ThirdTag + " " + ThirdTagColor);
-                Log.i("BreedingSoundness", " after put extra sheepName " + ThirdTag + " " + ThirdTagColor);
+                Log.i("MaleBreeding", " after put extra sheepName " + ThirdTag + " " + ThirdTagColor);
                 encodeIntent.setFlags(0);
                 startActivityForResult(encodeIntent, 999);
-                Log.i("BreedingSoundness", " after start activity encode ");
+                Log.i("MaleBreeding", " after start activity encode ");
             } catch (Exception r) {
                 Log.v("PrintLabel ", " in ScanAndPrint RunTimeException: " + r);
             }
         } else {
             // todo Will need mods to handle other tag types for multiple species
             //  Do the trich tag version
-            Log.i("BreedingSoundness", " have a trich tag number");
+            Log.i("MaleBreeding", " have a trich tag number");
             try {
                 String[] lines = EID.split("\n"); // works for both
                 String contents = LastEID.substring(0, 3) + LastEID.substring(4, 16);
                 contents = contents + "_" + TrichTag;
-                Log.i("BreedingSoundness", " contents " + contents);
+                Log.i("MaleBreeding", " contents " + contents);
                 Intent encodeIntent = new Intent("weyr.LT.ENCODE");
                 encodeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 encodeIntent.addCategory(Intent.CATEGORY_DEFAULT);
@@ -1562,25 +1567,25 @@ public class BreedingSoundness extends ListActivity {
                 encodeIntent.putExtra("ENCODE_AUTOPRINT", "false");
                 if (AutoPrint) {
                     encodeIntent.putExtra("ENCODE_AUTOPRINT", "true");
-                    Log.i("BreedingSoundness", " autoprint is true ");
+                    Log.i("MaleBreeding", " autoprint is true ");
                 }
                 if (SoundnessSummary) {
-                    Log.i("BreedingSoundness", " soundness_summary is true ");
+                    Log.i("MaleBreeding", " soundness_summary is true ");
                     encodeIntent.putExtra("ENCODE_DATA1", "1234 444 444 444");
                 } else {
-                    Log.i("BreedingSoundness", " soundness_summary is false ");
-                    Log.i("BreedingSoundness", "labeltext " + LabelText);
+                    Log.i("MaleBreeding", " soundness_summary is false ");
+                    Log.i("MaleBreeding", "labeltext " + LabelText);
                     encodeIntent.putExtra("ENCODE_DATA1", LabelText);
                 }
                 encodeIntent.putExtra("ENCODE_DATE", Utilities.TodayIs() + "  " + Utilities.TimeIs());
-                Log.i("BreedingSoundness", " before put extra sheepName ");
+                Log.i("MaleBreeding", " before put extra sheepName ");
                 encodeIntent.putExtra("ENCODE_SHEEPNAME", "TrichTag# = " + TrichTag + " " + TrichTagColor);
-                Log.i("BreedingSoundness", " after put extra sheepName " + TrichTag + " " + TrichTagColor);
+                Log.i("MaleBreeding", " after put extra sheepName " + TrichTag + " " + TrichTagColor);
                 encodeIntent.setFlags(0);
                 startActivityForResult(encodeIntent, 999);
-                Log.i("BreedingSoundness", " after start activity encode ");
+                Log.i("MaleBreeding", " after start activity encode ");
             } catch (Exception r) {
-                Log.v("BreedingSoundnesst", " in ScanAndPrint RunTimeException: " + r);
+                Log.v("MaleBreedingt", " in ScanAndPrint RunTimeException: " + r);
             }
         }
     }
@@ -1590,20 +1595,20 @@ public class BreedingSoundness extends ListActivity {
         super.onActivityResult(requestCode, resultCode, data);
         Log.i("BreedingSound", "requestCode ");
         if(requestCode == 999){
-            Log.i("BullTest", "999 " + "xxx " + resultCode);
+            Log.i("MaleBreeding", "999 " + "xxx " + resultCode);
             if(resultCode == 444){
-                Log.i("BullTest2", "Result OK ");
+                Log.i("MaleBreeding2", "Result OK ");
 //                String fileName = getIntent().getExtras().get("NAME").toString();
 //                Bundle extras = getIntent().getExtras();
 //                String fileName = extras.getString("NAME");
   //              String fileName = getIntent().getExtras().getString("NAME");
-//                    Log.i("BullTest3", fileName);
+//                    Log.i("MaleBreeding3", fileName);
                 ReadyToPrint = true;
             }
         }
         else
         if(resultCode == RESULT_OK){
-            Log.i("BullTest4", "zzz ");
+            Log.i("MaleBreeding4", "zzz ");
         }
     }
 
@@ -2056,7 +2061,7 @@ public class BreedingSoundness extends ListActivity {
     private void CheckForPrint(String fileName) {
         if (ReadyToPrint) {
 
-       Intent print = new Intent(BreedingSoundness.this, StartMenu.class);
+       Intent print = new Intent(MaleBreeding.this, StartMenu.class);
 //            print.putExtra(Intent.EXTRA_STREAM, Uri.parse("content://" + fileName.getAbsolutePath()));
             print.putExtra(Intent.EXTRA_STREAM, fileName);
             print.setType("image/png");
@@ -2102,16 +2107,16 @@ public class BreedingSoundness extends ListActivity {
             try {
                 //Start baacodeService sending tags
                 Message msg = Message.obtain(null, baacodeService.MSG_SEND_ME_TAGS);
-                Log.i("BullTest", " after baacode send me tags msg sent ");
+                Log.i("MaleBreeding", " after baacode send me tags msg sent ");
                 msg.replyTo = mMessenger;
-                Log.i("BullTest", " after msg.reply in scanTSU part ");
+                Log.i("MaleBreeding", " after msg.reply in scanTSU part ");
                 mBaaCodeService.send(msg);
                 //	make the scan baacode button green
                 Button btn = (Button) findViewById(R.id.scan_sample_container_btn);
                 btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
                 boxtissue = (CheckBox) findViewById(R.id.checkBoxTakeTissue);
                 boxtissue.setChecked(true);
-                Log.i("BullTest", " set to scan TSU ");
+                Log.i("MaleBreeding", " set to scan TSU ");
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
             }
@@ -2182,10 +2187,10 @@ public class BreedingSoundness extends ListActivity {
     public void addAnimal( View v ){
         Log.i("addAnimal", " at the beginning");
         Intent i = null;
-        i = new Intent(BreedingSoundness.this, AddAnimal.class);
+        i = new Intent(MaleBreeding.this, AddAnimal.class);
         i.putExtra("tagtype", current_tag_type_id);
         i.putExtra("tagnumber", current_tag_number);
-        BreedingSoundness.this.startActivity(i);
+        MaleBreeding.this.startActivity(i);
     }
 
 
@@ -2195,11 +2200,11 @@ public class BreedingSoundness extends ListActivity {
         if (thisanimal_id == 0){
             return;
         }
-        i = new Intent(BreedingSoundness.this, UpdateTags.class);
+        i = new Intent(MaleBreeding.this, UpdateTags.class);
         Log.i("breeding soundness", " before send to update this animal ID is  " + String.valueOf(thisanimal_id));
         i.putExtra("id_animalid", thisanimal_id);
         i.putExtra("animal_eid", LastEID);
-        BreedingSoundness.this.startActivity(i);
+        MaleBreeding.this.startActivity(i);
     }
 
 

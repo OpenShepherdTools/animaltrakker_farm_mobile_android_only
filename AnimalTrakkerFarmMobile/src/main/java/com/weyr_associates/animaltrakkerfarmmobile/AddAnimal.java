@@ -83,6 +83,8 @@ public class AddAnimal extends Activity {
         Log.i("AddAnimal", " after get database file");
         dbh = new DatabaseHandler(this, dbfile);
         // Get the defaults and fill the defaults list for use later.
+      //todo Need to fix this to not have to know how many items are in the table as we add things
+      // Consider a hash table to mimic a Python dictionary with field names and values
         animaltrakker_defaults = new ArrayList<Integer>();
         cmd = "SELECT * FROM animaltrakker_default_settings_table";
         crsr = dbh.exec(cmd);
@@ -99,6 +101,7 @@ public class AddAnimal extends Activity {
         animal_breed = new ArrayList<String>();
         animal_breed_id_order = new ArrayList<String>();
         animal_breed_display_order = new ArrayList<String>();
+        //todo if use hash table then can reference this by field name not number in the array
         Log.i("species default is  ", " is " + animaltrakker_defaults.get(16));
         default_species = String.valueOf(animaltrakker_defaults.get(16));
         //  Select the fields we need from the list of animal breeds
@@ -124,6 +127,7 @@ public class AddAnimal extends Activity {
         animal_breed_spinner.setAdapter(dataAdapter);
         //  Need to first get the default which is the actual primary key in the breed_table
         //  Then need to find the spinner number that corresponds to that breed
+        //todo if use hash table then can reference this by field name not number in the array
         Log.i("add animal", " breed default is " + animaltrakker_defaults.get(17));
         default_breed = String.valueOf(animaltrakker_defaults.get(17));
         breed_location = animal_breed_id_order.indexOf(default_breed);
@@ -267,7 +271,7 @@ public class AddAnimal extends Activity {
         }
         if (default_species == "3"){
             // todo need to get the preference for autoincrement or not and implement it here
-            //  This assumes yes on increment and gets the next tatrich tag number to use
+            //  This assumes yes on increment and gets the next trich tag number to use
 //            We have cattle so set the second tag to be the next trich tag
             second_tag_type = "Trich";
             TV = (TextView) findViewById(R.id.second_new_tag_number);
@@ -402,7 +406,7 @@ public class AddAnimal extends Activity {
         second_tag_location_spinner.setAdapter(dataAdapter);
         second_tag_location_spinner.setSelection(1);
 
-        // todo get from defaults nd handle other species with a different third tag type
+        // todo get from defaults and handle other species with a different third tag type
         third_tag_location_spinner = (Spinner) findViewById(R.id.third_tag_location_spinner);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         third_tag_location_spinner.setAdapter(dataAdapter);
@@ -460,6 +464,7 @@ public class AddAnimal extends Activity {
         third_tag_color_spinner.setSelection(third_tag_color); // from farm tag color male default
 
         //  Fill the age years spinner
+        //todo Do we need to have a max age in the defaults? Or shoudl we base it on the species?
         age_year_spinner = (Spinner) findViewById(R.id.age_year_spinner);
         age_years = new ArrayList<String>();
         age_years.add("Years");
@@ -562,22 +567,24 @@ public class AddAnimal extends Activity {
         birth_weight = "0";
         inbreeding = "0";
         birth_weight_id_unitsid = "0";
-        id_birthtypeid = 1;
+        id_birthtypeid = 42;
        // id_birthinghistoryid = "";
-        rear_type = 1;
+        rear_type = 42;
         id_deathreasonid = "0";
         // todo fix this to be generic not Sperry specific
-        sire_id = 608; // Hard coded for unknown in Sperry DB to get running
-        dam_id = 608; // Hard coded for unknown in Sperry DB to get running
+        sire_id = 608; // Hard coded for unknown animal
+        dam_id = 608; // Hard coded for unknown animal
         foster_dam_id = 0;
         surrogate_dam_id = 0;
         hand_reared = "0";
-        birth_order = 1;
-        // todo these should come from defaults
-        id_breeder_id_contactid = 14;
+        birth_order = 42;
+
+        id_breeder_id_contactid = animaltrakker_defaults.get(4);
+
+        //todo remove the management group info from here when I update the animal table to the latest schema
         id_managementgroupid = "0";
-        id_breeder_id_premiseid = "14";
-        id_owner_id_premiseid = "14";
+        id_breeder_id_premiseid = String.valueOf(animaltrakker_defaults.get(6));
+        id_owner_id_premiseid = String.valueOf(animaltrakker_defaults.get(3));
 
         String mytoday = Utilities.TodayIs();
         String mytime = Utilities.TimeIs();
@@ -698,7 +705,8 @@ public class AddAnimal extends Activity {
             AlertDialog dialog = builder.create();
             dialog.show();
         }else {
-//       todo Doesn't handle an animal with nothing in either the year or month fields. Somehow it's miscalculating the proper birth date.
+//       todo Doesn't handle an animal with nothing in either the year or month fields.
+//        Somehow it's miscalculating the proper birth date.
             int animalyear = age_year_spinner.getSelectedItemPosition();
             animalyear = animalyear - 1;
             int animalmonth = age_month_spinner.getSelectedItemPosition();
