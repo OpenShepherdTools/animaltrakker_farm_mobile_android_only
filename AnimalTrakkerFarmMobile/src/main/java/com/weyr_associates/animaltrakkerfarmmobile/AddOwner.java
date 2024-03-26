@@ -197,7 +197,7 @@ public class AddOwner extends Activity {
         contact_mailing_address2 = TV.getText().toString();
         physical_state_spinner = (Spinner) findViewById(R.id.physical_state_spinner);
         contact_physical_state = physical_state_spinner.getSelectedItemPosition();
-        cmd = String.format("SELECT id_countryid FROM state_table where id_contactstateid = '%s' ",contact_physical_state) ;
+        cmd = String.format("SELECT id_countryid FROM state_table where id_stateid = '%s' ",contact_physical_state) ;
         statecrsr = dbh.exec(cmd);
         stateCursor = (Cursor) statecrsr;
         stateCursor.moveToFirst();

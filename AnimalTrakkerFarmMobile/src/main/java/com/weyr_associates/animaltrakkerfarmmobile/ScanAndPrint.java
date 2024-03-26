@@ -38,32 +38,24 @@ public class ScanAndPrint extends Activity {
 //TODO need to fix the type of tags based on defaults to handle multiple species No trich tags for rams
     private String LabelText = "";
     private String EID = "";
-    private String TrichTag = "99999";
-    private String ThirdTag = "99998";
-    private String ThirdTagColor = "";
-    private String TrichTagColor = "" ;
+//    private String TrichTag = "99999";
+    private String secondTag = "99999";
+    private String secondTagColor = "";
+//    private String TrichTagColor = "" ;
 
     public Button btn;
 
     public Cursor   generalcursor, tagcursor, tagcolorcursor ;
     public Object 	crsr;
 
-    public int  trich_color_position, third_color_position, third_tag_position;
-    public int sex;
-
+    public int  second_color_position, second_tag_position;
     public List<Integer> animaltrakker_defaults;
-
     public List<String> tag_color_display_order, tag_color_id_order;
     public List<String> tag_types_display_order, tag_types_id_order;
     public List<String> tag_types, tag_colors;
-
-    public Spinner tag_color_spinner_TRICH, tag_color_spinner_THIRD, tag_type_spinner_THIRD;
-
+    public Spinner tag_color_spinner_SECOND, tag_type_spinner_SECOND;
     public String LastEID ;
-    public String  third_tag_type;
-
-    public String default_trich_tag_color, default_farm_tag_color;
-    public int trich_tag_color_location, farm_tag_color_location;
+    public String  second_tag_type;
 
 
     /////////////////////////////////////////////////////
@@ -276,9 +268,7 @@ public class ScanAndPrint extends Activity {
         CheckIfServiceIsRunning();
         Log.i("Scan & Print", "back from isRunning");
         ////////////////////////////////////
-// TODO: 12/30/21 Set for default for species here was setting for bulls
-//        sex = 9; // male
-          sex = animaltrakker_defaults.get(18);
+
         // Fill the Tag Types List
         tag_types = new ArrayList<String>();
         tag_types_id_order = new ArrayList<String>();
@@ -302,19 +292,11 @@ public class ScanAndPrint extends Activity {
             tag_types_display_order.add(tagcursor.getString(3));
             Log.i("Scan & Print", "tag_types_display_order " + tagcursor.getString(3));
         }
-        tag_type_spinner_THIRD = (Spinner) findViewById(R.id.tag_type_name_THIRD);
+        tag_type_spinner_SECOND = (Spinner) findViewById(R.id.tag_type_name_SECOND);
         dataAdapter = new ArrayAdapter<String>(this,R.layout.large_spinner_item, tag_types);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
-        tag_type_spinner_THIRD.setAdapter (dataAdapter);
-        // TODO: 12/30/21 Set default for last spinner as Farm
-
-//        default_lab = String.valueOf(animaltrakker_defaults.get(3));
-//        lab_location = possible_labs_id_order.indexOf(default_lab);
-//        lab_name_spinner.setSelection(lab_location);
-
-
-        // need to update the color if the tag type is changed.
-        tag_type_spinner_THIRD.setSelection(2);
+        tag_type_spinner_SECOND.setAdapter (dataAdapter);
+        tag_type_spinner_SECOND.setSelection(0);
 
         // Fill the Tag Color Spinner and Tag Color List
         tag_colors = new ArrayList<String>();
@@ -341,27 +323,11 @@ public class ScanAndPrint extends Activity {
             Log.i("Scan & Print", "tag_color_display_order " + tagcolorcursor.getString(3));
         }
 
-        tag_color_spinner_TRICH = (Spinner) findViewById(R.id.tag_color_name_TRICH);
+        tag_color_spinner_SECOND = (Spinner) findViewById(R.id.tag_color_name_SECOND);
         dataAdapter = new ArrayAdapter<String>(this,R.layout.large_spinner_item, tag_colors);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
-        tag_color_spinner_TRICH.setAdapter (dataAdapter);
-
-        Log.i("trich", " default tag color is " + animaltrakker_defaults.get(46));
-        default_trich_tag_color = String.valueOf(animaltrakker_defaults.get(46));
-        trich_tag_color_location = tag_color_id_order.indexOf(default_trich_tag_color);
-        Log.i("trich color ", " is " + default_trich_tag_color);
-        //  Then set the spinner to that number
-        tag_color_spinner_TRICH.setSelection(trich_tag_color_location);
-
-
-        tag_color_spinner_THIRD = (Spinner) findViewById(R.id.tag_color_name_THIRD);
-        dataAdapter = new ArrayAdapter<String>(this,R.layout.large_spinner_item, tag_colors);
-        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
-        tag_color_spinner_THIRD.setAdapter (dataAdapter);
-        //	Set the tag color to be the defaults nothing for farm tag
-        default_farm_tag_color = String.valueOf(animaltrakker_defaults.get(34));
-        farm_tag_color_location = tag_color_id_order.indexOf(default_farm_tag_color);
-        tag_color_spinner_THIRD.setSelection(farm_tag_color_location);
+        tag_color_spinner_SECOND.setAdapter (dataAdapter);
+        tag_color_spinner_SECOND.setSelection(14);
 
         //	make the scan eid button red
         btn = (Button) findViewById(R.id.scan_eid_btn);
@@ -393,102 +359,48 @@ public class ScanAndPrint extends Activity {
 
     public void printLabel( View v ) {
         TextView TV;
-        //  get TRICH tag color selected
-        tag_color_spinner_TRICH = (Spinner) findViewById(R.id.tag_color_name_TRICH);
-        trich_color_position = tag_color_spinner_TRICH.getSelectedItemPosition();
-        TrichTagColor = tag_colors.get(trich_color_position);
-        Log.i("Scan & Print", " Color is " + TrichTagColor);
+
+        tag_type_spinner_SECOND = (Spinner) findViewById(R.id.tag_type_name_SECOND);
+        second_tag_position = tag_type_spinner_SECOND.getSelectedItemPosition();
+        second_tag_type = tag_types.get(second_tag_position);
+//        Log.i("Scan & Print", " type is " + second_tag_type);
+        tag_color_spinner_SECOND = (Spinner) findViewById(R.id.tag_color_name_SECOND);
+        second_color_position = tag_color_spinner_SECOND.getSelectedItemPosition();
+        secondTagColor = tag_colors.get(second_color_position);
+        Log.i("Scan & Print", " Color is " + secondTagColor);
         //  get Trich tag number
-        TV = (TextView) findViewById(R.id.tag_number_TRICH);
-        TrichTag = TV.getText().toString();
-        Log.i("Scan & Print", " Number is /" + TrichTag + "/");
+        TV = (TextView) findViewById(R.id.tag_number_SECOND);
+        secondTag = TV.getText().toString();
+        Log.i("Scan & Print", " Number is /" + secondTag + "/");
 
-        //  get the third tag type selected
-        tag_type_spinner_THIRD = (Spinner) findViewById(R.id.tag_type_name_THIRD);
-        third_tag_position = tag_type_spinner_THIRD.getSelectedItemPosition();
-        third_tag_type= tag_types.get(third_tag_position);
-        Log.i("Scan & Print", " Type is " + third_tag_type);
-        //  get third tag number
-        TV = (TextView) findViewById(R.id.tag_number_THIRD);
-        ThirdTag = TV.getText().toString();
-        Log.i("Scan & Print", " Number is " + ThirdTag);
-
-        //  get third tag color selected
-        tag_color_spinner_THIRD = (Spinner) findViewById(R.id.tag_color_name_THIRD);
-        third_color_position = tag_color_spinner_THIRD.getSelectedItemPosition();
-        ThirdTagColor = tag_colors.get(third_color_position);
-        Log.i("Scan & Print", " Color is " + ThirdTagColor);
-        //  get third tag number
-        TV = (TextView) findViewById(R.id.tag_number_THIRD);
-        ThirdTag = TV.getText().toString();
-        Log.i("Scan & Print", " Number is " + ThirdTag);
-
-
-        if (TextUtils.isEmpty(TrichTag)) {
-            //  Do the third tag version
-            try {
-                String[] lines = EID.split("\n"); // works for both
-                String contents = LastEID.substring(0, 3) + LastEID.substring(4, 16);
-               // commented out for no other tag version
-               // contents = contents + "_" + ThirdTag;
-                Log.i("Scan & Print", " contents " + contents);
-                Intent encodeIntent = new Intent("weyr.LT.ENCODE");
-                encodeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                encodeIntent.addCategory(Intent.CATEGORY_DEFAULT);
-                encodeIntent.putExtra("ENCODE_FORMAT", "CODE_128");
-                encodeIntent.putExtra("ENCODE_SHOW_CONTENTS", false);
-                encodeIntent.putExtra("ENCODE_DATA", contents);
-                encodeIntent.putExtra("ENCODE_AUTOPRINT", "false");
-                if (AutoPrint) {
-                    encodeIntent.putExtra("ENCODE_AUTOPRINT", "true");
-                    Log.i("Scan & Print", " autoprint is true ");
-                }
-                Log.i("Scan & Print", "labeltext " + LabelText);
-                encodeIntent.putExtra("ENCODE_DATA1", LabelText);
-                encodeIntent.putExtra("ENCODE_DATE", Utilities.TodayIs() + "  " + Utilities.TimeIs());
-                Log.i("Scan & Print", " before put extra sheepName ");
-//                encodeIntent.putExtra("ENCODE_SHEEPNAME", "ThirdTag# = " + ThirdTag + " " + ThirdTagColor);
-                encodeIntent.putExtra("ENCODE_SHEEPNAME", third_tag_type + " = " + ThirdTag + " " + ThirdTagColor);
-                Log.i("Scan & Print", " after put extra sheepName " + ThirdTag + " " + ThirdTagColor);
-                encodeIntent.setFlags(0);
-                startActivityForResult(encodeIntent, 899);
-                Log.i("Scan & Print", " after start activity encode ");
-            } catch (Exception r) {
-                Log.v("PrintLabel ", " in ScanAndPrint RunTimeException: " + r);
+        try {
+            String[] lines = EID.split("\n"); // works for both
+            String contents = LastEID.substring(0, 3) + LastEID.substring(4, 16);
+           // commented out for no other tag version
+           // contents = contents + "_" + ThirdTag;
+            Log.i("Scan & Print", " contents " + contents);
+            Intent encodeIntent = new Intent("weyr.LT.ENCODE");
+            encodeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            encodeIntent.addCategory(Intent.CATEGORY_DEFAULT);
+            encodeIntent.putExtra("ENCODE_FORMAT", "CODE_128");
+            encodeIntent.putExtra("ENCODE_SHOW_CONTENTS", false);
+            encodeIntent.putExtra("ENCODE_DATA", contents);
+            encodeIntent.putExtra("ENCODE_AUTOPRINT", "false");
+            if (AutoPrint) {
+                encodeIntent.putExtra("ENCODE_AUTOPRINT", "true");
+                Log.i("Scan & Print", " autoprint is true ");
             }
-
-        } else {
-            //  Do the trich tag version
-            Log.i("Scan & Print", " have a trich tag number");
-            try {
-                String[] lines = EID.split("\n"); // works for both
-                String contents = LastEID.substring(0, 3) + LastEID.substring(4, 16);
-                // removed for quick no _ tag version
-               // contents = contents + "_" + TrichTag;
-                Log.i("Scan & Print", " contents " + contents);
-                Intent encodeIntent = new Intent("weyr.LT.ENCODE");
-                encodeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                encodeIntent.addCategory(Intent.CATEGORY_DEFAULT);
-                encodeIntent.putExtra("ENCODE_FORMAT", "CODE_128");
-                encodeIntent.putExtra("ENCODE_SHOW_CONTENTS", false);
-                encodeIntent.putExtra("ENCODE_DATA", contents);
-                encodeIntent.putExtra("ENCODE_AUTOPRINT", "false");
-                if (AutoPrint) {
-                    encodeIntent.putExtra("ENCODE_AUTOPRINT", "true");
-                    Log.i("Scan & Print", " autoprint is true ");
-                }
-                Log.i("Scan & Print", "labeltext " + LabelText);
-                encodeIntent.putExtra("ENCODE_DATA1", LabelText);
-                encodeIntent.putExtra("ENCODE_DATE", Utilities.TodayIs() + "  " + Utilities.TimeIs());
-                Log.i("Scan & Print", " before put extra sheepName ");
-                encodeIntent.putExtra("ENCODE_SHEEPNAME", "TrichTag# = " + TrichTag + " " + TrichTagColor);
-                Log.i("Scan & Print", " after put extra sheepName " + TrichTag + " " + TrichTagColor);
-                encodeIntent.setFlags(0);
-                startActivityForResult(encodeIntent, 899);
-                Log.i("Scan & Print", " after start activity encode ");
-            } catch (Exception r) {
-                Log.v("Scan & Print", " in ScanAndPrint RunTimeException: " + r);
-            }
+            Log.i("Scan & Print", "labeltext " + LabelText);
+            encodeIntent.putExtra("ENCODE_DATA1", LabelText);
+            encodeIntent.putExtra("ENCODE_DATE", Utilities.TodayIs() + "  " + Utilities.TimeIs());
+            Log.i("Scan & Print", " before put extra sheepName ");
+            encodeIntent.putExtra("ENCODE_SHEEPNAME", second_tag_type + " = " + secondTag + " " + secondTagColor);
+            Log.i("Scan & Print", " after put extra sheepName " + secondTag + " " + secondTagColor);
+            encodeIntent.setFlags(0);
+            startActivityForResult(encodeIntent, 899);
+            Log.i("Scan & Print", " after start activity encode ");
+        } catch (Exception r) {
+            Log.v("PrintLabel ", " in ScanAndPrint RunTimeException: " + r);
         }
         Log.i("Scan & Print", " Ready to print" );
     }
@@ -544,10 +456,10 @@ public class ScanAndPrint extends Activity {
         TextView TV ;
         TV = (TextView) findViewById( R.id.tag_number_EID );
         TV.setText( "" );
-        TV = (TextView) findViewById( R.id.tag_number_TRICH );
+        TV = (TextView) findViewById( R.id.tag_number_SECOND );
         TV.setText( "" );
-        TV = (TextView) findViewById( R.id.tag_number_THIRD );
-        TV.setText( "" );
+//        TV = (TextView) findViewById( R.id.tag_number_THIRD );
+//        TV.setText( "" );
     }
 
     @Override
