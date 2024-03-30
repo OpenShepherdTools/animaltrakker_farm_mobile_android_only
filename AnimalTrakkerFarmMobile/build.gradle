@@ -22,7 +22,9 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         signingConfig signingConfigs.debug
         versionCode 10
-        versionName "0.1.9RC17-${getVersionCode(0)}"
+//  Changed the versionName to be major.minor.build
+       // versionName "0.1.9RC17-${getVersionCode(0)}"
+        versionName "${getVersionCode(0)}"
     }
 
     buildTypes {
@@ -56,6 +58,21 @@ dependencies {
 }
 
 def getVersionCode(offset = 0) {
-    def formattedDate = new Date().format('MMddHHmm')
-    return formattedDate
+    def versionPropsFile = file('version.properties')
+    if (versionPropsFile.canRead()) {
+        def Properties versionProps = new Properties()
+        versionProps.load(new FileInputStream(versionPropsFile))
+
+        def versionMajor = versionProps['VERSION_MAJOR'].toInteger()
+        def versionMinor = versionProps['VERSION_MINOR'].toInteger()
+        def versionBuild = versionProps['VERSION_BUILD'].toInteger() + 1
+
+        versionProps['VERSION_BUILD'] = versionBuild.toString()
+        versionProps.store(versionPropsFile.newWriter(), null)
+
+        return "${versionMajor}.${versionMinor}.${versionBuild}"
+    } else {
+        throw new GradleException("version.properties file not found!")
+    }
 }
+
