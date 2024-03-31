@@ -531,7 +531,7 @@ public class MaleBreeding extends ListActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.bull_breeding_soundness);
+        setContentView(R.layout.male_breeding_soundness);
         String dbname = getString(R.string.real_database_file);
         Log.i("MaleBreeding", "dbname is " + dbname);
         String cmd;
@@ -568,7 +568,7 @@ public class MaleBreeding extends ListActivity {
         numbercustomdataitems = 0; // Used to fill the radio buttons
         numberanimals = 0;
         currentanimalrecord = 0;
-
+//todo Get a saved evaluation instead.
         //	Fill the trait name variables from the last evaluation
         cmd = "select * from last_evaluation_table";
         crsr = dbh.exec( cmd );

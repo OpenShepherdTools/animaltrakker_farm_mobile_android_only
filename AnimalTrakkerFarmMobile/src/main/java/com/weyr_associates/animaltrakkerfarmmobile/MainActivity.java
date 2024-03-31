@@ -10,6 +10,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
+import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.os.Build;
 import android.os.Handler;
@@ -202,6 +203,13 @@ public class MainActivity extends Activity {
         Is_RaceReader = preferences.getBoolean("isracereader", false);
 //		Log.i("LambTracker", "At Restore Prefs.");
         CheckIfServiceIsRunning();
+        //todo Fix these activities to handle the new DB schema dn then come back here and re-enable them.
+        Button btn = (Button) findViewById( R.id.set_defaults_btn );
+        btn.setEnabled(false);
+        btn = (Button) findViewById( R.id.add_owner_btn );
+        btn.setEnabled(false);
+        btn = (Button) findViewById( R.id.breeding_soundness_btn );
+        btn.setEnabled(false);
     }
 
     // runs when name button is clicked

@@ -1279,12 +1279,19 @@ public class SimpleBirth extends ListActivity {
                 trait11_unitid, trait12_unitid, trait13_unitid, trait14_unitid, trait15_unitid, mytoday, mytime, temp_integer, create_modified, create_modified);
         Log.i("save eval ", cmd);
         dbh.exec(cmd);
-        alert_text = "Lambed Already" + "\n" + String.valueOf(trait01_data) + " Ram Lambs " + "\n" + String.valueOf(trait02_data) + " Wether Lambs " + "\n" + String.valueOf(trait03_data) + " Ewe Lambs " + "\n" + String.valueOf(trait04_data) + " Stillborn Lambs " + "\n" + String.valueOf(trait05_data) + " Aborted Lambs ";
+        //todo fix this to read the trait data more accurate;y from the actual trait evaluation table
+     //   alert_text = "Lambed Already" + "\n" + String.valueOf(trait01_data) + " Ram Lambs " + "\n" + String.valueOf(trait02_data) + " Wether Lambs " + "\n" + String.valueOf(trait03_data) + " Ewe Lambs " + "\n" + String.valueOf(trait04_data) + " Stillborn Lambs " + "\n" + String.valueOf(trait05_data) + " Aborted Lambs ";
+        alert_text = "Lambed Already" + "\n" + String.valueOf(trait01_data) + " Wether Lambs " + "\n"
+                + String.valueOf(trait02_data) + " Ewe Lambs " + "\n" + String.valueOf(trait03_data) + " Ram Lambs "
+                + "\n" + String.valueOf(trait04_data) + " Unknown Sex Lambs " + "\n"
+                + String.valueOf(trait05_data) + " Stillborn Lambs "+ "\n" + String.valueOf(trait06_data) + " Aborted Lambs ";
         cmd = String.format("update animal_table set alert='%s' where id_animalid=%d", alert_text, thisanimal_id);
         dbh.exec( cmd );
         cmd = String.format("update animal_table set modified ='%s' where id_animalid=%d", create_modified, thisanimal_id);
         dbh.exec( cmd );
-        note_text = String.valueOf(trait01_data) + " Ram Lambs " + "\n" + String.valueOf(trait02_data) + " Wether Lambs " + "\n" + String.valueOf(trait03_data) + " Ewe Lambs " + "\n" + String.valueOf(trait04_data) + " Stillborn Lambs " + "\n" + String.valueOf(trait05_data) + " Aborted Lambs ";
+        note_text = String.valueOf(trait01_data) + " Wether Lambs " + "\n" + String.valueOf(trait02_data) + " Ewe Lambs " + "\n"
+                + String.valueOf(trait03_data) + " Ram Lambs " + "\n" + String.valueOf(trait04_data) + " Unknown Sex Lambs " + "\n"
+                + String.valueOf(trait05_data) + " Stillborn Lambs "+ "\n" + String.valueOf(trait06_data) + " Aborted Lambs ";
         cmd = String.format("INSERT INTO animal_note_table (id_animalid, note_text, note_date, note_time, id_predefinednotesid, created, modified) " +
                 "values ( %s, '%s', '%s', '%s', '%s', '%s', '%s') ", thisanimal_id, note_text, mytoday, mytime , blank_space, create_modified, create_modified) ;
         dbh.exec( cmd );

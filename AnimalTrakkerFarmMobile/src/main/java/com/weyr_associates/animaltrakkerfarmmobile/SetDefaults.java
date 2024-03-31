@@ -83,7 +83,9 @@ public class SetDefaults extends Activity {
 
 		// todo also need to refactor all these to use multiple classes and reference by column names
 		//  not integer positions. Will require massive code changes in all sections but make system more easily expanded later.
-		//  I'd like to see about making that a library or a utility so I don't have to repeat the code in all the activities
+		//  I'd like to see about making that a library or a utility so I don't have to repeat the code in all the activities.
+		//  Considering a Java hash table
+
 		animaltrakker_defaults = new ArrayList<Integer>();
 		cmd = "SELECT * FROM animaltrakker_default_settings_table";
 		crsr = dbh.exec(cmd);
@@ -460,6 +462,7 @@ public class SetDefaults extends Activity {
 				Log.i("update ", "command is " + cmd);
 				crsr = dbh.exec(cmd);
 			}
+			//todo instead of setting males by species this should be a selection in the top from the sexes for each species
 			switch (which_species) {
 				case 1: // Sheep
 					default_sex = "1";
