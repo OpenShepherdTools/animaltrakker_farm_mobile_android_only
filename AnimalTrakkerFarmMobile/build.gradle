@@ -12,12 +12,12 @@ android {
 //            keyPassword 'LTPUx1191'
 //        }
 //    }
-    compileSdkVersion 31
+    compileSdk 34
 
     defaultConfig {
         applicationId 'com.weyr_associates.animaltrakkerfarmmobile'
         minSdkVersion 29
-        targetSdkVersion 31
+        targetSdkVersion 34
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         signingConfig signingConfigs.debug

@@ -9,12 +9,12 @@ android {
 //            keyPassword 'LTPUx1191'
 //        }
 //    }
-    compileSdkVersion 31
+    compileSdk 34
 
     defaultConfig {
 
         minSdkVersion 29
-        targetSdkVersion 31
+        targetSdkVersion 34
     }
 
     buildTypes {
