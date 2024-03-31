@@ -221,7 +221,7 @@ public class LoadAnimalList extends Activity {
         }
         String user_system_serial_number = String.valueOf(animaltrakker_defaults.get(77));
         Log.i("AddDefault", "serial Num " + user_system_serial_number);
-        String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER"+pkgversion+"_"+today+"_"+currentTimeString+".sqlite";
+        String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER_"+pkgversion+"_"+today+"_"+currentTimeString+".sqlite";
 //        String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER"+pkgversion+".sqlite";
         Log.i("backup", outFileName);
         // Open the empty db as the output stream
