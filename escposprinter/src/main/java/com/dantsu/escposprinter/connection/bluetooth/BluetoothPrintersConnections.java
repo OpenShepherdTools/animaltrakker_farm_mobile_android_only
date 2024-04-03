@@ -37,7 +37,6 @@ public class BluetoothPrintersConnections extends BluetoothConnections {
      *
      * @return an array of EscPosPrinterCommands
      */
-    @SuppressLint("MissingPermission")
     @Nullable
     public BluetoothConnection[] getList() {
         BluetoothConnection[] bluetoothDevicesList = super.getList();

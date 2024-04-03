@@ -49,7 +49,6 @@ public class BluetoothConnection extends DeviceConnection {
     /**
      * Start socket connection with the bluetooth device.
      */
-    @SuppressLint("MissingPermission")
     public BluetoothConnection connect() throws EscPosConnectionException {
         if (this.isConnected()) {
             return this;

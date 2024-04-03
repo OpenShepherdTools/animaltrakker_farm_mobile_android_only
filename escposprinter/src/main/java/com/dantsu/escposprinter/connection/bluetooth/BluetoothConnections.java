@@ -22,7 +22,6 @@ public class BluetoothConnections {
      * Get a list of bluetooth devices available.
      * @return Return an array of BluetoothConnection instance
      */
-    @SuppressLint("MissingPermission")
     @Nullable
     public BluetoothConnection[] getList() {
         if (this.bluetoothAdapter == null) {
