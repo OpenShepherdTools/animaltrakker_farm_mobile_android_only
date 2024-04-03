@@ -60,13 +60,13 @@ public class BluetoothConnection extends DeviceConnection {
         }
 
         BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-        ParcelUuid[] uuids = this.device.getUuids();
+        ParcelUuid[] uuids = this.device.getUuids(); //TODO: BLUETOOTH_CONNECT
         UUID uuid = (uuids != null && uuids.length > 0) ? uuids[0].getUuid() : UUID.randomUUID();
 
         try {
-            this.socket = this.device.createRfcommSocketToServiceRecord(uuid);
-            bluetoothAdapter.cancelDiscovery();
-            this.socket.connect();
+            this.socket = this.device.createRfcommSocketToServiceRecord(uuid); //TODO: BLUETOOTH_CONNECT
+            bluetoothAdapter.cancelDiscovery(); //TODO: BLUETOOTH_SCAN
+            this.socket.connect(); //TODO: BLUETOOTH_CONNECT
             this.outputStream = this.socket.getOutputStream();
             this.data = new byte[0];
         } catch (IOException e) {

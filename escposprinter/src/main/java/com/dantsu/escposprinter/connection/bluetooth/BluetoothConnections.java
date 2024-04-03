@@ -33,7 +33,7 @@ public class BluetoothConnections {
             return null;
         }
         
-        Set<BluetoothDevice> bluetoothDevicesList = this.bluetoothAdapter.getBondedDevices();
+        Set<BluetoothDevice> bluetoothDevicesList = this.bluetoothAdapter.getBondedDevices(); //TODO: BLUETOOTH_CONNECT
         BluetoothConnection[] bluetoothDevices = new BluetoothConnection[bluetoothDevicesList.size()];
     
         if (bluetoothDevicesList.size() > 0) {

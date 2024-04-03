@@ -357,7 +357,7 @@ public class scaleService extends Service {
 					if (BTShouldAutoSwitch) { //At least auto-switch is enabled
 						if (!BTwasDisabled) { //We need to turn on Bluetooth
 //							Log.i("Bluetooth", "Turning on");
-							mBluetoothAdapter.enable();
+							mBluetoothAdapter.enable(); //TODO: BLUETOOTH NO-OP
 							BTwasDisabled = true;
 							//LogMessage("Waiting for Bluetooth...");
 						} else { //We need to wait until bluetooth comes online
@@ -449,7 +449,7 @@ public class scaleService extends Service {
 			} else {
 				try {
 				UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
-				tmp = device.createRfcommSocketToServiceRecord(MY_UUID);
+				tmp = device.createRfcommSocketToServiceRecord(MY_UUID); //TODO: BLUETOOTH_CONNECT
 				} catch (Exception e) {
 					//Log.e("ScaleService", "Error at createRfcommSocketToServiceRecord: " + e);
 					e.printStackTrace();
@@ -464,12 +464,12 @@ public class scaleService extends Service {
             handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Trying to Connect..."));
            
             // Always cancel discovery because it will slow down a connection
-            mBluetoothAdapter.cancelDiscovery();
+            mBluetoothAdapter.cancelDiscovery(); //TODO: BLUETOOTH_SCAN
 
             // Make a connection to the BluetoothSocket
             try {
                 // This is a blocking call and will only return on a successful connection or an exception
-                mmSocket.connect();
+                mmSocket.connect(); //TODO: BLUETOOTH_CONNECT
             } catch (IOException e) {
                 // Close the socket
                 try {
@@ -766,7 +766,7 @@ public class scaleService extends Service {
 		
 		if (BTShouldAutoSwitch && BTwasDisabled) { // Turn BT off
 			//Log.i("eidService", "ON DESTROY: Turning BT back off");
-			mBluetoothAdapter.disable();
+			mBluetoothAdapter.disable(); //TODO: BLUETOOTH NO-OP
 			Toast.makeText(this, "Disabling Bluetooth...", Toast.LENGTH_SHORT).show();
 		}
 

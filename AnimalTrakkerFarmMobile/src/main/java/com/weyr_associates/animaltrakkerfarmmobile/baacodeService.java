@@ -361,7 +361,7 @@ public class baacodeService extends Service {
 						if (!BTwasDisabled) { //We need to turn on Bluetooth
 							//Log.i("Bluetooth", "Turning on");
 							//todo handle permissions needed or security exception per new Android rules
-							mBluetoothAdapter.enable();
+							mBluetoothAdapter.enable(); //TODO: BLUETOOTH NO-OP
 							BTwasDisabled = true;
 							LogMessage("Waiting for Bluetooth...");
 						} else { //We need to wait until bluetooth comes online
@@ -417,7 +417,7 @@ public class baacodeService extends Service {
     }
 	public synchronized void BTconnect(BluetoothDevice device) {
 		//todo handle permissions needed or security exception per new Android rules
-        LogMessage("Device: " + device.getName());
+        LogMessage("Device: " + device.getName()); //TODO: BLUETOOTH_CONNECT
 		// Cancel any thread attempting to make a connection
         if (mBTState == STATE_CONNECTING) {
             if (mBTConnectThread != null) {mBTConnectThread.cancel(); mBTConnectThread = null;}
@@ -453,7 +453,7 @@ public class baacodeService extends Service {
 				try {
 				UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
 					//todo handle permissions needed or security exception per new Android rules
-				tmp = device.createRfcommSocketToServiceRecord(MY_UUID);
+				tmp = device.createRfcommSocketToServiceRecord(MY_UUID); //TODO: BLUETOOTH_CONNECT
 				} catch (Exception e) {
 					//Log.e("baaService", "Error at createRfcommSocketToServiceRecord: " + e);
 					e.printStackTrace();
@@ -469,13 +469,13 @@ public class baacodeService extends Service {
            
             // Always cancel discovery because it will slow down a connection
 			//todo handle permissions needed or security exception per new Android rules
-            mBluetoothAdapter.cancelDiscovery();
+            mBluetoothAdapter.cancelDiscovery(); //TODO: BLUETOOTH_SCAN
 
             // Make a connection to the BluetoothSocket
             try {
                 // This is a blocking call and will only return on a successful connection or an exception
 				//todo handle permissions needed or security exception per new Android rules
-                mmSocket.connect();
+                mmSocket.connect(); //TODO: BLUETOOTH_CONNECT
             } catch (IOException e) {
                 // Close the socket
 				Log.i("baaService", "BAA Trying to Connect exception");
@@ -805,7 +805,7 @@ public class baacodeService extends Service {
 		if (BTShouldAutoSwitch && BTwasDisabled) { // Turn BT off
 			//Log.i("baaService", "ON DESTROY: Turning BT back off");
 			//todo handle permissions needed or security exception per new Android rules
-			mBluetoothAdapter.disable();
+			mBluetoothAdapter.disable(); //TODO: BLUETOOTH NO-OP
 			Toast.makeText(this, "Disabling Bluetooth...", Toast.LENGTH_SHORT).show();
 		}
 

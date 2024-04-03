@@ -51,8 +51,8 @@ public class BluetoothPrintersConnections extends BluetoothConnections {
         for (BluetoothConnection bluetoothConnection : bluetoothDevicesList) {
             BluetoothDevice device = bluetoothConnection.getDevice();
 
-            int majDeviceCl = device.getBluetoothClass().getMajorDeviceClass(),
-                    deviceCl = device.getBluetoothClass().getDeviceClass();
+            int majDeviceCl = device.getBluetoothClass().getMajorDeviceClass(), //TODO: BLUETOOTH_CONNECT
+                    deviceCl = device.getBluetoothClass().getDeviceClass(); //TODO: BLUETOOTH_CONNECT
 
             if (majDeviceCl == BluetoothClass.Device.Major.IMAGING && (deviceCl == 1664 || deviceCl == BluetoothClass.Device.Major.IMAGING)) {
                 printersTmp[i++] = new BluetoothConnection(device);
