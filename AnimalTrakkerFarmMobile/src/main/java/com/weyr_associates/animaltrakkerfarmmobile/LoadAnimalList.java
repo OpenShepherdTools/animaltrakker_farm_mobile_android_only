@@ -29,9 +29,10 @@ import android.view.View;
 import android.widget.TextView;
 import android.content.pm.PackageInfo;
 
+import androidx.appcompat.app.AppCompatActivity;
 
 
-public class LoadAnimalList extends Activity {
+public class LoadAnimalList extends AppCompatActivity {
     String pkgversion;
     public String dbversion;
     int FILE_LIST = 1;

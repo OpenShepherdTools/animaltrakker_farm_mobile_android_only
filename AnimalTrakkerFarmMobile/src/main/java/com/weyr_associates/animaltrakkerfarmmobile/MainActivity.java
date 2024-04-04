@@ -2,7 +2,6 @@ package com.weyr_associates.animaltrakkerfarmmobile;
 
 import java.text.DecimalFormat;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Context;
@@ -10,7 +9,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.os.Build;
 import android.os.Handler;
@@ -25,16 +23,16 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.WindowManager;
-import android.view.View.OnClickListener;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.ScrollView;
-import android.widget.TextView;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
 
-public class MainActivity extends Activity {
+
+public class MainActivity extends AppCompatActivity {
 
 
 
@@ -492,22 +490,22 @@ public class MainActivity extends Activity {
         menu.removeItem(1);
         return true;
     }
+
     // process three dot options menu items
     @Override
-    public boolean onMenuItemSelected(int featureId, MenuItem item) {
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        switch(item.getItemId()) {
 
-		switch(item.getItemId()) {
+            case R.id.menu_settings: //Settings
+                startActivity(new Intent(this, EditPreferences.class));
+                return true;
 
-		case R.id.menu_settings: //Settings
-             startActivity(new Intent(this, EditPreferences.class));
-			return true;
-
-        case R.id.menu_about: //About
-             startActivity(new Intent(this, About.class));
-            return true;
-		}
- //       default:
-        return super.onMenuItemSelected(featureId, item);
+            case R.id.menu_about: //About
+                startActivity(new Intent(this, About.class));
+                return true;
+        }
+        //       default:
+        return super.onOptionsItemSelected(item);
     }
 
     // Service Binding and unbinding code below

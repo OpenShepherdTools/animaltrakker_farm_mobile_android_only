@@ -1,18 +1,10 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
-import android.view.KeyEvent;
-import android.text.TextUtils;
-import android.widget.ArrayAdapter;
-import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.LightingColorFilter;
 import android.os.Bundle;
@@ -21,13 +13,21 @@ import android.os.IBinder;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
+import android.preference.PreferenceManager;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-public class ScanAndPrint extends Activity {
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ScanAndPrint extends AppCompatActivity {
     private DatabaseHandler dbh;
     ArrayAdapter<String> dataAdapter;
 
