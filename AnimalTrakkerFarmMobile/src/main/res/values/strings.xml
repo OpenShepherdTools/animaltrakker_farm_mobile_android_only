@@ -164,5 +164,9 @@
     <string name="racefilename" translatable="false">File Name For Race Reader Tags</string>
     <string name="fileSelectButton_label" translatable="false">File. </string>
     <string name="mainMenuTitle_label" translatable="false">Print Menu</string>
+    <string name="alert_title_bt_device_pref_enable_bluetooth">Enable Bluetooth</string>
+    <string name="alert_message_bt_device_pref_enable_bluetooth">Bluetooth must be enabled in order to acquire a list of available devices.</string>
+    <string name="alert_title_bt_device_pref_grant_bt_connect">Allow Bluetooth Connections</string>
+    <string name="alert_message_bt_device_pref_grant_bt_connect">Permission to connect to Bluetooth devices must be granted in order to acquire a list of available devices.</string>
 
 </resources>

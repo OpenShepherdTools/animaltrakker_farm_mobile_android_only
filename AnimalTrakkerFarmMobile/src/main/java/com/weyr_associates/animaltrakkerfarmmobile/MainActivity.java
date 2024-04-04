@@ -31,6 +31,8 @@ import android.content.pm.PackageManager;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.preferences.EditPreferencesActivity;
+
 
 public class MainActivity extends AppCompatActivity {
 
@@ -497,7 +499,7 @@ public class MainActivity extends AppCompatActivity {
         switch(item.getItemId()) {
 
             case R.id.menu_settings: //Settings
-                startActivity(new Intent(this, EditPreferences.class));
+                startActivity(new Intent(this, EditPreferencesActivity.class));
                 return true;
 
             case R.id.menu_about: //About

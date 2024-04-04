@@ -1,121 +1,45 @@
-<PreferenceScreen
-    xmlns:android="http://schemas.android.com/apk/res/android">
-    <PreferenceScreen
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <Preference
         android:key="resetsettings"
-        android:title="Reset Settings">
-        <CheckBoxPreference
-            android:key="reset"
-            android:title="Reset Settings"
-            />
-    </PreferenceScreen>
-    <PreferenceScreen
+        android:title="Reset Settings"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.ResetSettingsPreferences"/>
+    <Preference
         android:key="displaysettings"
-        android:title="Display Settings">
-        <CheckBoxPreference
-            android:key="keepscreenon"
-            android:title="Keep Screen On"
-            />
-    </PreferenceScreen>
-    <PreferenceScreen
+        android:title="Display Settings"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.DisplaySettingsPreferencesFragment"/>
+    <Preference
         android:key="readersettings"
-        android:title="Reader Settings">
-        <CheckBoxPreference
-            android:key="useserialeid"
-            android:title="Use Serial EID Reader (Nautiz X6P only)"
-            android:summary="Use Serial Connected Reader vs. Bluetooth"
-            />
-
-        <CheckBoxPreference
-            android:key="deduplicate"
-            android:title="De Duplicate EID Tags"
-            android:summary="De Duplicate EID Tags to a depth of 5"
-            />
-
-        <CheckBoxPreference
-            android:key="isracereader"
-            android:title="Is Race Reader"
-            android:summary="Reader will continue to read tags as fast as possible"
-            />
-        <EditTextPreference
-            android:key="filenamemod"
-            android:title="File Name Modifier for Race Read Tags"
-            android:inputType="number"
-            android:summary="0">
-
-        </EditTextPreference>
-
-        <com.weyr_associates.animaltrakkerfarmmobile.BluetoothDevicePreference
-            android:key="bluetooth_mac"
-            android:title="Bluetooth Device"
-            android:dialogTitle="Choose Bluetooth EID Reader Device"
-            />
-        <CheckBoxPreference
-            android:key="autoswitchbluetooth"
-            android:title="Switch Bluetooth"
-            android:summary="Automatically switch bluetooth on/off"
-            />
-        <CheckBoxPreference
-            android:key="htcconnectworkaround"
-            android:title="HTC workaround"
-            android:summary="HTC devices need to use a different Bluetooth connection method."
-            />
-    </PreferenceScreen>
-
-    <PreferenceScreen
+        android:title="Reader Settings"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.ReaderSettingsPreferencesFragment"/>
+    <Preference
         android:key="baacodesettings"
-        android:title="BaaCode Settings">
-
-        <com.weyr_associates.animaltrakkerfarmmobile.BluetoothBaacodeDevicePreference
-            android:key="bluetooth2_mac"
-            android:title="Bluetooth Device"
-            android:dialogTitle="Choose Bluetooth BaaCode Reader Device"
-            />
-        <CheckBoxPreference
-            android:key="autoswitchbluetooth"
-            android:title="Switch Bluetooth"
-            android:summary="Automatically switch bluetooth on/off"
-            />
-        <CheckBoxPreference
-            android:key="htcconnectworkaround"
-            android:title="HTC workaround"
-            android:summary="HTC devices need to use a different Bluetooth connection method."
-            />
-    </PreferenceScreen>
-
-    <PreferenceScreen
+        android:title="BaaCode Settings"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.BaaCodeSettingsPreferencesFragment"/>
+    <Preference
         android:key="scalesettings"
-        android:title="Scale Settings">
-
-        <com.weyr_associates.animaltrakkerfarmmobile.BluetoothScaleDevicePreference
-            android:key="bluetooth1_mac"
-            android:title="Bluetooth Device"
-            android:dialogTitle="Choose Bluetooth Scale Device"
-            />
-    </PreferenceScreen>
-
-    <PreferenceScreen
+        android:title="Scale Settings"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.ScaleSettingsPreferencesFragment"/>
+    <Preference
         android:key="labelsettings"
-        android:title="Label Settings">
-        <com.weyr_associates.animaltrakkerfarmmobile.BluetoothPrinterDevicePreference
-            android:key="bluetooth_printer"
-            android:title="Bluetooth Device"
-            android:dialogTitle="Choose Bluetooth Printer"
-            />
-        <CheckBoxPreference
-            android:key="autop"
-            android:title="AutoPrint"
-            android:summary="Auto print the barcode label"
-            />
-        <CheckBoxPreference
-            android:key="soundness_summary"
-            android:title="Alternate Label"
-            android:summary="Use soundness summary instead of text"
-            />
-        <EditTextPreference
-            android:key="label"
-            android:title="Text to add to printed label"
-            android:summary="Text to add to printed label">
-        </EditTextPreference>
-    </PreferenceScreen>
-
+        android:title="Label Settings"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.LabelSettingsPreferencesFragment"/>
 </PreferenceScreen>
