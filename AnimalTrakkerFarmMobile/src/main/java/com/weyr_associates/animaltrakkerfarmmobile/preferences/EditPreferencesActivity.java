@@ -13,7 +13,7 @@ public class EditPreferencesActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
                     .replace(android.R.id.content,
-                            new EditPreferencesFragmentFragment(),
+                            new EditPreferencesFragment(),
                             TAG_FRAGMENT_EDIT_PREFERENCES)
                     .commit();
         }
