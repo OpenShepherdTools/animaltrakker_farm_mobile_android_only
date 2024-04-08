@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import android.util.AttributeSet
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultCaller
@@ -20,6 +19,7 @@ import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.ListPreference
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.Sdk
 import com.weyr_associates.animaltrakkerfarmmobile.checkAllSelfPermission
 
 class BluetoothDevicePreference(context: Context, attrs: AttributeSet)
@@ -80,7 +80,7 @@ class BluetoothDevicePreference(context: Context, attrs: AttributeSet)
             AlertDialog.Builder(context)
                 .setTitle(R.string.alert_title_bt_device_pref_enable_bluetooth)
                 .setMessage(R.string.alert_message_bt_device_pref_enable_bluetooth)
-                .setPositiveButton(R.string.ok) { dialogInterface: DialogInterface, i: Int -> dialogInterface.dismiss() }
+                .setPositiveButton(R.string.ok) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
                 .create()
                 .show()
         }
@@ -97,7 +97,7 @@ class BluetoothDevicePreference(context: Context, attrs: AttributeSet)
             AlertDialog.Builder(context)
                 .setTitle(R.string.alert_title_bt_device_pref_grant_bt_connect)
                 .setMessage(R.string.alert_message_bt_device_pref_grant_bt_connect)
-                .setPositiveButton(R.string.ok) { dialogInterface: DialogInterface, i: Int -> dialogInterface.dismiss() }
+                .setPositiveButton(R.string.ok) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
                 .create()
                 .show()
         }
@@ -150,7 +150,7 @@ class BluetoothDevicePreference(context: Context, attrs: AttributeSet)
     }
 
     private fun checkLoadBondedDeviceListPermission(): Boolean {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        return !Sdk.requiresRuntimeBluetoothPermissions() ||
                 context.checkAllSelfPermission(BLUETOOTH_CONNECT)
     }
 }

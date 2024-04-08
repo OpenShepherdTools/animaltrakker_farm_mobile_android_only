@@ -1,10 +1,15 @@
 package com.dantsu.escposprinter.connection.bluetooth;
 
-import android.annotation.SuppressLint;
+import static android.Manifest.permission.BLUETOOTH_CONNECT;
+import static android.Manifest.permission.BLUETOOTH_SCAN;
+
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
 import android.os.ParcelUuid;
+
+import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
 
 import com.dantsu.escposprinter.connection.DeviceConnection;
 import com.dantsu.escposprinter.exceptions.EscPosConnectionException;
@@ -49,6 +54,8 @@ public class BluetoothConnection extends DeviceConnection {
     /**
      * Start socket connection with the bluetooth device.
      */
+    @Nullable
+    @RequiresPermission(allOf = { BLUETOOTH_SCAN, BLUETOOTH_CONNECT})
     public BluetoothConnection connect() throws EscPosConnectionException {
         if (this.isConnected()) {
             return this;
@@ -58,16 +65,18 @@ public class BluetoothConnection extends DeviceConnection {
             throw new EscPosConnectionException("Bluetooth device is not connected.");
         }
 
-        BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-        ParcelUuid[] uuids = this.device.getUuids(); //TODO: BLUETOOTH_CONNECT
-        UUID uuid = (uuids != null && uuids.length > 0) ? uuids[0].getUuid() : UUID.randomUUID();
-
         try {
-            this.socket = this.device.createRfcommSocketToServiceRecord(uuid); //TODO: BLUETOOTH_CONNECT
-            bluetoothAdapter.cancelDiscovery(); //TODO: BLUETOOTH_SCAN
-            this.socket.connect(); //TODO: BLUETOOTH_CONNECT
+            BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+            ParcelUuid[] uuids = this.device.getUuids();
+            UUID uuid = (uuids != null && uuids.length > 0) ? uuids[0].getUuid() : UUID.randomUUID();
+            this.socket = this.device.createRfcommSocketToServiceRecord(uuid);
+            bluetoothAdapter.cancelDiscovery();
+            this.socket.connect();
             this.outputStream = this.socket.getOutputStream();
             this.data = new byte[0];
+        } catch (SecurityException e) {
+            this.disconnect();
+            throw new EscPosConnectionException("Missing permissions.", e);
         } catch (IOException e) {
             e.printStackTrace();
             this.disconnect();
@@ -99,5 +108,4 @@ public class BluetoothConnection extends DeviceConnection {
         }
         return this;
     }
-
 }
