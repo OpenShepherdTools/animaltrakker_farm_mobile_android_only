@@ -170,5 +170,6 @@
     <string name="alert_message_bt_device_pref_grant_bt_connect">Permission to connect to Bluetooth devices must be granted in order to acquire a list of available devices.</string>
     <string name="start_menu_browse_missing_bt_permissions">Application dost not have necessary permissions to browse Bluetooth devices.</string>
     <string name="toast_bluetooth_is_supported_on_device">Bluetooth is not supported on this device.</string>
-
+    <string name="toast_auto_bluetooth_activation_failure_permissions">Unable to automatically activate Bluetooth due to insufficient permissions.</string>
+    <string name="toast_auto_bluetooth_deactivation_failure_permissions">Unable to automatically deactivate Bluetooth due to insufficient permissions.</string>
 </resources>
