@@ -539,6 +539,7 @@ public class SimpleBirth extends ListActivity {
         dbh = new DatabaseHandler(this, dbname);
         // Get the defaults and fill the defaults list for use later.
         animaltrakker_defaults = new ArrayList<Integer>();
+        //todo Chance this to get the correct default set selected by the user
         cmd = "SELECT * FROM animaltrakker_default_settings_table";
         crsr = dbh.exec(cmd);
         cursor = (Cursor) crsr;
@@ -563,60 +564,96 @@ public class SimpleBirth extends ListActivity {
         user_trait_number_items = new ArrayList<Integer>();
 
         //	Fill the trait name variables from the last evaluation
-        cmd = "select * from last_evaluation_table";
+        // Fill the trait name variables from the saved Generic Simple Lambing evaluation
+        cmd = "Select * from saved_evaluations_table where evaluation_name LIKE 'Simple Births%' AND " +
+                " saved_evaluation_id_companyid = 700 ";
+//        cmd = "select * from last_evaluation_table";
         crsr = dbh.exec(cmd);
         cursor = (Cursor) crsr;
         dbh.moveToFirstRecord();
+//        String evaluation_name = cursor.getString(1);
+        // We don't care about whose evaluation this is so we ignore the contact and company
+//        Integer temp = cursor.getInt(2);
+//        temp = cursor.getInt(3);
+        trait01 = cursor.getInt(4);
+        trait02 = cursor.getInt(5);
+        trait03 = cursor.getInt(6);
+        trait04 = cursor.getInt(7);
+        trait05 = cursor.getInt(8);
+        trait06 = dbh.getInt(9);
+        trait07 = dbh.getInt(10);
+        trait08 = dbh.getInt(11);
+        trait09 = dbh.getInt(12);
+        trait10 = dbh.getInt(13);
+        trait11 = dbh.getInt(14);
+        trait11_unitid = dbh.getInt(19);
+        trait12 = dbh.getInt(15);
+        trait12_unitid = dbh.getInt(20);
+        trait13 = dbh.getInt(16);
+        trait13_unitid = dbh.getInt(21);
+        trait14 = dbh.getInt(17);
+        trait14_unitid = dbh.getInt(22);
+        trait15 = dbh.getInt(18);
+        trait15_unitid = dbh.getInt(23);
+        trait16 = dbh.getInt(24);
+        trait17 = dbh.getInt(25);
+        trait18 = dbh.getInt(26);
+        trait19 = dbh.getInt(27);
+        trait20 = dbh.getInt(27);
 
-        trait01 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait02 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait03 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait04 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait05 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait06 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait07 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait08 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait09 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait10 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait11 = dbh.getInt(1);
-        trait11_unitid = dbh.getInt(2);
-        cursor.moveToNext();
-        trait12 = dbh.getInt(1);
-        trait12_unitid = dbh.getInt(2);
-        cursor.moveToNext();
-        trait13 = dbh.getInt(1);
-        trait13_unitid = dbh.getInt(2);
-        cursor.moveToNext();
-        trait14 = dbh.getInt(1);
-        trait14_unitid = dbh.getInt(2);
-        cursor.moveToNext();
-        trait15 = dbh.getInt(1);
-        trait15_unitid = dbh.getInt(2);
-        cursor.moveToNext();
-        trait16 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait17 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait18 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait19 = dbh.getInt(1);
-        cursor.moveToNext();
-        trait20 = dbh.getInt(1);
+// This is the old code that works with the last_eval version
+//        trait01 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait02 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait03 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait04 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait05 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait06 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait07 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait08 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait09 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait10 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait11 = dbh.getInt(1);
+//        trait11_unitid = dbh.getInt(2);
+//        cursor.moveToNext();
+//        trait12 = dbh.getInt(1);
+//        trait12_unitid = dbh.getInt(2);
+//        cursor.moveToNext();
+//        trait13 = dbh.getInt(1);
+//        trait13_unitid = dbh.getInt(2);
+//        cursor.moveToNext();
+//        trait14 = dbh.getInt(1);
+//        trait14_unitid = dbh.getInt(2);
+//        cursor.moveToNext();
+//        trait15 = dbh.getInt(1);
+//        trait15_unitid = dbh.getInt(2);
+//        cursor.moveToNext();
+//        trait16 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait17 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait18 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait19 = dbh.getInt(1);
+//        cursor.moveToNext();
+//        trait20 = dbh.getInt(1);
 
+
+//todo figure out how to properly set up to inflate the layout here.
         ///	Set up the scored traits and inflate the layout
         cmd = String.format("select evaluation_trait_table.trait_name, evaluation_trait_table.id_evaluationtraitid " +
                 "from evaluation_trait_table inner join last_evaluation_table where " +
-                " evaluation_trait_table.id_evaluationtraitid = last_evaluation_table.id_evaluationtraitid and evaluation_trait_table.id_evaluationtraittypeid = 1 ");
+                " evaluation_trait_table.id_evaluationtraitid = last_evaluation_table.id_evaluationtraitid " +
+                " and evaluation_trait_table.id_evaluationtraittypeid = 1 ");
 //    	Log.i("evaluate2", " cmd is " + cmd);
         crsr = dbh.exec(cmd);
         cursor = (Cursor) crsr;
@@ -629,7 +666,25 @@ public class SimpleBirth extends ListActivity {
             scored_evaluation_traits.add(cursor.getString(0));
     	Log.i("evaluate2", " trait name is " + cursor.getString(0));
         }
-        Log.i("SimpleBirths", "number of records in scored traits cursor is " + String.valueOf(nRecs));
+//        cmd = String.format("select evaluation_trait_table.trait_name, evaluation_trait_table.id_evaluationtraitid " +
+//                "from evaluation_trait_table inner join last_evaluation_table where " +
+//                " evaluation_trait_table.id_evaluationtraitid = last_evaluation_table.id_evaluationtraitid and evaluation_trait_table.id_evaluationtraittypeid = 1 ");
+////    	Log.i("evaluate2", " cmd is " + cmd);
+//        crsr = dbh.exec(cmd);
+//        cursor = (Cursor) crsr;
+//        nRecs = cursor.getCount();
+//        Log.i("SimpleBirths", " nRecs is " + String.valueOf(nRecs));
+//        dbh.moveToFirstRecord();
+//        for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
+//            scored_trait_numbers.add(cursor.getInt(1));
+//       	Log.i("evaluate2", " trait number is " + String.valueOf(cursor.getInt(1)));
+//            scored_evaluation_traits.add(cursor.getString(0));
+//    	Log.i("evaluate2", " trait name is " + cursor.getString(0));
+//        }
+        for ( i = 0; i < 13; i++) {
+
+        }
+//        Log.i("SimpleBirths", "number of records in scored traits cursor is " + String.valueOf(nRecs));
         LayoutInflater inflater = getLayoutInflater();
 //    	Log.i ("evaluate2", scored_evaluation_traits.get(0));
         for (int ii = 0; ii < nRecs; ii++) {
