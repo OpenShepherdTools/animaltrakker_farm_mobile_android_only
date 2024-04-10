@@ -197,6 +197,7 @@ public class LoadAnimalList extends Activity {
         // This is the version of the system code
         pkgversion = (SetDefaultStatusText());
         Log.i("AddDefault", "code version " + pkgversion);
+        //todo Need to implement a more strong coordination between DB version and the code version that support it.
         dbh = new DatabaseHandler(this, dbfile);
         cmd = "SELECT * FROM pragma_user_version";
         crsr = dbh.exec(cmd);
@@ -219,9 +220,12 @@ public class LoadAnimalList extends Activity {
                 Log.i("AddDefault", "defaults " + cursor.getString(i));
             }
         }
+        //todo Fix this to not be hard coded to the location in the defaults table
         String user_system_serial_number = String.valueOf(animaltrakker_defaults.get(77));
         Log.i("AddDefault", "serial Num " + user_system_serial_number);
-        String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER_"+pkgversion+"_"+today+"_"+currentTimeString+".sqlite";
+        //todo Change this to store the DB BU in the downloads directory
+        // Changed the order of the serial number and date for easier sorting by the users
+        String outFileName = Environment.getExternalStorageDirectory()+"/"+today+"_"+currentTimeString+"_AT_SERIAL_"+user_system_serial_number+"_DB"+dbversion+"_VER_"+pkgversion+".sqlite";
 //        String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER"+pkgversion+".sqlite";
         Log.i("backup", outFileName);
         // Open the empty db as the output stream
