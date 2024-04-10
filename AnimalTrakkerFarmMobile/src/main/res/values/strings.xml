@@ -172,4 +172,12 @@
     <string name="toast_bluetooth_is_supported_on_device">Bluetooth is not supported on this device.</string>
     <string name="toast_auto_bluetooth_activation_failure_permissions">Unable to automatically activate Bluetooth due to insufficient permissions.</string>
     <string name="toast_auto_bluetooth_deactivation_failure_permissions">Unable to automatically deactivate Bluetooth due to insufficient permissions.</string>
+    <string name="content_desc_animal_trakker_logo">Animal Trakker Logo</string>
+    <string name="required_permissions_cta_message">Click here to grant the required permissions.</string>
+    <string name="required_permissions_explanation_message">Animal Trakker requires certain permissions to operate and was designed to require these permissions up front to avoid interrupting your workflow by requesting them inline while you work. Currently, some of the required permissions have not been granted.</string>
+    <string name="required_permissions_open_permissions_button_text">Permissions</string>
+    <string name="required_permissions_already_granted">This permission has already been granted!</string>
+    <string name="require_permissions_title_bluetooth_permissions_required">Permissions Required</string>
+    <string name="required_permissions_message_bluetooth_permissions_required">Access to nearby devices is required for Animal Trakker to function properly.\n\nWould you like to be taken to application permissions now?</string>
+    <string name="required_permissions_prerequisite_explanation">Animal Trakker\'s required permissions are listed below.  Please click on each to grant permissions and continue using Animal Trakker.</string>
 </resources>

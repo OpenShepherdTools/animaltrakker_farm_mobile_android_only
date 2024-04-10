@@ -33,10 +33,10 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.weyr_associates.animaltrakkerfarmmobile.preferences.EditPreferencesActivity;
 
+import kotlin.Unit;
+
 
 public class MainActivity extends AppCompatActivity {
-
-
 
     private Boolean KeepScreenOn = false;
     private Boolean UseSerialEID = false;
@@ -48,7 +48,8 @@ public class MainActivity extends AppCompatActivity {
     private Object crsr;
     DecimalFormat df = new DecimalFormat();
     ImageView mLogoImage;
-
+    View contentContainer;
+    RequiredPermissionsView requiredPermissionsCurtain;
     Messenger mService = null;
     Messenger mScaleService = null;
     Messenger mBaaCodeService = null;
@@ -60,6 +61,10 @@ public class MainActivity extends AppCompatActivity {
     // variable to hold the string
     public String LastEID ;
     public String LastBAA ;
+
+    private boolean hasExecutedForegroundChecks = false;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -190,11 +195,17 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-
         mLogoImage = (ImageView)findViewById(R.id.logo_image);
-
-
-
+        contentContainer = findViewById(R.id.container_content);
+        requiredPermissionsCurtain = findViewById(R.id.container_required_permissions);
+        requiredPermissionsCurtain.setOnOpenRequiredPermissions(() -> {
+            openRequiredPermissions();
+            return Unit.INSTANCE;
+        });
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
         LastEID = "none read";
         restoreMe(savedInstanceState);
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
@@ -211,6 +222,7 @@ public class MainActivity extends AppCompatActivity {
         btn = (Button) findViewById( R.id.breeding_soundness_btn );
         btn.setEnabled(false);
     }
+
 
     // runs when name button is clicked
     public void AddOwner (View v){
@@ -364,6 +376,16 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+        checkRequiredPermissions();
+        bluetoothWatcher.startWatching();
+    }
+
+    private void executeForegroundChecks() {
+
+        if (hasExecutedForegroundChecks) return;
+
+        hasExecutedForegroundChecks = true;
+
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
         KeepScreenOn = preferences.getBoolean("keepscreenon", false);
         ResetSettings = preferences.getBoolean("reset", false);
@@ -420,6 +442,8 @@ public class MainActivity extends AppCompatActivity {
     public void onPause(){
         super.onPause();
         Log.i("Activity", "Paused" );
+        hasExecutedForegroundChecks = false;
+        bluetoothWatcher.stopWatching();
         if (mService != null) {
             try {
                 //Stop tags eidService from sending tags
@@ -664,6 +688,30 @@ public class MainActivity extends AppCompatActivity {
             mIsBAABound = false;
         }
 
+    }
+
+    private void checkRequiredPermissions() {
+        boolean requiredPermissionsFulfilled = RequiredPermissions.areFulfilled(this);
+        showRequiredPermissionsCurtain(!requiredPermissionsFulfilled);
+        if (requiredPermissionsFulfilled) {
+            executeForegroundChecks();
+        }
+    }
+
+    private void showRequiredPermissionsCurtain(boolean show) {
+        requiredPermissionsCurtain.setVisibility(
+                show ? View.VISIBLE : View.GONE);
+        contentContainer.setVisibility(
+                show ? View.GONE : View.VISIBLE);
+    }
+
+    private void openRequiredPermissions() {
+        startActivity(new Intent(this,
+                        RequiredPermissionsActivity.class));
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
     }
 
     @Override
