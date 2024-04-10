@@ -1280,14 +1280,16 @@ public class SimpleBirth extends ListActivity {
         Log.i("save eval ", cmd);
         dbh.exec(cmd);
         //todo fix this to read the trait data more accurately from the actual trait evaluation table
-        alert_text = "Lambed Already" + "\n"
+        alert_text = mytoday + mytime + "\n"
+                + "Lambed Already" + "\n"
                 + trait01_data + " Wether Lambs " + "\n"
                 + trait02_data + " Ewe Lambs " + "\n"
                 + trait03_data + " Ram Lambs " + "\n"
                 + trait04_data + " Unknown Sex Lambs " + "\n"
                 + trait05_data + " Stillborn Lambs "+ "\n"
                 + trait06_data + " Aborted Lambs " + "\n"
-                + trait07_data + " Adopted Lambs ";
+                + trait07_data + " Adopted Lambs " + "\n"
+                + alert_text ;
         cmd = String.format("update animal_table set alert='%s' where id_animalid=%d", alert_text, thisanimal_id);
         dbh.exec( cmd );
         cmd = String.format("update animal_table set modified ='%s' where id_animalid=%d", create_modified, thisanimal_id);
