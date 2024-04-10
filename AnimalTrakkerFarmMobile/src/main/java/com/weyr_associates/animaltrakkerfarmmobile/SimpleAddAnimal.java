@@ -32,6 +32,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import kotlin.Unit;
+
 public class SimpleAddAnimal extends AppCompatActivity {
     private DatabaseHandler dbh;
     String cmd;
@@ -107,6 +109,8 @@ public class SimpleAddAnimal extends AppCompatActivity {
     private String Weight;
     public String mytoday;
     public String mytime;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -962,6 +966,11 @@ public class SimpleAddAnimal extends AppCompatActivity {
         //	make the scan eid button red
         btn = (Button) findViewById(R.id.scan_eid_btn);
         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
     }
 
     public void updateDatabase(View v) {
@@ -1319,8 +1328,28 @@ public class SimpleAddAnimal extends AppCompatActivity {
     public void onResume() {
         super.onResume();
         Log.i("SimpleAdd", " OnResume");
-        CheckIfServiceIsRunning();
-        Log.i("SimpleAdd", " OnResume after Check ");
+        if (checkRequiredPermissions()) {
+            CheckIfServiceIsRunning();
+            Log.i("SimpleAdd", " OnResume after Check ");
+        }
+        bluetoothWatcher.startWatching();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        bluetoothWatcher.stopWatching();
+    }
+
+    private boolean checkRequiredPermissions() {
+        if (!RequiredPermissions.areFulfilled(this)) {
+            MainActivity.returnFrom(this);
+            return false;
+        }
+        return true;
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
     }
 }
-

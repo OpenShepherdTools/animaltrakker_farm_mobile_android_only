@@ -50,6 +50,8 @@ import java.util.Date;
 import java.time.LocalDate;
 import java.time.Period;
 
+import kotlin.Unit;
+
 
 public class SimpleBirth extends AppCompatActivity {
     String cmd;
@@ -124,6 +126,8 @@ public class SimpleBirth extends AppCompatActivity {
     private String Weight;
     public String mytoday;
     public String mytime;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -711,6 +715,11 @@ public class SimpleBirth extends AppCompatActivity {
         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
 
         listView = findViewById(android.R.id.list);
+
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
     }
     //  user clicked 'Scan' button
     public void scanEid( View v){
@@ -1314,11 +1323,14 @@ public class SimpleBirth extends AppCompatActivity {
     public void onResume (){
         super.onResume();
         Log.i("SimpleBirth", " OnResume");
-        CheckIfServiceIsRunning();
-        Log.i("SimpleBirth", " OnResume after Check if service is running");
-        // Re-draw the screen when we come back from the update tags activity
-        btn2 = (Button) findViewById(R.id.look_up_animal_btn);
-        btn2.performClick();
+        if (checkRequiredPermissions()) {
+            CheckIfServiceIsRunning();
+            Log.i("SimpleBirth", " OnResume after Check if service is running");
+            // Re-draw the screen when we come back from the update tags activity
+            btn2 = (Button) findViewById(R.id.look_up_animal_btn);
+            btn2.performClick();
+        }
+        bluetoothWatcher.startWatching();
     }
 
     @Override
@@ -1328,6 +1340,7 @@ public class SimpleBirth extends AppCompatActivity {
         doUnbindService();
         doUnbindbaacodeService();
         doUnbindScaleService();
+        bluetoothWatcher.stopWatching();
     }
     public void doNote( View v )
     {
@@ -1499,9 +1512,22 @@ public class SimpleBirth extends AppCompatActivity {
         AlertDialog dialog = builder.create();
         dialog.show();
     }
+
     @Override
     public void onDestroy(){
         super.onDestroy();
         dbh.close();
+    }
+
+    private boolean checkRequiredPermissions() {
+        if (!RequiredPermissions.areFulfilled(this)) {
+            MainActivity.returnFrom(this);
+            return false;
+        }
+        return true;
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
     }
 }

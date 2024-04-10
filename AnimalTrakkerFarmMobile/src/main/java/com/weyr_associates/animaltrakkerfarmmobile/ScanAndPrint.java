@@ -27,6 +27,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 import java.util.List;
 
+import kotlin.Unit;
+
 public class ScanAndPrint extends AppCompatActivity {
     private DatabaseHandler dbh;
     ArrayAdapter<String> dataAdapter;
@@ -63,6 +65,8 @@ public class ScanAndPrint extends AppCompatActivity {
     boolean mIsBound;
 
     final Messenger mMessenger = new Messenger(new ScanAndPrint.IncomingHandler());;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -332,6 +336,11 @@ public class ScanAndPrint extends AppCompatActivity {
         //	make the scan eid button red
         btn = (Button) findViewById(R.id.scan_eid_btn);
         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
     }
 
     //  user clicked 'Scan' button
@@ -466,11 +475,20 @@ public class ScanAndPrint extends AppCompatActivity {
     public void onResume (){
         super.onResume();
         Log.i("Scan & Print", " OnResume");
-        CheckIfServiceIsRunning();
-        Log.i("Scan & Print", " OnResume after Check ");
-        String fileName = "/storage/emulated/0/BarcodeScanner/Barcodes/temp_barcode.png";
-        CheckForPrint(fileName);
-        clearBtn(null);
+        if (checkRequiredPermissions()) {
+            CheckIfServiceIsRunning();
+            Log.i("Scan & Print", " OnResume after Check ");
+            String fileName = "/storage/emulated/0/BarcodeScanner/Barcodes/temp_barcode.png";
+            CheckForPrint(fileName);
+            clearBtn(null);
+        }
+        bluetoothWatcher.startWatching();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        bluetoothWatcher.stopWatching();
     }
 
     public boolean onKeyDown(int keyCode, KeyEvent event){
@@ -481,13 +499,22 @@ public class ScanAndPrint extends AppCompatActivity {
         return false;
     }
 
+    private boolean checkRequiredPermissions() {
+        if (!RequiredPermissions.areFulfilled(this)) {
+            MainActivity.returnFrom(this);
+            return false;
+        }
+        return true;
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
+    }
+
     @Override
     protected void onDestroy(){
         super.onDestroy();
         doUnbindService();
         dbh.close();
-
     }
-
-
 }

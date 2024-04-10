@@ -38,6 +38,12 @@ import kotlin.Unit;
 
 public class MainActivity extends AppCompatActivity {
 
+    public static void returnFrom(Context context) {
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        context.startActivity(intent);
+    }
+
     private Boolean KeepScreenOn = false;
     private Boolean UseSerialEID = false;
     private Boolean De_Duplicate = false;

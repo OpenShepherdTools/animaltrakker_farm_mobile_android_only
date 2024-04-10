@@ -26,6 +26,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 import java.util.List;
 
+import kotlin.Unit;
+
 public class Counter extends AppCompatActivity {
     private DatabaseHandler dbh;
     String     	cmd;
@@ -51,6 +53,8 @@ public class Counter extends AppCompatActivity {
     boolean mIsBound;
 
     final Messenger mMessenger = new Messenger(new Counter.IncomingHandler());;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -257,6 +261,10 @@ public class Counter extends AppCompatActivity {
         //	make the scan eid button red
         btn = findViewById(R.id.counter_btn);
         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
     }
 
     //  user clicked 'Start Counter' button
@@ -323,9 +331,17 @@ public class Counter extends AppCompatActivity {
     public void onResume (){
         super.onResume();
         Log.i("Counter", " OnResume");
-        CheckIfServiceIsRunning();
-        Log.i("Counter", " OnResume after Check ");
+        if (checkRequiredPermissions()) {
+            CheckIfServiceIsRunning();
+            Log.i("Counter", " OnResume after Check ");
+        }
+        bluetoothWatcher.startWatching();
+    }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        bluetoothWatcher.stopWatching();
     }
 
     public boolean onKeyDown(int keyCode, KeyEvent event){
@@ -341,6 +357,17 @@ public class Counter extends AppCompatActivity {
         super.onDestroy();
         doUnbindService();
         dbh.close();
+    }
 
+    private boolean checkRequiredPermissions() {
+        if (!RequiredPermissions.areFulfilled(this)) {
+            MainActivity.returnFrom(this);
+            return false;
+        }
+        return true;
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
     }
 }

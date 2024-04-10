@@ -47,6 +47,8 @@ import android.os.Messenger;
 import android.os.RemoteException;
 import android.util.Log;
 
+import kotlin.Unit;
+
 public class UpdateTags extends ListActivity {
 
     private DatabaseHandler dbh;
@@ -88,6 +90,8 @@ public class UpdateTags extends ListActivity {
     final Messenger mMessenger = new Messenger(new IncomingHandler());
     // variable to hold the string
     public String LastEID ;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -454,6 +458,24 @@ public class UpdateTags extends ListActivity {
         btn.setEnabled(false);
 
         formatTagRecord(v);
+
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        checkRequiredPermissions();
+        bluetoothWatcher.startWatching();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        bluetoothWatcher.stopWatching();
     }
 
     public void formatTagRecord (View v) {
@@ -850,5 +872,17 @@ public class UpdateTags extends ListActivity {
             }
             formatTagRecord(v);
         }
+    }
+
+    private boolean checkRequiredPermissions() {
+        if (!RequiredPermissions.areFulfilled(this)) {
+            MainActivity.returnFrom(this);
+            return false;
+        }
+        return true;
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
     }
 }
