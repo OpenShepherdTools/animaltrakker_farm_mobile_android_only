@@ -19,8 +19,6 @@
           android:versionCode="87"
           android:installLocation="auto">
 
-  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-
   <!-- Donut-specific flags which allow us to run on any dpi screens. -->
   <supports-screens android:xlargeScreens="true"
                     android:largeScreens="true"
