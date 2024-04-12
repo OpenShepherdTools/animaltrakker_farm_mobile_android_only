@@ -1,18 +1,10 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
-import android.view.KeyEvent;
-import android.text.TextUtils;
-import android.widget.ArrayAdapter;
-import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.LightingColorFilter;
 import android.os.Bundle;
@@ -21,13 +13,23 @@ import android.os.IBinder;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
+import android.preference.PreferenceManager;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-public class ScanAndPrint extends Activity {
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import kotlin.Unit;
+
+public class ScanAndPrint extends AppCompatActivity {
     private DatabaseHandler dbh;
     ArrayAdapter<String> dataAdapter;
 
@@ -63,6 +65,8 @@ public class ScanAndPrint extends Activity {
     boolean mIsBound;
 
     final Messenger mMessenger = new Messenger(new ScanAndPrint.IncomingHandler());;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -332,6 +336,11 @@ public class ScanAndPrint extends Activity {
         //	make the scan eid button red
         btn = (Button) findViewById(R.id.scan_eid_btn);
         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
     }
 
     //  user clicked 'Scan' button
@@ -466,11 +475,20 @@ public class ScanAndPrint extends Activity {
     public void onResume (){
         super.onResume();
         Log.i("Scan & Print", " OnResume");
-        CheckIfServiceIsRunning();
-        Log.i("Scan & Print", " OnResume after Check ");
-        String fileName = "/storage/emulated/0/BarcodeScanner/Barcodes/temp_barcode.png";
-        CheckForPrint(fileName);
-        clearBtn(null);
+        if (checkRequiredPermissions()) {
+            CheckIfServiceIsRunning();
+            Log.i("Scan & Print", " OnResume after Check ");
+            String fileName = "/storage/emulated/0/BarcodeScanner/Barcodes/temp_barcode.png";
+            CheckForPrint(fileName);
+            clearBtn(null);
+        }
+        bluetoothWatcher.startWatching();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        bluetoothWatcher.stopWatching();
     }
 
     public boolean onKeyDown(int keyCode, KeyEvent event){
@@ -481,13 +499,22 @@ public class ScanAndPrint extends Activity {
         return false;
     }
 
+    private boolean checkRequiredPermissions() {
+        if (!RequiredPermissions.areFulfilled(this)) {
+            MainActivity.returnFrom(this);
+            return false;
+        }
+        return true;
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
+    }
+
     @Override
     protected void onDestroy(){
         super.onDestroy();
         doUnbindService();
         dbh.close();
-
     }
-
-
 }

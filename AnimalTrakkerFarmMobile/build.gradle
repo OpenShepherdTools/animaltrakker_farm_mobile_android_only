@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
 android {
@@ -12,12 +13,12 @@ android {
 //            keyPassword 'LTPUx1191'
 //        }
 //    }
-    compileSdkVersion 31
+    compileSdk 34
 
     defaultConfig {
         applicationId 'com.weyr_associates.animaltrakkerfarmmobile'
         minSdkVersion 29
-        targetSdkVersion 31
+        targetSdkVersion 34
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         signingConfig signingConfigs.debug
@@ -36,8 +37,11 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17.toString()
     }
     buildFeatures {
         viewBinding true
@@ -47,13 +51,15 @@ android {
 
 dependencies {
     implementation project(':zxinglibweyr')
-    implementation 'androidx.appcompat:appcompat:1.4.1' // don't update to 1.6.1 yet
-    implementation 'com.google.android.material:material:1.5.0' // don't update to 1.9.0 yet
+    implementation project(':escposprinter')
+
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.activity:activity-ktx:1.8.2'
+    implementation "androidx.preference:preference-ktx:1.2.1"
+    implementation 'com.google.android.material:material:1.11.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation project(path: ':escposprinter')
-
     implementation 'com.handheldgroup.tools:serialport:1.6.1'
-
 }
 
 def getVersionCode(offset = 0) {

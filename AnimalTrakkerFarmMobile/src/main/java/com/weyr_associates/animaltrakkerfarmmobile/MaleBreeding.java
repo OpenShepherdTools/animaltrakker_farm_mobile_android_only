@@ -44,6 +44,8 @@ import java.util.Date;
 import java.time.LocalDate;
 import java.time.Period;
 
+import kotlin.Unit;
+
 public class MaleBreeding extends ListActivity {
     String cmd, tempText;
     String tempLabel;
@@ -146,6 +148,8 @@ public class MaleBreeding extends ListActivity {
     private String Weight;
     public String mytoday;
     public String mytime;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -1035,6 +1039,10 @@ public class MaleBreeding extends ListActivity {
         //	make the scan TSU button red
         btn = (Button) findViewById(R.id.scan_sample_container_btn);
         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
     }
 
     private void addRadioButtons(int numButtons, String[] radioBtnText) {
@@ -2081,16 +2089,19 @@ public class MaleBreeding extends ListActivity {
     @Override
     public void onResume (){
         super.onResume();
-        Log.i("Breeding", " OnResume");
-        CheckIfServiceIsRunning();
+        if (checkRequiredPermissions()) {
+            Log.i("Breeding", " OnResume");
+            CheckIfServiceIsRunning();
 
 //		scanEid( null );
-		Log.i("Breeding", " OnResume after Check if service is running");
-        String fileName = "/storage/emulated/0/BarcodeScanner/Barcodes/temp_barcode.png";
-		CheckForPrint(fileName);
-		// Re-draw the screen when we come back from the update tags activity
-        btn2 = (Button) findViewById(R.id.look_up_animal_btn);
-        btn2.performClick();
+            Log.i("Breeding", " OnResume after Check if service is running");
+            String fileName = "/storage/emulated/0/BarcodeScanner/Barcodes/temp_barcode.png";
+            CheckForPrint(fileName);
+            // Re-draw the screen when we come back from the update tags activity
+            btn2 = (Button) findViewById(R.id.look_up_animal_btn);
+            btn2.performClick();
+        }
+        bluetoothWatcher.startWatching();
     }
 
     @Override
@@ -2100,6 +2111,7 @@ public class MaleBreeding extends ListActivity {
         doUnbindService();
         doUnbindbaacodeService();
         doUnbindScaleService();
+        bluetoothWatcher.stopWatching();
     }
 
     public void scanTSU( View v){
@@ -2192,8 +2204,7 @@ public class MaleBreeding extends ListActivity {
         i.putExtra("tagnumber", current_tag_number);
         MaleBreeding.this.startActivity(i);
     }
-
-
+    
     public void updateTags (View v){
         Log.i("updateTags btn", " at the beginning");
         Intent i = null;
@@ -2309,6 +2320,19 @@ public class MaleBreeding extends ListActivity {
         AlertDialog dialog = builder.create();
         dialog.show();
     }
+
+    private boolean checkRequiredPermissions() {
+        if (!RequiredPermissions.areFulfilled(this)) {
+            MainActivity.returnFrom(this);
+            return false;
+        }
+        return true;
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
+    }
+
     @Override
     public void onDestroy(){
         super.onDestroy();

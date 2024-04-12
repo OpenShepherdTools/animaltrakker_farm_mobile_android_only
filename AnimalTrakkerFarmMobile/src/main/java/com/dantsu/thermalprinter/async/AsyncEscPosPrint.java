@@ -23,6 +23,8 @@ public abstract class AsyncEscPosPrint extends AsyncTask<AsyncEscPosPrinter, Int
     protected final static int FINISH_ENCODING_ERROR = 5;
     protected final static int FINISH_BARCODE_ERROR = 6;
 
+    protected final static int FINISH_MISSING_PERMISSIONS = 7;
+
     protected final static int PROGRESS_CONNECTING = 1;
     protected final static int PROGRESS_CONNECTED = 2;
     protected final static int PROGRESS_PRINTING = 3;
@@ -168,6 +170,11 @@ public abstract class AsyncEscPosPrint extends AsyncTask<AsyncEscPosPrinter, Int
                     .setMessage("Data send to be converted to barcode or QR code seems to be invalid.")
                     .show();
                 break;
+            case AsyncEscPosPrint.FINISH_MISSING_PERMISSIONS:
+                new AlertDialog.Builder(context)
+                    .setTitle("Missing Permissions")
+                    .setMessage("Application does not have sufficient permissions to print to Bluetooth.")
+                    .show();
         }
     }
 }

@@ -1,9 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
 
-import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.ListActivity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -20,28 +18,23 @@ import android.os.Messenger;
 import android.os.RemoteException;
 import android.preference.PreferenceManager;
 import android.util.Log;
-import android.util.SparseBooleanArray;
 import android.view.View;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.ListView;
-import android.widget.RadioGroup;
-import android.widget.ScrollView;
 import android.widget.Spinner;
-import android.widget.TableLayout;
-import android.widget.TableRow;
 import android.widget.TextView;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Calendar;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import androidx.appcompat.app.AppCompatActivity;
 
-public class SimpleAddAnimal extends Activity {
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+
+import kotlin.Unit;
+
+public class SimpleAddAnimal extends AppCompatActivity {
     private DatabaseHandler dbh;
     String cmd;
     public Button button, btn, btn2;
@@ -116,6 +109,8 @@ public class SimpleAddAnimal extends Activity {
     private String Weight;
     public String mytoday;
     public String mytime;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -971,6 +966,11 @@ public class SimpleAddAnimal extends Activity {
         //	make the scan eid button red
         btn = (Button) findViewById(R.id.scan_eid_btn);
         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
     }
 
     public void updateDatabase(View v) {
@@ -1328,8 +1328,28 @@ public class SimpleAddAnimal extends Activity {
     public void onResume() {
         super.onResume();
         Log.i("SimpleAdd", " OnResume");
-        CheckIfServiceIsRunning();
-        Log.i("SimpleAdd", " OnResume after Check ");
+        if (checkRequiredPermissions()) {
+            CheckIfServiceIsRunning();
+            Log.i("SimpleAdd", " OnResume after Check ");
+        }
+        bluetoothWatcher.startWatching();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        bluetoothWatcher.stopWatching();
+    }
+
+    private boolean checkRequiredPermissions() {
+        if (!RequiredPermissions.areFulfilled(this)) {
+            MainActivity.returnFrom(this);
+            return false;
+        }
+        return true;
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
     }
 }
-
