@@ -117,7 +117,8 @@ public final class EncodeActivity extends AppCompatActivity {
             return;
         }
         Log.d(TAG, "Encoding at share3");
-        File bsRoot = new File(Environment.getExternalStorageDirectory(), "BarcodeScanner");
+        //TODO: This bsRoot directory setup can't use AppDirectories because it is a separate module. Discuss solutions later.
+        File bsRoot = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "BarcodeScanner");
         File barcodesRoot = new File(bsRoot, "Barcodes");
         Log.d(TAG, "Encoding at share3a");
         if (!barcodesRoot.exists() && !barcodesRoot.mkdirs()) {
