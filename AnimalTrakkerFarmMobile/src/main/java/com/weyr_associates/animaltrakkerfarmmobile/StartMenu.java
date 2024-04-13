@@ -139,7 +139,7 @@ public class StartMenu extends AppCompatActivity {
 			} else {
 				String temp = getIntent().getType();
 				String fileType = temp.substring(temp.indexOf("/") + 1);
-				String folder = Environment.getExternalStorageDirectory().toString() + "/com.weyr_associates.printutility/";
+				String folder = AppDirectories.getPrinterDirectory().toString();
 				Log.e("Print", "Storage");
 				File newdir = new File(folder);
 				if (!newdir.exists()) {
