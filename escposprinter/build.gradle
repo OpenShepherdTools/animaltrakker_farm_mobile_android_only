@@ -9,12 +9,12 @@ android {
 //            keyPassword 'LTPUx1191'
 //        }
 //    }
-    compileSdkVersion 31
+    compileSdkVersion 34
 
     defaultConfig {
 
         minSdkVersion 29
-        targetSdkVersion 31
+        targetSdkVersion 34
     }
 
     buildTypes {
@@ -27,5 +27,5 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.4.1' // don't update to 1.6.1 yet
+    implementation 'androidx.annotation:annotation:1.7.1' // don't update to 1.6.1 yet
 }

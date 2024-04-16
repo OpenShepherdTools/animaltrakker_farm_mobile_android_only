@@ -13,6 +13,7 @@ import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
 import android.preference.PreferenceManager;
+import android.util.Log;
 import android.widget.Toast;
 
 import java.io.IOException;
@@ -348,17 +349,21 @@ public class scaleService extends Service {
 				//Log.e("Bluetooth", "getDefaultAdapter returned null");
 				Toast.makeText(this, "This device does not support Bluetooth.", Toast.LENGTH_SHORT).show();
 //				LogMessage("Bluetooth is NOT supported.");
-				isScaleRunning = false;
-				InformActivityOfThreadSuicide();
-				if (timer != null) {timer.cancel();}
-				this.stopSelf();
+				haltService();
 			} else {
 				if (!mBluetoothAdapter.isEnabled()) { //Bluetooth disabled
-					if (BTShouldAutoSwitch) { //At least auto-switch is enabled
+					if (BTShouldAutoSwitch && Sdk.allowsProgrammaticActivationOfBluetooth()) { //At least auto-switch is enabled
 						if (!BTwasDisabled) { //We need to turn on Bluetooth
 //							Log.i("Bluetooth", "Turning on");
-							mBluetoothAdapter.enable();
-							BTwasDisabled = true;
+							try {
+								mBluetoothAdapter.enable();
+								BTwasDisabled = true;
+							} catch (SecurityException e) {
+								Toast.makeText(this,
+										R.string.toast_auto_bluetooth_activation_failure_permissions,
+										Toast.LENGTH_LONG).show();
+								haltService();
+							}
 							//LogMessage("Waiting for Bluetooth...");
 						} else { //We need to wait until bluetooth comes online
 //							Log.i("Bluetooth", "Waiting for for Bluetooth to turn on");
@@ -367,16 +372,20 @@ public class scaleService extends Service {
 						//Log.e("Bluetooth", "Bluetooth is Disabled and we can't autoswitch it on");
 						Toast.makeText(this, "Bluetooth is Disabled", Toast.LENGTH_SHORT).show();
 //						LogMessage("Bluetooth is Disabled");
-						isScaleRunning = false;
-						InformActivityOfThreadSuicide();
-						if (timer != null) {timer.cancel();}
-						this.stopSelf();
+						haltService();
 					}
 				} else {
 					BTstart();
 				}
 			}
 		}
+	}
+
+	private void haltService() {
+		isScaleRunning = false;
+		InformActivityOfThreadSuicide();
+		if (timer != null) {timer.cancel();}
+		this.stopSelf();
 	}
 
 	// Bluetooth Reader Stuff
@@ -412,6 +421,7 @@ public class scaleService extends Service {
             BTconnect(btdevice);	
         }
     }
+
 	public synchronized void BTconnect(BluetoothDevice device) {
 //        LogMessage("Device: " + device.getName());
 //		Log.i("scaleService", "BTconnect");
@@ -442,18 +452,19 @@ public class scaleService extends Service {
 					Method m = device.getClass().getMethod("createRfcommSocket", new Class[] {int.class});
 					tmp = (BluetoothSocket) m.invoke(device, Integer.valueOf(1));
 				} catch (Exception e) {
-					//Log.e("ScaleService", "Error at HTC/createRfcommSocket: " + e);
-					e.printStackTrace();
-					handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Exception creating socket: " + e));
+					handleExceptionForSocketCreation(e);
 				}
 			} else {
 				try {
-				UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
-				tmp = device.createRfcommSocketToServiceRecord(MY_UUID);
-				} catch (Exception e) {
-					//Log.e("ScaleService", "Error at createRfcommSocketToServiceRecord: " + e);
-					e.printStackTrace();
-					handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Exception creating socket: " + e));
+					UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+					tmp = device.createRfcommSocketToServiceRecord(MY_UUID);
+				} catch (SecurityException e) {
+					handleExceptionForSocketCreation(e);
+					//Prevent lint from flagging duplicate catch block for Exception.
+					//noinspection
+				}
+				catch (Exception e) {
+					handleExceptionForSocketCreation(e);
 				}
 			}
             
@@ -463,23 +474,23 @@ public class scaleService extends Service {
 //            Log.i("ScaleService", "BEGIN BTConnectThread");
             handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Trying to Connect..."));
            
-            // Always cancel discovery because it will slow down a connection
-            mBluetoothAdapter.cancelDiscovery();
+            // Always try to cancel discovery because it will slow down a connection
+			try {
+				mBluetoothAdapter.cancelDiscovery();
+			} catch (SecurityException e) {
+				// No BLUETOOTH_SCAN permission. Shouldn't happen, but it could.
+				// NO-OP since there is nothing we can really do here except abort
+				// and connections can still be made with discovery in progress...
+				// just slowly...
+				e.printStackTrace();
+			}
 
             // Make a connection to the BluetoothSocket
             try {
-                // This is a blocking call and will only return on a successful connection or an exception
-                mmSocket.connect();
-            } catch (IOException e) {
-                // Close the socket
-                try {
-                    mmSocket.close();
-                } catch (IOException e2) {
-                    //Log.e("ScaleService", "unable to close() socket during connection failure", e2);
-                }
-                //Log.e("ScaleService", "unable to connect() socket. Error: ", e);
-                handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Failed to Connect: " + e));
-                handler.sendMessage(handler.obtainMessage(MSG_BT_FINISHED));
+				// This is a blocking call and will only return on a successful connection or an exception
+				mmSocket.connect();
+            } catch (SecurityException|IOException e) {
+				handleExceptionOnConnectionFailure(e);
                 return;
             }
 
@@ -499,7 +510,25 @@ public class scaleService extends Service {
                 //Log.e("ScaleService", "close() of connect socket failed", e);
             }
         }
-    }
+
+		private void handleExceptionForSocketCreation(Exception e) {
+			//Log.e("ScaleService", "Error at createRfcommSocketToServiceRecord: " + e);
+			e.printStackTrace();
+			handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Exception creating socket: " + e));
+		}
+
+		private void handleExceptionOnConnectionFailure(Exception e) {
+			// Close the socket
+			try {
+				mmSocket.close();
+			} catch (IOException e2) {
+				//Log.e("ScaleService", "unable to close() socket during connection failure", e2);
+			}
+			//Log.e("ScaleService", "unable to connect() socket. Error: ", e);
+			handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Failed to Connect: " + e));
+			handler.sendMessage(handler.obtainMessage(MSG_BT_FINISHED));
+		}
+	}
 	public synchronized void BTconnected(BluetoothSocket socket, BluetoothDevice device) {
 //        Log.i("ScaleService", "Connected");
         // Cancel the thread that completed the connection
@@ -763,11 +792,16 @@ public class scaleService extends Service {
 //		Log.i("eidService", "onDestroy.");
 		BTstop();
 
-		
-		if (BTShouldAutoSwitch && BTwasDisabled) { // Turn BT off
+		if (BTShouldAutoSwitch && BTwasDisabled && Sdk.allowsProgrammaticActivationOfBluetooth()) { // Turn BT off
 			//Log.i("eidService", "ON DESTROY: Turning BT back off");
-			mBluetoothAdapter.disable();
-			Toast.makeText(this, "Disabling Bluetooth...", Toast.LENGTH_SHORT).show();
+			try {
+				mBluetoothAdapter.disable();
+				Toast.makeText(this, "Disabling Bluetooth...", Toast.LENGTH_SHORT).show();
+			} catch (SecurityException e) {
+				Toast.makeText(this,
+						R.string.toast_auto_bluetooth_deactivation_failure_permissions,
+						Toast.LENGTH_LONG).show();
+			}
 		}
 
 		stopForeground(true);

@@ -1,89 +1,58 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
 
+import static android.Manifest.permission.BLUETOOTH_CONNECT;
+import static android.Manifest.permission.BLUETOOTH_SCAN;
+
+import android.app.AlertDialog;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Message;
+import android.preference.PreferenceManager;
+import android.provider.MediaStore;
+import android.util.Log;
+import android.view.Display;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TableLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.IntDef;
+import androidx.annotation.NonNull;
+import androidx.annotation.RequiresPermission;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+
+import com.dantsu.escposprinter.connection.DeviceConnection;
+import com.dantsu.escposprinter.connection.bluetooth.BluetoothConnection;
+import com.dantsu.escposprinter.connection.bluetooth.BluetoothPrintersConnections;
+import com.dantsu.escposprinter.textparser.PrinterTextParserImg;
+import com.dantsu.thermalprinter.async.AsyncBluetoothEscPosPrint;
+import com.dantsu.thermalprinter.async.AsyncEscPosPrinter;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-
-import android.app.Activity;
-import android.app.ActivityManager;
-import android.app.ActivityManager.MemoryInfo;
-
-import android.app.ProgressDialog;
-
-
-import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothDevice;
-import android.database.Cursor;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Matrix;
-import android.net.Uri;
-
-import android.os.Environment;
-import android.os.Handler;
-import android.os.Message;
-import android.os.Build;
-import android.os.Bundle;
-
-import android.preference.PreferenceManager;
-import android.provider.MediaStore;
-import android.text.format.Formatter;
-import android.view.Display;
-import android.view.KeyEvent;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
-
-import android.view.WindowManager;
-
-import android.content.SharedPreferences;
-
-
-import android.widget.ImageView;
-import android.widget.TableLayout;
-import android.widget.TextView;
-import android.widget.Toast;
-import android.util.Log;
-
-
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-
-import android.Manifest;
-import android.annotation.SuppressLint;
-import android.app.AlertDialog;
-import android.app.PendingIntent;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.content.pm.PackageManager;
-
-import android.os.Bundle;
-import android.util.DisplayMetrics;
-import android.view.View;
-import android.widget.Button;
-
-
-import com.dantsu.escposprinter.EscPosPrinter;
-import com.dantsu.escposprinter.connection.DeviceConnection;
-import com.dantsu.escposprinter.connection.bluetooth.BluetoothConnection;
-import com.dantsu.escposprinter.connection.bluetooth.BluetoothPrintersConnections;
-
-import com.dantsu.escposprinter.exceptions.EscPosConnectionException;
-import com.dantsu.escposprinter.exceptions.EscPosEncodingException;
-import com.dantsu.escposprinter.exceptions.EscPosParserException;
-import com.dantsu.escposprinter.textparser.PrinterTextParserImg;
-import com.dantsu.thermalprinter.async.AsyncBluetoothEscPosPrint;
-import com.dantsu.thermalprinter.async.AsyncEscPosPrinter;
-import com.google.zxing.client.android.encode.EncodeActivity;
 
 
 /**
@@ -94,7 +63,7 @@ import com.google.zxing.client.android.encode.EncodeActivity;
  * @author Weyr Associates, LLC.
  * @version 1.6
  */
-public class StartMenu extends Activity {
+public class StartMenu extends AppCompatActivity {
 	private static final int FILE_LIST = 1;
 	//	private static final int SDK_EVENT = 50;
 	private static final int UPDATE = 51;
@@ -126,14 +95,9 @@ public class StartMenu extends Activity {
 		LoadPreferences(false);
 		selectedDevice = new BluetoothConnection(printer);
 		Log.i("Print", "Load Prefs OnCreate");
-		button.setOnClickListener(new View.OnClickListener() {
-			@Override
-			public void onClick(View view) {
-				browseBluetoothDevice();
-			}
+		button.setOnClickListener(view -> {
+			tryBrowseBluetoothDevices();
 		});
-
-
 
 		Log.i("Print", "p1a ");
 		fileName = getIntent().getExtras().get("android.intent.extra.STREAM").toString();
@@ -242,7 +206,7 @@ public class StartMenu extends Activity {
 		if (getIntent() != null &&
 				(getIntent().getFlags() & Intent.FLAG_ACTIVITY_NO_USER_ACTION) != 0) {
 			Log.i("Print", "p25 ");
-			printBluetooth();
+			tryPrintToBluetooth();
 //			 finish();
 		}
 
@@ -252,86 +216,124 @@ public class StartMenu extends Activity {
     ======================================BLUETOOTH PART============================================
     ==============================================================================================*/
 
-	public static final int PERMISSION_BLUETOOTH = 1;
-	public static final int PERMISSION_BLUETOOTH_ADMIN = 2;
-	public static final int PERMISSION_BLUETOOTH_CONNECT = 3;
-	public static final int PERMISSION_BLUETOOTH_SCAN = 4;
+	private static final int REQUEST_PERMISSION_BROWSE_BT_DEVICES = 1;
+
+	private static final int REQUEST_PERMISSION_PRINT_TO_BT_DEVICE = 2;
+
+	private static final int REQUEST_ENABLE_BLUETOOTH_BROWSE_BT_DEVICES = 3;
+
+	private static final int REQUEST_ENABLE_BLUETOOTH_PRINT_TO_BT_DEVICE = 4;
 
 	@Override
 	public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-		if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-			switch (requestCode) {
-				case StartMenu.PERMISSION_BLUETOOTH:
-				case StartMenu.PERMISSION_BLUETOOTH_ADMIN:
-				case StartMenu.PERMISSION_BLUETOOTH_CONNECT:
-				case StartMenu.PERMISSION_BLUETOOTH_SCAN:
-					printBluetooth();
-					break;
-			}
+		switch (requestCode) {
+			case REQUEST_PERMISSION_BROWSE_BT_DEVICES:
+				if (checkBrowseBluetoothPermission()) {
+					tryBrowseBluetoothDevices();
+				}
+				break;
+			case REQUEST_PERMISSION_PRINT_TO_BT_DEVICE:
+				if (checkPrintBluetoothPermission()) {
+					tryPrintToBluetooth();
+				}
+				break;
+			default:
+				super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 		}
 	}
 
+	private boolean checkBrowseBluetoothPermission() {
+		return !Sdk.requiresRuntimeBluetoothPermissions() ||
+				Permissions.checkAllSelfPermission(this, BLUETOOTH_CONNECT);
+	}
 
-	public void browseBluetoothDevice() {
-		final BluetoothConnection[] bluetoothDevicesList = (new BluetoothPrintersConnections()).getList();
-		if (bluetoothDevicesList != null) {
-			final String[] items = new String[bluetoothDevicesList.length + 1];
-			items[0] = "Default printer";
-			int i = 0;
-			for (BluetoothConnection device : bluetoothDevicesList) {
-					if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED){
+	private void requestBrowseBluetoothDevicePermission() {
+		ActivityCompat.requestPermissions(this,
+				new String[] { BLUETOOTH_CONNECT },
+				REQUEST_PERMISSION_BROWSE_BT_DEVICES);
+	}
+
+	private void tryBrowseBluetoothDevices() {
+		//Check enable bluetooth after permissions
+		//to ensure proper permissions exist to
+		//enable bluetooth.
+		if (!checkBrowseBluetoothPermission()) {
+			requestBrowseBluetoothDevicePermission();
+		} else if (!isBluetoothEnabled()) {
+			requestEnableBlueTooth(REQUEST_ENABLE_BLUETOOTH_BROWSE_BT_DEVICES);
+		}
+		browseBluetoothDevices();
+	}
+
+	@RequiresPermission(BLUETOOTH_CONNECT)
+	private void browseBluetoothDevices() {
+		try {
+			final BluetoothConnection[] bluetoothDevicesList = (new BluetoothPrintersConnections()).getList();
+			if (bluetoothDevicesList != null) {
+				final String[] items = new String[bluetoothDevicesList.length + 1];
+				items[0] = "Default printer";
+				int i = 0;
+				for (BluetoothConnection device : bluetoothDevicesList) {
 					items[++i] = device.getDevice().getName();
 				}
-            }
 
-            AlertDialog.Builder alertDialog = new AlertDialog.Builder(StartMenu.this);
-            alertDialog.setTitle("Bluetooth printer selection");
-            alertDialog.setItems(items, new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialogInterface, int i) {
-                    int index = i - 1;
-                    if(index == -1) {
-                        selectedDevice = null;
-                    } else {
-                        selectedDevice = bluetoothDevicesList[index];
-                    }
+				AlertDialog.Builder alertDialog = new AlertDialog.Builder(StartMenu.this);
+				alertDialog.setTitle("Bluetooth printer selection");
+				alertDialog.setItems(items, new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialogInterface, int i) {
+						int index = i - 1;
+						if (index == -1) {
+							selectedDevice = null;
+						} else {
+							selectedDevice = bluetoothDevicesList[index];
+						}
 
-                    Button button = (Button) findViewById(R.id.PrinterSelect);
-                    button.setText(items[i]);
-                }
-            });
-
-            AlertDialog alert = alertDialog.create();
-            alert.setCanceledOnTouchOutside(false);
-            alert.show();
-
-        }
+						Button button = (Button) findViewById(R.id.PrinterSelect);
+						button.setText(items[i]);
+					}
+				});
+			}
+        } catch (SecurityException e) {
+			Toast.makeText(this, R.string.start_menu_browse_missing_bt_permissions, Toast.LENGTH_LONG).show();
+		}
     }
 
+	private boolean checkPrintBluetoothPermission() {
+		return !Sdk.requiresRuntimeBluetoothPermissions() ||
+				Permissions.checkAllSelfPermission(this,
+						BLUETOOTH_CONNECT,
+						BLUETOOTH_SCAN);
+	}
 
-    public void printBluetooth() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.BLUETOOTH}, StartMenu.PERMISSION_BLUETOOTH);
-		} else if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADMIN) != PackageManager.PERMISSION_GRANTED) {
-			ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.BLUETOOTH_ADMIN}, StartMenu.PERMISSION_BLUETOOTH_ADMIN);
-		} else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-			ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.BLUETOOTH_CONNECT}, StartMenu.PERMISSION_BLUETOOTH_CONNECT);
-		} else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
-			ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.BLUETOOTH_SCAN}, StartMenu.PERMISSION_BLUETOOTH_SCAN);
-			Log.i("Print", "PBT 1 ");
-        } else {
-           new AsyncBluetoothEscPosPrint(this).execute(this.getAsyncEscPosPrinter(selectedDevice));
-//           new AsyncBluetoothEscPosPrint(this).execute(this.getAsyncEscPosPrinter(BluetoothPrintersConnections.selectFirstPaired()));
-			Log.i("Print", "PBT 2 " + selectedDevice);
+	private void requestPrintToBluetoothPermission() {
+		ActivityCompat.requestPermissions(this,
+				new String[] { BLUETOOTH_CONNECT, BLUETOOTH_SCAN },
+				REQUEST_PERMISSION_PRINT_TO_BT_DEVICE);
+	}
 
-//			finish();
-        }
-    }
+	private void tryPrintToBluetooth() {
+		//Check enable bluetooth after permissions
+		//to ensure proper permissions exist to
+		//enable bluetooth.
+		if (!checkPrintBluetoothPermission()) {
+			requestPrintToBluetoothPermission();
+		} else if (!isBluetoothEnabled()) {
+			requestEnableBlueTooth(REQUEST_ENABLE_BLUETOOTH_PRINT_TO_BT_DEVICE);
+		} else {
+			printToBluetooth();
+		}
+	}
+
+	@RequiresPermission(allOf = { BLUETOOTH_CONNECT, BLUETOOTH_SCAN})
+    private void printToBluetooth() {
+		Log.i("Print", "PBT 2 " + selectedDevice);
+		new AsyncBluetoothEscPosPrint(this).execute(this.getAsyncEscPosPrinter(selectedDevice));
+ 	}
 
     /**
      * Asynchronous printing
      */
-
     public AsyncEscPosPrinter getAsyncEscPosPrinter(DeviceConnection printerConnection) {
 
         AsyncEscPosPrinter printer = new AsyncEscPosPrinter(printerConnection, 203, 48f, 32);
@@ -400,11 +402,31 @@ public class StartMenu extends Activity {
 		return super.onOptionsItemSelected(item);
 	}*/
 
+	private boolean isBluetoothEnabled() {
+		BluetoothAdapter bta = BluetoothAdapter.getDefaultAdapter();
+		return bta != null && bta.isEnabled();
+	}
+
+	@IntDef({
+		REQUEST_ENABLE_BLUETOOTH_BROWSE_BT_DEVICES,
+		REQUEST_ENABLE_BLUETOOTH_PRINT_TO_BT_DEVICE
+	})
+	@interface EnableBluetoothReason {}
+
+	@RequiresPermission(BLUETOOTH_CONNECT)
+	private void requestEnableBlueTooth(@EnableBluetoothReason int requestCode) {
+        if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH) ||
+				BluetoothAdapter.getDefaultAdapter() == null) {
+            Toast.makeText(this, R.string.toast_bluetooth_is_supported_on_device, Toast.LENGTH_LONG).show();
+			return;
+        }
+        startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), requestCode);
+	}
+
 	@Override
 	protected void onActivityResult(int requestCode, int resultCode, Intent data){
-		super.onActivityResult(requestCode, resultCode, data);
 		Log.i("Print", "p6 ");
-		if(requestCode == FILE_LIST){
+		if(requestCode == FILE_LIST) {
 			if(resultCode == RESULT_OK){
 				setContentView(R.layout.mainmenu);
 				Button printButton = (Button)findViewById(R.id.printButton);
@@ -423,26 +445,20 @@ public class StartMenu extends Activity {
 				}
 
 				printButton.setEnabled(true);
-
 			}
 		}
-		else
-			if(resultCode == RESULT_OK){
-
-			}
+		else if (requestCode == REQUEST_ENABLE_BLUETOOTH_BROWSE_BT_DEVICES && resultCode == RESULT_OK) {
+			tryBrowseBluetoothDevices();
 		}
-
-	@Override
-	protected void onDestroy(){
-		super.onDestroy();
-
-//
-//		android.os.Process.killProcess(android.os.Process.myPid());
+		else if (requestCode == REQUEST_ENABLE_BLUETOOTH_PRINT_TO_BT_DEVICE && resultCode == RESULT_OK) {
+			tryPrintToBluetooth();
+		} else {
+			super.onActivityResult(requestCode, resultCode, data);
+		}
 	}
 
-
 	//file select
-	public void fileSelectButton_click(View v){
+	public void fileSelectButton_click(View v) {
 		Intent fileList = new Intent(this, FileList.class);
 		selectedFile = (TextView)findViewById(R.id.selectedFile_id);
 		CharSequence fileList_label = selectedFile.getText();
@@ -459,12 +475,10 @@ public class StartMenu extends Activity {
 
 
 	//print
-	public void printButton_click(View v){
-		printBluetooth();
+	public void printButton_click(View v) {
+		tryPrintToBluetooth();
 		Log.i("Print", "p11a ");
-
 	}
-
 
 	//file limitation
 	private boolean isImageFile(String path){

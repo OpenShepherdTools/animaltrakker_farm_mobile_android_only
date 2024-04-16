@@ -17,33 +17,27 @@
 
 package com.google.zxing.client.android.encode;
 
-import android.view.Display;
-
-import android.view.WindowManager;
-
-import com.google.zxing.WriterException;
-
-import com.google.zxing.client.android.FinishListener;
-import com.google.zxing.client.android.Intents;
-import com.google.zxing.client.android.R;
-
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
-
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.util.Log;
+import android.view.Display;
+import android.view.WindowManager;
 
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.zxing.WriterException;
+import com.google.zxing.client.android.FinishListener;
+import com.google.zxing.client.android.Intents;
+import com.google.zxing.client.android.R;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-
-import java.util.regex.Pattern;
 
 /**
  * This class encodes data from an Intent into a QR code, and then displays it full screen so that
@@ -51,7 +45,7 @@ import java.util.regex.Pattern;
  *
  * @author dswitkin@google.com (Daniel Switkin)
  */
-public final class EncodeActivity extends Activity {
+public final class EncodeActivity extends AppCompatActivity {
 
   private static final String TAG = EncodeActivity.class.getSimpleName();
 

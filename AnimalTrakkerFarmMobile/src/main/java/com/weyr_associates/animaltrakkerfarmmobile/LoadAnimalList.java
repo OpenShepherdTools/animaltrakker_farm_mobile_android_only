@@ -1,5 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
+import static android.content.Intent.ACTION_OPEN_DOCUMENT;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -16,8 +18,11 @@ import java.util.Date;
 import java.util.List;
 
 import android.app.AlertDialog;
+import android.content.ContentResolver;
 import android.content.DialogInterface;
 import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.provider.DocumentsContract;
 import android.util.Log;
 import android.app.Activity;
 import android.content.Intent;
@@ -29,12 +34,13 @@ import android.view.View;
 import android.widget.TextView;
 import android.content.pm.PackageInfo;
 
+import androidx.appcompat.app.AppCompatActivity;
 
 
-public class LoadAnimalList extends Activity {
+public class LoadAnimalList extends AppCompatActivity {
     String pkgversion;
     public String dbversion;
-    int FILE_LIST = 1;
+    private static final int REQUEST_CODE_OPEN_DATABASE_FILE = 1;
 
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -86,43 +92,45 @@ public class LoadAnimalList extends Activity {
 //        }
     }
 
-    public void selectFileDB( View v )
-    {
+    public void selectFileDB(View v) {
         Log.i("in try ", " File DB");
-        Intent fileList = new Intent(this, FileList.class);
-        CharSequence fileList_label = "";
-        String path = fileList_label.toString();
-        fileList.putExtra("fileName", path);
-        startActivityForResult(fileList, FILE_LIST);
+        Intent intent = new Intent(ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES,
+                new String[] { "application/vnd.sqlite3", "application/octet-stream" });
+        startActivityForResult(intent, REQUEST_CODE_OPEN_DATABASE_FILE);
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data){
-        super.onActivityResult(requestCode, resultCode, data);
-        if(requestCode == FILE_LIST){
+    protected void onActivityResult(int requestCode, int resultCode, Intent result){
+        if(requestCode == REQUEST_CODE_OPEN_DATABASE_FILE) {
             if(resultCode == RESULT_OK){
                 String temp;
-                TextView        txtView = (TextView) findViewById( R.id.editText1 );
-//// 		    	Resources res = getResources();
-                String 	dbfile = data.getStringExtra ("fileName") ;
+                TextView txtView = (TextView) findViewById( R.id.editText1 );
 
-                Log.i("LoadAnimalList ", " got this as a file " + dbfile);
+                Uri inUri = result.getData();
+
+                if (inUri == null) {
+                    return;
+                }
 
                 String outFileName = getString(R.string.database_path) + getString(R.string.real_database_file);
-
-                File dbInFile = new File(dbfile);
                 File dbOutFile = new File(outFileName);
 
                 DatabaseHandler dbh = new DatabaseHandler( this, outFileName );
                 try {
                     Log.i("in try ", " before going to DBH");
-// 		    		dbh.copyRealDataBase(dbfile);
-                    dbh.copy(dbInFile,dbOutFile);
+                    InputStream inputStream = getContentResolver().openInputStream(inUri);
+                    dbh.copy(inputStream, dbOutFile);
                 }
                 catch (IOException e) {
                     Log.i("in try ", " got an exception ");
                 }
-                temp = "Created Database from file in " + dbfile;
+                DocumentMetadata docMetadata = Content.queryDocumentMetadata(this, inUri);
+                String inDisplayName = (docMetadata != null) ? docMetadata.getDisplayName() : inUri.toString();
+                temp = "Created Database from selected file " + inDisplayName;
+
 //                Log.i("loading data ", temp);
                 String dbname = getString(R.string.real_database_file);
 //                Log.i("loading data ", dbname);
@@ -130,15 +138,14 @@ public class LoadAnimalList extends Activity {
 //                Log.i("command is ", cmd);
                 Cursor crsr = ((Cursor) dbh.exec( cmd ));
                 crsr.moveToFirst();
-                temp = String.format(temp + "\n" + "Records created in animal_table = " + String.valueOf(crsr.getInt( 0 )));
+                temp = temp + "\n" + "Records created in animal_table = " + crsr.getInt( 0 );
                 txtView.setText(temp);
                 dbh.closeDB();
             }
         }
-        else /*if(requestCode == TEMPLATE_EVENT){*/
-            if(resultCode == RESULT_OK){
-
-            }
+        else {
+            super.onActivityResult(requestCode, resultCode, result);
+        }
     }
 
     public void showRealDB( View v )
@@ -197,6 +204,7 @@ public class LoadAnimalList extends Activity {
         // This is the version of the system code
         pkgversion = (SetDefaultStatusText());
         Log.i("AddDefault", "code version " + pkgversion);
+        //todo Need to implement a more strong coordination between DB version and the code version that support it.
         dbh = new DatabaseHandler(this, dbfile);
         cmd = "SELECT * FROM pragma_user_version";
         crsr = dbh.exec(cmd);
@@ -219,9 +227,12 @@ public class LoadAnimalList extends Activity {
                 Log.i("AddDefault", "defaults " + cursor.getString(i));
             }
         }
+        //todo Fix this to not be hard coded to the location in the defaults table
         String user_system_serial_number = String.valueOf(animaltrakker_defaults.get(77));
         Log.i("AddDefault", "serial Num " + user_system_serial_number);
-        String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER_"+pkgversion+"_"+today+"_"+currentTimeString+".sqlite";
+        //todo Change this to store the DB BU in the downloads directory
+        // Changed the order of the serial number and date for easier sorting by the users
+        String outFileName = Environment.getExternalStorageDirectory()+"/"+today+"_"+currentTimeString+"_AT_SERIAL_"+user_system_serial_number+"_DB"+dbversion+"_VER_"+pkgversion+".sqlite";
 //        String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER"+pkgversion+".sqlite";
         Log.i("backup", outFileName);
         // Open the empty db as the output stream
