@@ -208,8 +208,8 @@ public class MainActivity extends Activity {
         btn.setEnabled(false);
         btn = (Button) findViewById( R.id.add_owner_btn );
         btn.setEnabled(false);
-        btn = (Button) findViewById( R.id.breeding_soundness_btn );
-        btn.setEnabled(false);
+        //btn = (Button) findViewById( R.id.breeding_soundness_btn );
+        //btn.setEnabled(false);
     }
 
     // runs when name button is clicked
