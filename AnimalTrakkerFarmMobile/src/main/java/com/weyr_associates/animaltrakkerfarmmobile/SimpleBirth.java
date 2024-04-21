@@ -41,6 +41,8 @@ import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AppCompatActivity;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -48,13 +50,16 @@ import java.util.Date;
 import java.time.LocalDate;
 import java.time.Period;
 
+import kotlin.Unit;
 
-public class SimpleBirth extends ListActivity {
+
+public class SimpleBirth extends AppCompatActivity {
     String cmd;
     String tempLabel;
     Integer i;
     public int thisanimal_id, id_predefinednotesid;
     public Button button, btn, btn2;
+    private ListView listView;
     public Spinner tag_type_spinner, tag_location_spinner, tag_color_spinner;
     public List<String> tag_types, tag_locations, tag_colors;
 
@@ -121,6 +126,8 @@ public class SimpleBirth extends ListActivity {
     private String Weight;
     public String mytoday;
     public String mytime;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -840,6 +847,12 @@ public class SimpleBirth extends ListActivity {
         btn = (Button) findViewById(R.id.scan_eid_btn);
         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
 
+        listView = findViewById(android.R.id.list);
+
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
     }
     //  user clicked 'Scan' button
     public void scanEid( View v){
@@ -1101,7 +1114,7 @@ public class SimpleBirth extends ListActivity {
 //        Log.i("FormatRecord", "after setting string array toViews");
         myadapter = new SimpleCursorAdapter(this, R.layout.tag_list, tagCursor ,fromColumns, toViews, 0);
 //        Log.i("FormatRecord", "after setting myadapter");
-        setListAdapter(myadapter);
+        listView.setAdapter(myadapter);
 //        Log.i("FormatRecord", "after setting list adapter");
         try {
 //            Log.i("try block", " Before finding an electronic tag if it exists");
@@ -1413,14 +1426,16 @@ public class SimpleBirth extends ListActivity {
         Log.i("save eval ", cmd);
         dbh.exec(cmd);
         //todo fix this to read the trait data more accurately from the actual trait evaluation table
-        alert_text = "Lambed Already" + "\n"
+        alert_text = mytoday + mytime + "\n"
+                + "Lambed Already" + "\n"
                 + trait01_data + " Wether Lambs " + "\n"
                 + trait02_data + " Ewe Lambs " + "\n"
                 + trait03_data + " Ram Lambs " + "\n"
                 + trait04_data + " Unknown Sex Lambs " + "\n"
                 + trait05_data + " Stillborn Lambs "+ "\n"
                 + trait06_data + " Aborted Lambs " + "\n"
-                + trait07_data + " Adopted Lambs ";
+                + trait07_data + " Adopted Lambs " + "\n"
+                + alert_text ;
         cmd = String.format("update animal_table set alert='%s' where id_animalid=%d", alert_text, thisanimal_id);
         dbh.exec( cmd );
         cmd = String.format("update animal_table set modified ='%s' where id_animalid=%d", create_modified, thisanimal_id);
@@ -1443,11 +1458,14 @@ public class SimpleBirth extends ListActivity {
     public void onResume (){
         super.onResume();
         Log.i("SimpleBirth", " OnResume");
-        CheckIfServiceIsRunning();
-        Log.i("SimpleBirth", " OnResume after Check if service is running");
-        // Re-draw the screen when we come back from the update tags activity
-        btn2 = (Button) findViewById(R.id.look_up_animal_btn);
-        btn2.performClick();
+        if (checkRequiredPermissions()) {
+            CheckIfServiceIsRunning();
+            Log.i("SimpleBirth", " OnResume after Check if service is running");
+            // Re-draw the screen when we come back from the update tags activity
+            btn2 = (Button) findViewById(R.id.look_up_animal_btn);
+            btn2.performClick();
+        }
+        bluetoothWatcher.startWatching();
     }
 
     @Override
@@ -1457,6 +1475,7 @@ public class SimpleBirth extends ListActivity {
         doUnbindService();
         doUnbindbaacodeService();
         doUnbindScaleService();
+        bluetoothWatcher.stopWatching();
     }
     public void doNote( View v )
     {
@@ -1628,9 +1647,22 @@ public class SimpleBirth extends ListActivity {
         AlertDialog dialog = builder.create();
         dialog.show();
     }
+
     @Override
     public void onDestroy(){
         super.onDestroy();
         dbh.close();
+    }
+
+    private boolean checkRequiredPermissions() {
+        if (!RequiredPermissions.areFulfilled(this)) {
+            MainActivity.returnFrom(this);
+            return false;
+        }
+        return true;
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
     }
 }
