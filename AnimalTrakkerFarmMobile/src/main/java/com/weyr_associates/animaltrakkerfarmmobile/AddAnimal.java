@@ -19,13 +19,15 @@ import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AppCompatActivity;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Calendar;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-public class AddAnimal extends Activity {
+public class AddAnimal extends AppCompatActivity {
     private DatabaseHandler dbh;
     String     	cmd;
     public Button btn;

@@ -1,32 +1,34 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
 
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.graphics.LightingColorFilter;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Message;
+import android.os.Messenger;
+import android.os.RemoteException;
+import android.preference.PreferenceManager;
+import android.util.Log;
+import android.view.KeyEvent;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
-        import java.util.List;
+import java.util.List;
 
-        import android.content.SharedPreferences;
-        import android.preference.PreferenceManager;
-        import android.view.KeyEvent;
-        import android.app.Activity;
-        import android.content.ComponentName;
-        import android.content.Context;
-        import android.content.Intent;
-        import android.content.ServiceConnection;
-        import android.database.Cursor;
-        import android.graphics.LightingColorFilter;
-        import android.os.Bundle;
-        import android.os.Handler;
-        import android.os.IBinder;
-        import android.os.Message;
-        import android.os.Messenger;
-        import android.os.RemoteException;
-        import android.util.Log;
-        import android.view.View;
-        import android.widget.Button;
-        import android.widget.TextView;
+import kotlin.Unit;
 
-public class Counter extends Activity {
+public class Counter extends AppCompatActivity {
     private DatabaseHandler dbh;
     String     	cmd;
 
@@ -51,6 +53,8 @@ public class Counter extends Activity {
     boolean mIsBound;
 
     final Messenger mMessenger = new Messenger(new Counter.IncomingHandler());;
+
+    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     class IncomingHandler extends Handler {
         @Override
@@ -257,6 +261,10 @@ public class Counter extends Activity {
         //	make the scan eid button red
         btn = findViewById(R.id.counter_btn);
         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        bluetoothWatcher.setOnActivationChanged(enabled -> {
+            onBluetoothActivationChanged();
+            return Unit.INSTANCE;
+        });
     }
 
     //  user clicked 'Start Counter' button
@@ -323,9 +331,17 @@ public class Counter extends Activity {
     public void onResume (){
         super.onResume();
         Log.i("Counter", " OnResume");
-        CheckIfServiceIsRunning();
-        Log.i("Counter", " OnResume after Check ");
+        if (checkRequiredPermissions()) {
+            CheckIfServiceIsRunning();
+            Log.i("Counter", " OnResume after Check ");
+        }
+        bluetoothWatcher.startWatching();
+    }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        bluetoothWatcher.stopWatching();
     }
 
     public boolean onKeyDown(int keyCode, KeyEvent event){
@@ -341,6 +357,17 @@ public class Counter extends Activity {
         super.onDestroy();
         doUnbindService();
         dbh.close();
+    }
 
+    private boolean checkRequiredPermissions() {
+        if (!RequiredPermissions.areFulfilled(this)) {
+            MainActivity.returnFrom(this);
+            return false;
+        }
+        return true;
+    }
+
+    private void onBluetoothActivationChanged() {
+        checkRequiredPermissions();
     }
 }
