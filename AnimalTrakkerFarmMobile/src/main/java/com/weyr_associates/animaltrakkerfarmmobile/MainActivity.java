@@ -204,7 +204,7 @@ public class MainActivity extends Activity {
 //		Log.i("LambTracker", "At Restore Prefs.");
         CheckIfServiceIsRunning();
         //todo Fix these activities to handle the new DB schema dn then come back here and re-enable them.
-        Button btn = (Button) findViewById( R.id.set_defaults_btn );
+        Button btn = (Button) findViewById( R.id.setup_btn );
         btn.setEnabled(false);
         btn = (Button) findViewById( R.id.add_owner_btn );
         btn.setEnabled(false);

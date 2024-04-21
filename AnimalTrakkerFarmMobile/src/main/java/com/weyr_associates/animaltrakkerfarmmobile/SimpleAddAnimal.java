@@ -48,6 +48,7 @@ public class SimpleAddAnimal extends Activity {
     public Spinner first_tag_type_spinner, first_tag_location_spinner, first_tag_color_spinner;
     public Spinner second_tag_type_spinner, second_tag_location_spinner, second_tag_color_spinner;
     public Spinner third_tag_type_spinner, third_tag_location_spinner, third_tag_color_spinner;
+    public Spinner animal_sex_spinner;
     public int first_tag_type_id, second_tag_type_id, third_tag_type_id;
     public String first_tag_location, second_tag_location, third_tag_location;// these are the defaults based on tag type
     public String tag1_loc,tag2_loc,tag3_loc;
@@ -60,6 +61,8 @@ public class SimpleAddAnimal extends Activity {
     public List<String> tag_location_id_order, tag_location_display_order;
     public List<String> tag_types_display_order, tag_types_id_order;
     public List<String> tag_color_display_order, tag_color_id_order;
+    public List<String> animal_sex;
+    public List<Integer> animal_sex_id_order, animal_sex_display_order;
     public Spinner animal_breed_spinner;
     public List<String> animal_breed, animal_breed_id_order, animal_breed_display_order;
     public int thisanimal_id, foster_dam_id, surrogate_dam_id;
@@ -78,11 +81,12 @@ public class SimpleAddAnimal extends Activity {
     public String id_breeder_id_premiseid, id_owner_id_premiseid;
     public int default_owner;
     public String default_species, default_sex, default_breed;
+    public int current_sex_id;
     public Spinner owner_name_spinner;
     public List<String> possible_owners;
     public List<Integer> possible_owners_id, possible_owners_id_order;
-    public Cursor cursor, animalCursor, tagCursor, breedCursor, ownerCursor, tagLocationCursor, tagColorCursor;
-    public Object crsr, animalcrsr, tagcrsr, breedcrsr, ownercrsr, taglocationcrsr, tagcolorcrsr;
+    public Cursor cursor, animalCursor, tagCursor, breedCursor, ownerCursor, tagLocationCursor, tagColorCursor, sexCursor;
+    public Object crsr, animalcrsr, tagcrsr, breedcrsr, ownercrsr, taglocationcrsr, tagcolorcrsr, sexcrsr;
 
     public String tag_country_code;
     ArrayAdapter<String> dataAdapter;
@@ -575,6 +579,38 @@ public class SimpleAddAnimal extends Activity {
         Log.i("add animal", " breed location is " + breed_location);
         //  Then set the spinner to that number
         animal_breed_spinner.setSelection((breed_location));
+
+        // Fill the Sex Spinner
+        animal_sex = new ArrayList<String>();
+        animal_sex_id_order = new ArrayList<Integer>();
+        animal_sex_display_order = new ArrayList<Integer>();
+        // Select All fields from species table to build the spinner
+        //todo get species from defaults not just for sheep
+        cmd = "select * from sex_table where id_speciesid = 1 ";
+        Log.i("add animal", " sex spinner command is " + cmd);
+        sexcrsr = dbh.exec(cmd);
+        sexCursor = (Cursor) sexcrsr;
+        dbh.moveToFirstRecord();
+        animal_sex.add("Select Animal Sex");
+        animal_sex_id_order.add(0);
+        animal_sex_display_order.add(0);
+        Log.i("add animal", " fill sex spinner added first option ");
+        // looping through all rows and adding to list
+        for (sexCursor.moveToFirst(); !sexCursor.isAfterLast(); sexCursor.moveToNext()) {
+            animal_sex_id_order.add(sexCursor.getColumnIndex("id_sexid"));
+            Log.i("add animal", " sex id order to add is " + dbh.getInt(sexCursor.getColumnIndex("id_sexid")));
+            animal_sex.add(dbh.getStr(sexCursor.getColumnIndex("sex_name")));
+            Log.i("add animal", " tag type to add is " + sexCursor.getString(1));
+            animal_sex_display_order.add(sexCursor.getColumnIndex("sex_display_order"));
+            Log.i("add animal", " tag type display order to add is " + sexCursor.getString(5));
+        }
+
+        animal_sex_spinner = (Spinner) findViewById(R.id.animal_sex_spinner);
+        // Creating adapter for spinner
+        dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, animal_sex);
+        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
+        animal_sex_spinner.setAdapter(dataAdapter);
+        animal_sex_spinner.setSelection(0);
 
         // Fill the Tag Type Spinners
         tag_types = new ArrayList<String>();
@@ -1157,19 +1193,25 @@ public class SimpleAddAnimal extends Activity {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-");
             current_birth_date = sdf.format(calendar.getTime()) + "01";
             Log.i("add animal", " test birth date is " + current_birth_date);
-            Log.i("sex default is  ", " is " + animaltrakker_defaults.get(18));
-            default_sex = String.valueOf(animaltrakker_defaults.get(18));
+
+
+//            Log.i("sex default is  ", " is " + animaltrakker_defaults.get(18));
+//            default_sex = String.valueOf(animaltrakker_defaults.get(18));
             mytime = Utilities.TimeIs();
             created = mytoday + " " + mytime;
             modified = mytoday + " " + mytime;
-            // todo This is using the default sex for all added animals . Need to fix to ask for a specific sex.
+
+            animal_sex_spinner = (Spinner) findViewById(R.id.animal_sex_spinner);
+            current_sex_id = animal_sex_spinner.getSelectedItemPosition();
+            current_sex_id = Integer.parseInt(String.valueOf(animal_sex_id_order.get(current_sex_id)));
+            Log.i("add animal ", "the sex is " + current_sex_id );
 
             cmd = String.format("INSERT INTO animal_table " +
                             "(animal_name, id_sexid, birth_date, birth_time, id_birthtypeid, birth_weight, birth_weight_id_unitsid, " +
                             "birth_order, rear_type, weaned_date, death_date, id_deathreasonid, sire_id, dam_id," +
                             "foster_dam_id, surrogate_dam_id, hand_reared, id_managementgroupid, alert, created, modified) values " +
                             "('%s', '%s', '%s', '%s', '%s', %s, %s, %s, '%s','%s', %s, %s, %s, %s, %s, %s, %s, '%s', '%s', '%s', '%s')",
-                    animal_name, default_sex, current_birth_date, birth_time, id_birthtypeid, birth_weight, birth_weight_id_unitsid,
+                    animal_name, current_sex_id, current_birth_date, birth_time, id_birthtypeid, birth_weight, birth_weight_id_unitsid,
                     birth_order, rear_type, weaned_date, death_date, id_deathreasonid, sire_id, dam_id, foster_dam_id,
                     surrogate_dam_id, hand_reared, id_managementgroupid, alert, created, modified);
 

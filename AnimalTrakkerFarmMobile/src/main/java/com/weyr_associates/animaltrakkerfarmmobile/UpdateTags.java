@@ -639,7 +639,7 @@ public class UpdateTags extends ListActivity {
                             tagok = true;
                             cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
                                             " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
-                                            "id_scrapieflockid, official_id, id_idremoveidreasonid) values " +
+                                            "id_scrapieflockid, official_id, id_idremovereasonid) values " +
                                             " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
                                     new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "");
@@ -678,7 +678,7 @@ public class UpdateTags extends ListActivity {
                             tagok = true;
                             cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
                                             " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
-                                            "id_scrapieflockid, official_id, id_idremoveidreasonid) values " +
+                                            "id_scrapieflockid, official_id, id_idremovereasonid) values " +
                                             " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
                                     new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "");
@@ -689,30 +689,30 @@ public class UpdateTags extends ListActivity {
                     }
                     break;
                 case 5:
-//                    // tattoo so all except side
-//                    switch (new_tag_location) {
-//                        case 1:
-//                        case 2:
-//                        case 3:
-//                        case 4:
-//                            // Ear and flank locations ok
-//                            tagok = true;
-//                            cmd = String.format("insert into animal_id_info_table (id_animalid, id_tagtypeid, id_male_id_tagcolorid," +
-//                                            " id_female_id_tagcolorid, id_taglocationid, tag_date_on, tag_number, official_id) values " +
-//                                            " (%s, %s, %s, %s, %s, '%s', '%s', %s) ", thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
-//                                    new_tag_location, mytoday, new_tag_number, official_id);
-//                            Log.i("add tag to ", "db cmd is " + cmd);
-//                            dbh.exec(cmd);
-//                            Log.i("add tag ", "after insert into id_info_table");
-//                            break;
-//                        case 5:
-//                        case 6:
-//                        case 8:
-//                        case 9:
-//                            // side , unknown, and neck not allowed
-//                            tagok = false;
-//                            break;
-//                    }
+                    // tattoo so all except side
+                    switch (new_tag_location) {
+                        case 1:
+                        case 2:
+                        case 3:
+                        case 4:
+                            // Ear and flank locations ok
+                            tagok = true;
+                            cmd = String.format("insert into animal_id_info_table (id_animalid, id_tagtypeid, id_male_id_tagcolorid," +
+                                            " id_female_id_tagcolorid, id_taglocationid, tag_date_on, tag_number, official_id) values " +
+                                            " (%s, %s, %s, %s, %s, '%s', '%s', %s) ", thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
+                                    new_tag_location, mytoday, new_tag_number, official_id);
+                            Log.i("add tag to ", "db cmd is " + cmd);
+                            dbh.exec(cmd);
+                            Log.i("add tag ", "after insert into id_info_table");
+                            break;
+                        case 5:
+                        case 6:
+                        case 8:
+                        case 9:
+                            // side , unknown, and neck not allowed
+                            tagok = false;
+                            break;
+                    }
                     break;
             }
             if (tagok) {
@@ -829,7 +829,7 @@ public class UpdateTags extends ListActivity {
                     this_tag_id = test_bull_tag_id_info.get(temp_location);
                     Log.i("for loop", "the tag " + " " + tag_list.get(temp_location) + " is checked");
                     Log.i("for loop", "the tag_id is " + String.valueOf(this_tag_id));
-                    cmd = String.format("update animal_id_info_table set id_date_off = '%s' and set id_time_off = '%s' where id_animalidinfoid = %s ", mytoday, mytime, this_tag_id);
+                    cmd = String.format("update animal_id_info_table set id_date_off = '%s',id_time_off = '%s' where id_animalidinfoid = %s ", mytoday, mytime, this_tag_id);
                     Log.i("update tag remove ", "date db cmd is " + cmd);
                     dbh.exec(cmd);
                     Log.i("add tag ", "after update into animal_id_info_table");
@@ -837,7 +837,7 @@ public class UpdateTags extends ListActivity {
                     tag_remove_reason_spinner = (Spinner) findViewById(R.id.tag_remove_reason_spinner);
                     // Get the tag remove reason here
                     tag_remove_reason_id = tag_remove_reason_spinner.getSelectedItemPosition();
-                    cmd = String.format("update animal_id_info_table set id_idremoveidreasonid = %s where id_animalidinfoid = %s ", tag_remove_reason_id, this_tag_id);
+                    cmd = String.format("update animal_id_info_table set id_idremovereasonid = %s where id_animalidinfoid = %s ", tag_remove_reason_id, this_tag_id);
                     dbh.exec(cmd);
                     // Set the remove tag spinner to no reason
                     // tag_remove_reason_spinner = (Spinner) findViewById(R.id.tag_remove_reason_spinner);

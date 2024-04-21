@@ -118,7 +118,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:columnCount="3"
-        android:rowCount="2">
+        android:rowCount="4">
 
         <TextView
             android:layout_width="400dp"
@@ -127,6 +127,31 @@
             android:layout_marginLeft = "10dp"
             android:layout_gravity="left|top"
             android:layout_row="0"
+            android:inputType="none"
+            android:textSize="20sp"
+            android:text="@string/animal_sex_lbl"
+            android:textColor= "@color/black"
+            android:typeface="monospace"
+            android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+        <Spinner
+            android:id="@+id/animal_sex_spinner"
+            android:layout_width="400dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft = "10dp"
+            android:layout_alignParentLeft="true"
+            android:layout_column="0"
+            android:layout_gravity="left"
+            android:layout_row="1"
+            android:textSize="24sp" />
+
+        <TextView
+            android:layout_width="400dp"
+            android:layout_height="wrap_content"
+            android:layout_column="0"
+            android:layout_marginLeft = "10dp"
+            android:layout_gravity="left|top"
+            android:layout_row="2"
             android:inputType="none"
             android:textSize="20sp"
             android:text="@string/owner_id_lbl"
@@ -142,7 +167,7 @@
             android:layout_alignParentLeft="true"
             android:layout_column="0"
             android:layout_gravity="left"
-            android:layout_row="1"
+            android:layout_row="3"
             android:textSize="24sp" />
 
     </GridLayout>

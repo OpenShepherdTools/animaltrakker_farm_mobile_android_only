@@ -60,7 +60,7 @@
         <activity
             android:name="com.weyr_associates.animaltrakkerfarmmobile.SetDefaults"
             android:configChanges="orientation"
-            android:label="@string/title_activity_set_defaults"
+            android:label="@string/title_activity_setup"
             android:screenOrientation="sensorPortrait">
         </activity>
         <activity
