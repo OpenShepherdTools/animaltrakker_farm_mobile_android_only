@@ -12,6 +12,9 @@ import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -423,7 +426,18 @@ public static String TodayIs() {
 
 	   return JD;
 	}
- 
+
+	public static void copy(InputStream in, OutputStream out) throws IOException {
+		// Transfer bytes from in to out
+		byte[] buf = new byte[1024];
+		int len;
+		while ((len = in.read(buf)) > 0) {
+			out.write(buf, 0, len);
+		}
+		out.flush();
+		out.close();
+		in.close();
+	}
 }
  
  

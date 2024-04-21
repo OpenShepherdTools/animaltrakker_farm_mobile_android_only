@@ -575,18 +575,28 @@ public class DatabaseHandler extends SQLiteOpenHelper
 				in.close();
 				return;
 			}
+			Utilities.copy(in, out);
+			closeDB();
+		}
 
-        // Transfer bytes from in to out
-        byte[] buf = new byte[1024];
-        int len;
-        while ((len = in.read(buf)) > 0) {
-            out.write(buf, 0, len);
-        }
-        out.flush();
-        out.close();
-        in.close();
-        closeDB();
+		public void copy(InputStream inputStream, File dst) throws IOException {
 
-    }
-
-    }
+			Log.i("Copy From", " input stream");
+			Log.i("Copy To", " destination file " + dst);
+			if( db == null ){
+				Log.i("inDBH", " in the if db == null section before get writable db ");
+				db = this.getWritableDatabase();
+			}
+			Log.i("inDBH", " should have a writable DB now ");
+			OutputStream out;
+			try {
+				out = new FileOutputStream(dst);
+			} catch (FileNotFoundException e) {
+				Log.i("DBH", "Output database file not found " + dst);
+				inputStream.close();
+				return;
+			}
+			Utilities.copy(inputStream, out);
+			closeDB();
+		}
+	}

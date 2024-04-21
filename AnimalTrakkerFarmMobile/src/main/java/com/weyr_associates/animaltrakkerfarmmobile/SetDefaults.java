@@ -1,14 +1,8 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
-import android.R.layout;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.database.Cursor;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
-import android.os.Bundle;
-
 import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.util.Log;
@@ -16,21 +10,17 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.EvalCustomItemBinding;
+import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static android.R.layout.*;
-
-public class SetDefaults extends Activity {
+public class SetDefaults extends AppCompatActivity {
 	private DatabaseHandler dbh;
 	public Cursor cursor, breedCursor, ownerCursor, labCursor, evalCursor, evalCursor2;
 	public Object crsr, breedcrsr, ownercrsr, labcrsr, evalcrsr, evalcrsr2;

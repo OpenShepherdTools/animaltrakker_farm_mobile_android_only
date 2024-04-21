@@ -594,18 +594,23 @@ public class eidService extends Service {
 				//Log.e("Bluetooth", "getDefaultAdapter returned null");
 				Toast.makeText(this, "This device does not support Bluetooth.", Toast.LENGTH_SHORT).show();
 				LogMessage("Bluetooth is NOT supported.");
-				isRunning = false;
-				InformActivityOfThreadSuicide();
-				if (timer != null) {timer.cancel();}
-				this.stopSelf();
+				haltService();
 			} else {
 				if (!mBluetoothAdapter.isEnabled()) { //Bluetooth disabled
 					if (BTShouldAutoSwitch) { //At least auto-switch is enabled
-						if (!BTwasDisabled) { //We need to turn on Bluetooth
+						//We need to turn on Bluetooth
+						if (!BTwasDisabled && Sdk.allowsProgrammaticActivationOfBluetooth()) {
 							//Log.i("Bluetooth", "Turning on");
-							mBluetoothAdapter.enable();
-							BTwasDisabled = true;
-							LogMessage("Waiting for Bluetooth...");
+							try {
+								mBluetoothAdapter.enable();
+								BTwasDisabled = true;
+								LogMessage("Waiting for Bluetooth...");
+							} catch (SecurityException e) {
+								Toast.makeText(this,
+										R.string.toast_auto_bluetooth_activation_failure_permissions,
+										Toast.LENGTH_LONG).show();
+								haltService();
+							}
 						} else { //We need to wait until bluetooth comes online
 							//Log.i("Bluetooth", "Waiting for for Bluetooth to turn on");
 						}
@@ -613,10 +618,7 @@ public class eidService extends Service {
 						//Log.e("Bluetooth", "Bluetooth is Disabled and we can't autoswitch it on");
 						Toast.makeText(this, "Bluetooth is Disabled", Toast.LENGTH_SHORT).show();
 						LogMessage("Bluetooth is Disabled");
-						isRunning = false;
-						InformActivityOfThreadSuicide();
-						if (timer != null) {timer.cancel();}
-						this.stopSelf();
+						haltService();
 					}
 				} else {
 					BTstart();
@@ -624,6 +626,14 @@ public class eidService extends Service {
 			}
 		}
 	}
+
+	private void haltService() {
+		isRunning = false;
+		InformActivityOfThreadSuicide();
+		if (timer != null) {timer.cancel();}
+		this.stopSelf();
+	}
+
 	// Bluetooth Reader Stuff
 	
 	private synchronized void setBTState(int state) {
@@ -660,7 +670,7 @@ public class eidService extends Service {
     }
 
 	public synchronized void BTconnect(BluetoothDevice device) {
-        LogMessage("Device: " + device.getName());
+        LogMessage("Device: " + device.getAddress());
 		// Cancel any thread attempting to make a connection
         if (mBTState == STATE_CONNECTING) {
             if (mBTConnectThread != null) {mBTConnectThread.cancel(); mBTConnectThread = null;}
@@ -693,25 +703,25 @@ public class eidService extends Service {
         public BTConnectThread(BluetoothDevice device, boolean IsAnHTCDevice) {
         	mmDevice = device;
             BluetoothSocket tmp = null;
-        
+
             // Get a BluetoothSocket for a connection with the given BluetoothDevice
             if (IsAnHTCDevice) {
 				try {
 					Method m = device.getClass().getMethod("createRfcommSocket", new Class[] {int.class});
 					tmp = (BluetoothSocket) m.invoke(device, Integer.valueOf(1));
 				} catch (Exception e) {
-					//Log.e("EidService", "Error at HTC/createRfcommSocket: " + e);
-					e.printStackTrace();
-					handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Exception creating socket: " + e));
+					handleExceptionForSocketCreation(e);
 				}
 			} else {
 				try {
-				UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
-				tmp = device.createRfcommSocketToServiceRecord(MY_UUID);
+					UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+					tmp = device.createRfcommSocketToServiceRecord(MY_UUID);
+				} catch (SecurityException e) {
+					handleExceptionForSocketCreation(e);
+					//Prevent lint from flagging duplicate catch block for Exception.
+					//noinspection
 				} catch (Exception e) {
-					//Log.e("EidService", "Error at createRfcommSocketToServiceRecord: " + e);
-					e.printStackTrace();
-					handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Exception creating socket: " + e));
+					handleExceptionForSocketCreation(e);
 				}
 			}
             
@@ -721,24 +731,24 @@ public class eidService extends Service {
         public void run() {
             //Log.i("eidService", "BEGIN BTConnectThread");
             handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Trying to Connect..."));
-           
-            // Always cancel discovery because it will slow down a connection
-            mBluetoothAdapter.cancelDiscovery();
+
+			// Always try to cancel discovery because it will slow down a connection
+			try {
+				mBluetoothAdapter.cancelDiscovery();
+			} catch (SecurityException e) {
+				// No BLUETOOTH_SCAN permission. Shouldn't happen, but it could.
+				// NO-OP since there is nothing we can really do here except abort
+				// and connections can still be made with discovery in progress...
+				// just slowly...
+				e.printStackTrace();
+			}
 
             // Make a connection to the BluetoothSocket
             try {
                 // This is a blocking call and will only return on a successful connection or an exception
                 mmSocket.connect();
-            } catch (IOException e) {
-                // Close the socket
-                try {
-                    mmSocket.close();
-                } catch (IOException e2) {
-                    //Log.e("EidService", "unable to close() socket during connection failure", e2);
-                }
-                //Log.e("EidService", "unable to connect() socket. Error: ", e);
-                handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Failed to Connect: " + e));
-                handler.sendMessage(handler.obtainMessage(MSG_BT_FINISHED));
+            } catch (SecurityException|IOException e) {
+				handleExceptionOnConnectionFailure(e);
                 return;
             }
 
@@ -758,6 +768,24 @@ public class eidService extends Service {
                 //Log.e("EidService", "close() of connect socket failed", e);
             }
         }
+
+		private void handleExceptionForSocketCreation(Exception e) {
+			//Log.e("EidService", "Error at createRfcommSocketToServiceRecord: " + e);
+			e.printStackTrace();
+			handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Exception creating socket: " + e));
+		}
+
+		private void handleExceptionOnConnectionFailure(Exception e) {
+			// Close the socket
+			try {
+				mmSocket.close();
+			} catch (IOException e2) {
+				//Log.e("EidService", "unable to close() socket during connection failure", e2);
+			}
+			//Log.e("EidService", "unable to connect() socket. Error: ", e);
+			handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Failed to Connect: " + e));
+			handler.sendMessage(handler.obtainMessage(MSG_BT_FINISHED));
+		}
     }
 
 	public synchronized void BTconnected(BluetoothSocket socket, BluetoothDevice device) {
@@ -1054,11 +1082,17 @@ protected void onDataReceived(byte[] buffer, int size) {
 		if (!UseSerialEID) {
 //		Log.i("eidService", "onDestroy.");
 			BTstop();
-
-			if (BTShouldAutoSwitch && BTwasDisabled) { // Turn BT off
+			// Turn BT off
+			if (BTShouldAutoSwitch && BTwasDisabled && Sdk.allowsProgrammaticActivationOfBluetooth()) {
 				//Log.i("eidService", "ON DESTROY: Turning BT back off");
-				mBluetoothAdapter.disable();
-				Toast.makeText(this, "Disabling Bluetooth...", Toast.LENGTH_SHORT).show();
+				try {
+					mBluetoothAdapter.disable();
+					Toast.makeText(this, "Disabling Bluetooth...", Toast.LENGTH_SHORT).show();
+				} catch (SecurityException e) {
+					Toast.makeText(this,
+							R.string.toast_auto_bluetooth_deactivation_failure_permissions,
+							Toast.LENGTH_LONG).show();
+				}
 			}
 		}else{
 			try {
