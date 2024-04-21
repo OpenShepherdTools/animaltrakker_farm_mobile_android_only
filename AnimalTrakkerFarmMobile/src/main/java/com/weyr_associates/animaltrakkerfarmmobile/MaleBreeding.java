@@ -549,6 +549,7 @@ public class MaleBreeding extends ListActivity {
         crsr = dbh.exec(cmd);
         cursor = (Cursor) crsr;
         dbh.moveToFirstRecord();
+        //todo instead of hard coding the number of fields use a different method to
         for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
             for (int i = 0; i < 80; i++){
                 animaltrakker_defaults.add(cursor.getInt(i));

@@ -225,8 +225,8 @@ public class MainActivity extends AppCompatActivity {
         btn.setEnabled(false);
         btn = (Button) findViewById( R.id.add_owner_btn );
         btn.setEnabled(false);
-        btn = (Button) findViewById( R.id.breeding_soundness_btn );
-        btn.setEnabled(false);
+        //btn = (Button) findViewById( R.id.breeding_soundness_btn );
+        //btn.setEnabled(false);
     }
 
 
