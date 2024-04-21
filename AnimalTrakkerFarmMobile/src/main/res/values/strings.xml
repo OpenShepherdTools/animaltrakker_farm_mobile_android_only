@@ -37,6 +37,7 @@
     <string name="title_activity_breeding_soundness" translatable="false">Male Breeding Soundness</string>
     <string name="title_activity_get_data" translatable="false">Database Management</string>
     <string name="title_activity_setup" translatable="false">Setup</string>
+    <string name="title_activity_set_defaults" translatable="false">Setup</string>
     <string name="title_activity_tissue_sample" translatable="false">Tissue Sample</string>
     <string name="title_activity_load_animal_list" translatable="false">Load Animal List</string>
     <string name="title_activity_add_animal" translatable="false">Add Animal</string>
