@@ -36,7 +36,7 @@
     <string name="title_activity_bull_breeding_soundness" translatable="false">Bull Breeding Soundness</string>
     <string name="title_activity_breeding_soundness" translatable="false">Male Breeding Soundness</string>
     <string name="title_activity_get_data" translatable="false">Database Management</string>
-    <string name="title_activity_set_defaults" translatable="false">Set Defaults</string>
+    <string name="title_activity_setup" translatable="false">Setup</string>
     <string name="title_activity_tissue_sample" translatable="false">Tissue Sample</string>
     <string name="title_activity_load_animal_list" translatable="false">Load Animal List</string>
     <string name="title_activity_add_animal" translatable="false">Add Animal</string>
@@ -117,6 +117,7 @@
     <string name="tag_location_name_lbl" translatable="false">Location</string>
     <string name="tag_location_abbrev_lbl" translatable="false">Ear</string>
     <string name="take_note_lbl" translatable="false">Enter Note:</string>
+    <string name="animal_sex_lbl" translatable="false">Animal Sex</string>
     <string name="animal_owner_lbl" translatable="false">Owner</string>
     <string name="lab_id_lbl" translatable="false">Laboratory</string>
     <string name="owner_id_lbl" translatable="false">Ranch Owner</string>
