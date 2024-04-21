@@ -23,6 +23,7 @@
         android:xlargeScreens="true" />
 
     <application
+        android:name=".AnimalTrakkerApplication"
         android:allowBackup="true"
         android:icon="@drawable/icon"
         android:theme="@style/Theme.AnimalTrakkerMobile"
