@@ -37,6 +37,7 @@ import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -2096,7 +2097,8 @@ public class MaleBreeding extends ListActivity {
 
 //		scanEid( null );
             Log.i("Breeding", " OnResume after Check if service is running");
-            String fileName = "/storage/emulated/0/BarcodeScanner/Barcodes/temp_barcode.png";
+            String fileName = new File(AppDirectories.getBarcodesDirectory(), "temp_barcode.png")
+                    .getAbsolutePath();
             CheckForPrint(fileName);
             // Re-draw the screen when we come back from the update tags activity
             btn2 = (Button) findViewById(R.id.look_up_animal_btn);
