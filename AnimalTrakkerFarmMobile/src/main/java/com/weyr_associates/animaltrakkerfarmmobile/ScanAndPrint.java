@@ -24,6 +24,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -472,13 +473,14 @@ public class ScanAndPrint extends AppCompatActivity {
     }
 
     @Override
-    public void onResume (){
+    public void onResume () {
         super.onResume();
         Log.i("Scan & Print", " OnResume");
         if (checkRequiredPermissions()) {
             CheckIfServiceIsRunning();
             Log.i("Scan & Print", " OnResume after Check ");
-            String fileName = "/storage/emulated/0/BarcodeScanner/Barcodes/temp_barcode.png";
+            String fileName = new File(AppDirectories.getBarcodesDirectory(), "temp_barcode.png")
+                    .getAbsolutePath();
             CheckForPrint(fileName);
             clearBtn(null);
         }
