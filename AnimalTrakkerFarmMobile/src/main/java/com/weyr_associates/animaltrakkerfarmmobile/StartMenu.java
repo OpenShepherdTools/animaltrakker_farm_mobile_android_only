@@ -279,20 +279,17 @@ public class StartMenu extends AppCompatActivity {
 
 				AlertDialog.Builder alertDialog = new AlertDialog.Builder(StartMenu.this);
 				alertDialog.setTitle("Bluetooth printer selection");
-				alertDialog.setItems(items, new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialogInterface, int i) {
-						int index = i - 1;
-						if (index == -1) {
-							selectedDevice = null;
-						} else {
-							selectedDevice = bluetoothDevicesList[index];
-						}
+				alertDialog.setItems(items, (dialogInterface, i1) -> {
+                    int index = i1 - 1;
+                    if (index == -1) {
+                        selectedDevice = null;
+                    } else {
+                        selectedDevice = bluetoothDevicesList[index];
+                    }
 
-						Button button = (Button) findViewById(R.id.PrinterSelect);
-						button.setText(items[i]);
-					}
-				});
+                    Button button = (Button) findViewById(R.id.PrinterSelect);
+                    button.setText(items[i1]);
+                }).create().show();
 			}
         } catch (SecurityException e) {
 			Toast.makeText(this, R.string.start_menu_browse_missing_bt_permissions, Toast.LENGTH_LONG).show();
