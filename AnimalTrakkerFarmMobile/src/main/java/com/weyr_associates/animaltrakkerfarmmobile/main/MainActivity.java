@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile;
+package com.weyr_associates.animaltrakkerfarmmobile.main;
 
 import java.text.DecimalFormat;
 
@@ -31,7 +31,25 @@ import android.content.pm.PackageManager;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.About;
+import com.weyr_associates.animaltrakkerfarmmobile.AddOwner;
+import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher;
+import com.weyr_associates.animaltrakkerfarmmobile.Counter;
+import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler;
+import com.weyr_associates.animaltrakkerfarmmobile.LoadAnimalList;
+import com.weyr_associates.animaltrakkerfarmmobile.MaleBreeding;
+import com.weyr_associates.animaltrakkerfarmmobile.R;
+import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions;
+import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissionsActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissionsView;
+import com.weyr_associates.animaltrakkerfarmmobile.ScanAndPrint;
+import com.weyr_associates.animaltrakkerfarmmobile.SetDefaults;
+import com.weyr_associates.animaltrakkerfarmmobile.SimpleAddAnimal;
+import com.weyr_associates.animaltrakkerfarmmobile.SimpleBirth;
+import com.weyr_associates.animaltrakkerfarmmobile.baacodeService;
+import com.weyr_associates.animaltrakkerfarmmobile.eidService;
 import com.weyr_associates.animaltrakkerfarmmobile.preferences.EditPreferencesActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.scaleService;
 
 import kotlin.Unit;
 

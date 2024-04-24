@@ -1,15 +1,12 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 import android.app.ListActivity;
 import android.content.Context;
 import android.util.SparseBooleanArray;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.AdapterView.OnItemSelectedListener;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.DialogInterface;
@@ -17,7 +14,6 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.database.Cursor;
 import android.graphics.LightingColorFilter;
-import android.view.LayoutInflater;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -27,25 +23,13 @@ import android.os.RemoteException;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.ListView;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
-import android.widget.ArrayAdapter;
-import android.widget.CursorAdapter;
 import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
 import android.widget.TableLayout;
-import android.widget.TableRow;
 import android.widget.TextView;
-import android.widget.LinearLayout.LayoutParams;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.IBinder;
-import android.os.Message;
-import android.os.Messenger;
-import android.os.RemoteException;
-import android.util.Log;
+
+import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
 import kotlin.Unit;
 
