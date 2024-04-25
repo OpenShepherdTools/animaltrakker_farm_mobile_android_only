@@ -19,8 +19,9 @@
     <string name="select_animal_database_btn" translatable="false">Select Animal Database</string>
     <string name="show_animal_database_btn" translatable="false">Show Animal Database</string>
     <string name="backup_animal_database_btn" translatable="false">Backup Animal Database</string>
-    <string name="please_install_database1" translatable="false">Please Install Database</string>
-    <string name="please_install_database" translatable="false">Please Install Database from Data Management Screen</string>
+
+    <string name="dialog_title_install_database" translatable="false">Please Install Database</string>
+    <string name="dialog_message_install_database" translatable="false">Please Install Database from Data Management Screen.\n\nWould you like to do so now?</string>
 
     <string name="please_use_BT_reader1" translatable="false">This is NOT a Nautiz X6P</string>
     <string name="please_use_BT_reader" translatable="false">Please Pair, select and use a Bluetooth Reader</string>
