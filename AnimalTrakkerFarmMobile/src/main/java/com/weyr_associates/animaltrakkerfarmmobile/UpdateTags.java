@@ -684,10 +684,10 @@ public class UpdateTags extends ListActivity {
                             tagok = true;
                             cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
                                             " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
-                                            "id_scrapieflockid, official_id, id_idremovereasonid) values " +
-                                            " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
+                                            "id_scrapieflockid, official_id, id_idremovereasonid, created, modified) values " +
+                                            " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
-                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "");
+                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "", "", "");
                             Log.i("add tag to ", "db cmd is " + cmd);
                             dbh.exec(cmd);
                             Log.i("add tag ", "after insert into id_info_table");
@@ -703,10 +703,12 @@ public class UpdateTags extends ListActivity {
                         case 4:
                             // Ear and flank locations ok
                             tagok = true;
-                            cmd = String.format("insert into animal_id_info_table (id_animalid, id_tagtypeid, id_male_id_tagcolorid," +
-                                            " id_female_id_tagcolorid, id_taglocationid, tag_date_on, tag_number, official_id) values " +
-                                            " (%s, %s, %s, %s, %s, '%s', '%s', %s) ", thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
-                                    new_tag_location, mytoday, new_tag_number, official_id);
+                            cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
+                                            " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
+                                            "id_scrapieflockid, official_id, id_idremovereasonid, created, modified) values " +
+                                            " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
+                                    thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
+                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "", "", "");
                             Log.i("add tag to ", "db cmd is " + cmd);
                             dbh.exec(cmd);
                             Log.i("add tag ", "after insert into id_info_table");
