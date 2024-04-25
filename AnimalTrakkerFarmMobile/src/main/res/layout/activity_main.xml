@@ -1,92 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
-    <LinearLayout
+    tools:context=".main.MainActivity">
+    <androidx.fragment.app.FragmentContainerView
         android:id="@+id/container_content"
+        android:name="androidx.navigation.fragment.NavHostFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="20dip">
-        <ImageView
-            android:id="@+id/logo_image"
-            android:layout_width="match_parent"
-            android:layout_height="100dip"
-            android:src="@drawable/animaltrakker" />
-
-        <Button
-            android:id="@+id/scan_and_print_btn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="ScanAndPrint"
-            android:text="@string/title_activity_scan_and_print"
-            android:textSize="24sp" />
-
-        <Button
-            android:id="@+id/counter_btn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="Counter"
-            android:text="@string/title_activity_counter"
-            android:textSize="24sp" />
-
-        <Button
-            android:id="@+id/breeding_soundness_btn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="MaleBreeding"
-            android:text="@string/title_activity_breeding_soundness"
-            android:textSize="24sp" />
-
-        <Button
-            android:id="@+id/range_birth_btn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="SimpleBirth"
-            android:text="@string/title_activity_simple_birth"
-            android:textSize="24sp" />
-
-        <Button
-            android:id="@+id/simpleAddAnimal_btn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="SimpleAddAnimal"
-            android:text="Simple Add Animal "
-            android:textSize="24sp" />
-        <Button
-            android:id="@+id/add_owner_btn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="AddOwner"
-            android:text="@string/title_activity_add_owner"
-            android:textSize="24sp" />
-        <Button
-            android:id="@+id/setup_btn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="SetDefaults"
-            android:text="@string/title_activity_set_defaults"
-            android:textSize="24sp" />
-        <Button
-            android:id="@+id/get_data_btn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="LoadAnimalList"
-            android:text="@string/title_activity_get_data"
-            android:textSize="24sp" />
-        <Button
-            android:id="@+id/quit_btn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="quitApp"
-            android:text="@string/quit_btn"
-            android:textSize="24sp" />
-    </LinearLayout>
-    <com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissionsView
-        android:id="@+id/container_required_permissions"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone"/>
+        app:navGraph="@navigation/nav_graph_main_menu"/>
 </FrameLayout>
