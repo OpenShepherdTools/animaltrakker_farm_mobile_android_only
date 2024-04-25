@@ -1205,8 +1205,11 @@ public class SimpleAddAnimal extends AppCompatActivity {
 
             animal_sex_spinner = (Spinner) findViewById(R.id.animal_sex_spinner);
             current_sex_id = animal_sex_spinner.getSelectedItemPosition();
-            current_sex_id = Integer.parseInt(String.valueOf(animal_sex_id_order.get(current_sex_id)));
             Log.i("add animal ", "the sex is " + current_sex_id );
+            //todo Works for sheep species but not for other species. Need to fix to get the key
+            // from the sex_table as that's what goes into the animal_table
+//            current_sex_id = Integer.parseInt(String.valueOf(animal_sex_id_order.get(current_sex_id)));
+//            Log.i("add animal ", "the sex is " + current_sex_id );
 
             cmd = String.format("INSERT INTO animal_table " +
                             "(animal_name, id_sexid, birth_date, birth_time, id_birthtypeid, birth_weight, birth_weight_id_unitsid, " +
