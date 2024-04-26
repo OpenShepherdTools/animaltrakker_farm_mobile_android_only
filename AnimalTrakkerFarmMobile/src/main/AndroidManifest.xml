@@ -26,6 +26,7 @@
         android:name=".AnimalTrakkerApplication"
         android:allowBackup="true"
         android:icon="@drawable/icon"
+        android:hasFragileUserData="true"
         android:theme="@style/Theme.AnimalTrakkerMobile"
         android:label="@string/app_name">
 
