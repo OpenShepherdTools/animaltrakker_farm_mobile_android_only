@@ -2070,12 +2070,11 @@ public class MaleBreeding extends ListActivity {
 //        clearBtn( null );
         }
     }
-    private void CheckForPrint(String fileName) {
+    private void CheckForPrint() {
         if (ReadyToPrint) {
 
        Intent print = new Intent(MaleBreeding.this, StartMenu.class);
-//            print.putExtra(Intent.EXTRA_STREAM, Uri.parse("content://" + fileName.getAbsolutePath()));
-            print.putExtra(Intent.EXTRA_STREAM, fileName);
+            print.putExtra(Intent.EXTRA_STREAM, StartMenu.tempFileForBarcodePrinting(this));
             print.setType("image/png");
             if (AutoPrint) {
                 print.addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION);
@@ -2099,9 +2098,7 @@ public class MaleBreeding extends ListActivity {
 
 //		scanEid( null );
             Log.i("Breeding", " OnResume after Check if service is running");
-            String fileName = new File(AppDirectories.getBarcodesDirectory(), "temp_barcode.png")
-                    .getAbsolutePath();
-            CheckForPrint(fileName);
+            CheckForPrint();
             // Re-draw the screen when we come back from the update tags activity
             btn2 = (Button) findViewById(R.id.look_up_animal_btn);
             btn2.performClick();
