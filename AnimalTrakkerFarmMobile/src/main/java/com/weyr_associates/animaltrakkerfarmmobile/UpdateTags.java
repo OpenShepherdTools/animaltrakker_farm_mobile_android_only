@@ -46,6 +46,7 @@ public class UpdateTags extends ListActivity {
     public int 		thisanimal_id;
     public String mytoday;
     public String mytime;
+    public String created, modified;
     public int new_tag_type, new_tag_color, new_tag_location;
     public int num_tags;
     public int tag_remove_reason_id;
@@ -582,6 +583,8 @@ public class UpdateTags extends ListActivity {
         TV = (TextView) findViewById(R.id.new_tag_number);
         new_tag_number = TV.getText().toString();
         Log.i("before if", " new tag number " + new_tag_number);
+        created = mytoday + " " + mytime;
+        modified = mytoday + " " + mytime;
         if (tag_type_label == "Select a Type" || tag_location_label == "Location" || tag_color_label == "Color"
                 || TV.getText().toString().isEmpty()) {
             new_tag_type = 0;
@@ -645,10 +648,10 @@ public class UpdateTags extends ListActivity {
                             tagok = true;
                             cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
                                             " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
-                                            "id_scrapieflockid, official_id, id_idremovereasonid) values " +
+                                            "id_scrapieflockid, official_id, id_idremovereasonid,created, modified) values " +
                                             " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
-                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "");
+                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", created, modified);
                             Log.i("add tag to ", "db cmd is " + cmd);
                             dbh.exec(cmd);
                             Log.i("add tag ", "after insert into id_info_table");
@@ -687,7 +690,7 @@ public class UpdateTags extends ListActivity {
                                             "id_scrapieflockid, official_id, id_idremovereasonid, created, modified) values " +
                                             " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
-                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "", "", "");
+                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "", created, modified);
                             Log.i("add tag to ", "db cmd is " + cmd);
                             dbh.exec(cmd);
                             Log.i("add tag ", "after insert into id_info_table");
@@ -708,7 +711,7 @@ public class UpdateTags extends ListActivity {
                                             "id_scrapieflockid, official_id, id_idremovereasonid, created, modified) values " +
                                             " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
-                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "", "", "");
+                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "", created, modified);
                             Log.i("add tag to ", "db cmd is " + cmd);
                             dbh.exec(cmd);
                             Log.i("add tag ", "after insert into id_info_table");
@@ -743,7 +746,16 @@ public class UpdateTags extends ListActivity {
                         if (tag_country_code.equals("124")) { // Canada code
                             official_id = 1;
                         }
+                        if (tag_country_code.equals("826")) { // United Kingdom code
+                            official_id = 1;
+                        }
                         if (tag_country_code.equals("484")) { // Mexico code
+                            official_id = 1;
+                        }
+                        if (tag_country_code.equals("036")) { // Australia code
+                            official_id = 1;
+                        }
+                        if (tag_country_code.equals("554")) { // New Zealand code
                             official_id = 1;
                         }
                         cmd = String.format(" update animal_id_info_table set official_id = '%s' where id_animalidinfoid = %d ", official_id, last_id_entered);
