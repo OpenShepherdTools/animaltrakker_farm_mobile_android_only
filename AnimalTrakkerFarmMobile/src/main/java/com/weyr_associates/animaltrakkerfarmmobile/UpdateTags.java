@@ -509,7 +509,7 @@ public class UpdateTags extends ListActivity {
             sparse_array = getListView().getCheckedItemPositions();
         } else {
             // No tag data - publish an empty list to clear tags
-            Log.i("bull test tags", "no current tags");
+            Log.i(" Update tags", "no current tags");
         }
     }
 
@@ -582,7 +582,7 @@ public class UpdateTags extends ListActivity {
         Log.i("addTag", "Tag location is " + tag_location_label);
         TV = (TextView) findViewById(R.id.new_tag_number);
         new_tag_number = TV.getText().toString();
-        Log.i("before if", " new tag number " + new_tag_number);
+        Log.i("before if ", "new tag number " + new_tag_number);
         created = mytoday + " " + mytime;
         modified = mytoday + " " + mytime;
         if (tag_type_label == "Select a Type" || tag_location_label == "Location" || tag_color_label == "Color"
@@ -648,10 +648,10 @@ public class UpdateTags extends ListActivity {
                             tagok = true;
                             cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
                                             " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
-                                            "id_scrapieflockid, official_id, id_idremovereasonid,created, modified) values " +
-                                            " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
+                                            "id_scrapieflockid, official_id, id_idremovereasonid, created, modified) values " +
+                                            " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
-                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", created, modified);
+                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "",official_id, "", created, modified);
                             Log.i("add tag to ", "db cmd is " + cmd);
                             dbh.exec(cmd);
                             Log.i("add tag ", "after insert into id_info_table");
