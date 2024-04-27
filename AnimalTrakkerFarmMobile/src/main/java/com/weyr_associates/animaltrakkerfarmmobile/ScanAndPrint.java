@@ -442,16 +442,14 @@ public class ScanAndPrint extends AppCompatActivity {
         }
     }
 
-    private void CheckForPrint(String fileName) {
+    private void CheckForPrint() {
         if (ReadyToPrint) {
        Intent print = new Intent(ScanAndPrint.this, StartMenu.class);
-//            print.putExtra(Intent.EXTRA_STREAM, Uri.parse("content://" + fileName.getAbsolutePath()));
-            print.putExtra(Intent.EXTRA_STREAM, fileName);
+            print.putExtra(Intent.EXTRA_STREAM, StartMenu.tempFileForBarcodePrinting(this));
             print.setType("image/png");
             if (AutoPrint) {
                 print.addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION);
             };
-//       startActivity(print);
             startActivityForResult(print, 799);
 
             ReadyToPrint = false;
@@ -481,9 +479,7 @@ public class ScanAndPrint extends AppCompatActivity {
         if (checkRequiredPermissions()) {
             CheckIfServiceIsRunning();
             Log.i("Scan & Print", " OnResume after Check ");
-            String fileName = new File(AppDirectories.getBarcodesDirectory(), "temp_barcode.png")
-                    .getAbsolutePath();
-            CheckForPrint(fileName);
+            CheckForPrint();
             clearBtn(null);
         }
         bluetoothWatcher.startWatching();

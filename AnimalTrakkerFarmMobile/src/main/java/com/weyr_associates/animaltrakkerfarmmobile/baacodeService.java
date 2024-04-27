@@ -708,7 +708,7 @@ public class baacodeService extends Service {
 				try {
 				String state = Environment.getExternalStorageState();
 				if (Environment.MEDIA_MOUNTED.equals(state)) { // We can read and write the media
-					File dir = AppDirectories.getBaaTagsDirectory();
+					File dir = AppDirectories.baaTagsDirectory(this);
 					dir.mkdirs();
 
 					Calendar calendar = Calendar.getInstance();
@@ -758,7 +758,7 @@ public class baacodeService extends Service {
 			try {
 				String state = Environment.getExternalStorageState();
 				if (Environment.MEDIA_MOUNTED.equals(state)) { // We can read and write the media
-					File dir = AppDirectories.getRawBaaTagsDirectory();
+					File dir = AppDirectories.rawBaaTagsDirectory(this);
 					dir.mkdirs();
 
 					Calendar calendar = Calendar.getInstance();
