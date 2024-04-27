@@ -151,7 +151,7 @@ public class StartMenu extends AppCompatActivity {
 			} else {
 				String temp = getIntent().getType();
 				String fileType = temp.substring(temp.indexOf("/") + 1);
-				String folder = AppDirectories.printerDirectory(this).toString();
+				String folder = new File(getExternalFilesDir(null), "Printer").toString();
 				Log.e("Print", "Storage");
 				File newdir = new File(folder);
 				if (!newdir.exists()) {

@@ -9,7 +9,6 @@ object AppDirectories {
     private const val DIR_NAME_ROOT = "AnimalTrakker"
     private const val DIR_NAME_DATABASES = "Databases"
     private const val DIR_NAME_BACKUPS = "Backups"
-    private const val DIR_NAME_PRINTER = "Printer"
     private const val DIR_NAME_BARCODES = "Barcodes"
     private const val DIR_NAME_BAA_TAGS = "BAA-TAGS"
     private const val DIR_NAME_RAW_BAA_TAGS = "BAA-TAGS-RAW"
@@ -22,7 +21,6 @@ object AppDirectories {
             rootDirectory(context),
             databasesDirectory(context),
             databaseBackupsDirectory(context),
-            printerDirectory(context),
             barcodesDirectory(context),
             baaTagsDirectory(context),
             rawBaaTagsDirectory(context),
@@ -49,12 +47,6 @@ object AppDirectories {
     fun databaseBackupsDirectory(context: Context): File {
         return databasesDirectory(context)
             .childAt(DIR_NAME_BACKUPS)
-    }
-
-    @JvmStatic
-    fun printerDirectory(context: Context): File {
-        return rootDirectory(context)
-            .childAt(DIR_NAME_PRINTER)
     }
 
     @JvmStatic
