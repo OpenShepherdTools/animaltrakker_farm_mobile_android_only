@@ -125,12 +125,14 @@ public class MaleBreeding extends ListActivity {
     private String LabelText = "";
     private String EID = "";
     private String TrichTag = "Unknown";
+    //todo pull this from the defaults as it changes every year.
     private String TrichTagColor = "White";
     public String ThirdTag = "Unknown";
     public String ThirdTagColor = "Unknown";
     public String ThirdTagType = "Farm";
     private String BAA = "";
     private String AnimalName = "";
+    //todo can be deleted if we get rid of autoprint like we are talking about
     private Boolean AutoPrint = false;
     private Boolean SoundnessSummary = false;
     private Boolean ReadyToPrint = false;
@@ -552,7 +554,7 @@ public class MaleBreeding extends ListActivity {
         crsr = dbh.exec(cmd);
         cursor = (Cursor) crsr;
         dbh.moveToFirstRecord();
-        //todo instead of hard coding the number of fields use a different method to
+        //todo instead of hard coding the number of fields use a different method to get the data
         for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
             for (int i = 0; i < 80; i++){
                 animaltrakker_defaults.add(cursor.getInt(i));

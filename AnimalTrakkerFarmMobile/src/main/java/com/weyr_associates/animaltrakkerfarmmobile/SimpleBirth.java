@@ -1578,7 +1578,7 @@ public class SimpleBirth extends AppCompatActivity {
                 //todo Problem with clearing was that there is only 1 record when we use the
                 // saved_evaluation_table So the quick workaround for the Simple Lambing version is
                 // to hard code the number of rating bars to clear out. Must be fixed for versions
-                // of simple biths for other species.
+                // of simple births for other species.
 //                for( int ii = 0; ii < nRecs; ii++ ){
                 for( int ii = 0; ii < 7; ii++ ){
 //					Log.i("in clear button", " in 1st for loop ii is" + String.valueOf(ii));
