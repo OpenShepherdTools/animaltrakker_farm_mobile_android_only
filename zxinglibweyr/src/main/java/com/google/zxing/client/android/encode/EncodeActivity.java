@@ -18,6 +18,7 @@
 package com.google.zxing.client.android.encode;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -47,7 +48,29 @@ import java.io.IOException;
  */
 public final class EncodeActivity extends AppCompatActivity {
 
-  private static final String TAG = EncodeActivity.class.getSimpleName();
+    /**
+     * Returns a File reference that leads to the temp
+     * bar code file for printing bar codes.
+     * @param context The associated Context
+     * @return File for storage location of the temp
+     * bar code file.
+     */
+    @Deprecated
+    public static File tempFileForBarcodePrinting(Context context) {
+        //TODO: Get rid of this once we can eliminate the need for this activity.
+        return new File(barcodeScannerDirectory(context), "temp_barcode.png");
+    }
+
+    private static File barcodeScannerDirectory(Context context) {
+        File directory = new File(context.getExternalFilesDir(null), "BarcodeScanner");
+        if (!directory.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            directory.mkdirs();
+        }
+        return directory;
+    }
+
+    private static final String TAG = EncodeActivity.class.getSimpleName();
 
 //  private static final int MAX_BARCODE_FILENAME_LENGTH = 24;
 //  private static final Pattern NOT_ALPHANUMERIC = Pattern.compile("[^A-Za-z0-9]");
@@ -117,8 +140,8 @@ public final class EncodeActivity extends AppCompatActivity {
             return;
         }
         Log.d(TAG, "Encoding at share3");
-        File bsRoot = new File(Environment.getExternalStorageDirectory(), "BarcodeScanner");
-        File barcodesRoot = new File(bsRoot, "Barcodes");
+        //TODO: This bsRoot directory setup can't use AppDirectories because it is a separate module. Discuss solutions later.
+        File barcodesRoot = barcodeScannerDirectory(this);
         Log.d(TAG, "Encoding at share3a");
         if (!barcodesRoot.exists() && !barcodesRoot.mkdirs()) {
             Log.w(TAG, "Couldn't make dir " + barcodesRoot);
@@ -127,7 +150,7 @@ public final class EncodeActivity extends AppCompatActivity {
         }
         Log.d(TAG, "Encoding at share4");
 
-        File barcodeFile = new File(barcodesRoot, "temp_barcode" + ".png");
+        File barcodeFile = tempFileForBarcodePrinting(this);
         Log.d(TAG, "Encoding at share4a");
         barcodeFile.delete();
         Log.d(TAG, "Encoding at share4b");

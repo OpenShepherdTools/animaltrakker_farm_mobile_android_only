@@ -19,8 +19,9 @@
     <string name="select_animal_database_btn" translatable="false">Select Animal Database</string>
     <string name="show_animal_database_btn" translatable="false">Show Animal Database</string>
     <string name="backup_animal_database_btn" translatable="false">Backup Animal Database</string>
-    <string name="please_install_database1" translatable="false">Please Install Database</string>
-    <string name="please_install_database" translatable="false">Please Install Database from Data Management Screen</string>
+
+    <string name="dialog_title_install_database" translatable="false">Please Install Database</string>
+    <string name="dialog_message_install_database" translatable="false">Please Install Database from Data Management Screen.\n\nWould you like to do so now?</string>
 
     <string name="please_use_BT_reader1" translatable="false">This is NOT a Nautiz X6P</string>
     <string name="please_use_BT_reader" translatable="false">Please Pair, select and use a Bluetooth Reader</string>
@@ -36,16 +37,35 @@
     <string name="title_activity_bull_breeding_soundness" translatable="false">Bull Breeding Soundness</string>
     <string name="title_activity_breeding_soundness" translatable="false">Male Breeding Soundness</string>
     <string name="title_activity_get_data" translatable="false">Database Management</string>
-    <string name="title_activity_set_defaults" translatable="false">Set Defaults</string>
+    <string name="title_activity_setup" translatable="false">Setup</string>
+    <string name="title_activity_set_defaults" translatable="false">Setup</string>
     <string name="title_activity_tissue_sample" translatable="false">Tissue Sample</string>
     <string name="title_activity_load_animal_list" translatable="false">Load Animal List</string>
-    <string name="title_activity_add_animal" translatable="false">Add Animal</string>
+    <string name="title_activity_add_animal" translatable="false">Simple Add Animal</string>
     <string name="title_activity_update_tags" translatable="false">Update Tags</string>
     <string name="title_activity_scan_and_print" translatable="false">Scan and Print</string>
     <string name="title_activity_print_label" translatable="false">Print Label</string>
     <string name="title_activity_simple_birth" translatable="false">Simple Births</string>
     <string name="title_activity_counter" translatable="false">Scan, Count and Log</string>
     <string name="title_activity_simple_add_animal" translatable="false">Simple Add Animal</string>
+
+    <!-- Main Menu Options -->
+
+    <string name="menu_option_text_scan_print">Scan and Print</string>
+    <string name="menu_option_text_manage_animals">Animal/EID Management</string>
+    <string name="menu_option_text_animal_evaluation">Animal Evaluation</string>
+    <string name="menu_option_text_animal_care">Animal Care/Vet</string>
+    <string name="menu_option_text_birthing">Birthing</string>
+    <string name="menu_option_text_animal_movements">Animal Movements</string>
+    <string name="menu_option_text_animal_history">Animal History</string>
+    <string name="menu_option_text_setup">Setup</string>
+    <string name="menu_option_text_manage_database">Database Management</string>
+    <string name="menu_option_text_quit_app">Quit</string>
+
+    <string name="menu_option_text_scan_count_log">Scan, Count, and Log</string>
+    <string name="menu_option_text_simple_add_animal">Simple Add Animal</string>
+    <string name="menu_option_text_male_breeding_soundness">Male Breeding Soundness</string>
+    <string name="menu_option_text_simple_births">Simple Births</string>
 
     <string name="set_defaults_btn" translatable="false">Set Defaults</string>
     <string name="alert_btn" translatable="false">Alert</string>
@@ -117,6 +137,7 @@
     <string name="tag_location_name_lbl" translatable="false">Location</string>
     <string name="tag_location_abbrev_lbl" translatable="false">Ear</string>
     <string name="take_note_lbl" translatable="false">Enter Note:</string>
+    <string name="animal_sex_lbl" translatable="false">Animal Sex</string>
     <string name="animal_owner_lbl" translatable="false">Owner</string>
     <string name="lab_id_lbl" translatable="false">Laboratory</string>
     <string name="owner_id_lbl" translatable="false">Ranch Owner</string>
@@ -180,4 +201,6 @@
     <string name="require_permissions_title_bluetooth_permissions_required">Permissions Required</string>
     <string name="required_permissions_message_bluetooth_permissions_required">Access to nearby devices is required for Animal Trakker to function properly.\n\nWould you like to be taken to application permissions now?</string>
     <string name="required_permissions_prerequisite_explanation">Animal Trakker\'s required permissions are listed below.  Please click on each to grant permissions and continue using Animal Trakker.</string>
+    <string name="animal_trakker">AnimalTrakker</string>
+    <string name="required_permissions">Required Permissions</string>
 </resources>

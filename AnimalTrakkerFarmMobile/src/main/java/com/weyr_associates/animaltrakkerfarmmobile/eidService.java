@@ -973,8 +973,7 @@ public class eidService extends Service {
 			try {
 				String state = Environment.getExternalStorageState();
 				if (Environment.MEDIA_MOUNTED.equals(state)) { // We can read and write the media
-					File sdcard = Environment.getExternalStorageDirectory();
-					File dir = new File(sdcard.getAbsolutePath() + "/RACE-TAGS");
+					File dir = AppDirectories.raceTagsDirectory(this);
 					dir.mkdirs();
 
 					Calendar calendar = Calendar.getInstance();
@@ -1008,8 +1007,7 @@ public class eidService extends Service {
 				try {
 				String state = Environment.getExternalStorageState();
 				if (Environment.MEDIA_MOUNTED.equals(state)) { // We can read and write the media
-					File sdcard = Environment.getExternalStorageDirectory();
-					File dir = new File(sdcard.getAbsolutePath() + "/EID-TAGS");
+					File dir = AppDirectories.eidTagsDirectory(this);
 					dir.mkdirs();
 
 					Calendar calendar = Calendar.getInstance();

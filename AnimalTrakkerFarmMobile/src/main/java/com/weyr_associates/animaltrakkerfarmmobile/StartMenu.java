@@ -8,7 +8,6 @@ import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -18,7 +17,6 @@ import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.Message;
 import android.preference.PreferenceManager;
@@ -46,6 +44,7 @@ import com.dantsu.escposprinter.connection.bluetooth.BluetoothPrintersConnection
 import com.dantsu.escposprinter.textparser.PrinterTextParserImg;
 import com.dantsu.thermalprinter.async.AsyncBluetoothEscPosPrint;
 import com.dantsu.thermalprinter.async.AsyncEscPosPrinter;
+import com.google.zxing.client.android.encode.EncodeActivity;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -64,6 +63,19 @@ import java.io.OutputStream;
  * @version 1.6
  */
 public class StartMenu extends AppCompatActivity {
+
+	/**
+	 * Returns a File reference that leads to the temp
+	 * bar code file for printing bar codes.
+	 * @param context
+	 * @return File for storage location of the temp
+	 * bar code file.
+	 */
+	@Deprecated
+	static File tempFileForBarcodePrinting(Context context) {
+		return EncodeActivity.tempFileForBarcodePrinting(context);
+	}
+
 	private static final int FILE_LIST = 1;
 	//	private static final int SDK_EVENT = 50;
 	private static final int UPDATE = 51;
@@ -139,7 +151,7 @@ public class StartMenu extends AppCompatActivity {
 			} else {
 				String temp = getIntent().getType();
 				String fileType = temp.substring(temp.indexOf("/") + 1);
-				String folder = Environment.getExternalStorageDirectory().toString() + "/com.weyr_associates.printutility/";
+				String folder = new File(getExternalFilesDir(null), "Printer").toString();
 				Log.e("Print", "Storage");
 				File newdir = new File(folder);
 				if (!newdir.exists()) {
@@ -279,20 +291,17 @@ public class StartMenu extends AppCompatActivity {
 
 				AlertDialog.Builder alertDialog = new AlertDialog.Builder(StartMenu.this);
 				alertDialog.setTitle("Bluetooth printer selection");
-				alertDialog.setItems(items, new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialogInterface, int i) {
-						int index = i - 1;
-						if (index == -1) {
-							selectedDevice = null;
-						} else {
-							selectedDevice = bluetoothDevicesList[index];
-						}
+				alertDialog.setItems(items, (dialogInterface, i1) -> {
+                    int index = i1 - 1;
+                    if (index == -1) {
+                        selectedDevice = null;
+                    } else {
+                        selectedDevice = bluetoothDevicesList[index];
+                    }
 
-						Button button = (Button) findViewById(R.id.PrinterSelect);
-						button.setText(items[i]);
-					}
-				});
+                    Button button = (Button) findViewById(R.id.PrinterSelect);
+                    button.setText(items[i1]);
+                }).create().show();
 			}
         } catch (SecurityException e) {
 			Toast.makeText(this, R.string.start_menu_browse_missing_bt_permissions, Toast.LENGTH_LONG).show();

@@ -1,15 +1,12 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 import android.app.ListActivity;
 import android.content.Context;
 import android.util.SparseBooleanArray;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.AdapterView.OnItemSelectedListener;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.DialogInterface;
@@ -17,7 +14,6 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.database.Cursor;
 import android.graphics.LightingColorFilter;
-import android.view.LayoutInflater;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -27,25 +23,13 @@ import android.os.RemoteException;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.ListView;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
-import android.widget.ArrayAdapter;
-import android.widget.CursorAdapter;
 import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
 import android.widget.TableLayout;
-import android.widget.TableRow;
 import android.widget.TextView;
-import android.widget.LinearLayout.LayoutParams;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.IBinder;
-import android.os.Message;
-import android.os.Messenger;
-import android.os.RemoteException;
-import android.util.Log;
+
+import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
 import kotlin.Unit;
 
@@ -62,6 +46,7 @@ public class UpdateTags extends ListActivity {
     public int 		thisanimal_id;
     public String mytoday;
     public String mytime;
+    public String created, modified;
     public int new_tag_type, new_tag_color, new_tag_location;
     public int num_tags;
     public int tag_remove_reason_id;
@@ -524,7 +509,7 @@ public class UpdateTags extends ListActivity {
             sparse_array = getListView().getCheckedItemPositions();
         } else {
             // No tag data - publish an empty list to clear tags
-            Log.i("bull test tags", "no current tags");
+            Log.i(" Update tags", "no current tags");
         }
     }
 
@@ -597,7 +582,9 @@ public class UpdateTags extends ListActivity {
         Log.i("addTag", "Tag location is " + tag_location_label);
         TV = (TextView) findViewById(R.id.new_tag_number);
         new_tag_number = TV.getText().toString();
-        Log.i("before if", " new tag number " + new_tag_number);
+        Log.i("before if ", "new tag number " + new_tag_number);
+        created = mytoday + " " + mytime;
+        modified = mytoday + " " + mytime;
         if (tag_type_label == "Select a Type" || tag_location_label == "Location" || tag_color_label == "Color"
                 || TV.getText().toString().isEmpty()) {
             new_tag_type = 0;
@@ -661,10 +648,10 @@ public class UpdateTags extends ListActivity {
                             tagok = true;
                             cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
                                             " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
-                                            "id_scrapieflockid, official_id, id_idremoveidreasonid) values " +
-                                            " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
+                                            "id_scrapieflockid, official_id, id_idremovereasonid, created, modified) values " +
+                                            " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
-                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "");
+                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "",official_id, "", created, modified);
                             Log.i("add tag to ", "db cmd is " + cmd);
                             dbh.exec(cmd);
                             Log.i("add tag ", "after insert into id_info_table");
@@ -700,10 +687,10 @@ public class UpdateTags extends ListActivity {
                             tagok = true;
                             cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
                                             " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
-                                            "id_scrapieflockid, official_id, id_idremoveidreasonid) values " +
-                                            " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
+                                            "id_scrapieflockid, official_id, id_idremovereasonid, created, modified) values " +
+                                            " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
                                     thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
-                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "");
+                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "", created, modified);
                             Log.i("add tag to ", "db cmd is " + cmd);
                             dbh.exec(cmd);
                             Log.i("add tag ", "after insert into id_info_table");
@@ -711,30 +698,32 @@ public class UpdateTags extends ListActivity {
                     }
                     break;
                 case 5:
-//                    // tattoo so all except side
-//                    switch (new_tag_location) {
-//                        case 1:
-//                        case 2:
-//                        case 3:
-//                        case 4:
-//                            // Ear and flank locations ok
-//                            tagok = true;
-//                            cmd = String.format("insert into animal_id_info_table (id_animalid, id_tagtypeid, id_male_id_tagcolorid," +
-//                                            " id_female_id_tagcolorid, id_taglocationid, tag_date_on, tag_number, official_id) values " +
-//                                            " (%s, %s, %s, %s, %s, '%s', '%s', %s) ", thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
-//                                    new_tag_location, mytoday, new_tag_number, official_id);
-//                            Log.i("add tag to ", "db cmd is " + cmd);
-//                            dbh.exec(cmd);
-//                            Log.i("add tag ", "after insert into id_info_table");
-//                            break;
-//                        case 5:
-//                        case 6:
-//                        case 8:
-//                        case 9:
-//                            // side , unknown, and neck not allowed
-//                            tagok = false;
-//                            break;
-//                    }
+                    // tattoo so all except side
+                    switch (new_tag_location) {
+                        case 1:
+                        case 2:
+                        case 3:
+                        case 4:
+                            // Ear and flank locations ok
+                            tagok = true;
+                            cmd = String.format("insert into animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid," +
+                                            " id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number, " +
+                                            "id_scrapieflockid, official_id, id_idremovereasonid, created, modified) values " +
+                                            " (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s') ",
+                                    thisanimal_id, new_tag_type, new_tag_color, new_tag_color,
+                                    new_tag_location, mytoday, mytime, "", "", new_tag_number, "", "", "", created, modified);
+                            Log.i("add tag to ", "db cmd is " + cmd);
+                            dbh.exec(cmd);
+                            Log.i("add tag ", "after insert into id_info_table");
+                            break;
+                        case 5:
+                        case 6:
+                        case 8:
+                        case 9:
+                            // side , unknown, and neck not allowed
+                            tagok = false;
+                            break;
+                    }
                     break;
             }
             if (tagok) {
@@ -757,7 +746,16 @@ public class UpdateTags extends ListActivity {
                         if (tag_country_code.equals("124")) { // Canada code
                             official_id = 1;
                         }
+                        if (tag_country_code.equals("826")) { // United Kingdom code
+                            official_id = 1;
+                        }
                         if (tag_country_code.equals("484")) { // Mexico code
+                            official_id = 1;
+                        }
+                        if (tag_country_code.equals("036")) { // Australia code
+                            official_id = 1;
+                        }
+                        if (tag_country_code.equals("554")) { // New Zealand code
                             official_id = 1;
                         }
                         cmd = String.format(" update animal_id_info_table set official_id = '%s' where id_animalidinfoid = %d ", official_id, last_id_entered);
@@ -851,7 +849,7 @@ public class UpdateTags extends ListActivity {
                     this_tag_id = test_bull_tag_id_info.get(temp_location);
                     Log.i("for loop", "the tag " + " " + tag_list.get(temp_location) + " is checked");
                     Log.i("for loop", "the tag_id is " + String.valueOf(this_tag_id));
-                    cmd = String.format("update animal_id_info_table set id_date_off = '%s' and set id_time_off = '%s' where id_animalidinfoid = %s ", mytoday, mytime, this_tag_id);
+                    cmd = String.format("update animal_id_info_table set id_date_off = '%s',id_time_off = '%s' where id_animalidinfoid = %s ", mytoday, mytime, this_tag_id);
                     Log.i("update tag remove ", "date db cmd is " + cmd);
                     dbh.exec(cmd);
                     Log.i("add tag ", "after update into animal_id_info_table");
@@ -859,7 +857,7 @@ public class UpdateTags extends ListActivity {
                     tag_remove_reason_spinner = (Spinner) findViewById(R.id.tag_remove_reason_spinner);
                     // Get the tag remove reason here
                     tag_remove_reason_id = tag_remove_reason_spinner.getSelectedItemPosition();
-                    cmd = String.format("update animal_id_info_table set id_idremoveidreasonid = %s where id_animalidinfoid = %s ", tag_remove_reason_id, this_tag_id);
+                    cmd = String.format("update animal_id_info_table set id_idremovereasonid = %s where id_animalidinfoid = %s ", tag_remove_reason_id, this_tag_id);
                     dbh.exec(cmd);
                     // Set the remove tag spinner to no reason
                     // tag_remove_reason_spinner = (Spinner) findViewById(R.id.tag_remove_reason_spinner);

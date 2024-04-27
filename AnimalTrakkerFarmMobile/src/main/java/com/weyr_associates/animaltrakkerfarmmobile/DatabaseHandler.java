@@ -48,27 +48,38 @@ public class DatabaseHandler extends SQLiteOpenHelper
     
     // the active database
     private SQLiteDatabase db = null;
-    
-    /**
+
+	//TODO: There is likely a more performant check to execute here.
+	private static final String DB_PRESENCE_CHECK_SQL = "SELECT * FROM animaltrakker_default_settings_table";
+
+	/**
      * Constructor for the DatabaseHandler
      * @param context the context of the caller (usually 'this')
      * @param dbName  the name of the database to open
 	 *
      */
-    public DatabaseHandler(Context context, String dbName )
-        {
+    public DatabaseHandler(Context context, String dbName) {
         super(context, dbName, null, DATABASE_VERSION);
         this.context = context;
-        }
+	}
     
     /**
      * Required by Android, not used in this class
      * @param db a SQLite database object
      */
-    public void onCreate( SQLiteDatabase db )
-    	{
-    	}
-    
+	@Override
+    public void onCreate(SQLiteDatabase db) {
+	}
+
+	public static boolean isDatabasePresent(Context context) {
+		//TODO: move this string out of resources to a constant.
+		String dbname = context.getString(R.string.real_database_file);
+		try (DatabaseHandler dbh = new DatabaseHandler(context, dbname)) {
+			try { dbh.exec(DB_PRESENCE_CHECK_SQL); }
+			catch (Exception ex) { return false; }
+			return true;
+		}
+	}
     /**
      * Create a table in the database from a CSV file. 
      * @param tableName the name of the table to create

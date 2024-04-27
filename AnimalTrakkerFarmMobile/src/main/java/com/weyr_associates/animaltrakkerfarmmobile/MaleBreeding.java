@@ -37,6 +37,9 @@ import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
+import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
+
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -122,12 +125,14 @@ public class MaleBreeding extends ListActivity {
     private String LabelText = "";
     private String EID = "";
     private String TrichTag = "Unknown";
+    //todo pull this from the defaults as it changes every year.
     private String TrichTagColor = "White";
     public String ThirdTag = "Unknown";
     public String ThirdTagColor = "Unknown";
     public String ThirdTagType = "Farm";
     private String BAA = "";
     private String AnimalName = "";
+    //todo can be deleted if we get rid of autoprint like we are talking about
     private Boolean AutoPrint = false;
     private Boolean SoundnessSummary = false;
     private Boolean ReadyToPrint = false;
@@ -549,7 +554,7 @@ public class MaleBreeding extends ListActivity {
         crsr = dbh.exec(cmd);
         cursor = (Cursor) crsr;
         dbh.moveToFirstRecord();
-        //todo instead of hard coding the number of fields use a different method to
+        //todo instead of hard coding the number of fields use a different method to get the data
         for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
             for (int i = 0; i < 80; i++){
                 animaltrakker_defaults.add(cursor.getInt(i));
@@ -2067,12 +2072,11 @@ public class MaleBreeding extends ListActivity {
 //        clearBtn( null );
         }
     }
-    private void CheckForPrint(String fileName) {
+    private void CheckForPrint() {
         if (ReadyToPrint) {
 
        Intent print = new Intent(MaleBreeding.this, StartMenu.class);
-//            print.putExtra(Intent.EXTRA_STREAM, Uri.parse("content://" + fileName.getAbsolutePath()));
-            print.putExtra(Intent.EXTRA_STREAM, fileName);
+            print.putExtra(Intent.EXTRA_STREAM, StartMenu.tempFileForBarcodePrinting(this));
             print.setType("image/png");
             if (AutoPrint) {
                 print.addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION);
@@ -2096,8 +2100,7 @@ public class MaleBreeding extends ListActivity {
 
 //		scanEid( null );
             Log.i("Breeding", " OnResume after Check if service is running");
-            String fileName = "/storage/emulated/0/BarcodeScanner/Barcodes/temp_barcode.png";
-            CheckForPrint(fileName);
+            CheckForPrint();
             // Re-draw the screen when we come back from the update tags activity
             btn2 = (Button) findViewById(R.id.look_up_animal_btn);
             btn2.performClick();

@@ -1,9 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
-import android.app.ListActivity;
-
 import android.app.AlertDialog;
-import android.app.ListActivity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -20,19 +17,14 @@ import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
 import android.preference.PreferenceManager;
-import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.view.LayoutInflater;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.RadioGroup;
-import android.widget.RadioButton;
 import android.widget.RatingBar;
 import android.widget.ScrollView;
 import android.widget.SimpleCursorAdapter;
@@ -43,12 +35,12 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Date;
-import java.time.LocalDate;
-import java.time.Period;
 
 import kotlin.Unit;
 
@@ -1583,7 +1575,12 @@ public class SimpleBirth extends AppCompatActivity {
             table = (TableLayout) findViewById(R.id.TableLayout01);
 //			Log.i("in clear button", " number rating bars is " + String.valueOf(nRecs));
             if (nRecs != 0) {
-                for( int ii = 0; ii < nRecs; ii++ ){
+                //todo Problem with clearing was that there is only 1 record when we use the
+                // saved_evaluation_table So the quick workaround for the Simple Lambing version is
+                // to hard code the number of rating bars to clear out. Must be fixed for versions
+                // of simple births for other species.
+//                for( int ii = 0; ii < nRecs; ii++ ){
+                for( int ii = 0; ii < 7; ii++ ){
 //					Log.i("in clear button", " in 1st for loop ii is" + String.valueOf(ii));
                     TableRow row1= (TableRow)table.getChildAt(ii);
                     ratingBar = (RatingBar) row1.getChildAt(1);

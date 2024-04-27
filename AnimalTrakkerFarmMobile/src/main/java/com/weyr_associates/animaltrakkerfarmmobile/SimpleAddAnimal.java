@@ -26,6 +26,8 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -41,6 +43,7 @@ public class SimpleAddAnimal extends AppCompatActivity {
     public Spinner first_tag_type_spinner, first_tag_location_spinner, first_tag_color_spinner;
     public Spinner second_tag_type_spinner, second_tag_location_spinner, second_tag_color_spinner;
     public Spinner third_tag_type_spinner, third_tag_location_spinner, third_tag_color_spinner;
+    public Spinner animal_sex_spinner;
     public int first_tag_type_id, second_tag_type_id, third_tag_type_id;
     public String first_tag_location, second_tag_location, third_tag_location;// these are the defaults based on tag type
     public String tag1_loc,tag2_loc,tag3_loc;
@@ -53,6 +56,8 @@ public class SimpleAddAnimal extends AppCompatActivity {
     public List<String> tag_location_id_order, tag_location_display_order;
     public List<String> tag_types_display_order, tag_types_id_order;
     public List<String> tag_color_display_order, tag_color_id_order;
+    public List<String> animal_sex;
+    public List<Integer> animal_sex_id_order, animal_sex_display_order;
     public Spinner animal_breed_spinner;
     public List<String> animal_breed, animal_breed_id_order, animal_breed_display_order;
     public int thisanimal_id, foster_dam_id, surrogate_dam_id;
@@ -71,11 +76,12 @@ public class SimpleAddAnimal extends AppCompatActivity {
     public String id_breeder_id_premiseid, id_owner_id_premiseid;
     public int default_owner;
     public String default_species, default_sex, default_breed;
+    public int current_sex_id;
     public Spinner owner_name_spinner;
     public List<String> possible_owners;
     public List<Integer> possible_owners_id, possible_owners_id_order;
-    public Cursor cursor, animalCursor, tagCursor, breedCursor, ownerCursor, tagLocationCursor, tagColorCursor;
-    public Object crsr, animalcrsr, tagcrsr, breedcrsr, ownercrsr, taglocationcrsr, tagcolorcrsr;
+    public Cursor cursor, animalCursor, tagCursor, breedCursor, ownerCursor, tagLocationCursor, tagColorCursor, sexCursor;
+    public Object crsr, animalcrsr, tagcrsr, breedcrsr, ownercrsr, taglocationcrsr, tagcolorcrsr, sexcrsr;
 
     public String tag_country_code;
     ArrayAdapter<String> dataAdapter;
@@ -571,6 +577,38 @@ public class SimpleAddAnimal extends AppCompatActivity {
         //  Then set the spinner to that number
         animal_breed_spinner.setSelection((breed_location));
 
+        // Fill the Sex Spinner
+        animal_sex = new ArrayList<String>();
+        animal_sex_id_order = new ArrayList<Integer>();
+        animal_sex_display_order = new ArrayList<Integer>();
+        // Select All fields from species table to build the spinner
+        //todo get species from defaults not just for sheep
+        cmd = "select * from sex_table where id_speciesid = 1 ";
+        Log.i("add animal", " sex spinner command is " + cmd);
+        sexcrsr = dbh.exec(cmd);
+        sexCursor = (Cursor) sexcrsr;
+        dbh.moveToFirstRecord();
+        animal_sex.add("Select Animal Sex");
+        animal_sex_id_order.add(0);
+        animal_sex_display_order.add(0);
+        Log.i("add animal", " fill sex spinner added first option ");
+        // looping through all rows and adding to list
+        for (sexCursor.moveToFirst(); !sexCursor.isAfterLast(); sexCursor.moveToNext()) {
+            animal_sex_id_order.add(sexCursor.getColumnIndex("id_sexid"));
+            Log.i("add animal", " sex id order to add is " + dbh.getInt(sexCursor.getColumnIndex("id_sexid")));
+            animal_sex.add(dbh.getStr(sexCursor.getColumnIndex("sex_name")));
+            Log.i("add animal", " tag type to add is " + sexCursor.getString(1));
+            animal_sex_display_order.add(sexCursor.getColumnIndex("sex_display_order"));
+            Log.i("add animal", " tag type display order to add is " + sexCursor.getString(5));
+        }
+
+        animal_sex_spinner = (Spinner) findViewById(R.id.animal_sex_spinner);
+        // Creating adapter for spinner
+        dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, animal_sex);
+        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
+        animal_sex_spinner.setAdapter(dataAdapter);
+        animal_sex_spinner.setSelection(0);
+
         // Fill the Tag Type Spinners
         tag_types = new ArrayList<String>();
         tag_types_id_order = new ArrayList<String>();
@@ -618,7 +656,7 @@ public class SimpleAddAnimal extends AppCompatActivity {
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_types);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         third_tag_type_spinner.setAdapter(dataAdapter);
-        third_tag_type = "Select a Type";
+        third_tag_type = "Paint";
         third_tag_type_id = tag_types.indexOf(third_tag_type);
         third_tag_type_spinner = (Spinner) findViewById(R.id.third_tag_type_spinner);
         third_tag_type_spinner.setSelection(third_tag_type_id);
@@ -737,7 +775,6 @@ public class SimpleAddAnimal extends AppCompatActivity {
                 first_tag_location = String.valueOf(animaltrakker_defaults.get(64));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
                 first_tag_color = "3"; //Set to white for freeze brands
-                first_tag_color = String.valueOf(tag_color_id_order.indexOf(first_tag_color));
                 break;
             case "Sale Order":
                 Log.i("add animal", " current_tag_type Sale Order");
@@ -754,7 +791,8 @@ public class SimpleAddAnimal extends AppCompatActivity {
                 Log.i("add animal", " not yet implemented tag types");
                 break;
         }
-
+        second_tag_type = second_tag_type_spinner.getSelectedItem().toString();
+        second_tag_official_id = 0;
         switch (second_tag_type) {
             case "Federal":
                 Log.i("add animal", " current_tag_type Federal");
@@ -822,10 +860,10 @@ public class SimpleAddAnimal extends AppCompatActivity {
                 break;
             case "Freeze Brand":
                 Log.i("add animal", " current_tag_type Freeze Brand");
-                this_tag_location = String.valueOf(animaltrakker_defaults.get(64));
-                this_tag_color = "3"; //Set to white for freeze brands
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(64));
+                second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
+                second_tag_color = "3"; //Set to white for freeze brands
                 second_tag_official_id = 0;
-//                second_tag_location = Integer.parseInt(this_tag_location);
                 break;
             case "Sale Order":
                 Log.i("add animal", " current_tag_type Sale Order");
@@ -842,7 +880,95 @@ public class SimpleAddAnimal extends AppCompatActivity {
                 Log.i("add animal", " not yet implemented tag types");
                 break;
         }
-        //todo fill in third tag type
+
+        third_tag_type = third_tag_type_spinner.getSelectedItem().toString();
+        third_tag_official_id = 0;
+        switch (third_tag_type) {
+            case "Federal":
+                Log.i("add animal", " current_tag_type Federal");
+                third_tag_official_id = 1;
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(40));
+                third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(38));
+                third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
+                break;
+            case "Electronic":
+                Log.i("add animal", " current_tag_type Electronic");
+                third_tag_official_id = 0;
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(30));
+                third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(28));
+                third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
+                break;
+            case "Paint":
+                Log.i("add animal", " current_tag_type Paint");
+                third_tag_official_id = 0;
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(61));
+                third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(60));
+                third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));;
+                break;
+            case "Farm":
+                Log.i("add animal", " current_tag_type Farm");
+                third_tag_official_id = 0;
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(36));
+                third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(34));
+                third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
+                break;
+            case "Tattoo":
+                Log.i("add animal", " current_tag_type Tattoo");
+                third_tag_official_id = 0;
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(63));
+                third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(62));
+                third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
+                break;
+            case "Trich":
+                Log.i("add animal", " current_tag_type Trich");
+                third_tag_official_id = 0;
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(48));
+                third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(46));
+                third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
+                break;
+            case "NUES":
+                Log.i("add animal", " current_tag_type NUES");
+                third_tag_official_id = 1;
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(44));
+                third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(42));
+                third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
+                break;
+            case "Bangs":
+                Log.i("add animal", " current_tag_type Bangs");
+                third_tag_official_id = 1;
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(54));
+                third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(52));
+                third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
+                break;
+            case "Freeze Brand":
+                Log.i("add animal", " current_tag_type Freeze Brand");
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(64));
+                third_tag_color = "3"; //Set to white for freeze brands
+                third_tag_official_id = 0;
+                break;
+            case "Sale Order":
+                Log.i("add animal", " current_tag_type Sale Order");
+                third_tag_official_id = 0;
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(58));
+                third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(56));
+                third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
+                break;
+            // todo add name, split and notch ID stuff here
+            case "Split":
+            case "Name":
+            case "Notch":
+                Log.i("add animal", " not yet implemented tag types");
+                break;
+        }
 
         first_tag_location_spinner = (Spinner) findViewById(R.id.first_tag_location_spinner);
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_locations);
@@ -859,8 +985,8 @@ public class SimpleAddAnimal extends AppCompatActivity {
         third_tag_location_spinner = (Spinner) findViewById(R.id.third_tag_location_spinner);
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_locations);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
-        second_tag_location_spinner.setAdapter(dataAdapter);
-        second_tag_location_spinner.setSelection(Integer.parseInt(second_tag_location));
+        third_tag_location_spinner.setAdapter(dataAdapter);
+        third_tag_location_spinner.setSelection(Integer.parseInt(third_tag_location));
 
         // Set the Tag Color Spinners
         first_tag_color_spinner = (Spinner) findViewById(R.id.first_tag_color_spinner);
@@ -874,13 +1000,12 @@ public class SimpleAddAnimal extends AppCompatActivity {
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         second_tag_color_spinner.setAdapter(dataAdapter);
         second_tag_color_spinner.setSelection(Integer.parseInt(second_tag_color));
-//todo need to verify this is working for all other tag tpes we can have
+
         third_tag_color_spinner = (Spinner) findViewById(R.id.third_tag_color_spinner);
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_colors);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         third_tag_color_spinner.setAdapter(dataAdapter);
-        third_tag_color_spinner.setSelection(1);// set to white by default
-        // most other types of tags are white but we need to allow for changes
+        third_tag_color_spinner.setSelection(Integer.parseInt(third_tag_color));
 
         //  Fill the age years spinner
         age_year_spinner = (Spinner) findViewById(R.id.age_year_spinner);
@@ -1129,8 +1254,8 @@ public class SimpleAddAnimal extends AppCompatActivity {
 //        if (first_tag_type_id == 0 || Integer.parseInt(first_tag_location) == 0 || Integer.parseInt(first_tag_color) == 0
 //                || owner_id_contactid == 0 || current_breed_id == 0 ||
 //                current_age_month == 0 || current_age_year == 0) {
-//// todo need to figure out how to identify on the screen which fields are required
-//            // Missing data so  display an alert
+// todo need to figure out how to identify on the screen which fields are required
+//            Missing data so  display an alert
 //            AlertDialog.Builder builder = new AlertDialog.Builder(this);
 //            builder.setMessage(R.string.fill_fields)
 //                    .setTitle(R.string.fill_fields);
@@ -1157,19 +1282,28 @@ public class SimpleAddAnimal extends AppCompatActivity {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-");
             current_birth_date = sdf.format(calendar.getTime()) + "01";
             Log.i("add animal", " test birth date is " + current_birth_date);
-            Log.i("sex default is  ", " is " + animaltrakker_defaults.get(18));
-            default_sex = String.valueOf(animaltrakker_defaults.get(18));
+
+
+//            Log.i("sex default is  ", " is " + animaltrakker_defaults.get(18));
+//            default_sex = String.valueOf(animaltrakker_defaults.get(18));
             mytime = Utilities.TimeIs();
             created = mytoday + " " + mytime;
             modified = mytoday + " " + mytime;
-            // todo This is using the default sex for all added animals . Need to fix to ask for a specific sex.
+
+            animal_sex_spinner = (Spinner) findViewById(R.id.animal_sex_spinner);
+            current_sex_id = animal_sex_spinner.getSelectedItemPosition();
+            Log.i("add animal ", "the sex is " + current_sex_id );
+            //todo Works for sheep species but not for other species. Need to fix to get the key
+            // from the sex_table as that's what goes into the animal_table
+//            current_sex_id = Integer.parseInt(String.valueOf(animal_sex_id_order.get(current_sex_id)));
+//            Log.i("add animal ", "the sex is " + current_sex_id );
 
             cmd = String.format("INSERT INTO animal_table " +
                             "(animal_name, id_sexid, birth_date, birth_time, id_birthtypeid, birth_weight, birth_weight_id_unitsid, " +
                             "birth_order, rear_type, weaned_date, death_date, id_deathreasonid, sire_id, dam_id," +
                             "foster_dam_id, surrogate_dam_id, hand_reared, id_managementgroupid, alert, created, modified) values " +
                             "('%s', '%s', '%s', '%s', '%s', %s, %s, %s, '%s','%s', %s, %s, %s, %s, %s, %s, %s, '%s', '%s', '%s', '%s')",
-                    animal_name, default_sex, current_birth_date, birth_time, id_birthtypeid, birth_weight, birth_weight_id_unitsid,
+                    animal_name, current_sex_id, current_birth_date, birth_time, id_birthtypeid, birth_weight, birth_weight_id_unitsid,
                     birth_order, rear_type, weaned_date, death_date, id_deathreasonid, sire_id, dam_id, foster_dam_id,
                     surrogate_dam_id, hand_reared, id_managementgroupid, alert, created, modified);
 
@@ -1190,12 +1324,11 @@ public class SimpleAddAnimal extends AppCompatActivity {
                             ", id_scrapieflockid, official_id, id_idremovereasonid, created, modified)" +
                             " values (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', %s, '%s', '%s', '%s')"
                     , thisanimal_id, first_tag_type_id, first_tag_color, first_tag_color, first_tag_location
-                    , mytoday, "", "", "", first_tag_number, "", first_tag_official_id, "", created, modified);
+                    , mytoday, mytime, "", "", first_tag_number, "", first_tag_official_id, "", created, modified);
             Log.i("update db ", "cmd is " + cmd);
             dbh.exec(cmd);
             Log.i("update db ", " after insert EID tag info ");
 
-//todo needs to handle other species where second tag is not a trich tag Must get the type of tag and then add the appropriate insert statement
             if (second_tag_number == null || second_tag_number.isEmpty() || second_tag_number.trim().isEmpty())
                 Log.i("update db ", "no second tag entered ");
             else {
@@ -1206,7 +1339,7 @@ public class SimpleAddAnimal extends AppCompatActivity {
                                 ", id_scrapieflockid, official_id, id_idremovereasonid, created, modified )" +
                                 " values (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', %s, '%s', '%s', '%s')"
                         , thisanimal_id, second_tag_type_id, second_tag_color, second_tag_color, second_tag_location
-                        , mytoday, "", "", "", second_tag_number, "", second_tag_official_id, "", created, modified);
+                        , mytoday, mytime, "", "", second_tag_number, "", second_tag_official_id, "", created, modified);
                 Log.i("update db ", "cmd is " + cmd);
                 dbh.exec(cmd);
                 Log.i("update db ", " after insert second tag info ");
@@ -1223,7 +1356,7 @@ public class SimpleAddAnimal extends AppCompatActivity {
                                 ", id_scrapieflockid, official_id, id_idremovereasonid, created, modified )" +
                                 " values (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', %s, '%s', '%s', '%s')"
                         , thisanimal_id, third_tag_type_id, third_tag_color, third_tag_color, third_tag_location
-                        , mytoday, "", "", "", third_tag_number, "", third_tag_official_id, "", created, modified);
+                        , mytoday, mytime, "", "", third_tag_number, "", third_tag_official_id, "", created, modified);
                 Log.i("update db ", "cmd is " + cmd);
                 dbh.exec(cmd);
                 Log.i("update db ", " after insert third tag info ");

@@ -232,8 +232,8 @@ public class LoadAnimalList extends AppCompatActivity {
         Log.i("AddDefault", "serial Num " + user_system_serial_number);
         //todo Change this to store the DB BU in the downloads directory
         // Changed the order of the serial number and date for easier sorting by the users
-        String outFileName = Environment.getExternalStorageDirectory()+"/"+today+"_"+currentTimeString+"_AT_SERIAL_"+user_system_serial_number+"_DB"+dbversion+"_VER_"+pkgversion+".sqlite";
-//        String outFileName = Environment.getExternalStorageDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER"+pkgversion+".sqlite";
+        String outFileName = AppDirectories.databaseBackupsDirectory(this)+"/"+today+"_"+currentTimeString+"_AT_SERIAL_"+user_system_serial_number+"_DB"+dbversion+"_VER_"+pkgversion+".sqlite";
+//        String outFileName = AppDirectories.getDatabaseBackupsDirectory()+"/animaltrakker_SERIAL"+user_system_serial_number+"_DB"+dbversion+"_VER"+pkgversion+".sqlite";
         Log.i("backup", outFileName);
         // Open the empty db as the output stream
         OutputStream output;
