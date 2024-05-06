@@ -1,14 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
-import java.util.ArrayList;
-import java.util.List;
-import android.app.ListActivity;
-import android.content.Context;
-import android.util.SparseBooleanArray;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.app.AlertDialog;
+import android.app.ListActivity;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
@@ -21,7 +16,10 @@ import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
 import android.util.Log;
+import android.util.SparseBooleanArray;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
 import android.widget.SimpleCursorAdapter;
@@ -30,6 +28,9 @@ import android.widget.TableLayout;
 import android.widget.TextView;
 
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import kotlin.Unit;
 
@@ -66,7 +67,6 @@ public class UpdateTags extends ListActivity {
     ListView test_tag_list;
     public String tag_type_label, tag_color_label, tag_location_label, new_tag_number, tag_country_code, tag_remove_reason ;
     public SimpleCursorAdapter myadapter;
-    public List<Integer> animaltrakker_defaults;
 
     /////////////////////////////////////////////////////
     Messenger mService = null;
@@ -281,17 +281,6 @@ public class UpdateTags extends ListActivity {
             Log.i("update tags ", " EID tag is " + LastEID);
         }
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = new ArrayList<Integer>() ;
-        cmd = "SELECT * FROM animaltrakker_default_settings_table";
-        crsr = dbh.exec(cmd);
-        cursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
-        for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-            for (int i = 0; i < 80; i++){
-                animaltrakker_defaults.add(cursor.getInt(i));
-                Log.i("AddDefault", "defaults " + cursor.getString(i));
-            }
-        }
         // Fill the Tag Type Spinner
         // todo figure out how to attach an event so that when this is changed the color and location
         //  are changed to the defaults for that tag type

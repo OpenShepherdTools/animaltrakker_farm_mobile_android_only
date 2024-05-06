@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
-import android.database.Cursor;
 import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.os.Handler;
@@ -23,16 +22,14 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 
 import kotlin.Unit;
 
 public class Counter extends AppCompatActivity {
-    private DatabaseHandler dbh;
-    String     	cmd;
 
     private Boolean AutoPrint = false;
 
@@ -41,12 +38,9 @@ public class Counter extends AppCompatActivity {
 
     public Button btn;
 
-    public Cursor   generalcursor, tagcursor, tagcolorcursor ;
-    public Object 	crsr;
-
     public int numAnimals = 0;
 
-    public List<Integer> animaltrakker_defaults;
+    public Map<String,Integer> animaltrakker_defaults;
 
     public String LastEID ;
     public String  FileName;
@@ -241,21 +235,10 @@ public class Counter extends AppCompatActivity {
 //        View v = null;
         String dbfile = getString(R.string.real_database_file);
         Log.i("Counter", " after get database file");
-        dbh = new DatabaseHandler(this, dbfile);
         LoadPreferences(true);
 
-// Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = new ArrayList<Integer>() ;
-        cmd = "SELECT * FROM animaltrakker_default_settings_table";
-        crsr = dbh.exec(cmd);
-        generalcursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
-        for (generalcursor.moveToFirst(); !generalcursor.isAfterLast(); generalcursor.moveToNext()) {
-            for (int i = 0; i < 80; i++){
-                animaltrakker_defaults.add(generalcursor.getInt(i));
-                Log.i("AddDefault", "defaults " + generalcursor.getString(i));
-            }
-        }
+        // Get the defaults and fill the defaults list for use later.
+        animaltrakker_defaults = DefaultSettingsTable.readAsMap(this);
 
         CheckIfServiceIsRunning();
         Log.i("Counter", "back from isRunning");
@@ -358,7 +341,6 @@ public class Counter extends AppCompatActivity {
     protected void onDestroy(){
         super.onDestroy();
         doUnbindService();
-        dbh.close();
     }
 
     private boolean checkRequiredPermissions() {

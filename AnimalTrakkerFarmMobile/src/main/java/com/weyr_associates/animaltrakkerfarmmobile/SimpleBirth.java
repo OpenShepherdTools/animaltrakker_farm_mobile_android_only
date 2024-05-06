@@ -18,8 +18,8 @@ import android.os.Messenger;
 import android.os.RemoteException;
 import android.preference.PreferenceManager;
 import android.util.Log;
-import android.view.View;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -39,8 +39,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.List;
 import java.util.Date;
+import java.util.List;
 
 import kotlin.Unit;
 
@@ -101,7 +101,6 @@ public class SimpleBirth extends AppCompatActivity {
     public Object crsr, crsr2, crsr3, crsr4, tagcrsr, animalcrsr, breedcrsr, ownercrsr, labcrsr, locationcrsr, notecrsr;
     public int numnotes;
     public String note_text;
-    public List<Integer> animaltrakker_defaults;
     public Date today;
 
     Messenger mService = null;
@@ -536,20 +535,6 @@ public class SimpleBirth extends AppCompatActivity {
         TextView TV;
         thisanimal_id = 0;
         dbh = new DatabaseHandler(this, dbname);
-        // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = new ArrayList<Integer>();
-        //todo Change this to get the correct default set selected by the user
-        // Requires implementation of a selection for the various sets of defaults.
-        cmd = "SELECT * FROM animaltrakker_default_settings_table";
-        crsr = dbh.exec(cmd);
-        cursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
-        for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-            for (int i = 0; i < 80; i++) {
-                animaltrakker_defaults.add(cursor.getInt(i));
-                Log.i("AddDefault", "defaults " + cursor.getString(i));
-            }
-        }
 //		CheckIfServiceIsRunning();
         LoadPreferences(true);
         Log.i("SimpleBirth", "back from isRunning");

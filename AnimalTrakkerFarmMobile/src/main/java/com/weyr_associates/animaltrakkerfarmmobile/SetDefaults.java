@@ -17,8 +17,11 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class SetDefaults extends AppCompatActivity {
 	private DatabaseHandler dbh;
@@ -51,7 +54,7 @@ public class SetDefaults extends AppCompatActivity {
 	public Button btn;
 	public List<String> species_name_list, flock_name_list, registry_name_list, breed_name_list;
 	public List<String> species_id_list, flock_id_list, registry_id_list, breed_id_list;
-	public List<Integer> animaltrakker_defaults;
+	public Map<String,Integer> animaltrakker_defaults;
 	public String default_sex;
 
 	public int breed_location, species_location;
@@ -76,16 +79,7 @@ public class SetDefaults extends AppCompatActivity {
 		//  I'd like to see about making that a library or a utility so I don't have to repeat the code in all the activities.
 		//  Considering a Java hash table
 
-		animaltrakker_defaults = new ArrayList<Integer>();
-		cmd = "SELECT * FROM animaltrakker_default_settings_table";
-		crsr = dbh.exec(cmd);
-		cursor = (Cursor) crsr;
-		dbh.moveToFirstRecord();
-		for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-			for (int i = 0; i < 80; i++) {
-				animaltrakker_defaults.add(cursor.getInt(i));
-				Log.i("AddDefault", "defaults " + cursor.getString(i));
-			}
+		animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(dbh);
 
 //		Make the update database button green
 			btn = (Button) findViewById(R.id.update_database_btn);
@@ -122,7 +116,7 @@ public class SetDefaults extends AppCompatActivity {
 			species_spinner.setAdapter(dataAdapter);
 			Log.i("in create ", " after species ");
 			//	set initial to be current default
-			default_species = String.valueOf(animaltrakker_defaults.get(16));
+			default_species = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.SPECIES_ID));
 			species_location = species_id_list.indexOf(default_species);
 			which_species = species_location;
 			species_spinner.setSelection(species_location);
@@ -193,8 +187,8 @@ public class SetDefaults extends AppCompatActivity {
 			animal_breed_spinner.setAdapter(dataAdapter);
 			//  Need to first get the default which is the actual primary key in the breed_table
 			//  Then need to find the spinner number that corresponds to that breed
-			Log.i("breed default is  ", " is " + animaltrakker_defaults.get(17));
-			default_breed = String.valueOf(animaltrakker_defaults.get(17));
+			default_breed = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.BREED_ID));
+			Log.i("breed default is  ", " is " + default_breed);
 			breed_location = animal_breed_id_order.indexOf(default_breed);
 			Log.i("breed location ", " is " + breed_location);
 			//  Then set the spinner to that number
@@ -228,7 +222,7 @@ public class SetDefaults extends AppCompatActivity {
 			dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, possible_labs);
 			dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
 			lab_name_spinner.setAdapter(dataAdapter);
-			default_lab = String.valueOf(animaltrakker_defaults.get(9));
+			default_lab = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.LAB_COMPANY_ID));
 			lab_location = possible_labs_id_order.indexOf(default_lab);
 			lab_name_spinner.setSelection(lab_location);
 
@@ -264,8 +258,8 @@ public class SetDefaults extends AppCompatActivity {
 			dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
 			sample_type_spinner.setAdapter(dataAdapter);
 			// todo if I add things into the defaults I may have to fix which default location (field) I am looking at.
-			Log.i("sample type default ", " is " + animaltrakker_defaults.get(66));
-			default_sample_type = String.valueOf(animaltrakker_defaults.get(66));
+			default_sample_type = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TISSUE_SAMPLE_TYPE_ID));
+			Log.i("sample type default ", " is " + default_sample_type);
 			sample_type_location = sample_type_id_order.indexOf(default_sample_type);
 			Log.i("sample type location ", " is " + sample_type_location);
 			//  Then set the spinner to that number
@@ -299,8 +293,8 @@ public class SetDefaults extends AppCompatActivity {
 			dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, sample_test);
 			dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
 			sample_test_spinner.setAdapter(dataAdapter);
-			Log.i("sampletest default is ", " is " + animaltrakker_defaults.get(67));
-			default_sample_test = String.valueOf(animaltrakker_defaults.get(67));
+			default_sample_test = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TISSUE_TEST_ID));
+			Log.i("sampletest default is ", " is " + default_sample_test);
 			sample_test_location = sample_test_id_order.indexOf(default_sample_test);
 			sample_test_spinner.setSelection(sample_test_location);
 
@@ -335,7 +329,7 @@ public class SetDefaults extends AppCompatActivity {
 			dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
 			sample_container_type_spinner.setAdapter(dataAdapter);
 			Log.i("TissueSample", " after set container spinner adapter");
-			default_container_type = String.valueOf(animaltrakker_defaults.get(68));
+			default_container_type = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TISSUE_CONTAINER_TYPE_ID));
 			sample_container_type_location = sample_container_type_id_order.indexOf(default_container_type);
 			sample_container_type_spinner.setSelection(sample_container_type_location);
 			Log.i("TissueSample", " after set container selection ");
@@ -364,7 +358,7 @@ public class SetDefaults extends AppCompatActivity {
 			dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
 			owner_name_spinner.setAdapter(dataAdapter);
 			//TODO: what about the default breeder?
-			default_owner = possible_owners_id.indexOf(animaltrakker_defaults.get(1));
+			default_owner = possible_owners_id.indexOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.OWNER_CONTACT_ID));
 			owner_name_spinner.setSelection(default_owner);
 
 			//  Fill the Custom Evaluation Spinner
@@ -405,8 +399,6 @@ public class SetDefaults extends AppCompatActivity {
 			custom_evaluation_spinner.setSelection(custom_evaluation_location);
 			Log.i("afterloop ", " after the spinner selection is set.  " );
 		}
-	}
-
 
 		public void updateDatabase (View v) {
 			TextView TV;
