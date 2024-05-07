@@ -26,6 +26,10 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
 import java.text.SimpleDateFormat;
@@ -33,6 +37,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import kotlin.Unit;
 
@@ -85,7 +90,7 @@ public class SimpleAddAnimal extends AppCompatActivity {
 
     public String tag_country_code;
     ArrayAdapter<String> dataAdapter;
-    public List<Integer> animaltrakker_defaults;
+    public Map<String,Integer> animaltrakker_defaults;
     public Date today;
 
     private String LabelText = "";
@@ -524,17 +529,7 @@ public class SimpleAddAnimal extends AppCompatActivity {
         Log.i("SimpleAdd", " after get database file");
         dbh = new DatabaseHandler(this, dbfile);
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = new ArrayList<Integer>();
-        cmd = "SELECT * FROM animaltrakker_default_settings_table";
-        crsr = dbh.exec(cmd);
-        cursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
-        for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-            for (int i = 0; i < 80; i++) {
-                animaltrakker_defaults.add(cursor.getInt(i));
-                Log.i("add animal", "defaults " + cursor.getString(i));
-            }
-        }
+        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(dbh);
         ////////////////////////////////////
         CheckIfServiceIsRunning();
         Log.i("SimpleAdd", "back from isRunning");
@@ -545,8 +540,8 @@ public class SimpleAddAnimal extends AppCompatActivity {
         animal_breed = new ArrayList<String>();
         animal_breed_id_order = new ArrayList<String>();
         animal_breed_display_order = new ArrayList<String>();
-        Log.i("species default is  ", " is " + animaltrakker_defaults.get(16));
-        default_species = String.valueOf(animaltrakker_defaults.get(16));
+        default_species = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.SPECIES_ID));
+        Log.i("species default is  ", " is " + default_species);
         //  Select the fields we need from the list of animal breeds
         cmd = String.format("SELECT id_breedid, breed_name, breed_display_order FROM breed_table WHERE id_speciesid = '%s' ORDER BY breed_display_order", default_species);
         Log.i("fill breed spinner", "command is " + cmd);
@@ -557,12 +552,15 @@ public class SimpleAddAnimal extends AppCompatActivity {
         animal_breed_id_order.add("animal_breed_id");
         animal_breed_display_order.add("animal_breed_display_order");
         for (breedCursor.moveToFirst(); !breedCursor.isAfterLast(); breedCursor.moveToNext()) {
-            animal_breed_id_order.add(breedCursor.getString(0));
-            Log.i("add animal", "animal_breed_id_order " + breedCursor.getString(0));
-            animal_breed.add(breedCursor.getString(1));
-            Log.i("add animal", "animal_breed" + breedCursor.getString(1));
-            animal_breed_display_order.add(breedCursor.getString(2));
-            Log.i("add animal", "animal_breed_display_order " + breedCursor.getString(2));
+            String breedId = Cursors.getString(breedCursor, BreedTable.Columns.ID);
+            animal_breed_id_order.add(breedId);
+            Log.i("add animal", "animal_breed_id_order " + breedId);
+            String breedName = Cursors.getString(breedCursor, BreedTable.Columns.NAME);
+            animal_breed.add(breedName);
+            Log.i("add animal", "animal_breed" + breedName);
+            String breedDisplayOrder = Cursors.getString(breedCursor, BreedTable.Columns.ORDER);
+            animal_breed_display_order.add(breedDisplayOrder);
+            Log.i("add animal", "animal_breed_display_order " + breedDisplayOrder);
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, animal_breed);
@@ -570,8 +568,8 @@ public class SimpleAddAnimal extends AppCompatActivity {
         animal_breed_spinner.setAdapter(dataAdapter);
         //  Need to first get the default which is the actual primary key in the breed_table
         //  Then need to find the spinner number that corresponds to that breed
-        Log.i("add animal", " breed default is " + animaltrakker_defaults.get(17));
-        default_breed = String.valueOf(animaltrakker_defaults.get(17));
+        default_breed = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.BREED_ID));
+        Log.i("add animal", " breed default is " + default_breed);
         breed_location = animal_breed_id_order.indexOf(default_breed);
         Log.i("add animal", " breed location is " + breed_location);
         //  Then set the spinner to that number
@@ -625,12 +623,15 @@ public class SimpleAddAnimal extends AppCompatActivity {
         Log.i("add animal", " fill tag spinner added first option ");
         // looping through all rows and adding to list
         for (tagCursor.moveToFirst(); !tagCursor.isAfterLast(); tagCursor.moveToNext()) {
-            tag_types_id_order.add(tagCursor.getString(0));
-            Log.i("add animal", " tag type id order to add is " + tagCursor.getString(0));
-            tag_types.add(tagCursor.getString(1));
-            Log.i("add animal", " tag type to add is " + tagCursor.getString(1));
-            tag_types_display_order.add(tagCursor.getString(3));
-            Log.i("add animal", " tag type display order to add is " + tagCursor.getString(3));
+            String tagId = Cursors.getString(tagCursor, IdTypeTable.Columns.ID);
+            tag_types_id_order.add(tagId);
+            Log.i("add animal", " tag type id order to add is " + tagId);
+            String tagName = Cursors.getString(tagCursor, IdTypeTable.Columns.NAME);
+            tag_types.add(tagName);
+            Log.i("add animal", " tag type to add is " + tagName);
+            String tagDisplayOrder = Cursors.getString(tagCursor, IdTypeTable.Columns.ORDER);
+            tag_types_display_order.add(tagDisplayOrder);
+            Log.i("add animal", " tag type display order to add is " + tagDisplayOrder);
         }
 // todo fix this with the new primary, secondary and tertiary tag type defaults rather than by species.
         first_tag_type_spinner = (Spinner) findViewById(R.id.first_tag_type_spinner);
@@ -707,81 +708,81 @@ public class SimpleAddAnimal extends AppCompatActivity {
             case "Federal":
                 Log.i("add animal", " current_tag_type Federal");
                 first_tag_official_id = 1;
-                first_tag_location = String.valueOf(animaltrakker_defaults.get(40));
+                first_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FED_TAG_LOCATION));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
-                first_tag_color = String.valueOf(animaltrakker_defaults.get(38));
+                first_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FED_TAG_COLOR_MALE));
                 first_tag_color = String.valueOf(tag_color_id_order.indexOf (first_tag_color));
                 break;
             case "Electronic":
                 Log.i("add animal", " current_tag_type Electronic");
                 first_tag_official_id = 0;
-                first_tag_location = String.valueOf(animaltrakker_defaults.get(30));
+                first_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.EID_TAG_LOCATION));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
-                first_tag_color = String.valueOf(animaltrakker_defaults.get(28));
+                first_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.EID_TAG_COLOR_MALE));
                 first_tag_color = String.valueOf(tag_color_id_order.indexOf(first_tag_color));
                 break;
             case "Paint":
                 Log.i("add animal", " current_tag_type Paint");
                 first_tag_official_id = 0;
-                first_tag_location = String.valueOf(animaltrakker_defaults.get(61));
+                first_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.PAINT_MARK_LOCATION));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
-                first_tag_color = String.valueOf(animaltrakker_defaults.get(60));
+                first_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.PAINT_MARK_COLOR));
                 first_tag_color = String.valueOf(tag_color_id_order.indexOf(first_tag_color));
                 break;
             case "Farm":
                 Log.i("add animal", " current_tag_type Farm");
                 first_tag_official_id = 0;
-                first_tag_location = String.valueOf(animaltrakker_defaults.get(36));
+                first_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FARM_TAG_LOCATION));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
-                first_tag_color = String.valueOf(animaltrakker_defaults.get(34));
+                first_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FARM_TAG_COLOR_MALE));
                 first_tag_color = String.valueOf(tag_color_id_order.indexOf(first_tag_color));
                 break;
             case "Tattoo":
                 Log.i("add animal", " current_tag_type Tattoo");
                 first_tag_official_id = 0;
-                first_tag_location = String.valueOf(animaltrakker_defaults.get(63));
+                first_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TATTOO_LOCATION));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
-                first_tag_color = String.valueOf(animaltrakker_defaults.get(62));
+                first_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TATTOO_COLOR));
                 first_tag_color = String.valueOf(tag_color_id_order.indexOf(first_tag_color));
                 break;
             case "Trich":
                 Log.i("add animal", " current_tag_type Trich");
                 first_tag_official_id = 0;
-                first_tag_location = String.valueOf(animaltrakker_defaults.get(48));
+                first_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TRICH_TAG_LOCATION));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
-                first_tag_color = String.valueOf(animaltrakker_defaults.get(46));
+                first_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TRICH_TAG_COLOR_MALE));
                 first_tag_color = String.valueOf(tag_color_id_order.indexOf(first_tag_color));
-                this_tag_location = String.valueOf(animaltrakker_defaults.get(48));
+                this_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TRICH_TAG_LOCATION));
                 break;
             case "NUES":
                 Log.i("add animal", " current_tag_type NUES");
                 first_tag_official_id = 1;
-                first_tag_location = String.valueOf(animaltrakker_defaults.get(44));
+                first_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.NUES_TAG_LOCATION));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
-                first_tag_color = String.valueOf(animaltrakker_defaults.get(42));
+                first_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.NUES_TAG_COLOR_MALE));
                 first_tag_color = String.valueOf(tag_color_id_order.indexOf(first_tag_color));
                 break;
             case "Bangs":
                 Log.i("add animal", " current_tag_type Bangs");
                 first_tag_official_id = 1;
-                first_tag_location = String.valueOf(animaltrakker_defaults.get(54));
+                first_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.BANGS_TAG_LOCATION));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
-                first_tag_color = String.valueOf(animaltrakker_defaults.get(52));
+                first_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.BANGS_TAG_COLOR_MALE));
                 first_tag_color = String.valueOf(tag_color_id_order.indexOf(first_tag_color));
                 break;
             case "Freeze Brand":
                 Log.i("add animal", " current_tag_type Freeze Brand");
                 first_tag_official_id = 0;
-                first_tag_location = String.valueOf(animaltrakker_defaults.get(64));
+                first_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FREEZE_BRAND_LOCATION));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
                 first_tag_color = "3"; //Set to white for freeze brands
                 break;
             case "Sale Order":
                 Log.i("add animal", " current_tag_type Sale Order");
                 first_tag_official_id = 0;
-                first_tag_location = String.valueOf(animaltrakker_defaults.get(58));
+                first_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.SALE_ORDER_TAG_LOCATION));
                 first_tag_location = String.valueOf(tag_location_id_order.indexOf(first_tag_location));
-                first_tag_color = String.valueOf(animaltrakker_defaults.get(56));
+                first_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.SALE_ORDER_TAG_COLOR_MALE));
                 first_tag_color = String.valueOf(tag_color_id_order.indexOf(first_tag_color));
                 break;
             // todo add name, split and notch ID stuff here
@@ -797,70 +798,70 @@ public class SimpleAddAnimal extends AppCompatActivity {
             case "Federal":
                 Log.i("add animal", " current_tag_type Federal");
                 second_tag_official_id = 1;
-                second_tag_location = String.valueOf(animaltrakker_defaults.get(40));
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FED_TAG_LOCATION));
                 second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
-                second_tag_color = String.valueOf(animaltrakker_defaults.get(38));
+                second_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FED_TAG_COLOR_MALE));
                 second_tag_color = String.valueOf(tag_color_id_order.indexOf(second_tag_color));
                 break;
             case "Electronic":
                 Log.i("add animal", " current_tag_type Electronic");
                 second_tag_official_id = 0;
-                second_tag_location = String.valueOf(animaltrakker_defaults.get(30));
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.EID_TAG_LOCATION));
                 second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
-                second_tag_color = String.valueOf(animaltrakker_defaults.get(28));
+                second_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.EID_TAG_COLOR_MALE));
                 second_tag_color = String.valueOf(tag_color_id_order.indexOf(second_tag_color));
                 break;
             case "Paint":
                 Log.i("add animal", " current_tag_type Paint");
                 second_tag_official_id = 0;
-                second_tag_location = String.valueOf(animaltrakker_defaults.get(61));
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.PAINT_MARK_LOCATION));
                 second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
-                second_tag_color = String.valueOf(animaltrakker_defaults.get(60));
+                second_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.PAINT_MARK_COLOR));
                 second_tag_color = String.valueOf(tag_color_id_order.indexOf(second_tag_color));;
                 break;
             case "Farm":
                 Log.i("add animal", " current_tag_type Farm");
                 second_tag_official_id = 0;
-                second_tag_location = String.valueOf(animaltrakker_defaults.get(36));
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FARM_TAG_LOCATION));
                 second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
-                second_tag_color = String.valueOf(animaltrakker_defaults.get(34));
+                second_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FARM_TAG_COLOR_MALE));
                 second_tag_color = String.valueOf(tag_color_id_order.indexOf(second_tag_color));
                 break;
             case "Tattoo":
                 Log.i("add animal", " current_tag_type Tattoo");
                 second_tag_official_id = 0;
-                second_tag_location = String.valueOf(animaltrakker_defaults.get(63));
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TATTOO_LOCATION));
                 second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
-                second_tag_color = String.valueOf(animaltrakker_defaults.get(62));
+                second_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TATTOO_COLOR));
                 second_tag_color = String.valueOf(tag_color_id_order.indexOf(second_tag_color));
                 break;
             case "Trich":
                 Log.i("add animal", " current_tag_type Trich");
                 second_tag_official_id = 0;
-                second_tag_location = String.valueOf(animaltrakker_defaults.get(48));
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TRICH_TAG_LOCATION));
                 second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
-                second_tag_color = String.valueOf(animaltrakker_defaults.get(46));
+                second_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TRICH_TAG_COLOR_MALE));
                 second_tag_color = String.valueOf(tag_color_id_order.indexOf(second_tag_color));
                 break;
             case "NUES":
                 Log.i("add animal", " current_tag_type NUES");
                 second_tag_official_id = 1;
-                second_tag_location = String.valueOf(animaltrakker_defaults.get(44));
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.NUES_TAG_LOCATION));
                 second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
-                second_tag_color = String.valueOf(animaltrakker_defaults.get(42));
+                second_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TRICH_TAG_COLOR_MALE));
                 second_tag_color = String.valueOf(tag_color_id_order.indexOf(second_tag_color));
                 break;
             case "Bangs":
                 Log.i("add animal", " current_tag_type Bangs");
                 second_tag_official_id = 1;
-                second_tag_location = String.valueOf(animaltrakker_defaults.get(54));
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.BANGS_TAG_LOCATION));
                 second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
-                second_tag_color = String.valueOf(animaltrakker_defaults.get(52));
+                second_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.BANGS_TAG_COLOR_MALE));
                 second_tag_color = String.valueOf(tag_color_id_order.indexOf(second_tag_color));
                 break;
             case "Freeze Brand":
                 Log.i("add animal", " current_tag_type Freeze Brand");
-                second_tag_location = String.valueOf(animaltrakker_defaults.get(64));
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FREEZE_BRAND_LOCATION));
                 second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
                 second_tag_color = "3"; //Set to white for freeze brands
                 second_tag_official_id = 0;
@@ -868,9 +869,9 @@ public class SimpleAddAnimal extends AppCompatActivity {
             case "Sale Order":
                 Log.i("add animal", " current_tag_type Sale Order");
                 second_tag_official_id = 0;
-                second_tag_location = String.valueOf(animaltrakker_defaults.get(58));
+                second_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.SALE_ORDER_TAG_LOCATION));
                 second_tag_location = String.valueOf(tag_location_id_order.indexOf(second_tag_location));
-                second_tag_color = String.valueOf(animaltrakker_defaults.get(56));
+                second_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.SALE_ORDER_TAG_COLOR_MALE));
                 second_tag_color = String.valueOf(tag_color_id_order.indexOf(second_tag_color));
                 break;
             // todo add name, split and notch ID stuff here
@@ -887,79 +888,79 @@ public class SimpleAddAnimal extends AppCompatActivity {
             case "Federal":
                 Log.i("add animal", " current_tag_type Federal");
                 third_tag_official_id = 1;
-                third_tag_location = String.valueOf(animaltrakker_defaults.get(40));
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FED_TAG_LOCATION));
                 third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
-                third_tag_color = String.valueOf(animaltrakker_defaults.get(38));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FED_TAG_COLOR_MALE));
                 third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
                 break;
             case "Electronic":
                 Log.i("add animal", " current_tag_type Electronic");
                 third_tag_official_id = 0;
-                third_tag_location = String.valueOf(animaltrakker_defaults.get(30));
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.EID_TAG_LOCATION));
                 third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
-                third_tag_color = String.valueOf(animaltrakker_defaults.get(28));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.EID_TAG_COLOR_MALE));
                 third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
                 break;
             case "Paint":
                 Log.i("add animal", " current_tag_type Paint");
                 third_tag_official_id = 0;
-                third_tag_location = String.valueOf(animaltrakker_defaults.get(61));
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.PAINT_MARK_LOCATION));
                 third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
-                third_tag_color = String.valueOf(animaltrakker_defaults.get(60));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.PAINT_MARK_COLOR));
                 third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));;
                 break;
             case "Farm":
                 Log.i("add animal", " current_tag_type Farm");
                 third_tag_official_id = 0;
-                third_tag_location = String.valueOf(animaltrakker_defaults.get(36));
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FARM_TAG_LOCATION));
                 third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
-                third_tag_color = String.valueOf(animaltrakker_defaults.get(34));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FARM_TAG_COLOR_MALE));
                 third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
                 break;
             case "Tattoo":
                 Log.i("add animal", " current_tag_type Tattoo");
                 third_tag_official_id = 0;
-                third_tag_location = String.valueOf(animaltrakker_defaults.get(63));
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TATTOO_LOCATION));
                 third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
-                third_tag_color = String.valueOf(animaltrakker_defaults.get(62));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TATTOO_COLOR));
                 third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
                 break;
             case "Trich":
                 Log.i("add animal", " current_tag_type Trich");
                 third_tag_official_id = 0;
-                third_tag_location = String.valueOf(animaltrakker_defaults.get(48));
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TRICH_TAG_LOCATION));
                 third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
-                third_tag_color = String.valueOf(animaltrakker_defaults.get(46));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TRICH_TAG_COLOR_MALE));
                 third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
                 break;
             case "NUES":
                 Log.i("add animal", " current_tag_type NUES");
                 third_tag_official_id = 1;
-                third_tag_location = String.valueOf(animaltrakker_defaults.get(44));
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.NUES_TAG_LOCATION));
                 third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
-                third_tag_color = String.valueOf(animaltrakker_defaults.get(42));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TRICH_TAG_COLOR_MALE));
                 third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
                 break;
             case "Bangs":
                 Log.i("add animal", " current_tag_type Bangs");
                 third_tag_official_id = 1;
-                third_tag_location = String.valueOf(animaltrakker_defaults.get(54));
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.BANGS_TAG_LOCATION));
                 third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
-                third_tag_color = String.valueOf(animaltrakker_defaults.get(52));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.BANGS_TAG_COLOR_MALE));
                 third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
                 break;
             case "Freeze Brand":
                 Log.i("add animal", " current_tag_type Freeze Brand");
-                third_tag_location = String.valueOf(animaltrakker_defaults.get(64));
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.FREEZE_BRAND_LOCATION));
                 third_tag_color = "3"; //Set to white for freeze brands
                 third_tag_official_id = 0;
                 break;
             case "Sale Order":
                 Log.i("add animal", " current_tag_type Sale Order");
                 third_tag_official_id = 0;
-                third_tag_location = String.valueOf(animaltrakker_defaults.get(58));
+                third_tag_location = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.SALE_ORDER_TAG_LOCATION));
                 third_tag_location = String.valueOf(tag_location_id_order.indexOf(third_tag_location));
-                third_tag_color = String.valueOf(animaltrakker_defaults.get(56));
+                third_tag_color = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.SALE_ORDER_TAG_COLOR_MALE));
                 third_tag_color = String.valueOf(tag_color_id_order.indexOf(third_tag_color));
                 break;
             // todo add name, split and notch ID stuff here
@@ -1080,7 +1081,7 @@ public class SimpleAddAnimal extends AppCompatActivity {
         owner_name_spinner.setAdapter(dataAdapter);
         // TODO: 12/30/21 set the default owner name again this only works for people as owners.
         //TODO: what about the default breeder?
-        default_owner = (animaltrakker_defaults.get(1));
+        default_owner = animaltrakker_defaults.get(DefaultSettingsTable.Columns.OWNER_CONTACT_ID);
         owner_name_spinner.setSelection(possible_owners_id.indexOf(default_owner));
 //        owner_name_spinner.setSelection(default_owner);
 
@@ -1143,11 +1144,11 @@ public class SimpleAddAnimal extends AppCompatActivity {
         hand_reared = "0";
         birth_order = 0;
         // todo Only gets a contact not a company as owner
-        id_breeder_id_contactid = animaltrakker_defaults.get(4);
+        id_breeder_id_contactid = animaltrakker_defaults.get(DefaultSettingsTable.Columns.BREEDER_CONTACT_ID);
         id_managementgroupid = "0"; // This is being removed from animal table but left in until I fix the code
-        id_breeder_id_premiseid = String.valueOf(animaltrakker_defaults.get(6));
-        id_owner_id_premiseid = String.valueOf(animaltrakker_defaults.get(3));
-        owner_id_premiseid =  animaltrakker_defaults.get(3);
+        id_breeder_id_premiseid = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.BREEDER_PREMISE_ID));
+        id_owner_id_premiseid = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.OWNER_PREMISE_ID));
+        owner_id_premiseid =  animaltrakker_defaults.get(DefaultSettingsTable.Columns.OWNER_PREMISE_ID);
 
         String mytoday = Utilities.TodayIs();
         String mytime = Utilities.TimeIs();

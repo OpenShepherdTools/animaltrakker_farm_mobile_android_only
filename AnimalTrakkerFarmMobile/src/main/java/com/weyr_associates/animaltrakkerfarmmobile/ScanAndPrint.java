@@ -24,9 +24,10 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
+import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,7 +55,6 @@ public class ScanAndPrint extends AppCompatActivity {
     public Object 	crsr;
 
     public int  second_color_position, second_tag_position;
-    public List<Integer> animaltrakker_defaults;
     public List<String> tag_color_display_order, tag_color_id_order;
     public List<String> tag_types_display_order, tag_types_id_order;
     public List<String> tag_types, tag_colors;
@@ -259,18 +259,6 @@ public class ScanAndPrint extends AppCompatActivity {
         int tempint;
         double temp_julian_today;
         int[] jintdate = new int[]{0, 0, 0};
-// Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = new ArrayList<Integer>() ;
-        cmd = "SELECT * FROM animaltrakker_default_settings_table";
-        crsr = dbh.exec(cmd);
-        generalcursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
-        for (generalcursor.moveToFirst(); !generalcursor.isAfterLast(); generalcursor.moveToNext()) {
-            for (int i = 0; i < 80; i++){
-                animaltrakker_defaults.add(generalcursor.getInt(i));
-                Log.i("AddDefault", "defaults " + generalcursor.getString(i));
-            }
-        }
         ////////////////////////////////////
         CheckIfServiceIsRunning();
         Log.i("Scan & Print", "back from isRunning");
@@ -292,12 +280,15 @@ public class ScanAndPrint extends AppCompatActivity {
         Log.i("Scan & Print", "added first option ");
         // looping through all rows and adding to list
         for (tagcursor.moveToFirst(); !tagcursor.isAfterLast(); tagcursor.moveToNext()) {
-            tag_types_id_order.add(tagcursor.getString(0));
-            Log.i("Scan & Print", "tag_types_id_order " + tagcursor.getString(0));
-            tag_types.add(tagcursor.getString(1));
-            Log.i("Scan & Print", "tag_type name" + tagcursor.getString(1));
-            tag_types_display_order.add(tagcursor.getString(3));
-            Log.i("Scan & Print", "tag_types_display_order " + tagcursor.getString(3));
+            String tagTypeId = Cursors.getString(tagcursor, IdTypeTable.Columns.ID);
+            tag_types_id_order.add(tagTypeId);
+            Log.i("Scan & Print", "tag_types_id_order " + tagTypeId);
+            String tagName = Cursors.getString(tagcursor, IdTypeTable.Columns.NAME);
+            tag_types.add(tagName);
+            Log.i("Scan & Print", "tag_type name" + tagName);
+            String tagDisplayOrder = Cursors.getString(tagcursor, IdTypeTable.Columns.ORDER);
+            tag_types_display_order.add(tagDisplayOrder);
+            Log.i("Scan & Print", "tag_types_display_order " + tagDisplayOrder);
         }
         tag_type_spinner_SECOND = (Spinner) findViewById(R.id.tag_type_name_SECOND);
         dataAdapter = new ArrayAdapter<String>(this,R.layout.large_spinner_item, tag_types);

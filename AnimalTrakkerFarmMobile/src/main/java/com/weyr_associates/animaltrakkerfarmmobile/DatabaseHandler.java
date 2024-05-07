@@ -26,8 +26,8 @@ import java.util.StringTokenizer;
  */
 @SuppressLint("DefaultLocale")
 
-public class DatabaseHandler extends SQLiteOpenHelper
-    {
+public class DatabaseHandler extends SQLiteOpenHelper {
+
     // Database Version
     private static final int DATABASE_VERSION = 5;
     
@@ -72,14 +72,22 @@ public class DatabaseHandler extends SQLiteOpenHelper
 	}
 
 	public static boolean isDatabasePresent(Context context) {
-		//TODO: move this string out of resources to a constant.
-		String dbname = context.getString(R.string.real_database_file);
-		try (DatabaseHandler dbh = new DatabaseHandler(context, dbname)) {
+		try (DatabaseHandler dbh = new DatabaseHandler(context, getDatabaseName(context))) {
 			try { dbh.exec(DB_PRESENCE_CHECK_SQL); }
 			catch (Exception ex) { return false; }
 			return true;
 		}
 	}
+
+	public static DatabaseHandler create(Context context) {
+		return new DatabaseHandler(context, getDatabaseName(context));
+	}
+
+	public static String getDatabaseName(Context context) {
+		//TODO: move this string out of resources to a constant.
+		return context.getString(R.string.real_database_file);
+	}
+
     /**
      * Create a table in the database from a CSV file. 
      * @param tableName the name of the table to create

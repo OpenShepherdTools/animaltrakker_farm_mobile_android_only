@@ -20,16 +20,16 @@ import android.os.RemoteException;
 import android.preference.PreferenceManager;
 import android.text.TextUtils;
 import android.util.Log;
-import android.view.View;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.RadioGroup;
 import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
@@ -37,15 +37,19 @@ import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
-import java.util.Date;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 import kotlin.Unit;
 
@@ -119,7 +123,7 @@ public class MaleBreeding extends ListActivity {
     public Cursor cursor, cursor2, cursor3, cursor4, tagCursor, animalcursor, breedCursor, ownerCursor, labCursor, locationCursor;
     public Object crsr, crsr2, crsr3, crsr4, tagcrsr, animalcrsr, breedcrsr, ownercrsr, labcrsr, locationcrsr;
 
-    public List<Integer> animaltrakker_defaults;
+    public Map<String,Integer> animaltrakker_defaults;
     public Date today;
 
     private String LabelText = "";
@@ -549,18 +553,7 @@ public class MaleBreeding extends ListActivity {
         thisanimal_id = 0;
         dbh = new DatabaseHandler(this, dbname);
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = new ArrayList<Integer>() ;
-        cmd = "SELECT * FROM animaltrakker_default_settings_table";
-        crsr = dbh.exec(cmd);
-        cursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
-        //todo instead of hard coding the number of fields use a different method to get the data
-        for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-            for (int i = 0; i < 80; i++){
-                animaltrakker_defaults.add(cursor.getInt(i));
-                Log.i("AddDefault", "defaults " + cursor.getString(i));
-            }
-        }
+        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(dbh);
 //		CheckIfServiceIsRunning();
         LoadPreferences(true);
         Log.i("Breeding", "back from isRunning");
@@ -635,8 +628,8 @@ public class MaleBreeding extends ListActivity {
         animal_breed = new ArrayList<String>();
         animal_breed_id_order = new ArrayList<String>();
         animal_breed_display_order = new ArrayList<String>();
-        Log.i("species default is  ", " is " + animaltrakker_defaults.get(16));
-        default_species = String.valueOf(animaltrakker_defaults.get(16));
+        default_species = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.SPECIES_ID));
+        Log.i("species default is  ", " is " + default_species);
         //  Select the fields we need from the list of animal breeds
         cmd = String.format("SELECT id_breedid, breed_name, breed_display_order FROM breed_table WHERE id_speciesid = '%s' ORDER BY breed_display_order", default_species);
         Log.i("fill breed spinner", "command is " + cmd);
@@ -647,12 +640,15 @@ public class MaleBreeding extends ListActivity {
         animal_breed_id_order.add("animal_breed_id");
         animal_breed_display_order.add("animal_breed_display_order");
         for (breedCursor.moveToFirst(); !breedCursor.isAfterLast(); breedCursor.moveToNext()) {
-            animal_breed_id_order.add(breedCursor.getString(0));
-            Log.i("MaleBreeding", "animal_breed_id_order " + breedCursor.getString(0));
-            animal_breed.add(breedCursor.getString(1));
-            Log.i("MaleBreeding", "animal_breed" + breedCursor.getString(1));
-            animal_breed_display_order.add(breedCursor.getString(2));
-            Log.i("MaleBreeding", "animal_breed_display_order " + breedCursor.getString(2));
+            String breedId = Cursors.getString(breedCursor, BreedTable.Columns.ID);
+            animal_breed_id_order.add(breedId);
+            Log.i("MaleBreeding", "animal_breed_id_order " + breedId);
+            String breedName = Cursors.getString(breedCursor, BreedTable.Columns.NAME);
+            animal_breed.add(breedName);
+            Log.i("MaleBreeding", "animal_breed" + breedName);
+            String breedDisplayOrder = Cursors.getString(breedCursor, BreedTable.Columns.ORDER);
+            animal_breed_display_order.add(breedDisplayOrder);
+            Log.i("MaleBreeding", "animal_breed_display_order " + breedDisplayOrder);
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, animal_breed);
@@ -660,8 +656,8 @@ public class MaleBreeding extends ListActivity {
         animal_breed_spinner.setAdapter(dataAdapter);
         //  Need to first get the default which is the actual primary key in the breed_table
         //  Then need to find the spinner number that corresponds to that breed
-        Log.i("breed default is  ", " is " + animaltrakker_defaults.get(17));
-        default_breed = String.valueOf(animaltrakker_defaults.get(17));
+        default_breed = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.BREED_ID));
+        Log.i("breed default is  ", " is " + default_breed);
         breed_location = animal_breed_id_order.indexOf(default_breed);
         Log.i("breed location ", " is " + breed_location);
         //  Then set the spinner to that number
@@ -685,12 +681,15 @@ public class MaleBreeding extends ListActivity {
         Log.i("fill tag spinner", "added first option ");
         // looping through all rows and adding to list
         for (tagCursor.moveToFirst(); !tagCursor.isAfterLast(); tagCursor.moveToNext()) {
-            tag_types_id_order.add(tagCursor.getString(0));
-            Log.i("MaleBreeding", "tag_types_id_order " + tagCursor.getString(0));
-            tag_types.add(tagCursor.getString(1));
-            Log.i("MaleBreeding", "tag_type" + tagCursor.getString(1));
-            tag_types_display_order.add(tagCursor.getString(3));
-            Log.i("MaleBreeding", "tag_types_display_order " + tagCursor.getString(3));
+            String tagId = Cursors.getString(tagCursor, IdTypeTable.Columns.ID);
+            tag_types_id_order.add(tagId);
+            Log.i("MaleBreeding", "tag_types_id_order " + tagId);
+            String tagName = Cursors.getString(tagCursor, IdTypeTable.Columns.NAME);
+            tag_types.add(tagName);
+            Log.i("MaleBreeding", "tag_type" + tagName);
+            String tagDisplayOrder = Cursors.getString(tagCursor, IdTypeTable.Columns.ORDER);
+            tag_types_display_order.add(tagDisplayOrder);
+            Log.i("MaleBreeding", "tag_types_display_order " + tagDisplayOrder);
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_types);
@@ -875,8 +874,8 @@ public class MaleBreeding extends ListActivity {
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, sample_type);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         sample_type_spinner.setAdapter(dataAdapter);
-        Log.i("sample type default ", " is " + animaltrakker_defaults.get(66));
-        default_sample_type = String.valueOf(animaltrakker_defaults.get(66));
+        default_sample_type = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TISSUE_SAMPLE_TYPE_ID));
+        Log.i("sample type default ", " is " + default_sample_type);
         sample_type_location = sample_type_id_order.indexOf(default_sample_type);
         Log.i("sample type location ", " is " + sample_type_location);
         //  Then set the spinner to that number
@@ -909,8 +908,8 @@ public class MaleBreeding extends ListActivity {
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, sample_test);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         sample_test_spinner.setAdapter(dataAdapter);
-        Log.i("sampletest default is ", " is " + animaltrakker_defaults.get(67));
-        default_sample_test = String.valueOf(animaltrakker_defaults.get(67));
+        default_sample_test = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TISSUE_TEST_ID));
+        Log.i("sampletest default is ", " is " + default_sample_test);
         sample_test_location = sample_test_id_order.indexOf(default_sample_test);
         sample_test_spinner.setSelection(sample_test_location);
 
@@ -945,7 +944,7 @@ public class MaleBreeding extends ListActivity {
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         sample_container_type_spinner.setAdapter(dataAdapter);
         Log.i("TissueSample", " after set container spinner adapter");
-        default_container_type = String.valueOf(animaltrakker_defaults.get(68));
+        default_container_type = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TISSUE_CONTAINER_TYPE_ID));
         sample_container_type_location = sample_container_type_id_order.indexOf(default_container_type);
         sample_container_type_spinner.setSelection(sample_container_type_location);
         Log.i("TissueSample", " after set container selection ");
@@ -975,7 +974,7 @@ public class MaleBreeding extends ListActivity {
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, possible_labs);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         lab_name_spinner.setAdapter(dataAdapter);
-        default_lab = String.valueOf(animaltrakker_defaults.get(9));
+        default_lab = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.LAB_COMPANY_ID));
         lab_location = possible_labs_id_order.indexOf(default_lab);
         lab_name_spinner.setSelection(lab_location);
 
@@ -1012,7 +1011,7 @@ public class MaleBreeding extends ListActivity {
         owner_name_spinner.setAdapter(dataAdapter);
         // TODO: 12/30/22 set the default owner name again this only works for people as owners. Fix to handle companies as well
         //TODO: Add the default breeder
-        default_owner = (animaltrakker_defaults.get(1));
+        default_owner = animaltrakker_defaults.get(DefaultSettingsTable.Columns.OWNER_CONTACT_ID);
         owner_name_spinner.setSelection(possible_owners_id.indexOf(default_owner));
  //       owner_name_spinner.setSelection(default_owner);
 
@@ -1493,16 +1492,18 @@ public class MaleBreeding extends ListActivity {
             breedcrsr = dbh.exec( cmd );
             breedCursor = ( Cursor) breedcrsr;
             breedCursor.moveToFirst();
-            Log.i("formatrecord", "breed display order " + dbh.getInt(0));
-            Log.i("formatrecord", "breed name " + dbh.getStr(1));
+            int breedDisplayOrder = dbh.getInt(BreedTable.Columns.ORDER);
+            String breedName = dbh.getStr(BreedTable.Columns.NAME);
+            Log.i("formatrecord", "breed display order " + breedDisplayOrder);
+            Log.i("formatrecord", "breed name " + breedName);
             Log.i("formatrecord", "before set the breed spinner ");
 
             animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
             // todo fix this should be getting the position not the breed display order
-            animal_breed_spinner.setSelection (dbh.getInt(0));
-            int test = dbh.getInt(0)+1;
+            animal_breed_spinner.setSelection (breedDisplayOrder);
+            int test = breedDisplayOrder+1;
             Log.i("formatrecord", "animal breed spinner selection " + test );
-            Log.i("formatrecord", "animal breed spinner selection " + (dbh.getInt(0)+1) );
+            Log.i("formatrecord", "animal breed spinner selection " + (breedDisplayOrder+1) );
             Log.i("formatrecord", "animal breed  after set the breed spinner" );
             Log.i("formatrecord", "with LastEID of " + LastEID);
         }
@@ -2052,7 +2053,7 @@ public class MaleBreeding extends ListActivity {
             breedCursor = (Cursor) breedcrsr;
             dbh.moveToFirstRecord();
 //        Add the breed code to the summary data here
-            breed_code = breedCursor.getString(0); // Breed code
+            breed_code = Cursors.getString(breedCursor, BreedTable.Columns.ABBREVIATION); // Breed code
 
             ageinyears = String.valueOf(age_year_spinner.getSelectedItem());
 //        Trait11 is scrotal circumgerence, trait 14 is body condition score

@@ -15,8 +15,13 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.StatesTable;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 
 public class AddOwner extends AppCompatActivity {
@@ -52,7 +57,7 @@ public class AddOwner extends AppCompatActivity {
 
     public Cursor cursor, stateCursor, countryCursor, contactCursor;
     public Object crsr, statecrsr, countrycrsr, contactcrsr;
-    public List<Integer> animaltrakker_defaults;
+    public Map<String,Integer> animaltrakker_defaults;
 
     ArrayAdapter<String> dataAdapter;
 
@@ -66,17 +71,7 @@ public class AddOwner extends AppCompatActivity {
         TextView TV;
         dbh = new DatabaseHandler(this, dbname);
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = new ArrayList<Integer>();
-        cmd = "SELECT * FROM animaltrakker_default_settings_table";
-        crsr = dbh.exec(cmd);
-        cursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
-        for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-            for (int i = 0; i < 80; i++) {
-                animaltrakker_defaults.add(cursor.getInt(i));
-                Log.i("add animal", "defaults " + cursor.getString(i));
-            }
-        }
+        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(dbh);
         //  Fill the state spinner
         physical_state_spinner = (Spinner) findViewById(R.id.physical_state_spinner);
         physical_state = new ArrayList<String>();
@@ -92,17 +87,18 @@ public class AddOwner extends AppCompatActivity {
         physical_state.add("Select a State");
         physical_state_display_order.add("state_display_order");
         for (stateCursor.moveToFirst(); !stateCursor.isAfterLast(); stateCursor.moveToNext()) {
-            physical_state_id_order.add(stateCursor.getString(0));
-            physical_state.add(stateCursor.getString(1));
-            physical_state_display_order.add(stateCursor.getString(4));
+            physical_state_id_order.add(Cursors.getString(stateCursor, StatesTable.Columns.ID));
+            physical_state.add(Cursors.getString(stateCursor, StatesTable.Columns.NAME));
+            physical_state_display_order.add(Cursors.getString(stateCursor, StatesTable.Columns.ORDER));
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, physical_state);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         physical_state_spinner.setAdapter(dataAdapter);
 
-        Log.i("state default is  ", " is " + animaltrakker_defaults.get(13));
-        physical_state_spinner.setSelection(animaltrakker_defaults.get(13)); //Hard code for Colorado is 6
+        int defaultStateId = animaltrakker_defaults.get(DefaultSettingsTable.Columns.STATE_ID);
+        physical_state_spinner.setSelection(defaultStateId); //Hard code for Colorado is 6
+        Log.i("state default is  ", " is " + defaultStateId);
 
         // Creating adapter for spinner
         mailing_state_spinner = (Spinner) findViewById(R.id.mailing_state_spinner);
@@ -110,7 +106,7 @@ public class AddOwner extends AppCompatActivity {
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         mailing_state_spinner.setAdapter(dataAdapter);
 
-        mailing_state_spinner.setSelection(animaltrakker_defaults.get(13)); //Hard code for Colorado is 6
+        mailing_state_spinner.setSelection(defaultStateId); //Hard code for Colorado is 6
 // todo add fields for county and fill from defaults. (requires a database schema update first)
         //  Set update database button green
         btn = (Button) findViewById( R.id.update_database_btn );
@@ -203,14 +199,14 @@ public class AddOwner extends AppCompatActivity {
         statecrsr = dbh.exec(cmd);
         stateCursor = (Cursor) statecrsr;
         stateCursor.moveToFirst();
-        contact_physical_country = dbh.getInt(0);
+        contact_physical_country = dbh.getInt(StatesTable.Columns.COUNTRY_ID);
         mailing_state_spinner = (Spinner) findViewById(R.id.mailing_state_spinner);
         contact_mailing_state = mailing_state_spinner.getSelectedItemPosition();
         cmd = String.format("SELECT id_countryid FROM state_table where id_stateid = '%s' ",contact_mailing_state) ;
         statecrsr = dbh.exec(cmd);
         stateCursor = (Cursor) statecrsr;
         stateCursor.moveToFirst();
-        contact_mailing_country = dbh.getInt(0);
+        contact_mailing_country = dbh.getInt(StatesTable.Columns.COUNTRY_ID);
         TV = (TextView) findViewById(R.id.physical_zipcode);
         contact_physical_postcode = TV.getText().toString();
         TV = (TextView) findViewById(R.id.mailing_zipcode);
