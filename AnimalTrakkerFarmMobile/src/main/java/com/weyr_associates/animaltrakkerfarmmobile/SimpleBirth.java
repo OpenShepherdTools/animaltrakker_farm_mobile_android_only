@@ -35,6 +35,8 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
+import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
 import java.util.ArrayList;
@@ -778,12 +780,15 @@ public class SimpleBirth extends AppCompatActivity {
         Log.i("fill tag spinner", "added first option ");
         // looping through all rows and adding to list
         for (tagCursor.moveToFirst(); !tagCursor.isAfterLast(); tagCursor.moveToNext()) {
-            tag_types_id_order.add(tagCursor.getString(0));
-            Log.i("BreedingSoundness", "tag_types_id_order " + tagCursor.getString(0));
-            tag_types.add(tagCursor.getString(1));
-            Log.i("BreedingSoundness", "tag_type" + tagCursor.getString(1));
-            tag_types_display_order.add(tagCursor.getString(3));
-            Log.i("BreedingSoundness", "tag_types_display_order " + tagCursor.getString(3));
+            String tagId = Cursors.getString(tagCursor, IdTypeTable.Columns.ID);
+            tag_types_id_order.add(tagId);
+            Log.i("BreedingSoundness", "tag_types_id_order " + tagId);
+            String tagName = Cursors.getString(tagCursor, IdTypeTable.Columns.NAME);
+            tag_types.add(tagName);
+            Log.i("BreedingSoundness", "tag_type" + tagName);
+            String tagDisplayOrder = Cursors.getString(tagCursor, IdTypeTable.Columns.ORDER);
+            tag_types_display_order.add(tagDisplayOrder);
+            Log.i("BreedingSoundness", "tag_types_display_order " + tagDisplayOrder);
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_types);

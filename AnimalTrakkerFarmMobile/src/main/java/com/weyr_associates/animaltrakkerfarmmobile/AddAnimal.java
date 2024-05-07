@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -142,12 +143,15 @@ public class AddAnimal extends AppCompatActivity {
         Log.i("add animal", " fill tag spinner added first option ");
         // looping through all rows and adding to list
         for (tagCursor.moveToFirst(); !tagCursor.isAfterLast(); tagCursor.moveToNext()) {
-            tag_types_id_order.add(tagCursor.getString(0));
-            Log.i("add animal", " tag type id order to add is " + tagCursor.getString(0));
-            tag_types.add(tagCursor.getString(1));
-            Log.i("add animal", " tag type to add is " + tagCursor.getString(1));
-            tag_types_display_order.add(tagCursor.getString(3));
-            Log.i("add animal", " tag type display order to add is " + tagCursor.getString(3));
+            String tagTypeId = Cursors.getString(tagCursor, IdTypeTable.Columns.ID);
+            tag_types_id_order.add(tagTypeId);
+            Log.i("add animal", " tag type id order to add is " + tagTypeId);
+            String tagName = Cursors.getString(tagCursor, IdTypeTable.Columns.NAME);
+            tag_types.add(tagName);
+            Log.i("add animal", " tag type to add is " + tagName);
+            String tagDisplayOrder = Cursors.getString(tagCursor, IdTypeTable.Columns.ORDER);
+            tag_types_display_order.add(tagDisplayOrder);
+            Log.i("add animal", " tag type display order to add is " + tagDisplayOrder);
         }
         first_tag_type_spinner = (Spinner) findViewById(R.id.first_tag_type_spinner);
         // Creating adapter for spinner

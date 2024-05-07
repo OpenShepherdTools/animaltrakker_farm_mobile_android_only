@@ -24,6 +24,8 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
+import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
 import java.util.ArrayList;
@@ -278,12 +280,15 @@ public class ScanAndPrint extends AppCompatActivity {
         Log.i("Scan & Print", "added first option ");
         // looping through all rows and adding to list
         for (tagcursor.moveToFirst(); !tagcursor.isAfterLast(); tagcursor.moveToNext()) {
-            tag_types_id_order.add(tagcursor.getString(0));
-            Log.i("Scan & Print", "tag_types_id_order " + tagcursor.getString(0));
-            tag_types.add(tagcursor.getString(1));
-            Log.i("Scan & Print", "tag_type name" + tagcursor.getString(1));
-            tag_types_display_order.add(tagcursor.getString(3));
-            Log.i("Scan & Print", "tag_types_display_order " + tagcursor.getString(3));
+            String tagTypeId = Cursors.getString(tagcursor, IdTypeTable.Columns.ID);
+            tag_types_id_order.add(tagTypeId);
+            Log.i("Scan & Print", "tag_types_id_order " + tagTypeId);
+            String tagName = Cursors.getString(tagcursor, IdTypeTable.Columns.NAME);
+            tag_types.add(tagName);
+            Log.i("Scan & Print", "tag_type name" + tagName);
+            String tagDisplayOrder = Cursors.getString(tagcursor, IdTypeTable.Columns.ORDER);
+            tag_types_display_order.add(tagDisplayOrder);
+            Log.i("Scan & Print", "tag_types_display_order " + tagDisplayOrder);
         }
         tag_type_spinner_SECOND = (Spinner) findViewById(R.id.tag_type_name_SECOND);
         dataAdapter = new ArrayAdapter<String>(this,R.layout.large_spinner_item, tag_types);

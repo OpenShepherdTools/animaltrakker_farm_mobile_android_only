@@ -27,6 +27,8 @@ import android.widget.Spinner;
 import android.widget.TableLayout;
 import android.widget.TextView;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
+import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
 import java.util.ArrayList;
@@ -301,12 +303,15 @@ public class UpdateTags extends ListActivity {
         Log.i("fill tag spinner", "added first option ");
         // looping through all rows and adding to list
         for (tagCursor.moveToFirst(); !tagCursor.isAfterLast(); tagCursor.moveToNext()) {
-            tag_types_id_order.add(tagCursor.getString(0));
-            Log.i("UpdateTags", "tag_types_id_order " + tagCursor.getString(0));
-            tag_types.add(tagCursor.getString(1));
-            Log.i("UpdateTags", "tag_type" + tagCursor.getString(1));
-            tag_types_display_order.add(tagCursor.getString(3));
-            Log.i("UpdateTags", "tag_types_display_order " + tagCursor.getString(3));
+            String tagId = Cursors.getString(tagCursor, IdTypeTable.Columns.ID);
+            tag_types_id_order.add(tagId);
+            Log.i("UpdateTags", "tag_types_id_order " + tagId);
+            String tagName = Cursors.getString(tagCursor, IdTypeTable.Columns.NAME);
+            tag_types.add(tagName);
+            Log.i("UpdateTags", "tag_type" + tagName);
+            String tagDisplayOrder = Cursors.getString(tagCursor, IdTypeTable.Columns.ORDER);
+            tag_types_display_order.add(tagDisplayOrder);
+            Log.i("UpdateTags", "tag_types_display_order " + tagDisplayOrder);
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_types);
@@ -591,12 +596,12 @@ public class UpdateTags extends ListActivity {
             dialog.show();
         } else {
             Log.i("before ", "getting tag type looking for " + tag_type_label);
-            cmd = String.format("select id_type_table.id_idtypeid from id_type_table " +
+            cmd = String.format("select id_idtypeid from id_type_table " +
                     "where id_type_name='%s'", tag_type_label);
             crsr = dbh.exec(cmd);
             cursor = (Cursor) crsr;
             dbh.moveToFirstRecord();
-            new_tag_type = dbh.getInt(0);
+            new_tag_type = dbh.getInt(IdTypeTable.Columns.ID);
             Log.i("after ", "getting tag type" + String.valueOf(new_tag_type));
 
             Log.i("before ", "getting tag color looking for " + tag_color_label);
