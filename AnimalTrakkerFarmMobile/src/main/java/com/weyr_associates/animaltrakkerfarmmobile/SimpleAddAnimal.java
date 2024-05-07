@@ -26,6 +26,8 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
@@ -549,12 +551,15 @@ public class SimpleAddAnimal extends AppCompatActivity {
         animal_breed_id_order.add("animal_breed_id");
         animal_breed_display_order.add("animal_breed_display_order");
         for (breedCursor.moveToFirst(); !breedCursor.isAfterLast(); breedCursor.moveToNext()) {
-            animal_breed_id_order.add(breedCursor.getString(0));
-            Log.i("add animal", "animal_breed_id_order " + breedCursor.getString(0));
-            animal_breed.add(breedCursor.getString(1));
-            Log.i("add animal", "animal_breed" + breedCursor.getString(1));
-            animal_breed_display_order.add(breedCursor.getString(2));
-            Log.i("add animal", "animal_breed_display_order " + breedCursor.getString(2));
+            String breedId = Cursors.getString(breedCursor, BreedTable.Columns.ID);
+            animal_breed_id_order.add(breedId);
+            Log.i("add animal", "animal_breed_id_order " + breedId);
+            String breedName = Cursors.getString(breedCursor, BreedTable.Columns.NAME);
+            animal_breed.add(breedName);
+            Log.i("add animal", "animal_breed" + breedName);
+            String breedDisplayOrder = Cursors.getString(breedCursor, BreedTable.Columns.ORDER);
+            animal_breed_display_order.add(breedDisplayOrder);
+            Log.i("add animal", "animal_breed_display_order " + breedDisplayOrder);
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, animal_breed);

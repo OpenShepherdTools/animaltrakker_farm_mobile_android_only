@@ -17,6 +17,8 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
 
 import java.util.ArrayList;
@@ -138,12 +140,14 @@ public class SetDefaults extends AppCompatActivity {
 					animal_breed_id_order.add("animal_breed_id");
 					animal_breed_display_order.add("animal_breed_display_order");
 					for (breedCursor.moveToFirst(); !breedCursor.isAfterLast(); breedCursor.moveToNext()) {
-						animal_breed_id_order.add(breedCursor.getString(0));
-						Log.i("BreedingApp", "animal_breed_id_order " + breedCursor.getString(0));
-						animal_breed.add(breedCursor.getString(1));
-						Log.i("BreedingApp", "animal_breed" + breedCursor.getString(1));
-						animal_breed_display_order.add(breedCursor.getString(2));
-						Log.i("BreedingApp", "animal_breed_display_order " + breedCursor.getString(2));
+						animal_breed_id_order.add(Cursors.getString(breedCursor, BreedTable.Columns.ID));
+						Log.i("BreedingApp", "animal_breed_id_order " + animal_breed_id_order);
+						String breedName = Cursors.getString(breedCursor, BreedTable.Columns.NAME);
+						animal_breed.add(breedName);
+						Log.i("BreedingApp", "animal_breed" + breedName);
+						String breedDisplayOrder = Cursors.getString(breedCursor, BreedTable.Columns.ORDER);
+						animal_breed_display_order.add(breedDisplayOrder);
+						Log.i("BreedingApp", "animal_breed_display_order " + breedDisplayOrder);
 					}
 					// Creating adapter for spinner
 					dataAdapter = new ArrayAdapter<String>(SetDefaults.this, R.layout.large_spinner_item, animal_breed);
@@ -173,12 +177,15 @@ public class SetDefaults extends AppCompatActivity {
 			animal_breed_id_order.add("animal_breed_id");
 			animal_breed_display_order.add("animal_breed_display_order");
 			for (breedCursor.moveToFirst(); !breedCursor.isAfterLast(); breedCursor.moveToNext()) {
-				animal_breed_id_order.add(breedCursor.getString(0));
-				Log.i("SetDefaults", "animal_breed_id_order " + breedCursor.getString(0));
-				animal_breed.add(breedCursor.getString(1));
-				Log.i("SetDefaults", "animal_breed" + breedCursor.getString(1));
-				animal_breed_display_order.add(breedCursor.getString(2));
-				Log.i("SetDefaults", "animal_breed_display_order " + breedCursor.getString(2));
+				String breedId = Cursors.getString(breedCursor, BreedTable.Columns.ID);
+				animal_breed_id_order.add(breedId);
+				Log.i("SetDefaults", "animal_breed_id_order " + breedId);
+				String breedName = Cursors.getString(breedCursor, BreedTable.Columns.NAME);
+				animal_breed.add(breedName);
+				Log.i("SetDefaults", "animal_breed" + breedName);
+				String breedDisplayOrder = Cursors.getString(breedCursor, BreedTable.Columns.ORDER);
+				animal_breed_display_order.add(breedDisplayOrder);
+				Log.i("SetDefaults", "animal_breed_display_order " + breedDisplayOrder);
 			}
 			// Creating adapter for spinner
 			animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);

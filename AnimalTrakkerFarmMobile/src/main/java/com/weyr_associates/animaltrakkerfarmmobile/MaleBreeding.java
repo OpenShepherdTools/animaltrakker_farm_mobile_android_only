@@ -37,6 +37,8 @@ import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
@@ -637,12 +639,15 @@ public class MaleBreeding extends ListActivity {
         animal_breed_id_order.add("animal_breed_id");
         animal_breed_display_order.add("animal_breed_display_order");
         for (breedCursor.moveToFirst(); !breedCursor.isAfterLast(); breedCursor.moveToNext()) {
-            animal_breed_id_order.add(breedCursor.getString(0));
-            Log.i("MaleBreeding", "animal_breed_id_order " + breedCursor.getString(0));
-            animal_breed.add(breedCursor.getString(1));
-            Log.i("MaleBreeding", "animal_breed" + breedCursor.getString(1));
-            animal_breed_display_order.add(breedCursor.getString(2));
-            Log.i("MaleBreeding", "animal_breed_display_order " + breedCursor.getString(2));
+            String breedId = Cursors.getString(breedCursor, BreedTable.Columns.ID);
+            animal_breed_id_order.add(breedId);
+            Log.i("MaleBreeding", "animal_breed_id_order " + breedId);
+            String breedName = Cursors.getString(breedCursor, BreedTable.Columns.NAME);
+            animal_breed.add(breedName);
+            Log.i("MaleBreeding", "animal_breed" + breedName);
+            String breedDisplayOrder = Cursors.getString(breedCursor, BreedTable.Columns.ORDER);
+            animal_breed_display_order.add(breedDisplayOrder);
+            Log.i("MaleBreeding", "animal_breed_display_order " + breedDisplayOrder);
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, animal_breed);
@@ -1483,16 +1488,18 @@ public class MaleBreeding extends ListActivity {
             breedcrsr = dbh.exec( cmd );
             breedCursor = ( Cursor) breedcrsr;
             breedCursor.moveToFirst();
-            Log.i("formatrecord", "breed display order " + dbh.getInt(0));
-            Log.i("formatrecord", "breed name " + dbh.getStr(1));
+            int breedDisplayOrder = dbh.getInt(BreedTable.Columns.ORDER);
+            String breedName = dbh.getStr(BreedTable.Columns.NAME);
+            Log.i("formatrecord", "breed display order " + breedDisplayOrder);
+            Log.i("formatrecord", "breed name " + breedName);
             Log.i("formatrecord", "before set the breed spinner ");
 
             animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
             // todo fix this should be getting the position not the breed display order
-            animal_breed_spinner.setSelection (dbh.getInt(0));
-            int test = dbh.getInt(0)+1;
+            animal_breed_spinner.setSelection (breedDisplayOrder);
+            int test = breedDisplayOrder+1;
             Log.i("formatrecord", "animal breed spinner selection " + test );
-            Log.i("formatrecord", "animal breed spinner selection " + (dbh.getInt(0)+1) );
+            Log.i("formatrecord", "animal breed spinner selection " + (breedDisplayOrder+1) );
             Log.i("formatrecord", "animal breed  after set the breed spinner" );
             Log.i("formatrecord", "with LastEID of " + LastEID);
         }
@@ -2042,7 +2049,7 @@ public class MaleBreeding extends ListActivity {
             breedCursor = (Cursor) breedcrsr;
             dbh.moveToFirstRecord();
 //        Add the breed code to the summary data here
-            breed_code = breedCursor.getString(0); // Breed code
+            breed_code = Cursors.getString(breedCursor, BreedTable.Columns.ABBREVIATION); // Breed code
 
             ageinyears = String.valueOf(age_year_spinner.getSelectedItem());
 //        Trait11 is scrotal circumgerence, trait 14 is body condition score
