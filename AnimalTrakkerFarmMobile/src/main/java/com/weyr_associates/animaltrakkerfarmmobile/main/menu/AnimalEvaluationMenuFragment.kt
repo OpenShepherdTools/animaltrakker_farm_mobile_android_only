@@ -6,7 +6,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import com.weyr_associates.animaltrakkerfarmmobile.MaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.checkDatabaseIsPresentThen
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuAnimalEvaluationBinding
 
 class AnimalEvaluationMenuFragment : Fragment(R.layout.fragment_menu_animal_evaluation) {

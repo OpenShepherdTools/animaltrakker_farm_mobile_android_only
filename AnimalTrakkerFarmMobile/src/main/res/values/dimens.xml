@@ -3,4 +3,9 @@
     <dimen name="activity_horizontal_margin">16dp</dimen>
     <dimen name="activity_vertical_margin">16dp</dimen>
     <dimen name="main_menu_screen_margin">20dp</dimen>
+
+    <dimen name="text_size_item_selection_title_text">24dp</dimen>
+    <dimen name="text_size_item_selection_filter_text">24sp</dimen>
+    <dimen name="text_size_item_selection_item_text">32sp</dimen>
+
 </resources>

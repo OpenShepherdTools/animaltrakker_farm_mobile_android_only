@@ -1,8 +1,11 @@
-package com.weyr_associates.animaltrakkerfarmmobile
+package com.weyr_associates.animaltrakkerfarmmobile.app.core
 
 import android.app.Activity
 import android.content.Intent
 import androidx.appcompat.app.AlertDialog
+import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.LoadAnimalList
+import com.weyr_associates.animaltrakkerfarmmobile.R
 
 fun Activity.checkDatabaseIsPresentThen(onPresent: () -> Unit) {
     if (DatabaseHandler.isDatabasePresent(this)) {

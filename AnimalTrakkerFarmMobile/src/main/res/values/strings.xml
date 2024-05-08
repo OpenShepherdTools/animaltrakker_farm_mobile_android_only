@@ -203,4 +203,6 @@
     <string name="required_permissions_prerequisite_explanation">Animal Trakker\'s required permissions are listed below.  Please click on each to grant permissions and continue using Animal Trakker.</string>
     <string name="animal_trakker">AnimalTrakker</string>
     <string name="required_permissions">Required Permissions</string>
+    <string name="title_select_state">Select State</string>
+    <string name="hint_text_filter">Filter</string>
 </resources>
