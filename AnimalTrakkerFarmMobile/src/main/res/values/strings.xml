@@ -203,6 +203,34 @@
     <string name="required_permissions_prerequisite_explanation">Animal Trakker\'s required permissions are listed below.  Please click on each to grant permissions and continue using Animal Trakker.</string>
     <string name="animal_trakker">AnimalTrakker</string>
     <string name="required_permissions">Required Permissions</string>
-    <string name="title_select_state">Select State</string>
+
     <string name="hint_text_filter">Filter</string>
+    <string name="hint_select_breed">Breed</string>
+    <string name="hint_select_sex">Sex</string>
+    <string name="hint_select_owner">Owner</string>
+
+    <string name="title_select_state">Select State</string>
+    <string name="title_select_id_type">Select ID Type</string>
+    <string name="title_select_id_location">Select ID Location</string>
+    <string name="title_select_id_color">Select ID Color</string>
+    <string name="title_select_breed">Select Breed</string>
+    <string name="title_select_sex">Select Sex</string>
+    <string name="title_select_owner">Select Owner</string>
+    <string name="title_select_age_in_years">Select Age in Years</string>
+    <string name="title_select_age_in_months">Select Age in Months</string>
+
+    <string name="age_years">%d %s</string>
+
+    <plurals name="age_number_of_years">
+        <item quantity="one">year</item>
+        <item quantity="other">years</item>
+    </plurals>
+
+    <string name="age_months">%d %s</string>
+
+    <plurals name="age_number_of_months">
+        <item quantity="one">month</item>
+        <item quantity="other">months</item>
+    </plurals>
+
 </resources>

@@ -444,7 +444,7 @@ public class AddAnimal extends AppCompatActivity {
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_colors);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         second_tag_color_spinner.setAdapter(dataAdapter);
-        second_tag_color = DefaultSettingsTable.defaultTagColorFromTagTypeId(animaltrakker_defaults, second_tag_type_id);
+        second_tag_color = DefaultSettingsTable.defaultIdColorFromIdTypeId(animaltrakker_defaults, second_tag_type_id);
         second_tag_color = tag_color_id_order.indexOf(String.valueOf(second_tag_color));
         second_tag_color_spinner.setSelection(second_tag_color);
 
@@ -454,7 +454,7 @@ public class AddAnimal extends AppCompatActivity {
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_colors);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         third_tag_color_spinner.setAdapter(dataAdapter);
-        third_tag_color = DefaultSettingsTable.defaultTagColorFromTagTypeId(animaltrakker_defaults, third_tag_type_id);
+        third_tag_color = DefaultSettingsTable.defaultIdColorFromIdTypeId(animaltrakker_defaults, third_tag_type_id);
         third_tag_color = tag_color_id_order.indexOf(String.valueOf(third_tag_color));
         third_tag_color_spinner.setSelection(third_tag_color); // from farm tag color male default
 

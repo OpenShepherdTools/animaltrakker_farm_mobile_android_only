@@ -1,6 +1,21 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
+import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.model.State
+
 object StatesTable {
+
+    const val NAME = "state_table"
+
+    fun stateFromCursor(cursor: Cursor): State = with (cursor) {
+        State(
+            id = getInt(Columns.ID),
+            name = getString(Columns.NAME),
+            abbreviation = getString(Columns.ABBREVIATION),
+            countryId = getInt(Columns.COUNTRY_ID),
+            order = getInt(Columns.ORDER)
+        )
+    }
 
     object Columns {
         const val ID = "id_stateid"

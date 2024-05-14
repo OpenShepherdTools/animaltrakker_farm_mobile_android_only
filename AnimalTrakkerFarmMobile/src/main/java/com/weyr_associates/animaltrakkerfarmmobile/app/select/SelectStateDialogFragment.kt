@@ -1,16 +1,28 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.states
+package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
 import android.os.Bundle
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.model.State
 import com.weyr_associates.animaltrakkerfarmmobile.repository.StateRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.StateRepositoryImpl
 
-class SelectStateBottomSheetFragment : SelectItemDialogFragment<State>(R.string.title_select_state) {
+class SelectStateBottomSheetFragment : SelectItemDialogFragment<State>(
+    State::class.java,
+    R.string.title_select_state
+) {
 
     companion object {
+        @JvmStatic
+        fun newInstance(requestKey: String = REQUEST_KEY_SELECT_STATE) =
+            SelectStateBottomSheetFragment().apply {
+                arguments = Bundle().apply {
+                    putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
+                }
+            }
+
         const val REQUEST_KEY_SELECT_STATE = "REQUEST_KEY_SELECT_STATE"
     }
 
@@ -21,6 +33,11 @@ class SelectStateBottomSheetFragment : SelectItemDialogFragment<State>(R.string.
         super.onCreate(savedInstanceState)
         databaseHandler = DatabaseHandler.create(requireContext())
         statesRepo = StateRepositoryImpl(databaseHandler)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        databaseHandler.closeDB()
     }
 
     override fun queryItems(): List<State> {

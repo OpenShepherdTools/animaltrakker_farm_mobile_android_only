@@ -14,22 +14,34 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.FullScreenBottomSheetDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.makeFullScreenModal
-import com.weyr_associates.animaltrakkerfarmmobile.app.states.SelectStateBottomSheetFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectStateBottomSheetFragment
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.DialogFragmentSelectItemBinding
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
 
-abstract class SelectItemDialogFragment<T: Parcelable>(
-    @StringRes private val titleResId: Int
-) : BottomSheetDialogFragment(R.layout.dialog_fragment_select_item) {
+abstract class SelectItemDialogFragment<T>(
+    itemType: Class<T>,
+    @StringRes private val titleResId: Int,
+) : FullScreenBottomSheetDialogFragment(R.layout.dialog_fragment_select_item) {
 
     private val binding: DialogFragmentSelectItemBinding by viewBinding()
+    private val resultType: ResultType
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return super.onCreateDialog(savedInstanceState)
-            .requireAs<BottomSheetDialog>()
-            .apply { makeFullScreenModal() }
+    private enum class ResultType {
+        INT,
+        STRING,
+        PARCELABLE
+    }
+
+    init {
+        resultType = when {
+            itemType == Int::class.java -> ResultType.INT
+            itemType == String::class.java -> ResultType.STRING
+            Parcelable::class.java.isAssignableFrom(itemType) -> ResultType.PARCELABLE
+            else -> throw IllegalArgumentException("Only Ints, String, and Parcelables can be selected.")
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -56,10 +68,15 @@ abstract class SelectItemDialogFragment<T: Parcelable>(
     abstract fun textForItem(item: T): String
 
     private fun dismissWithSelection(item: T) {
+        val resultKey = SelectItem.EXTRA_SELECTED_ITEM
         setFragmentResult(
             requireArguments().getString(SelectItem.EXTRA_REQUEST_KEY, SelectStateBottomSheetFragment.REQUEST_KEY_SELECT_STATE),
             Bundle().apply {
-                putParcelable(SelectItem.EXTRA_SELECTED_ITEM, item)
+                when (resultType) {
+                    ResultType.INT -> putInt(resultKey, item as Int)
+                    ResultType.STRING -> putString(resultKey, item as String)
+                    ResultType.PARCELABLE -> putParcelable(resultKey, item as Parcelable)
+                }
             }
         )
         dismiss()
