@@ -33,7 +33,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
-import com.weyr_associates.animaltrakkerfarmmobile.About;
+import com.weyr_associates.animaltrakkerfarmmobile.AboutActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher;
 import com.weyr_associates.animaltrakkerfarmmobile.R;
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions;
@@ -188,7 +188,7 @@ public class MainActivity extends AppCompatActivity {
                 return true;
 
             case R.id.menu_about: //About
-                startActivity(new Intent(this, About.class));
+                startActivity(new Intent(this, AboutActivity.class));
                 return true;
         }
         //       default:
