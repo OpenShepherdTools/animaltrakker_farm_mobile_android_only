@@ -9,7 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.LoadAnimalList
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.ScanAndPrint
-import com.weyr_associates.animaltrakkerfarmmobile.checkDatabaseIsPresentThen
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuRootBinding
 
 class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {

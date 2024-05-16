@@ -115,3 +115,26 @@ private fun <T> Cursor.nullOrValueAtIndex(columnName: String, accessor: Cursor.(
     val columnIndex = getColumnIndexOrThrow(columnName)
     return if (!isNull(columnIndex)) accessor.invoke(this, columnIndex) else null
 }
+
+fun <T> Cursor.readAllItems(itemReader: (Cursor) -> T): List<T> {
+    return takeIf { it.moveToFirst() }?.readList(itemReader) ?: emptyList()
+}
+
+fun <T> Cursor.readFirstItem(itemReader: (Cursor) -> T): T? {
+    return takeIf { it.moveToFirst() }?.readItem(itemReader)
+}
+
+fun <T> Cursor.readList(itemReader: (Cursor) -> T): List<T> {
+    assert(!isBeforeFirst && !isAfterLast)
+    return buildList {
+        do {
+            add(readItem(itemReader))
+        }
+        while (moveToNext())
+    }
+}
+
+fun <T> Cursor.readItem(itemReader: (Cursor) -> T): T {
+    assert(!isBeforeFirst && !isAfterLast)
+    return itemReader.invoke(this)
+}

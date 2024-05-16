@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile
 
 import android.annotation.SuppressLint
+import android.graphics.Rect
 import android.os.Bundle
 import android.util.DisplayMetrics
 import androidx.appcompat.app.AppCompatActivity
@@ -21,14 +22,20 @@ class AboutActivity : AppCompatActivity() {
         binding.version.text = "Version: ${pi.versionName}"
 
         val displayMetrics = DisplayMetrics().also {
-            windowManager.defaultDisplay.getMetrics(it)
+            windowManager.defaultDisplay.getRealMetrics(it)
         }
         //Display screen metrics information
         val screenDensity = displayMetrics.density
-        val screenWidth = displayMetrics.widthPixels / screenDensity
-        val screenHeight = displayMetrics.heightPixels / screenDensity
-        binding.textScreenDimensions.text = "Screen Dimensions: $screenWidth dp x $screenHeight dp"
-        binding.textScreenDensity.text = "Screen Density: $screenDensity"
+        val screenWidthPx = displayMetrics.widthPixels
+        val screenHeightPx = displayMetrics.heightPixels
+        val screenWidthDp = screenWidthPx / screenDensity
+        val screenHeightDp = screenHeightPx / screenDensity
+        binding.textScreenDimensionsPx.text = "Screen Dimensions (px): $screenWidthPx x $screenHeightPx"
+        binding.textScreenDimensionsDp.text = "Screen Dimensions (dp): $screenWidthDp x $screenHeightDp"
+        binding.textScreenDensityRatio.text = "Screen Density Ratio: $screenDensity"
+
+        val screenDensityDpi = resources.configuration.densityDpi
+        binding.textScreenDensityDpi.text = "Screen Density DPI: $screenDensityDpi"
 
         val screenDensityClass = getString(R.string.screen_density_class)
         binding.textScreenDensityClass.text = "Screen Density Class: $screenDensityClass"

@@ -1,6 +1,20 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
+import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+
 object IdTypeTable {
+
+    const val NAME = "id_type_table"
+
+    fun idTypeFromCursor(cursor: Cursor): IdType {
+        return IdType(
+            id = cursor.getInt(Columns.ID),
+            name = cursor.getString(Columns.NAME),
+            abbreviation = cursor.getString(Columns.ABBREVIATION),
+            order = cursor.getInt(Columns.ORDER)
+        )
+    }
 
     object Columns {
         const val ID = "id_idtypeid"

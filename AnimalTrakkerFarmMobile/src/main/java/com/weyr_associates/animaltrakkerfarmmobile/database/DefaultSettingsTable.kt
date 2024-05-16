@@ -3,21 +3,15 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.content.Context
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 
 object DefaultSettingsTable {
 
-    //TODO: Consolidate this into TagType model when we get to TagTypes in DB.
-    private const val TAG_TYPE_ID_FED = 1
-    private const val TAG_TYPE_ID_EID = 2
-    private const val TAG_TYPE_ID_PAINT = 3
-    private const val TAG_TYPE_ID_FARM = 4
-    private const val TAG_TYPE_ID_TATTOO = 5
-    private const val TAG_TYPE_ID_TRICH = 10
-    private const val TAG_TYPE_ID_NUES = 11
-    private const val TAG_TYPE_ID_SALE_ORDER = 12
-    private const val TAG_TYPE_ID_BANGS = 13
+    const val NAME = "animaltrakker_default_settings_table"
 
-    private const val TAG_COLOR_ID_DEFAULT = 1 //YELLOW
+    private const val ID_LOCATION_ID_DEFAULT = 1 //RIGHT EAR
+    private const val ID_COLOR_ID_DEFAULT = 1 //YELLOW
 
     private const val DEFAULT_SETTINGS_QUERY = "SELECT * FROM animaltrakker_default_settings_table"
 
@@ -50,21 +44,123 @@ object DefaultSettingsTable {
     }
 
     @JvmStatic
-    fun defaultTagColorFromTagTypeId(defaults: Map<String,Int>, tagTypeId: Int): Int = defaults.getOrDefault(
-        when (tagTypeId) {
-            TAG_TYPE_ID_FED -> Columns.FED_TAG_COLOR_MALE
-            TAG_TYPE_ID_EID -> Columns.EID_TAG_COLOR_MALE
-            TAG_TYPE_ID_PAINT -> Columns.PAINT_MARK_COLOR
-            TAG_TYPE_ID_FARM -> Columns.FARM_TAG_COLOR_MALE
-            TAG_TYPE_ID_TATTOO -> Columns.TATTOO_COLOR
-            TAG_TYPE_ID_TRICH -> Columns.TRICH_TAG_COLOR_MALE
-            TAG_TYPE_ID_NUES -> Columns.NUES_TAG_COLOR_MALE
-            TAG_TYPE_ID_SALE_ORDER -> Columns.SALE_ORDER_TAG_COLOR_MALE
-            TAG_TYPE_ID_BANGS -> Columns.BANGS_TAG_COLOR_MALE
-            else -> TAG_COLOR_ID_DEFAULT
+    fun defaultIdLocationFromIdTypeId(defaults: Map<String,Int>, idTypeId: Int): Int = defaults.getOrDefault(
+        when (idTypeId) {
+            IdType.ID_TYPE_ID_FED -> Columns.FED_TAG_LOCATION
+            IdType.ID_TYPE_ID_EID -> Columns.EID_TAG_LOCATION
+            IdType.ID_TYPE_ID_PAINT -> Columns.PAINT_MARK_LOCATION
+            IdType.ID_TYPE_ID_FARM -> Columns.FARM_TAG_LOCATION
+            IdType.ID_TYPE_ID_TATTOO -> Columns.TATTOO_LOCATION
+            IdType.ID_TYPE_ID_TRICH -> Columns.TRICH_TAG_LOCATION
+            IdType.ID_TYPE_ID_NUES -> Columns.NUES_TAG_LOCATION
+            IdType.ID_TYPE_ID_SALE_ORDER -> Columns.SALE_ORDER_TAG_LOCATION
+            IdType.ID_TYPE_ID_BANGS -> Columns.BANGS_TAG_LOCATION
+            else -> ID_LOCATION_ID_DEFAULT
         },
-        TAG_COLOR_ID_DEFAULT
+        ID_LOCATION_ID_DEFAULT
     )
+
+    @JvmStatic
+    fun defaultIdColorFromIdTypeId(defaults: Map<String,Int>, idTypeId: Int): Int = defaults.getOrDefault(
+        when (idTypeId) {
+            IdType.ID_TYPE_ID_FED -> Columns.FED_TAG_COLOR_MALE
+            IdType.ID_TYPE_ID_EID -> Columns.EID_TAG_COLOR_MALE
+            IdType.ID_TYPE_ID_PAINT -> Columns.PAINT_MARK_COLOR
+            IdType.ID_TYPE_ID_FARM -> Columns.FARM_TAG_COLOR_MALE
+            IdType.ID_TYPE_ID_TATTOO -> Columns.TATTOO_COLOR
+            IdType.ID_TYPE_ID_TRICH -> Columns.TRICH_TAG_COLOR_MALE
+            IdType.ID_TYPE_ID_NUES -> Columns.NUES_TAG_COLOR_MALE
+            IdType.ID_TYPE_ID_SALE_ORDER -> Columns.SALE_ORDER_TAG_COLOR_MALE
+            IdType.ID_TYPE_ID_BANGS -> Columns.BANGS_TAG_COLOR_MALE
+            else -> ID_COLOR_ID_DEFAULT
+        },
+        ID_COLOR_ID_DEFAULT
+    )
+
+    fun defaultSettingsFromCursor(cursor: Cursor) = with (cursor) {
+        DefaultSettings(
+            id = getInt(Columns.ID),
+            name = getString(Columns.NAME),
+            ownerContactId = getInt(Columns.OWNER_CONTACT_ID),
+            ownerCompanyId = getInt(Columns.OWNER_COMPANY_ID),
+            ownerPremiseId = getInt(Columns.OWNER_PREMISE_ID),
+            breederContactId = getInt(Columns.BREEDER_CONTACT_ID),
+            breederCompanyId = getInt(Columns.BREEDER_COMPANY_ID),
+            breederPremiseId = getInt(Columns.BREEDER_PREMISE_ID),
+            vetContactId = getInt(Columns.VET_CONTACT_ID),
+            vetPremiseId = getInt(Columns.VET_PREMISE_ID),
+            labCompanyId = getInt(Columns.LAB_COMPANY_ID),
+            labPremiseId = getInt(Columns.LAB_PREMISE_ID),
+            registryCompanyId = getInt(Columns.REGISTRY_COMPANY_ID),
+            registryPremiseId = getInt(Columns.REGISTRY_PREMISE_ID),
+            stateId = getInt(Columns.STATE_ID),
+            countyId = getInt(Columns.COUNTY_ID),
+            flockPrefixId = getInt(Columns.FLOCK_PREFIX_ID),
+            speciesId = getInt(Columns.SPECIES_ID),
+            breedId = getInt(Columns.BREED_ID),
+            sexId = getInt(Columns.SEX_ID),
+            eidTypeIdPrimary = getInt(Columns.EID_TYPE_ID_PRIMARY),
+            eidTypeIdSecondary = getInt(Columns.EID_TYPE_ID_SECONDARY),
+            eidTypeIdTertiary = getInt(Columns.EID_TYPE_ID_TERTIARY),
+            eidKeepMaleFemaleTagColorSame = getBoolean(Columns.EID_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
+            eidTagColorMale = getInt(Columns.EID_TAG_COLOR_MALE),
+            eidTagColorFemale = getInt(Columns.EID_TAG_COLOR_FEMALE),
+            eidTagLocation = getInt(Columns.EID_TAG_LOCATION),
+            farmKeepMaleFemaleTagColorSame = getBoolean(Columns.FARM_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
+            farmTagBasedOnEidTag = getBoolean(Columns.FARM_TAG_BASED_ON_EID_TAG),
+            farmTagNumberDigitsFromEid = getBoolean(Columns.FARM_TAG_NUMBER_DIGITS_FROM_EID),
+            farmTagColorMale = getInt(Columns.FARM_TAG_COLOR_MALE),
+            farmTagColorFemale = getInt(Columns.FARM_TAG_COLOR_FEMALE),
+            farmTagLocation = getInt(Columns.FARM_TAG_LOCATION),
+            fedKeepMaleFemaleTagColorSame = getBoolean(Columns.FED_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
+            fedTagColorMale = getInt(Columns.FED_TAG_COLOR_MALE),
+            fedTagColorFemale = getInt(Columns.FED_TAG_COLOR_FEMALE),
+            fedTagLocation = getInt(Columns.FED_TAG_LOCATION),
+            nuesMaleFemaleKeepTagColorSame = getBoolean(Columns.NUES_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
+            nuesTagColorMale = getInt(Columns.NUES_TAG_COLOR_MALE),
+            nuesTagColorFemale = getInt(Columns.NUES_TAG_COLOR_FEMALE),
+            nuesTagLocation = getInt(Columns.NUES_TAG_LOCATION),
+            trichKeepMaleFemaleTagColorSame = getBoolean(Columns.TRICH_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
+            trichTagColorMale = getInt(Columns.TRICH_TAG_COLOR_MALE),
+            trichTagColorFemale = getInt(Columns.TRICH_TAG_COLOR_FEMALE),
+            trichTagLocation = getInt(Columns.TRICH_TAG_LOCATION),
+            trichTagAutoIncrement = getBoolean(Columns.TRICH_TAG_AUTO_INCREMENT),
+            trichNextTagNumber = getInt(Columns.TRICH_TAG_NEXT_TAG_NUMBER),
+            bangsTagKeepMaleFemaleTagColorSame = getBoolean(Columns.BANGS_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
+            bangsTagColorMale = getInt(Columns.BANGS_TAG_COLOR_MALE),
+            bangsTagColorFemale = getInt(Columns.BANGS_TAG_COLOR_FEMALE),
+            bangsTagLocation = getInt(Columns.BANGS_TAG_LOCATION),
+            saleOrderKeepMaleFemaleTagColorSame = getBoolean(Columns.SALE_ORDER_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
+            saleOrderTagColorMale = getInt(Columns.SALE_ORDER_TAG_COLOR_MALE),
+            saleOrderTagColorFemale = getInt(Columns.SALE_ORDER_TAG_COLOR_FEMALE),
+            saleOrderTagLocation = getInt(Columns.SALE_ORDER_TAG_LOCATION),
+            usePaintMarks = getBoolean(Columns.USE_PAINT_MARKS),
+            paintMarkColor = getInt(Columns.PAINT_MARK_COLOR),
+            paintMarkLocation = getInt(Columns.PAINT_MARK_LOCATION),
+            tattooColor = getInt(Columns.TATTOO_COLOR),
+            tattooLocation = getInt(Columns.TATTOO_LOCATION),
+            freezeBrandLocation = getInt(Columns.FREEZE_BRAND_LOCATION),
+            removeReasonId = getInt(Columns.REMOVE_REASON_ID),
+            tissueSampleTypeEid = getInt(Columns.TISSUE_SAMPLE_TYPE_ID),
+            tissueTestId = getInt(Columns.TISSUE_TEST_ID),
+            tissueSampleContainerTypeId = getInt(Columns.TISSUE_CONTAINER_TYPE_ID),
+            birthTypeId = getInt(Columns.BIRTH_TYPE),
+            rearTypeId = getInt(Columns.REAR_TYPE),
+            minimumBirthWeight = getFloat(Columns.MINIMUM_BIRTH_WEIGHT),
+            maximumBirthWeight = getFloat(Columns.MAXIMUM_BIRTH_WEIGHT),
+            birthWeightUnitsId = getInt(Columns.BIRTH_WEIGHT_UNITS_ID),
+            weightUnitsId = getInt(Columns.WEIGHT_UNITS_ID),
+            salePriceUnitsId = getInt(Columns.SALE_PRICE_UNITS_ID),
+            evaluationUpdateAlert = getInt(Columns.EVALUATION_UPDATE_ALERT),
+            deathReasonId = getInt(Columns.DEATH_REASON_ID),
+            deathReasonContactId = getInt(Columns.DEATH_REASON_CONTACT_ID),
+            deathReasonCompanyId = getInt(Columns.DEATH_REASON_COMPANY_ID),
+            transferReasonId = getInt(Columns.TRANSFER_REASON_ID),
+            transferReasonContactId = getInt(Columns.TRANSFER_REASON_CONTACT_ID),
+            transferReasonCompanyId = getInt(Columns.TRANSFER_REASON_COMPANY_ID),
+            userSystemSerialNumber = getInt(Columns.USER_SYSTEM_SERIAL_NUMBER)
+        )
+    }
 
     object Columns {
         const val ID = "id_animaltrakkerdefaultsettingsid"

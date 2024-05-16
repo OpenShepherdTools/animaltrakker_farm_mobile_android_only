@@ -34,12 +34,36 @@
         tools:text="Version: 1.23.000"/>
 
     <TextView
-        android:id="@+id/text_screen_dimensions"
+        android:id="@+id/text_screen_dimensions_px"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
         android:layout_marginTop="@dimen/activity_vertical_margin"
-        tools:text="Screen Dimensions: 1200dp x 800dp"/>
+        tools:text="Screen Dimensions (px): 1200 x 800"/>
+
+    <TextView
+        android:id="@+id/text_screen_dimensions_dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+        android:layout_marginTop="@dimen/activity_vertical_margin"
+        tools:text="Screen Dimensions (dp): 1200 x 800"/>
+
+    <TextView
+        android:id="@+id/text_screen_density_ratio"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+        android:layout_marginTop="@dimen/activity_vertical_margin"
+        tools:text="Screen Density Ratio: 1.20"/>
+
+    <TextView
+        android:id="@+id/text_screen_density_dpi"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+        android:layout_marginTop="@dimen/activity_vertical_margin"
+        tools:text="Screen Density DPI: 160"/>
 
     <TextView
         android:id="@+id/text_screen_density_class"
@@ -50,19 +74,11 @@
         tools:text="Screen Density Class: mdpi"/>
 
     <TextView
-        android:id="@+id/text_screen_density"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
-        android:layout_marginTop="@dimen/activity_vertical_margin"
-        tools:text="Screen Density Factor: 1.20"/>
-
-    <TextView
         android:id="@+id/text_scaled_pixel_density"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
         android:layout_marginTop="@dimen/activity_vertical_margin"
-        tools:text="Font Scale Factor: 1.20"/>
+        tools:text="Font Scale Factor: 1.15"/>
 
 </LinearLayout>

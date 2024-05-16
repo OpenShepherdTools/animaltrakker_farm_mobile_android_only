@@ -158,7 +158,7 @@
             android:configChanges="orientation"
             android:label="@string/title_activity_simple_add_animal"
             android:screenOrientation="sensorPortrait"
-            android:windowSoftInputMode="stateHidden" >
+            android:windowSoftInputMode="stateHidden|adjustResize" >
         </activity>
         <activity
             android:name="com.weyr_associates.animaltrakkerfarmmobile.preferences.EditPreferencesActivity"

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <attr name="atrkkrMenuCTAButtonStyle" format="reference"/>
+    <attr name="atrkkrTopButtonStyle" format="reference"/>
+    <attr name="atrkkrInputLabelStyle" format="reference"/>
+    <attr name="atrkkrSpinnerButtonStyle" format="reference"/>
 </resources>

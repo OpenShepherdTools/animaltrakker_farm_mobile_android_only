@@ -58,6 +58,13 @@ public class eidService extends Service {
 	public static final int STATE_LISTEN = 1;     // now listening for incoming connections
 	public static final int STATE_CONNECTING = 2; // now initiating an outgoing connection
 	public static final int STATE_CONNECTED = 3;  // now connected to a remote device
+
+	public static final String STATE_STRING_NONE = "None";
+	public static final String STATE_STRING_LISTEN = "Listen";
+	public static final String STATE_STRING_CONNECTING = "Connecting";
+	public static final String STATE_STRING_CONNECTED = "Connected";
+	public static final String STATE_STRING_SCANNING = "Scanning";
+
 	private static final int WINDOW_SIZE = 4;  // Size of the sliding window
 	private final LinkedList<String> window = new LinkedList<>();
 	private final HashSet<String> dedupSet = new HashSet<>();
@@ -304,22 +311,20 @@ public class eidService extends Service {
 
 		switch (mBTState) {
 			case STATE_NONE:
-				Stat = "None";
+				Stat = STATE_STRING_NONE;
 				break;
 			case STATE_LISTEN:
-				Stat = "Listen";
+				Stat = STATE_STRING_LISTEN;
 				break;
 			case STATE_CONNECTED:
-				Stat = "Connected";
+				Stat = STATE_STRING_CONNECTED;
 				break;
 			case STATE_CONNECTING:
-				Stat = "Connecting";
+				Stat = STATE_STRING_CONNECTING;
 				break;
 			default:
-				Stat = "Scanning";
+				Stat = STATE_STRING_SCANNING;
 		}
-
-
 
 		Bundle b = new Bundle();
 		b.putString("stat", Stat);
