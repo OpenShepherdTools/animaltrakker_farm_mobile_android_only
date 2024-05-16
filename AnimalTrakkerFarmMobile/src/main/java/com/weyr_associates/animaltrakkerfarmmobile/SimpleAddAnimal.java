@@ -13,6 +13,7 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.database.Cursor;
 import android.graphics.LightingColorFilter;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -121,6 +122,9 @@ public class SimpleAddAnimal extends AppCompatActivity {
     private static final String TAG_FRAGMENT_SELECT_AGE_YEARS = "TAG_FRAGMENT_SELECT_AGE_YEARS";
     private static final String TAG_FRAGMENT_SELECT_AGE_MONTHS = "TAG_FRAGMENT_SELECT_AGE_MONTHS";
 
+    private static final LightingColorFilter STATUS_FILTER_OK = new LightingColorFilter(0x0000FF00, 0xFF9CFF99);
+    private static final LightingColorFilter STATUS_FILTER_ERR = new LightingColorFilter(0xFF000000, 0xFFFF919C);
+
     private SimpleAddAnimalBinding binding;
 
     private DatabaseHandler dbh;
@@ -197,12 +201,12 @@ public class SimpleAddAnimal extends AppCompatActivity {
         registerFragmentResultListeners();
 
         Log.i("add animal", " at the end of the on create class");
-        binding.updateDatabaseBtn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-        binding.updateDatabaseBtn.setOnClickListener(view -> updateDatabase());
+        applyStatusColorFilter(binding.btnUpdateDatabase, true);
+        binding.btnUpdateDatabase.setOnClickListener(view -> updateDatabase());
 
         //	make the scan eid button red
-        binding.scanEidBtn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-        binding.scanEidBtn.setOnClickListener(view -> scanEid());
+        applyStatusColorFilter(binding.btnScanEid, false);
+        binding.btnScanEid.setOnClickListener(view -> scanEid());
 
         bluetoothWatcher.setOnActivationChanged(enabled -> {
             onBluetoothActivationChanged();
@@ -323,8 +327,7 @@ public class SimpleAddAnimal extends AppCompatActivity {
     // use EID reader to look up an animal
     private void gotEID() {
         //	make the scan eid button red
-        binding.scanEidBtn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-        binding.inputText.setText(LastEID);
+        applyStatusColorFilter(binding.btnScanEid, false);
         binding.firstNewTagNumber.setText(LastEID);
         Log.i("in gotEID ", "with LastEID of " + LastEID);
     }
@@ -342,8 +345,8 @@ public class SimpleAddAnimal extends AppCompatActivity {
         }
 
         Log.i("SimpleAdd", " ready to start the updateDatabase in SimpleAddAnimal code");
-        binding.updateDatabaseBtn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-        binding.updateDatabaseBtn.setEnabled(false);
+        applyStatusColorFilter(binding.btnUpdateDatabase, false);
+        binding.btnUpdateDatabase.setEnabled(false);
 
         //TODO: Is scanning for an EID required?  No, not required.
         String tag_country_code = LastEID.substring(0, 3);
@@ -622,7 +625,7 @@ public class SimpleAddAnimal extends AppCompatActivity {
                 msg.replyTo = mMessenger;
                 mService.send(msg);
                 //	make the scan eid button green
-                binding.scanEidBtn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+                applyStatusColorFilter(binding.btnScanEid, true);
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
             }
@@ -834,13 +837,17 @@ public class SimpleAddAnimal extends AppCompatActivity {
     }
 
     private void updateEidServiceConnectionStatus(String eidServiceState) {
-        if (eidService.STATE_STRING_CONNECTED.equals(eidServiceState)) {
-            binding.btBtn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-        } else {
-            binding.btBtn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-        }
+        applyStatusColorFilter(binding.imageScannerStatus,
+                eidService.STATE_STRING_CONNECTED.equals(eidServiceState));
         int stateIconResId = EidDeviceState.iconForState(eidServiceState);
-        binding.btBtn.setImageResource(stateIconResId);
+        binding.imageScannerStatus.setImageResource(stateIconResId);
+    }
+
+    private void applyStatusColorFilter(View view, boolean isOk) {
+        Drawable background = view.getBackground();
+        if (background != null) {
+            background.setColorFilter((isOk) ? STATUS_FILTER_OK : STATUS_FILTER_ERR);
+        }
     }
 
     private void CheckIfServiceIsRunning() {
@@ -913,7 +920,6 @@ public class SimpleAddAnimal extends AppCompatActivity {
             mIsBound = false;
         }
     }
-
 
     private class IncomingHandler extends Handler {
 

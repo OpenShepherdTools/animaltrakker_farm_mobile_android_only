@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile
 
 import android.annotation.SuppressLint
+import android.graphics.Rect
 import android.os.Bundle
 import android.util.DisplayMetrics
 import androidx.appcompat.app.AppCompatActivity
@@ -21,7 +22,7 @@ class AboutActivity : AppCompatActivity() {
         binding.version.text = "Version: ${pi.versionName}"
 
         val displayMetrics = DisplayMetrics().also {
-            windowManager.defaultDisplay.getMetrics(it)
+            windowManager.defaultDisplay.getRealMetrics(it)
         }
         //Display screen metrics information
         val screenDensity = displayMetrics.density
