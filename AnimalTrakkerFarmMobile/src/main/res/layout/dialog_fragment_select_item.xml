@@ -8,15 +8,15 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
-    <EditText
-        android:id="@+id/search_edit_text"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:hint="@string/hint_text_filter"
-        android:inputType="textFilter"
-        android:autofillHints="notApplicable"
-        android:textSize="@dimen/text_size_item_selection_filter_text"/>
+<!--    <EditText-->
+<!--        android:id="@+id/search_edit_text"-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:layout_margin="16dp"-->
+<!--        android:hint="@string/hint_text_filter"-->
+<!--        android:inputType="textFilter"-->
+<!--        android:autofillHints="notApplicable"-->
+<!--        android:textSize="@dimen/text_size_item_selection_filter_text"/>-->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view"
         android:layout_width="match_parent"
