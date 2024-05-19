@@ -38,7 +38,11 @@ class SelectAgeMonthsDialogFragment : SelectItemDialogFragment<Int>(
         private val appContext: Context = context.applicationContext
 
         override fun createDataSource(): ItemDataSource<Int> {
-            return ItemDataSource { (0..11).toList() }
+            return object : ItemDataSource<Int> {
+                override suspend fun queryItems(filterText: String): List<Int> {
+                    return (0..11).toList()
+                }
+            }
         }
 
         override fun createItemDiffCallback(): DiffUtil.ItemCallback<Int> {

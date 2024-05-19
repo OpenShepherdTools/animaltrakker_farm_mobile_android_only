@@ -3,8 +3,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.select
 import android.content.Context
 import android.os.Bundle
 import androidx.recyclerview.widget.DiffUtil.ItemCallback
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.EntityItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDisplayTextProvider
@@ -39,9 +39,11 @@ class SelectOwnerDialogFragment : SelectItemDialogFragment<Owner>(
         private val appContext = context.applicationContext
 
         override fun createDataSource(): ItemDataSource<Owner> {
-            val ownerRepo = OwnerRepositoryImpl(DatabaseHandler.getInstance(appContext))
-            return ItemDataSource { filterText ->
-                ownerRepo.queryOwners().filter { it.name.contains(filterText) }
+            return object : EntityItemDataSource<Owner>(appContext) {
+                private val ownerRepo = OwnerRepositoryImpl(databaseHandler)
+                override suspend fun queryItems(filterText: String): List<Owner> {
+                    return ownerRepo.queryOwners().filter { it.name.contains(filterText) }
+                }
             }
         }
 

@@ -2,8 +2,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
 import android.content.Context
 import android.os.Bundle
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.EntityItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
@@ -36,10 +36,12 @@ class SelectStateBottomSheetFragment : SelectItemDialogFragment<State>(
         context: Context
     ) : EntityItemDelegateFactory<State, Int>(context) {
         override fun createDataSource(): ItemDataSource<State> {
-            val stateRepo = StateRepositoryImpl(DatabaseHandler.getInstance(appContext))
-            return ItemDataSource { filterText ->
-                stateRepo.queryStates().filter {
-                    it.name.contains(filterText)
+            return object : EntityItemDataSource<State>(appContext) {
+                private val stateRepo = StateRepositoryImpl(databaseHandler)
+                override suspend fun queryItems(filterText: String): List<State> {
+                    return stateRepo.queryStates().filter {
+                        it.name.contains(filterText)
+                    }
                 }
             }
         }

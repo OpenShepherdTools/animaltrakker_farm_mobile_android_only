@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.core.select
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -12,7 +11,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.startWith
 import kotlinx.coroutines.flow.stateIn
 
 class SelectItemViewModel<T>(
@@ -40,6 +38,11 @@ class SelectItemViewModel<T>(
     fun updateFilterText(filterText: String) {
         val cleanFilterText = cleanFilterText(filterText)
         filterTextChanges.value = cleanFilterText
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        itemDataSource.close()
     }
 
     private fun cleanFilterText(filterText: String): String {

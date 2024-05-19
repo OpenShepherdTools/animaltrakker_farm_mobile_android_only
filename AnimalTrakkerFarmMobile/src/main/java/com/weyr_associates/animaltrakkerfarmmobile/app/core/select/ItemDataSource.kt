@@ -1,5 +1,21 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.core.select
 
-fun interface ItemDataSource<T> {
-    suspend fun queryItems(filter: String): List<T>
+import android.content.Context
+import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+
+interface ItemDataSource<T> : AutoCloseable {
+    suspend fun queryItems(filterText: String): List<T>
+    override fun close() { /*NO-OP*/ }
+}
+
+abstract class EntityItemDataSource<T>(context: Context) : ItemDataSource<T> {
+
+    protected val databaseHandler: DatabaseHandler = DatabaseHandler.create(
+        context.applicationContext
+    )
+
+    override fun close() {
+        databaseHandler.close()
+        super.close()
+    }
 }

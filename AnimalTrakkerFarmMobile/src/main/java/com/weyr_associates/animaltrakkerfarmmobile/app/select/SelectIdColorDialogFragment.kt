@@ -2,8 +2,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
 import android.content.Context
 import android.os.Bundle
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.EntityItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
@@ -37,10 +37,12 @@ class SelectIdColorDialogFragment : SelectItemDialogFragment<IdColor>(
         context: Context
     ) : EntityItemDelegateFactory<IdColor, Int>(context) {
         override fun createDataSource(): ItemDataSource<IdColor> {
-            val idColorRepo = IdColorRepositoryImpl(DatabaseHandler.getInstance(appContext))
-            return ItemDataSource { filterText ->
-                idColorRepo.queryIdColors().filter {
-                    it.name.contains(filterText)
+            return object : EntityItemDataSource<IdColor>(appContext) {
+                private val idColorRepo = IdColorRepositoryImpl(databaseHandler)
+                override suspend fun queryItems(filterText: String): List<IdColor> {
+                    return idColorRepo.queryIdColors().filter {
+                        it.name.contains(filterText)
+                    }
                 }
             }
         }
