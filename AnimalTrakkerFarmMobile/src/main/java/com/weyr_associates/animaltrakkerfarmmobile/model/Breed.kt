@@ -5,9 +5,9 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class Breed(
-    val id: Int,
-    val name: String,
+    override val id: Int,
+    override val name: String,
     val abbreviation: String,
     val order: Int,
     val speciedId: Int
-) : Parcelable
+) : Parcelable, HasIdentity<Int>, HasName

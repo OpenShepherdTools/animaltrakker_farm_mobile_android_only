@@ -1,30 +1,42 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.core.select
 
 import android.app.Dialog
+import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
+import android.view.WindowManager
+import android.view.inputmethod.InputMethod
 import androidx.annotation.StringRes
+import androidx.core.view.isVisible
+import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.setFragmentResult
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.FullScreenBottomSheetDialogFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.makeFullScreenModal
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectStateBottomSheetFragment
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.DialogFragmentSelectItemBinding
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
+import kotlinx.coroutines.launch
 
-abstract class SelectItemDialogFragment<T>(
+abstract class SelectItemDialogFragment<T : Any>(
     itemType: Class<T>,
     @StringRes private val titleResId: Int,
-) : FullScreenBottomSheetDialogFragment(R.layout.dialog_fragment_select_item) {
+    private val provideFilter: Boolean = true
+) : FullScreenBottomSheetDialogFragment(R.layout.dialog_fragment_select_item){
+
+    private lateinit var itemDelegateFactory: ItemDelegateFactory<T>
+    private lateinit var itemListAdapter: ItemListAdapter<T>
+
+    private val viewModel: SelectItemViewModel<T> by viewModels<SelectItemViewModel<T>>() {
+        ViewModelProviderFactory(itemDelegateFactory)
+    }
 
     private val binding: DialogFragmentSelectItemBinding by viewBinding()
     private val resultType: ResultType
@@ -40,8 +52,19 @@ abstract class SelectItemDialogFragment<T>(
             itemType == Int::class.java -> ResultType.INT
             itemType == String::class.java -> ResultType.STRING
             Parcelable::class.java.isAssignableFrom(itemType) -> ResultType.PARCELABLE
-            else -> throw IllegalArgumentException("Only Ints, String, and Parcelables can be selected.")
+            else -> throw IllegalArgumentException("Only Ints, Strings, and Parcelables can be selected.")
         }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        itemDelegateFactory = createItemDelegateFactory(
+            requireContext().applicationContext
+        )
+    }
+
+    override fun getTheme(): Int {
+        return R.style.Theme_AnimalTrakkerMobile_ItemSelectionDialog
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -57,15 +80,71 @@ abstract class SelectItemDialogFragment<T>(
                 LinearLayoutManager.VERTICAL,
                 false
             )
-            adapter = SelectItemAdapter(queryItems(), ::textForItem) {
+            adapter = ItemListAdapter(
+                itemDelegateFactory.createItemDiffCallback()
+            ) {
                 dismissWithSelection(it)
+            }.also {
+                itemListAdapter = it
+            }
+        }
+        with(binding.filterEditText) {
+            isVisible = provideFilter
+            if (provideFilter) {
+                addTextChangedListener {
+                    viewModel.updateFilterText(it?.toString() ?: "")
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.options.collect { itemOptions ->
+                    updateDisplay(itemOptions)
+                }
             }
         }
     }
 
-    //TODO: Make this suspending, tie to filter, and debounce filter text.
-    abstract fun queryItems(): List<T>
-    abstract fun textForItem(item: T): String
+    /**
+     * Called to acquire delegates for serving item data.
+     *
+     * Implementations should avoid capturing references
+     * to the calling fragment to avoid temporary memory
+     * leaks as some delegate references may be shared
+     * with the associated view model.
+     *
+     * @param context The Application's Context.
+     */
+    protected abstract fun createItemDelegateFactory(context: Context): ItemDelegateFactory<T>
+
+    private fun updateDisplay(itemOptions: List<ItemOption<T>>?) {
+        when {
+            itemOptions == null -> {
+                binding.progressSpinner.isVisible = true
+                binding.recyclerView.isVisible = false
+                binding.textNoItemOptions.isVisible = false
+                binding.textNoFilteredItemOptions.isVisible = false
+            }
+            else -> {
+                itemListAdapter.submitList(itemOptions)
+                when {
+                    itemOptions.isNotEmpty() -> {
+                        binding.recyclerView.isVisible = true
+                        binding.progressSpinner.isVisible = false
+                        binding.textNoItemOptions.isVisible = false
+                        binding.textNoFilteredItemOptions.isVisible = false
+                    }
+                    else -> {
+                        val isFiltered = binding.filterEditText.text.isNotEmpty()
+                        binding.recyclerView.isVisible = false
+                        binding.progressSpinner.isVisible = false
+                        binding.textNoItemOptions.isVisible = !isFiltered
+                        binding.textNoFilteredItemOptions.isVisible = isFiltered
+                    }
+                }
+            }
+        }
+    }
 
     private fun dismissWithSelection(item: T) {
         val resultKey = SelectItem.EXTRA_SELECTED_ITEM
@@ -81,37 +160,21 @@ abstract class SelectItemDialogFragment<T>(
         )
         dismiss()
     }
-}
 
-class SelectItemAdapter<T>(
-    private val items: List<T>,
-    private val itemTextGenerator: (T) -> String,
-    private val onSelected: (T) -> Unit
-) : RecyclerView.Adapter<SelectItemViewHolder<T>>() {
-    override fun getItemCount(): Int {
-        return items.size
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SelectItemViewHolder<T> {
-        return LayoutInflater.from(parent.context).inflate(R.layout.item_simple_selection, parent, false).let {
-            SelectItemViewHolder(it, itemTextGenerator, onSelected)
-        }
-    }
-
-    override fun onBindViewHolder(holder: SelectItemViewHolder<T>, position: Int) {
-        holder.bind(items[position])
-    }
-}
-
-class SelectItemViewHolder<T>(
-    itemView: View,
-    private val itemTextGenerator: (T) -> String,
-    private val onSelected: (T) -> Unit
-) : RecyclerView.ViewHolder(itemView) {
-    fun bind(item: T) {
-        (itemView as TextView).text = itemTextGenerator.invoke(item)
-        itemView.setOnClickListener {
-            onSelected.invoke(item)
+    private class ViewModelProviderFactory<T>(
+        private val itemDelegateFactory: ItemDelegateFactory<T>
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <VM : ViewModel> create(
+            viewModelClass: Class<VM>
+        ): VM = when (viewModelClass) {
+            SelectItemViewModel::class.java -> SelectItemViewModel(
+                itemDelegateFactory.createDataSource(),
+                itemDelegateFactory.createDisplayTextProvider()
+            ) as VM
+            else -> throw IllegalArgumentException(
+                "Cannot create view model of type ${viewModelClass.simpleName}"
+            )
         }
     }
 }

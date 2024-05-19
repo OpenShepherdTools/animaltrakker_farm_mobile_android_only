@@ -1,13 +1,20 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
+import android.content.Context
 import android.os.Bundle
+import androidx.recyclerview.widget.DiffUtil
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDisplayTextProvider
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.SimpleItemCallbacks
 
 class SelectAgeYearsDialogFragment() : SelectItemDialogFragment<Int>(
     Int::class.java,
-    R.string.title_select_age_in_years
+    R.string.title_select_age_in_years,
+    provideFilter = false
 ) {
 
     companion object {
@@ -21,15 +28,35 @@ class SelectAgeYearsDialogFragment() : SelectItemDialogFragment<Int>(
 
         const val REQUEST_KEY_SELECT_AGE_YEARS = "REQUEST_KEY_SELECT_AGE_YEARS"
     }
-    override fun queryItems(): List<Int> {
-        return (0..11).toList()
+
+    override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<Int> {
+        return Factory(context)
     }
 
-    override fun textForItem(item: Int): String {
-        return getString(
-            R.string.age_years,
-            item,
-            resources.getQuantityString(R.plurals.age_number_of_years, item)
-        )
+    private class Factory(context: Context) : ItemDelegateFactory<Int> {
+
+        private val appContext: Context = context.applicationContext
+
+        override fun createDataSource(): ItemDataSource<Int> {
+            return object : ItemDataSource<Int> {
+                override suspend fun queryItems(filterText: String): List<Int> {
+                    return (0..11).toList()
+                }
+            }
+        }
+
+        override fun createItemDiffCallback(): DiffUtil.ItemCallback<Int> {
+            return SimpleItemCallbacks.INTEGERS
+        }
+
+        override fun createDisplayTextProvider(): ItemDisplayTextProvider<Int> {
+            return ItemDisplayTextProvider { item ->
+                appContext.getString(
+                    R.string.age_years,
+                    item,
+                    appContext.resources.getQuantityString(R.plurals.age_number_of_years, item)
+                )
+            }
+        }
     }
 }
