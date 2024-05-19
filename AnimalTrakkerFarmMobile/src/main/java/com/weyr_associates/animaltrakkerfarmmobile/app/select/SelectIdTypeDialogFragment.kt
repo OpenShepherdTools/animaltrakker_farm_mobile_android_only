@@ -1,17 +1,20 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
+import android.content.Context
 import android.os.Bundle
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.repository.IdTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdTypeRepositoryImpl
 
 class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
     IdType::class.java,
-    R.string.title_select_id_type
+    R.string.title_select_id_type,
+    provideFilter = false
 ) {
 
     companion object {
@@ -26,25 +29,20 @@ class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
         const val REQUEST_KEY_SELECT_ID_TYPE = "REQUEST_KEY_SELECT_ID_TYPE"
     }
 
-    private lateinit var databaseHandler: DatabaseHandler
-    private lateinit var idTypeRepo: IdTypeRepository
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        databaseHandler = DatabaseHandler.create(requireContext())
-        idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
+    override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<IdType> {
+        return Factory(context)
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        databaseHandler.close()
-    }
-
-    override fun queryItems(): List<IdType> {
-        return idTypeRepo.queryIdTypes()
-    }
-
-    override fun textForItem(item: IdType): String {
-        return item.name
+    private class Factory(
+        context: Context
+    ) : EntityItemDelegateFactory<IdType, Int>(context) {
+        override fun createDataSource(): ItemDataSource<IdType> {
+            val idTypeRepo = IdTypeRepositoryImpl(DatabaseHandler.getInstance(appContext))
+            return ItemDataSource { filterText ->
+                idTypeRepo.queryIdTypes().filter {
+                    it.name.contains(filterText)
+                }
+            }
+        }
     }
 }

@@ -227,6 +227,8 @@
     </plurals>
 
     <string name="age_months">%d %s</string>
+    <string name="text_no_item_options">There are currently no items to select from.</string>
+    <string name="text_no_filtered_item_options">There are currently no items that match the current filter.</string>
 
     <plurals name="age_number_of_months">
         <item quantity="one">month</item>

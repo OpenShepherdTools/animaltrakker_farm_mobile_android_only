@@ -5,11 +5,11 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class IdType(
-    val id: Int,
-    val name: String,
+    override val id: Int,
+    override val name: String,
     val abbreviation: String,
     val order: Int
-) : Parcelable {
+) : Parcelable, HasIdentity<Int>, HasName {
     companion object {
 
         const val ID_TYPE_ID_FED = 1

@@ -3,13 +3,17 @@ package com.weyr_associates.animaltrakkerfarmmobile.model
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 
+/**
+ * Owner is not uniquely identified by its id field,
+ * but rather its id and type fields.
+ */
 @Parcelize
 data class Owner(
     val id: Int,
     val type: Type,
-    val name: String,
+    override val name: String,
     val order: Int
-) : Parcelable {
+) : Parcelable, HasName {
     enum class Type(val id: Int) {
         CONTACT(0),
         COMPANY(1);

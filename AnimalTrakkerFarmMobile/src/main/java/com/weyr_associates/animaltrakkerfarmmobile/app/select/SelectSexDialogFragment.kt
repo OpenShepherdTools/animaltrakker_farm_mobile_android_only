@@ -1,17 +1,20 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
+import android.content.Context
 import android.os.Bundle
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
-import com.weyr_associates.animaltrakkerfarmmobile.repository.SexRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.SexRepositoryImpl
 
 class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
     Sex::class.java,
-    R.string.title_select_sex
+    R.string.title_select_sex,
+    provideFilter = false
 ) {
 
     companion object {
@@ -28,25 +31,21 @@ class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
         private const val EXTRA_SPECIES_ID = "EXTRA_SPECIES_ID"
     }
 
-    private lateinit var databaseHandler: DatabaseHandler
-    private lateinit var sexRepo: SexRepository
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        databaseHandler = DatabaseHandler.create(requireContext())
-        sexRepo = SexRepositoryImpl(databaseHandler)
+    override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<Sex> {
+        return Factory(context, requireArguments().getInt(EXTRA_SPECIES_ID))
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        databaseHandler.close()
-    }
-
-    override fun queryItems(): List<Sex> {
-        return sexRepo.querySexes(requireArguments().getInt(EXTRA_SPECIES_ID))
-    }
-
-    override fun textForItem(item: Sex): String {
-        return item.name
+    private class Factory(
+        context: Context,
+        private val speciesId: Int
+    ) : EntityItemDelegateFactory<Sex, Int>(context) {
+        override fun createDataSource(): ItemDataSource<Sex> {
+            val sexRepo = SexRepositoryImpl(DatabaseHandler.getInstance(appContext))
+            return ItemDataSource { filterText ->
+                sexRepo.querySexes(speciesId).filter {
+                    it.name.contains(filterText)
+                }
+            }
+        }
     }
 }

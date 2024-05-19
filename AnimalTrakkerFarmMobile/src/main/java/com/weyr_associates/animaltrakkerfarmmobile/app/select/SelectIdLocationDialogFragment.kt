@@ -1,17 +1,20 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
+import android.content.Context
 import android.os.Bundle
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
-import com.weyr_associates.animaltrakkerfarmmobile.repository.IdLocationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdLocationRepositoryImpl
 
 class SelectIdLocationDialogFragment : SelectItemDialogFragment<IdLocation>(
     IdLocation::class.java,
-    R.string.title_select_id_location
+    R.string.title_select_id_location,
+    provideFilter = false
 ) {
 
     companion object {
@@ -26,25 +29,20 @@ class SelectIdLocationDialogFragment : SelectItemDialogFragment<IdLocation>(
         const val REQUEST_KEY_SELECT_ID_LOCATION = "REQUEST_KEY_SELECT_ID_LOCATION"
     }
 
-    private lateinit var databaseHandler: DatabaseHandler
-    private lateinit var idLocationRepo: IdLocationRepository
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        databaseHandler = DatabaseHandler.create(requireContext())
-        idLocationRepo = IdLocationRepositoryImpl(databaseHandler)
+    override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<IdLocation> {
+        return Factory(context)
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        databaseHandler.close()
-    }
-
-    override fun queryItems(): List<IdLocation> {
-        return idLocationRepo.queryIdLocations()
-    }
-
-    override fun textForItem(item: IdLocation): String {
-        return item.name
+    private class Factory(
+        context: Context
+    ) : EntityItemDelegateFactory<IdLocation, Int>(context) {
+        override fun createDataSource(): ItemDataSource<IdLocation> {
+            val idLocationRepo = IdLocationRepositoryImpl(DatabaseHandler.getInstance(appContext))
+            return ItemDataSource { filterText ->
+                idLocationRepo.queryIdLocations().filter {
+                    it.name.contains(filterText)
+                }
+            }
+        }
     }
 }

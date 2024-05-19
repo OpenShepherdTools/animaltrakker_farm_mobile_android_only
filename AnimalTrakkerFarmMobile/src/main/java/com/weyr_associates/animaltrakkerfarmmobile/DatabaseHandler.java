@@ -28,6 +28,21 @@ import java.util.StringTokenizer;
 
 public class DatabaseHandler extends SQLiteOpenHelper {
 
+	public static DatabaseHandler getInstance(Context context) {
+		if (INSTANCE == null) {
+			synchronized (INSTANCE_LOCK) {
+				if (INSTANCE == null) {
+					INSTANCE = DatabaseHandler.create(
+							context.getApplicationContext());
+				}
+			}
+		}
+		return INSTANCE;
+	}
+
+	private static final Object INSTANCE_LOCK = new Object();
+	private volatile static DatabaseHandler INSTANCE;
+
     // Database Version
     private static final int DATABASE_VERSION = 5;
     

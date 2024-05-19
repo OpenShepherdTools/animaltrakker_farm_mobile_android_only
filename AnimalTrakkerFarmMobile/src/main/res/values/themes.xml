@@ -6,4 +6,7 @@
         <item name="atrkkrInputLabelStyle">@style/Widget.AnimalTrakker.InputLabel</item>
         <item name="atrkkrSpinnerButtonStyle">@style/Widget.AnimalTrakker.SpinnerButton</item>
     </style>
+    <style name="Theme.AnimalTrakkerMobile.ItemSelectionDialog" parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
 </resources>
