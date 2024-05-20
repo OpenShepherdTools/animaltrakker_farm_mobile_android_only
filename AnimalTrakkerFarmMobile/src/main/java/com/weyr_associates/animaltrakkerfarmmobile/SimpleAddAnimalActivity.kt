@@ -19,6 +19,9 @@ import androidx.annotation.StringDef
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.EidDeviceState.iconForState
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDisplayTextProvider
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.NoItemDisplayTextProvider
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAgeMonthsDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAgeYearsDialogFragment
@@ -28,6 +31,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdLocationDi
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectOwnerDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectSexDialogFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.entitySelectionPresenterForName
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.EID_TYPE_ID_PRIMARY
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.EID_TYPE_ID_SECONDARY
@@ -91,6 +95,24 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     private lateinit var idTypeRepo: IdTypeRepository
     private lateinit var idColorRepo: IdColorRepository
     private lateinit var idLocationRepo: IdLocationRepository
+
+    private lateinit var breedPresenter: ItemSelectionPresenter<Breed>
+    private lateinit var ageYearsPresenter: ItemSelectionPresenter<Int>
+    private lateinit var ageMonthsPresenter: ItemSelectionPresenter<Int>
+    private lateinit var sexPresenter: ItemSelectionPresenter<Sex>
+    private lateinit var ownerPresenter: ItemSelectionPresenter<Owner>
+
+    private lateinit var idType1Presenter: ItemSelectionPresenter<IdType>
+    private lateinit var idColor1Presenter: ItemSelectionPresenter<IdColor>
+    private lateinit var idLocation1Presenter: ItemSelectionPresenter<IdLocation>
+
+    private lateinit var idType2Presenter: ItemSelectionPresenter<IdType>
+    private lateinit var idColor2Presenter: ItemSelectionPresenter<IdColor>
+    private lateinit var idLocation2Presenter: ItemSelectionPresenter<IdLocation>
+
+    private lateinit var idType3Presenter: ItemSelectionPresenter<IdType>
+    private lateinit var idColor3Presenter: ItemSelectionPresenter<IdColor>
+    private lateinit var idLocation3Presenter: ItemSelectionPresenter<IdLocation>
 
     private var selectedBreed: Breed? = null
     private var selectedAgeYears = 0
@@ -180,80 +202,129 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     private fun setupBreedSpinner() {
+        breedPresenter = entitySelectionPresenterForName(
+            button = binding.animalBreedSpinner,
+            onSelectItem = ::openBreedSelection,
+            hintTextResId = R.string.hint_select_breed
+        )
         val defaultBreedId = defaultSettings[DefaultSettingsTable.Columns.BREED_ID]!!
-        selectedBreed = breedRepo.queryBreed(defaultBreedId)
-        binding.animalBreedSpinner.setOnClickListener { openBreedSelection() }
-        updateBreedSpinnerDisplay()
+        selectedBreed = breedRepo.queryBreed(defaultBreedId).also {
+            breedPresenter.displaySelectedItem(it)
+        }
     }
 
     private fun setupAgeSpinners() {
-        binding.ageYearSpinner.setOnClickListener { openAgeYearsSelection() }
-        binding.ageMonthSpinner.setOnClickListener { openAgeMonthsSelection() }
-        updateAgeSpinnerDisplay()
+        ageYearsPresenter = ItemSelectionPresenter<Int>(binding.ageYearSpinner).apply {
+            onSelectItem = ::openAgeYearsSelection
+            itemDisplayTextProvider = ItemDisplayTextProvider { ageYears ->
+                getString(
+                    R.string.format_age_years, ageYears,
+                    getResources().getQuantityText(R.plurals.age_number_of_years, ageYears)
+                )
+            }
+            noItemDisplayTextProvider = NoItemDisplayTextProvider {
+                getString(R.string.hint_select_age_years)
+            }
+        }
+        ageYearsPresenter.displaySelectedItem(selectedAgeYears)
+
+        ageMonthsPresenter = ItemSelectionPresenter<Int>(binding.ageMonthSpinner).apply {
+            onSelectItem = ::openAgeMonthsSelection
+            itemDisplayTextProvider = ItemDisplayTextProvider { ageMonths ->
+                getString(
+                    R.string.format_age_months, ageMonths,
+                    getResources().getQuantityText(R.plurals.age_number_of_months, ageMonths)
+                )
+            }
+            noItemDisplayTextProvider = NoItemDisplayTextProvider {
+                getString(R.string.hint_select_age_months)
+            }
+        }
+        ageMonthsPresenter.displaySelectedItem(selectedAgeMonths)
     }
 
     private fun setupSexSpinner() {
+        sexPresenter = entitySelectionPresenterForName(
+            button = binding.animalSexSpinner,
+            onSelectItem = ::openSexSelection,
+            hintTextResId = R.string.hint_select_sex
+        )
         val defaultSexId = defaultSettings[DefaultSettingsTable.Columns.SEX_ID]!!
-        selectedSex = sexRepo.querySex(defaultSexId)
-        binding.animalSexSpinner.setOnClickListener { openSexSelection() }
-        updateSexSpinnerDisplay()
+        selectedSex = sexRepo.querySex(defaultSexId).also {
+            sexPresenter.displaySelectedItem(it)
+        }
     }
 
     private fun setupOwnerSpinner() {
+        ownerPresenter = entitySelectionPresenterForName(
+            button = binding.ownerNameSpinner,
+            onSelectItem = ::openOwnerSelection,
+            hintTextResId = R.string.hint_select_owner
+        )
         //TODO: Remove this !! from defaultOwnerId lookup.
         val defaultOwnerId = defaultSettings[DefaultSettingsTable.Columns.OWNER_CONTACT_ID]!!
-        selectedOwner = ownerRepo.queryOwner(defaultOwnerId, Owner.Type.CONTACT.id)
-        binding.ownerNameSpinner.setOnClickListener { openOwnerSelection() }
-        updateOwnerSpinnerDisplay()
+        selectedOwner = ownerRepo.queryOwner(defaultOwnerId, Owner.Type.CONTACT.id).also {
+            ownerPresenter.displaySelectedItem(it)
+        }
     }
 
     private fun setupIdTypeSpinners() {
+        idType1Presenter = entitySelectionPresenterForName(
+            button = binding.firstTagTypeSpinner,
+            onSelectItem = { openIdTypeSelection(REQUEST_SELECT_ID_TYPE_1) }
+        )
+        idType2Presenter = entitySelectionPresenterForName(
+            button = binding.secondTagTypeSpinner,
+            onSelectItem = { openIdTypeSelection(REQUEST_SELECT_ID_TYPE_2) }
+        )
+        idType3Presenter = entitySelectionPresenterForName(
+            button = binding.thirdTagTypeSpinner,
+            onSelectItem = { openIdTypeSelection(REQUEST_SELECT_ID_TYPE_3) }
+        )
 
         //Read from default settings but defer back to EID, FARM, and PAINT
         //as the original defaults in case, for whatever reason, the DB lookups fail.
         selectedIdType1 = idTypeRepo.queryForIdType(
             defaultSettings[EID_TYPE_ID_PRIMARY] ?: DEFAULT_ID_TYPE_1
-        )
+        ).also { idType1Presenter.displaySelectedItem(it) }
+
         selectedIdType2 = idTypeRepo.queryForIdType(
             defaultSettings[EID_TYPE_ID_SECONDARY] ?: DEFAULT_ID_TYPE_2
-        )
+        ).also { idType2Presenter.displaySelectedItem(it) }
+
         selectedIdType3 = idTypeRepo.queryForIdType(
             defaultSettings[EID_TYPE_ID_TERTIARY] ?: DEFAULT_ID_TYPE_3
-        )
-        binding.firstTagTypeSpinner.setOnClickListener {
-            openIdTypeSelection(REQUEST_SELECT_ID_TYPE_1)
-        }
-        binding.secondTagTypeSpinner.setOnClickListener {
-            openIdTypeSelection(REQUEST_SELECT_ID_TYPE_2)
-        }
-        binding.thirdTagTypeSpinner.setOnClickListener {
-            openIdTypeSelection(REQUEST_SELECT_ID_TYPE_3)
-        }
-        updateIdTypeSpinnerDisplays()
+        ).also { idType3Presenter.displaySelectedItem(it) }
     }
 
     private fun setupTagLocationSpinners() {
-        binding.firstTagLocationSpinner.setOnClickListener {
-            openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_1)
-        }
-        binding.secondTagLocationSpinner.setOnClickListener {
-            openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_2)
-        }
-        binding.thirdTagLocationSpinner.setOnClickListener {
-            openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_3)
-        }
+        idLocation1Presenter = entitySelectionPresenterForName(
+            button = binding.firstTagLocationSpinner,
+            onSelectItem = { openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_1) }
+        )
+        idLocation2Presenter = entitySelectionPresenterForName(
+            button = binding.secondTagLocationSpinner,
+            onSelectItem = { openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_2) }
+        )
+        idLocation3Presenter = entitySelectionPresenterForName(
+            button = binding.thirdTagLocationSpinner,
+            onSelectItem = { openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_3) }
+        )
     }
 
     private fun setupTagColorSpinners() {
-        binding.firstTagColorSpinner.setOnClickListener {
-            openIdColorSelection(REQUEST_SELECT_ID_COLOR_1)
-        }
-        binding.secondTagColorSpinner.setOnClickListener {
-            openIdColorSelection(REQUEST_SELECT_ID_COLOR_2)
-        }
-        binding.thirdTagColorSpinner.setOnClickListener {
-            openIdColorSelection(REQUEST_SELECT_ID_COLOR_3)
-        }
+        idColor1Presenter = entitySelectionPresenterForName(
+            button = binding.firstTagColorSpinner,
+            onSelectItem = { openIdColorSelection(REQUEST_SELECT_ID_COLOR_1) }
+        )
+        idColor2Presenter = entitySelectionPresenterForName(
+            button = binding.secondTagColorSpinner,
+            onSelectItem = { openIdColorSelection(REQUEST_SELECT_ID_COLOR_2) }
+        )
+        idColor3Presenter = entitySelectionPresenterForName(
+            button = binding.thirdTagColorSpinner,
+            onSelectItem = { openIdColorSelection(REQUEST_SELECT_ID_COLOR_3) }
+        )
     }
 
     private fun preselectIdLocationAndColor() {
@@ -262,24 +333,22 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         val thirdTagType = selectedIdType3?.id ?: DEFAULT_ID_TYPE_3
         selectedIdLocation1 = idLocationRepo.queryIdLocation(
             defaultIdLocationFromIdTypeId(defaultSettings, firstTagType)
-        )
+        ).also { idLocation1Presenter.displaySelectedItem(it) }
         selectedIdLocation2 = idLocationRepo.queryIdLocation(
             defaultIdLocationFromIdTypeId(defaultSettings, secondTagType)
-        )
+        ).also { idLocation2Presenter.displaySelectedItem(it) }
         selectedIdLocation3 = idLocationRepo.queryIdLocation(
             defaultIdLocationFromIdTypeId(defaultSettings, thirdTagType)
-        )
+        ).also { idLocation3Presenter.displaySelectedItem(it) }
         selectedIdColor1 = idColorRepo.queryIdColor(
             defaultIdColorFromIdTypeId(defaultSettings, firstTagType)
-        )
+        ).also { idColor1Presenter.displaySelectedItem(it) }
         selectedIdColor2 = idColorRepo.queryIdColor(
             defaultIdColorFromIdTypeId(defaultSettings, secondTagType)
-        )
+        ).also { idColor2Presenter.displaySelectedItem(it) }
         selectedIdColor3 = idColorRepo.queryIdColor(
             defaultIdColorFromIdTypeId(defaultSettings, thirdTagType)
-        )
-        updateIdLocationSpinnerDisplays()
-        updateIdColorSpinnerDisplays()
+        ).also { idColor3Presenter.displaySelectedItem(it) }
     }
 
     // use EID reader to look up an animal
@@ -652,7 +721,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         //clearBtn(v);
         // TODO: verify that EID is always going to be selection 1 might change based on display order
         selectedIdType1 = idTypeRepo.queryForIdType(IdType.ID_TYPE_ID_EID)
-        updateIdTypeSpinnerDisplays()
+        idType1Presenter.displaySelectedItem(selectedIdType1)
         if (mService != null) {
             try {
                 //Start eidService sending tags
@@ -741,130 +810,74 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         when (key) {
             REQUEST_SELECT_BREED -> {
                 selectedBreed = selectedItemFrom<Breed>(result)
-                updateBreedSpinnerDisplay()
+                breedPresenter.displaySelectedItem(selectedBreed)
             }
 
             REQUEST_SELECT_AGE_YEARS -> {
                 selectedAgeYears = selectedIntFrom(result)
-                updateAgeSpinnerDisplay()
+                ageYearsPresenter.displaySelectedItem(selectedAgeYears)
             }
 
             REQUEST_SELECT_AGE_MONTHS -> {
                 selectedAgeMonths = selectedIntFrom(result)
-                updateAgeSpinnerDisplay()
+                ageMonthsPresenter.displaySelectedItem(selectedAgeMonths)
             }
 
             REQUEST_SELECT_SEX -> {
                 selectedSex = selectedItemFrom<Sex>(result)
-                updateSexSpinnerDisplay()
+                sexPresenter.displaySelectedItem(selectedSex)
             }
 
             REQUEST_SELECT_OWNER -> {
                 selectedOwner = selectedItemFrom<Owner>(result)
-                updateOwnerSpinnerDisplay()
+                ownerPresenter.displaySelectedItem(selectedOwner)
             }
 
             REQUEST_SELECT_ID_TYPE_1 -> {
                 selectedIdType1 = selectedItemFrom<IdType>(result)
-                updateIdTypeSpinnerDisplays()
+                idType1Presenter.displaySelectedItem(selectedIdType1)
             }
 
             REQUEST_SELECT_ID_TYPE_2 -> {
                 selectedIdType2 = selectedItemFrom<IdType>(result)
-                updateIdTypeSpinnerDisplays()
+                idType2Presenter.displaySelectedItem(selectedIdType2)
             }
 
             REQUEST_SELECT_ID_TYPE_3 -> {
                 selectedIdType3 = selectedItemFrom<IdType>(result)
-                updateIdTypeSpinnerDisplays()
+                idType3Presenter.displaySelectedItem(selectedIdType3)
             }
 
             REQUEST_SELECT_ID_LOCATION_1 -> {
                 selectedIdLocation1 = selectedItemFrom<IdLocation>(result)
-                updateIdLocationSpinnerDisplays()
+                idLocation1Presenter.displaySelectedItem(selectedIdLocation1)
             }
 
             REQUEST_SELECT_ID_LOCATION_2 -> {
                 selectedIdLocation2 = selectedItemFrom<IdLocation>(result)
-                updateIdLocationSpinnerDisplays()
+                idLocation2Presenter.displaySelectedItem(selectedIdLocation2)
             }
 
             REQUEST_SELECT_ID_LOCATION_3 -> {
                 selectedIdLocation3 = selectedItemFrom<IdLocation>(result)
-                updateIdLocationSpinnerDisplays()
+                idLocation3Presenter.displaySelectedItem(selectedIdLocation3)
             }
 
             REQUEST_SELECT_ID_COLOR_1 -> {
                 selectedIdColor1 = selectedItemFrom<IdColor>(result)
-                updateIdColorSpinnerDisplays()
+                idColor1Presenter.displaySelectedItem(selectedIdColor1)
             }
 
             REQUEST_SELECT_ID_COLOR_2 -> {
                 selectedIdColor2 = selectedItemFrom<IdColor>(result)
-                updateIdColorSpinnerDisplays()
+                idColor2Presenter.displaySelectedItem(selectedIdColor2)
             }
 
             REQUEST_SELECT_ID_COLOR_3 -> {
                 selectedIdColor3 = selectedItemFrom<IdColor>(result)
-                updateIdColorSpinnerDisplays()
+                idColor3Presenter.displaySelectedItem(selectedIdColor3)
             }
         }
-    }
-
-    private fun updateBreedSpinnerDisplay() {
-        binding.animalBreedSpinner.text =
-            if (selectedBreed == null) getString(R.string.hint_select_breed) else selectedBreed!!.name
-    }
-
-    private fun updateAgeSpinnerDisplay() {
-        binding.ageYearSpinner.text = getString(
-            R.string.age_years, selectedAgeYears,
-            getResources().getQuantityText(R.plurals.age_number_of_years, selectedAgeYears)
-        )
-        binding.ageMonthSpinner.text = getString(
-            R.string.age_months, selectedAgeMonths,
-            getResources().getQuantityText(R.plurals.age_number_of_months, selectedAgeMonths)
-        )
-    }
-
-    private fun updateSexSpinnerDisplay() {
-        binding.animalSexSpinner.text =
-            if (selectedSex == null) getString(R.string.hint_select_sex) else selectedSex!!.name
-    }
-
-    private fun updateOwnerSpinnerDisplay() {
-        binding.ownerNameSpinner.text =
-            if (selectedOwner == null) getString(R.string.hint_select_owner) else selectedOwner!!.name
-    }
-
-    private fun updateIdTypeSpinnerDisplays() {
-        binding.firstTagTypeSpinner.text = idTypeNameOrDefault(selectedIdType1)
-        binding.secondTagTypeSpinner.text = idTypeNameOrDefault(selectedIdType2)
-        binding.thirdTagTypeSpinner.text = idTypeNameOrDefault(selectedIdType3)
-    }
-
-    private fun updateIdLocationSpinnerDisplays() {
-        binding.firstTagLocationSpinner.text = idLocationNameOrDefault(selectedIdLocation1)
-        binding.secondTagLocationSpinner.text = idLocationNameOrDefault(selectedIdLocation2)
-        binding.thirdTagLocationSpinner.text = idLocationNameOrDefault(selectedIdLocation3)
-    }
-
-    private fun updateIdColorSpinnerDisplays() {
-        binding.firstTagColorSpinner.text = idColorNameOrDefault(selectedIdColor1)
-        binding.secondTagColorSpinner.text = idColorNameOrDefault(selectedIdColor2)
-        binding.thirdTagColorSpinner.text = idColorNameOrDefault(selectedIdColor3)
-    }
-
-    private fun idTypeNameOrDefault(idType: IdType?): String {
-        return idType?.name ?: ""
-    }
-
-    private fun idLocationNameOrDefault(idLocation: IdLocation?): String {
-        return idLocation?.name ?: ""
-    }
-
-    private fun idColorNameOrDefault(idColor: IdColor?): String {
-        return idColor?.name ?: ""
     }
 
     @Suppress("UNCHECKED_CAST")

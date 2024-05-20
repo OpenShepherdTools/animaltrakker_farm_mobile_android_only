@@ -52,7 +52,7 @@ class SelectAgeYearsDialogFragment() : SelectItemDialogFragment<Int>(
         override fun createDisplayTextProvider(): ItemDisplayTextProvider<Int> {
             return ItemDisplayTextProvider { item ->
                 appContext.getString(
-                    R.string.age_years,
+                    R.string.format_age_years,
                     item,
                     appContext.resources.getQuantityString(R.plurals.age_number_of_years, item)
                 )
