@@ -752,6 +752,9 @@ public class UpdateTags extends ListActivity {
                         if (tag_country_code.equals("554")) { // New Zealand code
                             official_id = 1;
                         }
+                        if (tag_country_code.equals("756")) { // Switzerland code
+                            official_id = 1;
+                        }
                         cmd = String.format(" update animal_id_info_table set official_id = '%s' where id_animalidinfoid = %d ", official_id, last_id_entered);
                         Log.i("update tag to ", "db cmd is " + cmd);
                         dbh.exec(cmd);

@@ -308,6 +308,10 @@ public class AddAnimal extends AppCompatActivity {
                     official_id = 1;
                     Log.i("add animal", " 826 official_id " + official_id);
                 }
+                if (tag_country_code.equals("756")) { // Switzerland code
+                    official_id = 1;
+                    Log.i("add animal", " 756 official_id " + official_id);
+                }
                 break;
             case "Paint":
                 Log.i("add animal", " current_tag_type Paint");
