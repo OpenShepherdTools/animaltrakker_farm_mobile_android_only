@@ -372,7 +372,10 @@ public class SimpleAddAnimal extends AppCompatActivity {
             first_tag_official_id = 1;
             Log.i("SimpleAdd", " 826 official_id " + first_tag_official_id);
         }
-
+        if (tag_country_code.equals("756")) { // Switzerland code
+            first_tag_official_id = 1;
+            Log.i("SimpleAdd", " 756 official_id " + first_tag_official_id);
+        }
         //todo get these from defaults not hard coded
 
         //TODO animal name add a text field.
