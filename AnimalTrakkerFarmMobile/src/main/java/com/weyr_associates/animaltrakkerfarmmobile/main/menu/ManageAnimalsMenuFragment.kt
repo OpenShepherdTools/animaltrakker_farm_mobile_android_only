@@ -6,7 +6,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import com.weyr_associates.animaltrakkerfarmmobile.Counter
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.SimpleAddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.SimpleAddAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuManageAnimalsBinding
 
@@ -21,7 +21,7 @@ class ManageAnimalsMenuFragment : Fragment(R.layout.fragment_menu_manage_animals
             }
             btnSimpleAddAnimal.setOnClickListener {
                 checkDatabaseIsPresentThen {
-                    startActivity(Intent(requireActivity(), SimpleAddAnimal::class.java))
+                    startActivity(Intent(requireActivity(), SimpleAddAnimalActivity::class.java))
                 }
             }
         }
