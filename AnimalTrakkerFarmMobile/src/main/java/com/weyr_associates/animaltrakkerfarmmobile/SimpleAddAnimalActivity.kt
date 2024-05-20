@@ -31,6 +31,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdLocationDi
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectOwnerDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectSexDialogFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.entitySelectionPresenterForAbbreviation
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.entitySelectionPresenterForName
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.EID_TYPE_ID_PRIMARY
@@ -298,30 +299,30 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     private fun setupTagLocationSpinners() {
-        idLocation1Presenter = entitySelectionPresenterForName(
+        idLocation1Presenter = entitySelectionPresenterForAbbreviation(
             button = binding.firstTagLocationSpinner,
             onSelectItem = { openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_1) }
         )
-        idLocation2Presenter = entitySelectionPresenterForName(
+        idLocation2Presenter = entitySelectionPresenterForAbbreviation(
             button = binding.secondTagLocationSpinner,
             onSelectItem = { openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_2) }
         )
-        idLocation3Presenter = entitySelectionPresenterForName(
+        idLocation3Presenter = entitySelectionPresenterForAbbreviation(
             button = binding.thirdTagLocationSpinner,
             onSelectItem = { openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_3) }
         )
     }
 
     private fun setupTagColorSpinners() {
-        idColor1Presenter = entitySelectionPresenterForName(
+        idColor1Presenter = entitySelectionPresenterForAbbreviation(
             button = binding.firstTagColorSpinner,
             onSelectItem = { openIdColorSelection(REQUEST_SELECT_ID_COLOR_1) }
         )
-        idColor2Presenter = entitySelectionPresenterForName(
+        idColor2Presenter = entitySelectionPresenterForAbbreviation(
             button = binding.secondTagColorSpinner,
             onSelectItem = { openIdColorSelection(REQUEST_SELECT_ID_COLOR_2) }
         )
-        idColor3Presenter = entitySelectionPresenterForName(
+        idColor3Presenter = entitySelectionPresenterForAbbreviation(
             button = binding.thirdTagColorSpinner,
             onSelectItem = { openIdColorSelection(REQUEST_SELECT_ID_COLOR_3) }
         )
