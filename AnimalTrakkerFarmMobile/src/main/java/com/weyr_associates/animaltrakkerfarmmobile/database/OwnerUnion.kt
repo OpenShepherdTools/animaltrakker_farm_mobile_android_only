@@ -20,27 +20,31 @@ object OwnerUnion {
                 ${Columns.TYPE},
                 ${Columns.NAME},
                 ROW_NUMBER() OVER (
-                    ORDER BY ${Columns.TYPE} DESC
+                    ORDER BY ${Columns.TYPE} DESC,
+                        company_display_order ASC,
+                        contact_display_order ASC
                 ) AS ${Columns.ORDER}
                 FROM (
                     SELECT ${CompanyTable.Columns.ID} AS ${Columns.ID},
                         CAST(1 AS INTEGER) AS ${Columns.TYPE},
-                        ${CompanyTable.Columns.NAME} AS ${Columns.NAME}
-                    FROM (
-                        SELECT * FROM ${CompanyTable.NAME}
-                        ORDER BY ${CompanyTable.Columns.NAME} ASC
-                    )
+                        ${CompanyTable.Columns.NAME} AS ${Columns.NAME},
+                        ROW_NUMBER() OVER (
+                            ORDER BY ${CompanyTable.Columns.NAME} ASC
+                        ) AS company_display_order,
+                        NULL as contact_display_order
+                    FROM company_table
                     UNION
                     SELECT ${ContactTable.Columns.ID} AS ${Columns.ID},
                         CAST(0 AS INTEGER) AS ${Columns.TYPE},
                         ${ContactTable.Columns.FIRST_NAME} ||
                         ' ' ||
-                        ${ContactTable.Columns.LAST_NAME} AS ${Columns.NAME}
-                    FROM (
-                        SELECT * FROM ${ContactTable.NAME}
-                        ORDER BY ${ContactTable.Columns.LAST_NAME} ASC,
-                            ${ContactTable.Columns.FIRST_NAME} ASC
-                    )
+                        ${ContactTable.Columns.LAST_NAME} AS ${Columns.NAME},
+                        NULL AS company_display_order,
+                        ROW_NUMBER() OVER (
+                            ORDER BY ${ContactTable.Columns.LAST_NAME} ASC,
+                                ${ContactTable.Columns.FIRST_NAME} ASC
+                        ) AS contact_display_order
+                    FROM ${ContactTable.NAME}
                 )"""
 
         const val SQL_QUERY_OWNER_BY_ID_AND_TYPE =
