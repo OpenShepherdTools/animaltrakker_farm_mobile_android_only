@@ -7,7 +7,7 @@ import kotlinx.parcelize.Parcelize
 data class State(
     override val id: Int,
     override val name: String,
-    val abbreviation: String,
+    override val abbreviation: String,
     val countryId: Int,
     val order: Int
-) : Parcelable, HasIdentity<Int>, HasName
+) : Parcelable, HasIdentity<Int>, HasName, HasAbbreviation
