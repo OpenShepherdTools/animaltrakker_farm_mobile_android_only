@@ -353,17 +353,22 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     // use EID reader to look up an animal
-    private fun gotEID() {
+    private fun gotEID(scannedEID: String) {
         //	make the scan eid button red
         applyStatusColorFilter(binding.btnScanEid, false)
-        binding.firstNewTagNumber.setText(LastEID)
+        LastEID = scannedEID
+        binding.firstNewTagNumber.setText(scannedEID)
+        binding.inputAnimalName.setText(scannedEID.substring(16 - 5))
         Log.i("in gotEID ", "with LastEID of $LastEID")
     }
 
     private fun updateDatabase() {
 
+        val animalName = binding.inputAnimalName.text.toString()
+        val capturedEID = LastEID
+
         //Can't proceed if basic information is not filled out.
-        if (selectedBreed == null || selectedSex == null || selectedOwner == null) {
+        if (animalName.isBlank() || selectedBreed == null || selectedSex == null || selectedOwner == null) {
             return
         }
 
@@ -371,12 +376,12 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         if (selectedIdType1 == null || selectedIdLocation1 == null || selectedIdColor1 == null) {
             return
         }
+
         Log.i("SimpleAdd", " ready to start the updateDatabase in SimpleAddAnimal code")
         applyStatusColorFilter(binding.btnUpdateDatabase, false)
         binding.btnUpdateDatabase.isEnabled = false
 
-        //TODO: Is scanning for an EID required?  No, not required. Handle null here.
-        val tagCountryCode = LastEID!!.substring(0, 3)
+        val tagCountryCode = capturedEID?.substring(0, 3)
         var firstTagOfficialId = 0
         val secondTagOfficialId = 0
         val thirdTagOfficialId = 0
@@ -403,9 +408,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         }
         //todo get these from defaults not hard coded
 
-        //TODO animal name add a text field.
-        //TODO handle null LastEID
-        val animalName = LastEID!!.substring(16 - 5) // last 5 digits of previous EID tag
         val birthTime = "08:00:00"
         val weanedDate = "0"
         val deathDate = "0"
@@ -437,7 +439,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         val myToday = Utilities.TodayIs()
         var myTime = Utilities.TimeIs()
         val today = Date()
-        val firstTagNumber = LastEID
+        val firstTagNumber = binding.firstNewTagNumber.toString()
         //TODO: Smart case selected items and resolve !!
         val firstTagTypeId = selectedIdType1!!.id
         Log.i("update DB ", "the first tag type id is $firstTagTypeId")
@@ -513,15 +515,12 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 //            AlertDialog dialog = builder.create();
 //            dialog.show();
 //        } else {
-//       todo Doesn't handle an animal with nothing in either the year or month fields. Somehow it's miscalculating the proper birth date.
-        var animalyear = selectedAgeYears
-        animalyear = animalyear - 1
-        var animalmonth = selectedAgeMonths
-        animalmonth = animalmonth - 1
+
+        val animalyear = selectedAgeYears
+        val animalmonth = selectedAgeMonths
         val calendar = Calendar.getInstance()
         calendar.time = today
 
-        //TODO: Test this to make sure year/month capture is accurate.
         calendar.add(Calendar.YEAR, -animalyear)
         calendar.add(Calendar.MONTH, -animalmonth)
         calendar.time
@@ -571,7 +570,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         Log.i("update db ", "after insert ")
         //	We need to get the id_animalid of this animal for use in the id, ownership and location records
         cmd = String.format("select last_insert_rowid()")
-        val animalCursor = dbh.exec(cmd) as Cursor
+        dbh.exec(cmd)
         dbh.moveToFirstRecord()
         val thisAnimalId = dbh.getInt(0)
         Log.i("update db ", "the id_animalid is $thisAnimalId")
@@ -1000,9 +999,11 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 }
 
                 eidService.MSG_NEW_EID_FOUND -> {
-                    LastEID = bundle.getString("info1")
+                    val scannedEID = bundle.getString("info1")
+                    if (scannedEID != null) {
+                        gotEID(scannedEID)
+                    }
                     //We have a good whole EID number
-                    gotEID()
                 }
 
                 eidService.MSG_UPDATE_LOG_APPEND -> {}
