@@ -1,32 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical" >
-
-    <RelativeLayout
-        android:id="@+id/TopButtonRow"
-        android:orientation="horizontal"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content">
-
-    <Button
-        android:id="@+id/scan_eid_btn"
-        android:layout_width="225dp"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/button_panel_top"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft = "10dp"
-        android:onClick="scanEid"
-        android:text="@string/scan_eid_btn"
-        android:textSize="24dp" />
-
+        android:background="@color/white"
+        android:elevation="8dp">
+        <ImageView
+            android:id="@+id/image_scanner_status"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+            android:layout_marginVertical="@dimen/activity_vertical_margin"
+            android:padding="8dp"
+            android:background="@drawable/background_status_indicator"
+            android:src="@drawable/ic_bluetooth_disabled"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
         <Button
-            android:id="@+id/bt_btn"
-            android:layout_width="25dp"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft = "280dp"
-            />
-
-    </RelativeLayout>
+            style="?atrkkrTopButtonStyle"
+            android:id="@+id/btn_scan_eid"
+            android:layout_width="@dimen/size_top_panel_button"
+            android:layout_height="@dimen/size_top_panel_button"
+            android:layout_marginHorizontal="@dimen/interior_spacing_margin"
+            android:layout_marginVertical="@dimen/activity_vertical_margin"
+            android:text="@string/scan_eid_btn"
+            app:layout_constraintStart_toEndOf="@id/image_scanner_status"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+        <Button
+            style="?atrkkrTopButtonStyle"
+            android:id="@+id/btn_print_label"
+            android:layout_width="@dimen/size_top_panel_button"
+            android:layout_height="@dimen/size_top_panel_button"
+            android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+            android:layout_marginVertical="@dimen/activity_vertical_margin"
+            android:text="@string/print_label_btn"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <GridLayout
         android:id="@+id/grid2"
@@ -112,7 +130,6 @@
             android:layout_gravity="left"
             android:textSize="30dp" />
 
-
         <EditText
             android:id="@+id/tag_number_SECOND"
             android:layout_width="200dp"
@@ -124,15 +141,5 @@
             android:inputType="number"
             android:typeface="monospace"/>
 
-
     </GridLayout>
-    <Button
-        android:id="@+id/print_label_btn"
-        android:layout_width="225dp"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft = "10dp"
-        android:onClick="printLabel"
-        android:layout_toRightOf="@+id/scan_eid_btn"
-        android:text="@string/title_activity_print_label"
-        android:textSize="24sp" />
 </LinearLayout>

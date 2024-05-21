@@ -22,10 +22,12 @@ import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ScanAndPrintBinding;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
@@ -51,8 +53,6 @@ public class ScanAndPrint extends AppCompatActivity {
     private String secondTagColor = "";
 //    private String TrichTagColor = "" ;
 
-    public Button btn;
-
     public Cursor   generalcursor, tagcursor, tagcolorcursor ;
     public Object 	crsr;
 
@@ -73,23 +73,20 @@ public class ScanAndPrint extends AppCompatActivity {
 
     private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
+    @NonNull
     private EIDReaderStatePresenter eidReaderStatePresenter;
-    
+
+    @NonNull
+    private ScanAndPrintBinding binding;
+
     class IncomingHandler extends Handler {
         @Override
         public void handleMessage(Message msg) {
             switch (msg.what) {
                 case EIDReaderService.MSG_UPDATE_STATUS:
                     Bundle b1 = msg.getData();
-                    String State;
-                    State = (b1.getString("stat"));
-                    if (State == "Connected"){
-                        btn = findViewById(R.id.bt_btn);
-                        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-                    } else {
-                        btn = findViewById(R.id.bt_btn);
-                        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-                    }
+                    String state = (b1.getString("stat"));
+                    updateEidServiceConnectionStatus(state);
                     break;
                 case EIDReaderService.MSG_NEW_EID_FOUND:
                     Bundle b2 = msg.getData();
@@ -105,16 +102,6 @@ public class ScanAndPrint extends AppCompatActivity {
                     break;
                 case EIDReaderService.MSG_UPDATE_LOG_FULL:
                     //Log.i("Scan & Print", "Log Full.");
-                    break;
-                case EIDReaderService.MSG_READER_CONNECTED:
-                    //             Log.e("Counter", "READER CONNECTED.");
-                    btn = findViewById(R.id.bt_btn);
-                    btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-                    break;
-                case EIDReaderService.MSG_READER_CONNECTING:
-                    //              Log.e("Counter", "READER CONNECTING.");
-                    btn = findViewById(R.id.bt_btn);
-                    btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
                     break;
                 case EIDReaderService.MSG_THREAD_SUICIDE:
                     Log.i("Scan & Print", "Service informed Activity of Suicide.");
@@ -236,22 +223,20 @@ public class ScanAndPrint extends AppCompatActivity {
         }
     }
 
-    public void gotEID( ) {
+    private void gotEID() {
         //	make the scan eid button red
-        btn = (Button) findViewById(R.id.scan_eid_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-        TextView TV = (TextView) findViewById(R.id.tag_number_EID);
-        TV.setText(LastEID);
+        binding.btnScanEid.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        binding.tagNumberEID.setText(LastEID);
         Log.i("Scan & Print", " with LastEID of " + LastEID);
         //  Set Print Label button Green
-        btn = (Button) findViewById(R.id.print_label_btn);
-        btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+        binding.btnPrintLabel.setEnabled(true);
+        binding.btnPrintLabel.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
     }
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.scan_and_print);
+        binding = ScanAndPrintBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         Log.i("Scan & Print", " after set content view");
         View v = null;
         String dbfile = getString(R.string.real_database_file);
@@ -294,7 +279,7 @@ public class ScanAndPrint extends AppCompatActivity {
             tag_types_display_order.add(tagDisplayOrder);
             Log.i("Scan & Print", "tag_types_display_order " + tagDisplayOrder);
         }
-        tag_type_spinner_SECOND = (Spinner) findViewById(R.id.tag_type_name_SECOND);
+        tag_type_spinner_SECOND = binding.tagTypeNameSECOND;
         dataAdapter = new ArrayAdapter<String>(this,R.layout.large_spinner_item, tag_types);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         tag_type_spinner_SECOND.setAdapter (dataAdapter);
@@ -325,15 +310,19 @@ public class ScanAndPrint extends AppCompatActivity {
             Log.i("Scan & Print", "tag_color_display_order " + tagcolorcursor.getString(3));
         }
 
-        tag_color_spinner_SECOND = (Spinner) findViewById(R.id.tag_color_name_SECOND);
+        tag_color_spinner_SECOND = binding.tagColorNameSECOND;
         dataAdapter = new ArrayAdapter<String>(this,R.layout.large_spinner_item, tag_colors);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         tag_color_spinner_SECOND.setAdapter (dataAdapter);
         tag_color_spinner_SECOND.setSelection(14);
 
+        eidReaderStatePresenter = new EIDReaderStatePresenter(this, binding.imageScannerStatus);
+
         //	make the scan eid button red
-        btn = (Button) findViewById(R.id.btn_scan_eid);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        binding.btnScanEid.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        binding.btnScanEid.setOnClickListener(view -> scanEid());
+
+        binding.btnPrintLabel.setOnClickListener(view -> printLabel());
 
         bluetoothWatcher.setOnActivationChanged(enabled -> {
             onBluetoothActivationChanged();
@@ -342,9 +331,9 @@ public class ScanAndPrint extends AppCompatActivity {
     }
 
     //  user clicked 'Scan' button
-    public void scanEid( View v){
+    public void scanEid(){
         // Here is where I need to get a tag scanned and put the data into the variable LastEID
-        clearBtn(v);
+        clearBtn();
         if (mService != null) {
             try {
                 //Request reload preferences
@@ -356,28 +345,26 @@ public class ScanAndPrint extends AppCompatActivity {
                 msg.replyTo = mMessenger;
                 mService.send(msg);
                 //	make the scan eid button green
-                Button btn = (Button) findViewById( R.id.scan_eid_btn );
-                btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+                binding.btnScanEid.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
             }
         }
     }
 
-    public void printLabel( View v ) {
+    private void printLabel() {
         TextView TV;
 
-        tag_type_spinner_SECOND = (Spinner) findViewById(R.id.tag_type_name_SECOND);
+        tag_type_spinner_SECOND = binding.tagTypeNameSECOND;
         second_tag_position = tag_type_spinner_SECOND.getSelectedItemPosition();
         second_tag_type = tag_types.get(second_tag_position);
 //        Log.i("Scan & Print", " type is " + second_tag_type);
-        tag_color_spinner_SECOND = (Spinner) findViewById(R.id.tag_color_name_SECOND);
+        tag_color_spinner_SECOND = binding.tagColorNameSECOND;
         second_color_position = tag_color_spinner_SECOND.getSelectedItemPosition();
         secondTagColor = tag_colors.get(second_color_position);
         Log.i("Scan & Print", " Color is " + secondTagColor);
         //  get Trich tag number
-        TV = (TextView) findViewById(R.id.tag_number_SECOND);
-        secondTag = TV.getText().toString();
+        secondTag = binding.tagNumberSECOND.getText().toString();
         Log.i("Scan & Print", " Number is /" + secondTag + "/");
 
         try {
@@ -448,23 +435,16 @@ public class ScanAndPrint extends AppCompatActivity {
             startActivityForResult(print, 799);
 
             ReadyToPrint = false;
-            Button btn = (Button) findViewById( R.id.print_label_btn );
-            btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-            btn.setEnabled(false);
+            binding.btnPrintLabel.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+            binding.btnPrintLabel.setEnabled(false);
             return;
         }
     }
 
-    public void clearBtn( View v )
-    {
+    private void clearBtn() {
         // clear out the display of everything
-        TextView TV ;
-        TV = (TextView) findViewById( R.id.tag_number_EID );
-        TV.setText( "" );
-        TV = (TextView) findViewById( R.id.tag_number_SECOND );
-        TV.setText( "" );
-//        TV = (TextView) findViewById( R.id.tag_number_THIRD );
-//        TV.setText( "" );
+        binding.tagNumberEID.setText("");
+        binding.tagNumberSECOND.setText("");
     }
 
     @Override
@@ -475,7 +455,7 @@ public class ScanAndPrint extends AppCompatActivity {
             CheckIfServiceIsRunning();
             Log.i("Scan & Print", " OnResume after Check ");
             CheckForPrint();
-            clearBtn(null);
+            clearBtn();
         }
         bluetoothWatcher.startWatching();
     }
@@ -504,6 +484,10 @@ public class ScanAndPrint extends AppCompatActivity {
 
     private void onBluetoothActivationChanged() {
         checkRequiredPermissions();
+    }
+
+    private void updateEidServiceConnectionStatus(String eidReaderState) {
+        eidReaderStatePresenter.updateReaderState(eidReaderState);
     }
 
     @Override
