@@ -38,7 +38,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher;
 import com.weyr_associates.animaltrakkerfarmmobile.R;
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions;
 import com.weyr_associates.animaltrakkerfarmmobile.baacodeService;
-import com.weyr_associates.animaltrakkerfarmmobile.eidService;
+import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.preferences.EditPreferencesActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.scaleService;
 
@@ -121,7 +121,7 @@ public class MainActivity extends AppCompatActivity {
         if (mService != null) {
             try {
                 //Stop tags eidService from sending tags
-                Message msg = Message.obtain(null, eidService.MSG_NO_TAGS_PLEASE);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
             } catch (RemoteException e) {
@@ -141,7 +141,7 @@ public class MainActivity extends AppCompatActivity {
             doUnbindService();
             doUnbindScaleService();
             doUnbindBaaService();
-            stopService(new Intent(MainActivity.this, eidService.class));
+            stopService(new Intent(MainActivity.this, EIDReaderService.class));
             stopService(new Intent(MainActivity.this, scaleService.class));
             stopService(new Intent(MainActivity.this, baacodeService.class));
         } catch (Throwable t) {
@@ -239,7 +239,7 @@ public class MainActivity extends AppCompatActivity {
                 Log.i("Activity", "Resume Bound" );
                 try {
                     //Request service reload preferences, in case those changed
-                    Message msg = Message.obtain(null, eidService.MSG_RELOAD_PREFERENCES, 0, 0);
+                    Message msg = Message.obtain(null, EIDReaderService.MSG_RELOAD_PREFERENCES, 0, 0);
                     msg.replyTo = mMessenger;
                     mService.send(msg);
                 } catch (RemoteException e) {}
@@ -251,7 +251,7 @@ public class MainActivity extends AppCompatActivity {
         if (mService != null) {
             try {
                 //Start eidService sending tags
-                Message msg = Message.obtain(null, eidService.MSG_SEND_ME_TAGS);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 
@@ -265,7 +265,7 @@ public class MainActivity extends AppCompatActivity {
     private void CheckIfServiceIsRunning() {
         //If the service is running when the activity starts, we want to automatically bind to it.
         // It usually isn't.
-        if (eidService.isRunning()) {
+        if (EIDReaderService.isRunning()) {
             doBindService();
         }
         if (scaleService.isScaleRunning()) {
@@ -282,18 +282,18 @@ public class MainActivity extends AppCompatActivity {
         // Establish a connection with the service.  We use an explicit
         // class name because there is no reason to be able to let other
         // applications replace our component.
-        bindService(new Intent(this, eidService.class), mConnection, Context.BIND_AUTO_CREATE);
+        bindService(new Intent(this, EIDReaderService.class), mConnection, Context.BIND_AUTO_CREATE);
 
         mIsBound = true;
         if (mService != null) {
             try {
                 //Request status update
-                Message msg = Message.obtain(null, eidService.MSG_UPDATE_STATUS, 0, 0);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 
                 //Request full log from service.
-                msg = Message.obtain(null, eidService.MSG_UPDATE_LOG_FULL, 0, 0);
+                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
                 mService.send(msg);
             } catch (RemoteException e) {}
         }
@@ -347,7 +347,7 @@ public class MainActivity extends AppCompatActivity {
         if (mService != null) {
             try {
                 //Stop eidService from sending tags
-                Message msg = Message.obtain(null, eidService.MSG_NO_TAGS_PLEASE);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
             } catch (RemoteException e) {
@@ -358,7 +358,7 @@ public class MainActivity extends AppCompatActivity {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
             if (mService != null) {
                 try {
-                    Message msg = Message.obtain(null, eidService.MSG_UNREGISTER_CLIENT);
+                    Message msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT);
                     msg.replyTo = mMessenger;
                     mService.send(msg);
                 } catch (RemoteException e) {
@@ -461,16 +461,16 @@ public class MainActivity extends AppCompatActivity {
             mService = new Messenger(service);
             try {
                 //Register client with service
-                Message msg = Message.obtain(null, eidService.MSG_REGISTER_CLIENT);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 
                 //Request a status update.
-                msg = Message.obtain(null, eidService.MSG_UPDATE_STATUS, 0, 0);
+                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0);
                 mService.send(msg);
 
                 //Request full log from service.
-                msg = Message.obtain(null, eidService.MSG_UPDATE_LOG_FULL, 0, 0);
+                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
                 mService.send(msg);
 
                 //Register client with service
@@ -512,10 +512,10 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         public void handleMessage(Message msg) {
-            if (msg.what == eidService.MSG_THREAD_SUICIDE) {
+            if (msg.what == EIDReaderService.MSG_THREAD_SUICIDE) {
                 Log.i("Activity", "Service informed Activity of Suicide.");
                 doUnbindService();
-                stopService(new Intent(MainActivity.this, eidService.class));
+                stopService(new Intent(MainActivity.this, EIDReaderService.class));
             } else {
                 super.handleMessage(msg);
             }

@@ -26,6 +26,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
+import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
+import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
 import java.util.ArrayList;
@@ -71,11 +73,13 @@ public class ScanAndPrint extends AppCompatActivity {
 
     private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
+    private EIDReaderStatePresenter eidReaderStatePresenter;
+    
     class IncomingHandler extends Handler {
         @Override
         public void handleMessage(Message msg) {
             switch (msg.what) {
-                case eidService.MSG_UPDATE_STATUS:
+                case EIDReaderService.MSG_UPDATE_STATUS:
                     Bundle b1 = msg.getData();
                     String State;
                     State = (b1.getString("stat"));
@@ -87,7 +91,7 @@ public class ScanAndPrint extends AppCompatActivity {
                         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
                     }
                     break;
-                case eidService.MSG_NEW_EID_FOUND:
+                case EIDReaderService.MSG_NEW_EID_FOUND:
                     Bundle b2 = msg.getData();
 
                     LastEID = (b2.getString("info1"));
@@ -95,27 +99,27 @@ public class ScanAndPrint extends AppCompatActivity {
                     Log.i ("Scan & Print" , "got eid of " + LastEID);
                     gotEID ();
                     break;
-                case eidService.MSG_UPDATE_LOG_APPEND:
+                case EIDReaderService.MSG_UPDATE_LOG_APPEND:
                     //Bundle b3 = msg.getData();
                     //Log.i("Scan & Print", "Add to Log.");
                     break;
-                case eidService.MSG_UPDATE_LOG_FULL:
+                case EIDReaderService.MSG_UPDATE_LOG_FULL:
                     //Log.i("Scan & Print", "Log Full.");
                     break;
-                case eidService.MSG_READER_CONNECTED:
+                case EIDReaderService.MSG_READER_CONNECTED:
                     //             Log.e("Counter", "READER CONNECTED.");
                     btn = findViewById(R.id.bt_btn);
                     btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
                     break;
-                case eidService.MSG_READER_CONNECTING:
+                case EIDReaderService.MSG_READER_CONNECTING:
                     //              Log.e("Counter", "READER CONNECTING.");
                     btn = findViewById(R.id.bt_btn);
                     btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
                     break;
-                case eidService.MSG_THREAD_SUICIDE:
+                case EIDReaderService.MSG_THREAD_SUICIDE:
                     Log.i("Scan & Print", "Service informed Activity of Suicide.");
                     doUnbindService();
-                    stopService(new Intent(ScanAndPrint.this, eidService.class));
+                    stopService(new Intent(ScanAndPrint.this, EIDReaderService.class));
                     break;
                 default:
                     super.handleMessage(msg);
@@ -138,7 +142,7 @@ public class ScanAndPrint extends AppCompatActivity {
             Log.i("Scan & Print", "At Service.");
             try {
                 //Register client with service
-                Message msg = Message.obtain(null, eidService.MSG_REGISTER_CLIENT);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 
@@ -163,12 +167,12 @@ public class ScanAndPrint extends AppCompatActivity {
     private void CheckIfServiceIsRunning() {
         //If the service is running when the activity starts, we want to automatically bind to it.
         Log.i("Scan & Print", "At isRunning?.");
-        if (eidService.isRunning()) {
+        if (EIDReaderService.isRunning()) {
             //Log.i("Scan & Print", "is.");
             doBindService();
         } else {
             //Log.i("Scan & Print", "is not, start it");
-            startService(new Intent(ScanAndPrint.this, eidService.class));
+            startService(new Intent(ScanAndPrint.this, EIDReaderService.class));
             doBindService();
         }
         //Log.i("Scan & Print", "Done isRunning.");
@@ -179,7 +183,7 @@ public class ScanAndPrint extends AppCompatActivity {
         // class name because there is no reason to be able to let other
         // applications replace our component.
         //Log.i("Scan & Print", "At doBind1.");
-        bindService(new Intent(this, eidService.class), mConnection, Context.BIND_AUTO_CREATE);
+        bindService(new Intent(this, EIDReaderService.class), mConnection, Context.BIND_AUTO_CREATE);
         //Log.i("Scan & Print", "At doBind2.");
 
         mIsBound = true;
@@ -187,16 +191,16 @@ public class ScanAndPrint extends AppCompatActivity {
         if (mService != null) {
             //Log.i("Scan & Print", "At doBind3.");
             try {
-                Message msg = Message.obtain(null, eidService.MSG_RELOAD_PREFERENCES);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_RELOAD_PREFERENCES);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
                 //Request status update
-                msg = Message.obtain(null, eidService.MSG_UPDATE_STATUS, 0, 0);
+                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
                 Log.i("Scan & Print", "At doBind4.");
                 //Request full log from service.
-                msg = Message.obtain(null, eidService.MSG_UPDATE_LOG_FULL, 0, 0);
+                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
                 mService.send(msg);
             } catch (RemoteException e) {}
         }
@@ -207,7 +211,7 @@ public class ScanAndPrint extends AppCompatActivity {
         if (mService != null) {
             try {
                 //Stop eidService from sending tags
-                Message msg = Message.obtain(null, eidService.MSG_NO_TAGS_PLEASE);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 
@@ -219,7 +223,7 @@ public class ScanAndPrint extends AppCompatActivity {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
             if (mService != null) {
                 try {
-                    Message msg = Message.obtain(null, eidService.MSG_UNREGISTER_CLIENT);
+                    Message msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT);
                     msg.replyTo = mMessenger;
                     mService.send(msg);
                 } catch (RemoteException e) {
@@ -328,7 +332,7 @@ public class ScanAndPrint extends AppCompatActivity {
         tag_color_spinner_SECOND.setSelection(14);
 
         //	make the scan eid button red
-        btn = (Button) findViewById(R.id.scan_eid_btn);
+        btn = (Button) findViewById(R.id.btn_scan_eid);
         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
 
         bluetoothWatcher.setOnActivationChanged(enabled -> {
@@ -344,11 +348,11 @@ public class ScanAndPrint extends AppCompatActivity {
         if (mService != null) {
             try {
                 //Request reload preferences
-                Message msg = Message.obtain(null, eidService.MSG_RELOAD_PREFERENCES);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_RELOAD_PREFERENCES);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
                 //Start eidService sending tags
-                msg = Message.obtain(null, eidService.MSG_SEND_ME_TAGS);
+                msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
                 //	make the scan eid button green
