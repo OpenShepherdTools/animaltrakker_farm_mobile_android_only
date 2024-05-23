@@ -15,6 +15,7 @@ import android.preference.PreferenceManager
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.getAnnotatedText
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
@@ -86,6 +87,10 @@ class ScanAndPrintActivity : AppCompatActivity() {
         bluetoothWatcher.onActivationChanged = {
             onBluetoothActivationChanged()
         }
+
+        binding.textDataDisclaimer.text = getAnnotatedText(
+            R.string.text_scan_and_print_data_disclaimer
+        )
     }
 
     @Deprecated("Deprecated in Java")
