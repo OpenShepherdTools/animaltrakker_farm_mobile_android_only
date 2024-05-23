@@ -13,9 +13,11 @@ import android.os.Messenger
 import android.os.RemoteException
 import android.preference.PreferenceManager
 import android.util.Log
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityScanAndPrintBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
@@ -24,34 +26,48 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 
 class ScanAndPrintActivity : AppCompatActivity() {
-    private var dbh: DatabaseHandler? = null
-    private var AutoPrint = false
-    private var ReadyToPrint = false
+
+    private lateinit var dbh: DatabaseHandler
 
     //TODO need to fix the type of tags based on defaults to handle multiple species No trich tags for rams
-    private var LabelText: String? = ""
-    private var otherTagNumber = "99999"
-    private var otherTagTypeName: String? = null
-    private var otherTagColorName = ""
-    private var LastEID: String? = null
-    private val selectedOtherIdType: IdType? = null
-    private val selectedOtherIdColor: IdColor? = null
+    private var readyToPrint = false
+    private var autoPrint = false
+    private var labelText: String = ""
+    private var lastEID: String? = null
 
-    /////////////////////////////////////////////////////
+    private var selectedOtherIdType: IdType? = null
+    private var selectedOtherIdColor: IdColor? = null
+
+    private lateinit var binding: ActivityScanAndPrintBinding
+    private lateinit var idTypeSelection: ItemSelectionPresenter<IdType>
+    private lateinit var idColorSelection: ItemSelectionPresenter<IdColor>
+    private lateinit var eidReaderStatePresenter: EIDReaderStatePresenter
+
+    private val bluetoothWatcher = BluetoothWatcher(this)
+
     private var mService: Messenger? = null
     private var mIsBound = false
+
     private val mConnection: ServiceConnection = EIDReaderServiceConnection()
     private val mMessenger: Messenger = Messenger(IncomingHandler(Looper.getMainLooper()))
-    private val bluetoothWatcher = BluetoothWatcher(this)
-    private var eidReaderStatePresenter: EIDReaderStatePresenter? = null
-    private var binding: ActivityScanAndPrintBinding? = null
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityScanAndPrintBinding.inflate(
-            layoutInflater
-        )
-        setContentView(binding!!.getRoot())
+        binding = ActivityScanAndPrintBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        idTypeSelection = idTypeSelectionPresenter(binding.otherTagTypeSpinner) { item ->
+            selectedOtherIdType = item
+            //TODO: Remove UNIDIRECTIONAL
+            idTypeSelection.displaySelectedItem(item)
+        }
+
+        idColorSelection = idColorSelectionPresenter(binding.otherTagColorSpinner) { item ->
+            selectedOtherIdColor = item
+            //TODO: Remove UNIDIRECTIONAL
+            idColorSelection.displaySelectedItem(item)
+        }
+
         dbh = DatabaseHandler.create(this)
         loadPreferences()
 
@@ -59,18 +75,20 @@ class ScanAndPrintActivity : AppCompatActivity() {
         checkIfServiceIsRunning()
         Log.i("Scan & Print", "back from isRunning")
         ////////////////////////////////////
-        eidReaderStatePresenter = EIDReaderStatePresenter(this, binding!!.imageScannerStatus)
+
+        eidReaderStatePresenter = EIDReaderStatePresenter(this, binding.imageScannerStatus)
 
         //	make the scan eid button red
-        binding!!.btnScanEid.background.colorFilter = LightingColorFilter(-0x1000000, -0x6e64)
-        binding!!.btnScanEid.setOnClickListener { view: View? -> scanEid() }
-        binding!!.btnPrintLabel.setOnClickListener { view: View? -> printLabel() }
-        bluetoothWatcher.onActivationChanged = { enabled: Boolean? ->
+        binding.btnScanEid.background.colorFilter = LightingColorFilter(-0x1000000, -0x6e64)
+        binding.btnScanEid.setOnClickListener { scanEid() }
+        binding.btnPrintLabel.setOnClickListener { printLabel() }
+
+        bluetoothWatcher.onActivationChanged = {
             onBluetoothActivationChanged()
-            Unit
         }
     }
 
+    @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         Log.i("Scan & Print", " requestCode ")
@@ -78,7 +96,7 @@ class ScanAndPrintActivity : AppCompatActivity() {
             Log.i("Scan & Print", " 899 xxx $resultCode")
             if (resultCode == 444) {
                 Log.i("Scan & Print", " Result OK ")
-                ReadyToPrint = true
+                readyToPrint = true
             }
         } else if (requestCode == 799) {
             Log.i("Scan & Print", "799 xxx $resultCode")
@@ -110,35 +128,34 @@ class ScanAndPrintActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         doUnbindService()
-        dbh!!.close()
+        dbh.close()
     }
 
     private fun loadPreferences() {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(
-            baseContext
-        )
+        val preferences = PreferenceManager.getDefaultSharedPreferences(this)
         try {
-            LabelText = preferences.getString("label", "text")
-            AutoPrint = preferences.getBoolean("autop", false)
+            labelText = preferences.getString("label", "text") ?: "text"
+            autoPrint = preferences.getBoolean("autop", false)
         } catch (nfe: NumberFormatException) {
+            //NO-OP
         }
     }
 
     private fun scanEid() {
         // Here is where I need to get a tag scanned and put the data into the variable LastEID
         clearData()
-        if (mService != null) {
+        mService?.let { service ->
             try {
                 //Request reload preferences
                 var msg = Message.obtain(null, EIDReaderService.MSG_RELOAD_PREFERENCES)
                 msg.replyTo = mMessenger
-                mService!!.send(msg)
+                service.send(msg)
                 //Start eidService sending tags
                 msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS)
                 msg.replyTo = mMessenger
-                mService!!.send(msg)
+                service.send(msg)
                 //	make the scan eid button green
-                binding!!.btnScanEid.background.colorFilter =
+                binding.btnScanEid.background.colorFilter =
                     LightingColorFilter(0x0000FF00, -0x630067)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
@@ -146,28 +163,37 @@ class ScanAndPrintActivity : AppCompatActivity() {
         }
     }
 
-    private fun gotEID() {
+    private fun gotEID(scannedEID: String) {
+        lastEID = scannedEID
         //	make the scan eid button red
-        binding!!.btnScanEid.background.colorFilter = LightingColorFilter(-0x1000000, -0x6e64)
-        binding!!.eidNewTagNumber.setText(LastEID)
-        Log.i("Scan & Print", " with LastEID of $LastEID")
+        binding.btnScanEid.background.colorFilter = LightingColorFilter(-0x1000000, -0x6e64)
+        binding.eidNewTagNumber.setText(lastEID)
+        Log.i("Scan & Print", " with LastEID of $lastEID")
         //  Set Print Label button Green
-        binding!!.btnPrintLabel.isEnabled = true
-        binding!!.btnPrintLabel.background.colorFilter = LightingColorFilter(0x0000FF00, -0x630067)
+        binding.btnPrintLabel.isEnabled = true
+        binding.btnPrintLabel.background.colorFilter = LightingColorFilter(0x0000FF00, -0x630067)
     }
 
     private fun printLabel() {
-        otherTagTypeName = selectedOtherIdType!!.name
+
+        val otherTagTypeName = selectedOtherIdType?.name ?: return
         Log.i("Scan & Print", " type is $otherTagTypeName")
-        otherTagColorName = selectedOtherIdColor!!.name
+
+        val otherTagColorName = selectedOtherIdColor?.name ?: return
         Log.i("Scan & Print", " Color is $otherTagColorName")
-        otherTagNumber = binding!!.otherNewTagNumber.text.toString()
+
+        val otherTagNumber = binding.otherNewTagNumber.text.toString()
+            .takeIf { it.isNotBlank() } ?: return
         Log.i("Scan & Print", " Number is /$otherTagNumber/")
+
+        val contents = lastEID?.takeIf { 16 <= it.length }?.let {
+            it.substring(0, 3) + it.substring(4, 16)
+        } ?: return
+        Log.i("Scan & Print", " contents $contents")
+
         try {
-            val contents = LastEID!!.substring(0, 3) + LastEID!!.substring(4, 16)
             // commented out for no other tag version
             // contents = contents + "_" + ThirdTag;
-            Log.i("Scan & Print", " contents $contents")
             val encodeIntent = Intent("weyr.LT.ENCODE")
             encodeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             encodeIntent.addCategory(Intent.CATEGORY_DEFAULT)
@@ -175,12 +201,12 @@ class ScanAndPrintActivity : AppCompatActivity() {
             encodeIntent.putExtra("ENCODE_SHOW_CONTENTS", false)
             encodeIntent.putExtra("ENCODE_DATA", contents)
             encodeIntent.putExtra("ENCODE_AUTOPRINT", "false")
-            if (AutoPrint) {
+            if (autoPrint) {
                 encodeIntent.putExtra("ENCODE_AUTOPRINT", "true")
                 Log.i("Scan & Print", " autoprint is true ")
             }
-            Log.i("Scan & Print", "labeltext $LabelText")
-            encodeIntent.putExtra("ENCODE_DATA1", LabelText)
+            Log.i("Scan & Print", "labeltext $labelText")
+            encodeIntent.putExtra("ENCODE_DATA1", labelText)
             encodeIntent.putExtra("ENCODE_DATE", Utilities.TodayIs() + "  " + Utilities.TimeIs())
             Log.i("Scan & Print", " before put extra sheepName ")
             encodeIntent.putExtra(
@@ -198,25 +224,25 @@ class ScanAndPrintActivity : AppCompatActivity() {
     }
 
     private fun checkForPrint() {
-        if (ReadyToPrint) {
-            val print = Intent(this@ScanAndPrintActivity, StartMenu::class.java)
+        if (readyToPrint) {
+            val print = Intent(this, StartMenu::class.java)
             print.putExtra(Intent.EXTRA_STREAM, StartMenu.tempFileForBarcodePrinting(this))
             print.setType("image/png")
-            if (AutoPrint) {
+            if (autoPrint) {
                 print.addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION)
             }
             startActivityForResult(print, 799)
-            ReadyToPrint = false
-            binding!!.btnPrintLabel.background.colorFilter =
+            readyToPrint = false
+            binding.btnPrintLabel.background.colorFilter =
                 LightingColorFilter(-0x1000000, -0x6e64)
-            binding!!.btnPrintLabel.isEnabled = false
+            binding.btnPrintLabel.isEnabled = false
         }
     }
 
     private fun clearData() {
         // clear out the display of everything
-        binding!!.eidNewTagNumber.setText("")
-        binding!!.otherNewTagNumber.setText("")
+        binding.eidNewTagNumber.setText("")
+        binding.otherNewTagNumber.setText("")
     }
 
     private fun checkRequiredPermissions(): Boolean {
@@ -231,96 +257,91 @@ class ScanAndPrintActivity : AppCompatActivity() {
         checkRequiredPermissions()
     }
 
-    private fun updateEidServiceConnectionStatus(eidReaderState: String?) {
-        eidReaderStatePresenter!!.updateReaderState(eidReaderState!!)
+    private fun updateEidServiceConnectionStatus(eidReaderState: String) {
+        eidReaderStatePresenter.updateReaderState(eidReaderState)
     }
 
     private fun checkIfServiceIsRunning() {
         //If the service is running when the activity starts, we want to automatically bind to it.
         Log.i("Scan & Print", "At isRunning?.")
         if (EIDReaderService.isRunning()) {
-            //Log.i("Scan & Print", "is.");
             doBindService()
         } else {
-            //Log.i("Scan & Print", "is not, start it");
-            startService(Intent(this@ScanAndPrintActivity, EIDReaderService::class.java))
+            startService(Intent(this, EIDReaderService::class.java))
             doBindService()
         }
-        //Log.i("Scan & Print", "Done isRunning.");
     }
 
     private fun doBindService() {
         // Establish a connection with the service.  We use an explicit
         // class name because there is no reason to be able to let other
         // applications replace our component.
-        //Log.i("Scan & Print", "At doBind1.");
         bindService(Intent(this, EIDReaderService::class.java), mConnection, BIND_AUTO_CREATE)
-        //Log.i("Scan & Print", "At doBind2.");
         mIsBound = true
-        if (mService != null) {
-            //Log.i("Scan & Print", "At doBind3.");
+        mService?.let { service ->
             try {
                 var msg = Message.obtain(null, EIDReaderService.MSG_RELOAD_PREFERENCES)
                 msg.replyTo = mMessenger
-                mService!!.send(msg)
+                service.send(msg)
                 //Request status update
                 msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0)
                 msg.replyTo = mMessenger
-                mService!!.send(msg)
+                service.send(msg)
                 Log.i("Scan & Print", "At doBind4.")
                 //Request full log from service.
                 msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0)
-                mService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
+                //NO-OP
             }
         }
-        //Log.i("Scan & Print", "At doBind5.");
     }
 
     fun doUnbindService() {
-        //Log.i("Scan & Print", "At DoUnbindservice");
-        if (mService != null) {
+        mService?.let { service ->
             try {
                 //Stop eidService from sending tags
                 val msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE)
                 msg.replyTo = mMessenger
-                mService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
-        }
-        if (mIsBound) {
-            // If we have received the service, and hence registered with it, then now is the time to unregister.
-            if (mService != null) {
+            if (mIsBound) {
+                // If we have received the service, and hence registered with it, then now is the time to unregister.
                 try {
                     val msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT)
                     msg.replyTo = mMessenger
-                    mService!!.send(msg)
+                    service.send(msg)
                 } catch (e: RemoteException) {
                     // There is nothing special we need to do if the service has crashed.
                 }
+                // Detach our existing connection.
+                unbindService(mConnection)
+                mIsBound = false
             }
-            // Detach our existing connection.
-            unbindService(mConnection)
-            mIsBound = false
         }
     }
 
-    private inner class IncomingHandler(looper: Looper?) : Handler(looper!!) {
+    private inner class IncomingHandler(looper: Looper) : Handler(looper) {
         override fun handleMessage(msg: Message) {
             when (msg.what) {
                 EIDReaderService.MSG_UPDATE_STATUS -> {
                     val b1 = msg.data
                     val state = b1.getString("stat")
-                    updateEidServiceConnectionStatus(state)
+                    if (state != null) {
+                        updateEidServiceConnectionStatus(state)
+                    }
                 }
 
                 EIDReaderService.MSG_NEW_EID_FOUND -> {
                     val b2 = msg.data
-                    LastEID = b2.getString("info1")
+                    val scannedEID = b2.getString("info1")
                     //We have a good whole EID number
-                    Log.i("Scan & Print", "got eid of $LastEID")
-                    gotEID()
+                    Log.i("Scan & Print", "got eid of $lastEID")
+                    if (scannedEID != null) {
+                        gotEID(scannedEID)
+                    }
                 }
 
                 EIDReaderService.MSG_UPDATE_LOG_APPEND -> {}
@@ -338,21 +359,13 @@ class ScanAndPrintActivity : AppCompatActivity() {
 
     private inner class EIDReaderServiceConnection : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, service: IBinder) {
-            mService = Messenger(service)
+            val localService = Messenger(service).also { mService = it }
             Log.i("Scan & Print", "At Service.")
             try {
                 //Register client with service
                 val msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT)
                 msg.replyTo = mMessenger
-                mService!!.send(msg)
-
-                //Request a status update.
-                //msg = Message.obtain(null, eidService.MSG_UPDATE_STATUS, 0, 0);
-                //				mService.send(msg);
-
-                //Request full log from service.
-                //				msg = Message.obtain(null, eidService.MSG_UPDATE_LOG_FULL, 0, 0);
-                //				mService.send(msg);
+                localService.send(msg)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
