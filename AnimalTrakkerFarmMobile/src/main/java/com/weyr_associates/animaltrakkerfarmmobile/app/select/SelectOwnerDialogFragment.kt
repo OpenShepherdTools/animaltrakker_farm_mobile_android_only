@@ -2,14 +2,22 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
 import android.content.Context
 import android.os.Bundle
+import android.widget.Button
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
 import androidx.recyclerview.widget.DiffUtil.ItemCallback
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListenerRegistrar
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.EntityItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDisplayTextProvider
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectOwnerDialogFragment.Companion.REQUEST_KEY_SELECT_OWNER
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.OwnerRepositoryImpl
 
@@ -64,3 +72,60 @@ class SelectOwnerDialogFragment : SelectItemDialogFragment<Owner>(
         }
     }
 }
+
+// region Launch Helpers
+
+fun FragmentActivity.ownerSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<Owner>? = null,
+    onItemSelected: (Owner) -> Unit
+): ItemSelectionPresenter<Owner> {
+    return ownerSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
+fun Fragment.ownerSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<Owner>? = null,
+    onItemSelected: (Owner) -> Unit
+): ItemSelectionPresenter<Owner> {
+    return ownerSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
+private fun ownerSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    button: Button?,
+    requestKey: String?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<Owner>?,
+    onItemSelected: (Owner) -> Unit
+): ItemSelectionPresenter<Owner> {
+    val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_OWNER
+    return itemSelectionPresenter(
+        registrar,
+        requestKeyActual,
+        button,
+        hintText,
+        itemDisplayTextProvider.orNameAsDefault(),
+        onItemSelected
+    ) { SelectOwnerDialogFragment.newInstance(requestKeyActual) }
+}
+
+// endregion

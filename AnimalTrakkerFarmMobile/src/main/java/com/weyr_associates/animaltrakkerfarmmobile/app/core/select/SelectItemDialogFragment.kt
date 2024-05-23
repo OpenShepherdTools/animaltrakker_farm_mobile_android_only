@@ -1,12 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.core.select
 
-import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
 import android.view.View
-import android.view.WindowManager
-import android.view.inputmethod.InputMethod
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
@@ -21,7 +18,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.FullScreenBottomSheetDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectStateBottomSheetFragment
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.DialogFragmentSelectItemBinding
 import kotlinx.coroutines.launch
 
@@ -149,7 +145,9 @@ abstract class SelectItemDialogFragment<T : Any>(
     private fun dismissWithSelection(item: T) {
         val resultKey = SelectItem.EXTRA_SELECTED_ITEM
         setFragmentResult(
-            requireArguments().getString(SelectItem.EXTRA_REQUEST_KEY, SelectStateBottomSheetFragment.REQUEST_KEY_SELECT_STATE),
+            requireNotNull(requireArguments().getString(SelectItem.EXTRA_REQUEST_KEY)) {
+                "Unable to obtain request key from arguments."
+            },
             Bundle().apply {
                 when (resultType) {
                     ResultType.INT -> putInt(resultKey, item as Int)
@@ -166,14 +164,14 @@ abstract class SelectItemDialogFragment<T : Any>(
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <VM : ViewModel> create(
-            viewModelClass: Class<VM>
-        ): VM = when (viewModelClass) {
+            modelClass: Class<VM>
+        ): VM = when (modelClass) {
             SelectItemViewModel::class.java -> SelectItemViewModel(
                 itemDelegateFactory.createDataSource(),
                 itemDelegateFactory.createDisplayTextProvider()
             ) as VM
             else -> throw IllegalArgumentException(
-                "Cannot create view model of type ${viewModelClass.simpleName}"
+                "Cannot create view model of type ${modelClass.simpleName}"
             )
         }
     }

@@ -3,5 +3,6 @@
     <attr name="atrkkrMenuCTAButtonStyle" format="reference"/>
     <attr name="atrkkrTopButtonStyle" format="reference"/>
     <attr name="atrkkrInputLabelStyle" format="reference"/>
+    <attr name="atrkkrInputFieldStyle" format="reference"/>
     <attr name="atrkkrSpinnerButtonStyle" format="reference"/>
 </resources>

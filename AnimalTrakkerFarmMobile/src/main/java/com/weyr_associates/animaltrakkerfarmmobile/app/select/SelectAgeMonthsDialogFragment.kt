@@ -2,14 +2,22 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
 import android.content.Context
 import android.os.Bundle
+import android.widget.Button
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
 import androidx.recyclerview.widget.DiffUtil
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListenerRegistrar
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDisplayTextProvider
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.intItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.SimpleItemCallbacks
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAgeMonthsDialogFragment.Companion.REQUEST_KEY_SELECT_AGE_MONTHS
 
 class SelectAgeMonthsDialogFragment : SelectItemDialogFragment<Int>(
     Int::class.java,
@@ -50,13 +58,65 @@ class SelectAgeMonthsDialogFragment : SelectItemDialogFragment<Int>(
         }
 
         override fun createDisplayTextProvider(): ItemDisplayTextProvider<Int> {
-            return ItemDisplayTextProvider { item ->
-                appContext.getString(
-                    R.string.format_age_months,
-                    item,
-                    appContext.resources.getQuantityString(R.plurals.age_number_of_months, item)
-                )
-            }
+            return AgeMonthsDisplayTextProvider(appContext)
         }
     }
 }
+
+// region Launch Helpers
+
+fun FragmentActivity.ageMonthsSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<Int>? = null,
+    onItemSelected: (Int) -> Unit
+): ItemSelectionPresenter<Int> {
+    return ageMonthsSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
+fun Fragment.ageMonthsSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<Int>? = null,
+    onItemSelected: (Int) -> Unit
+): ItemSelectionPresenter<Int> {
+    return ageMonthsSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
+private fun ageMonthsSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    button: Button?,
+    requestKey: String?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<Int>?,
+    onItemSelected: (Int) -> Unit
+): ItemSelectionPresenter<Int> {
+    val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_AGE_MONTHS
+    return intItemSelectionPresenter(
+        registrar,
+        requestKeyActual,
+        button,
+        hintText,
+        itemDisplayTextProvider
+            ?: AgeMonthsDisplayTextProvider(registrar.context),
+        onItemSelected
+    ) { SelectAgeMonthsDialogFragment.newInstance(requestKeyActual) }
+}
+
+// endregion
