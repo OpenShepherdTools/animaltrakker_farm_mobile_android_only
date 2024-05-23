@@ -18,7 +18,7 @@ import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ScanAndPrintBinding;
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityScanAndPrintBinding;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
@@ -27,7 +27,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdType;
 
 import kotlin.Unit;
 
-public class ScanAndPrint extends AppCompatActivity {
+public class ScanAndPrintActivity extends AppCompatActivity {
     private DatabaseHandler dbh;
     private Boolean AutoPrint = false;
     private Boolean ReadyToPrint = false;
@@ -54,12 +54,12 @@ public class ScanAndPrint extends AppCompatActivity {
 
     private EIDReaderStatePresenter eidReaderStatePresenter;
 
-    private ScanAndPrintBinding binding;
+    private ActivityScanAndPrintBinding binding;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = ScanAndPrintBinding.inflate(getLayoutInflater());
+        binding = ActivityScanAndPrintBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         dbh = DatabaseHandler.create(this);
         loadPreferences();
@@ -215,7 +215,7 @@ public class ScanAndPrint extends AppCompatActivity {
 
     private void checkForPrint() {
         if (ReadyToPrint) {
-       Intent print = new Intent(ScanAndPrint.this, StartMenu.class);
+       Intent print = new Intent(ScanAndPrintActivity.this, StartMenu.class);
             print.putExtra(Intent.EXTRA_STREAM, StartMenu.tempFileForBarcodePrinting(this));
             print.setType("image/png");
             if (AutoPrint) {
@@ -259,7 +259,7 @@ public class ScanAndPrint extends AppCompatActivity {
             doBindService();
         } else {
             //Log.i("Scan & Print", "is not, start it");
-            startService(new Intent(ScanAndPrint.this, EIDReaderService.class));
+            startService(new Intent(ScanAndPrintActivity.this, EIDReaderService.class));
             doBindService();
         }
         //Log.i("Scan & Print", "Done isRunning.");
@@ -355,7 +355,7 @@ public class ScanAndPrint extends AppCompatActivity {
                 case EIDReaderService.MSG_THREAD_SUICIDE:
                     Log.i("Scan & Print", "Service informed Activity of Suicide.");
                     doUnbindService();
-                    stopService(new Intent(ScanAndPrint.this, EIDReaderService.class));
+                    stopService(new Intent(ScanAndPrintActivity.this, EIDReaderService.class));
                     break;
                 default:
                     super.handleMessage(msg);
