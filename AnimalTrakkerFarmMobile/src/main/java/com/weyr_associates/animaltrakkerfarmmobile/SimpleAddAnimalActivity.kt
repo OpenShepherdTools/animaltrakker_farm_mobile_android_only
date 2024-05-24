@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
-import android.database.Cursor
 import android.graphics.LightingColorFilter
 import android.os.Bundle
 import android.os.Handler
@@ -11,28 +10,22 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
-import android.os.Parcelable
 import android.os.RemoteException
 import android.util.Log
 import android.view.View
 import androidx.annotation.StringDef
 import androidx.appcompat.app.AppCompatActivity
-import com.weyr_associates.animaltrakkerfarmmobile.EidDeviceState.iconForState
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDisplayTextProvider
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.NoItemDisplayTextProvider
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAgeMonthsDialogFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAgeYearsDialogFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectBreedDialogFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdColorDialogFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdLocationDialogFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialogFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectOwnerDialogFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectSexDialogFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.entitySelectionPresenterForAbbreviation
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.entitySelectionPresenterForName
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.AbbreviationDisplayTextProvider
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageMonthsSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageYearsSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.breedSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.EID_TYPE_ID_PRIMARY
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.EID_TYPE_ID_SECONDARY
@@ -41,6 +34,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.defaultIdLocationFromIdTypeId
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.readAsMapFrom
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleAddAnimalBinding
+import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
+import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
@@ -115,6 +110,8 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     private lateinit var idColor3Presenter: ItemSelectionPresenter<IdColor>
     private lateinit var idLocation3Presenter: ItemSelectionPresenter<IdLocation>
 
+    private lateinit var eidReaderStatePresenter: EIDReaderStatePresenter
+
     private var selectedBreed: Breed? = null
     private var selectedAgeYears = 0
     private var selectedAgeMonths = 0
@@ -175,7 +172,8 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         setupTagLocationSpinners()
         setupTagColorSpinners()
         preselectIdLocationAndColor()
-        registerFragmentResultListeners()
+
+        eidReaderStatePresenter = EIDReaderStatePresenter(this, binding.imageScannerStatus)
 
         Log.i("add animal", " at the end of the on create class")
         applyStatusColorFilter(binding.btnUpdateDatabase, true)
@@ -203,11 +201,15 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     private fun setupBreedSpinner() {
-        breedPresenter = entitySelectionPresenterForName(
+        breedPresenter = breedSelectionPresenter(
+            speciesId = defaultSpeciesId,
             button = binding.animalBreedSpinner,
-            onSelectItem = ::openBreedSelection,
-            hintTextResId = R.string.hint_select_breed
-        )
+            hintText = getString(R.string.hint_select_breed)
+        ) { item ->
+            selectedBreed = item
+            //TODO: Remove UNIDIRECTIONAL
+            breedPresenter.displaySelectedItem(item)
+        }
         val defaultBreedId = defaultSettings[DefaultSettingsTable.Columns.BREED_ID]!!
         selectedBreed = breedRepo.queryBreed(defaultBreedId).also {
             breedPresenter.displaySelectedItem(it)
@@ -215,41 +217,37 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     private fun setupAgeSpinners() {
-        ageYearsPresenter = ItemSelectionPresenter<Int>(binding.ageYearSpinner).apply {
-            onSelectItem = ::openAgeYearsSelection
-            itemDisplayTextProvider = ItemDisplayTextProvider { ageYears ->
-                getString(
-                    R.string.format_age_years, ageYears,
-                    getResources().getQuantityText(R.plurals.age_number_of_years, ageYears)
-                )
-            }
-            noItemDisplayTextProvider = NoItemDisplayTextProvider {
-                getString(R.string.hint_select_age_years)
-            }
+        ageYearsPresenter = ageYearsSelectionPresenter(
+            button = binding.ageYearSpinner,
+            hintText = getString(R.string.hint_select_age_years)
+        ) { ageYears ->
+            selectedAgeYears = ageYears
+            //TODO: Remove UNIDIRECTIONAL
+            ageYearsPresenter.displaySelectedItem(ageYears)
         }
         ageYearsPresenter.displaySelectedItem(selectedAgeYears)
 
-        ageMonthsPresenter = ItemSelectionPresenter<Int>(binding.ageMonthSpinner).apply {
-            onSelectItem = ::openAgeMonthsSelection
-            itemDisplayTextProvider = ItemDisplayTextProvider { ageMonths ->
-                getString(
-                    R.string.format_age_months, ageMonths,
-                    getResources().getQuantityText(R.plurals.age_number_of_months, ageMonths)
-                )
-            }
-            noItemDisplayTextProvider = NoItemDisplayTextProvider {
-                getString(R.string.hint_select_age_months)
-            }
+        ageMonthsPresenter = ageMonthsSelectionPresenter(
+            button = binding.ageMonthSpinner,
+            hintText = getString(R.string.hint_select_age_months)
+        ) { ageMonths ->
+            selectedAgeMonths = ageMonths
+            //TODO: Remove UNIDIRECTIONAL
+            ageMonthsPresenter.displaySelectedItem(ageMonths)
         }
         ageMonthsPresenter.displaySelectedItem(selectedAgeMonths)
     }
 
     private fun setupSexSpinner() {
-        sexPresenter = entitySelectionPresenterForName(
+        sexPresenter = sexSelectionPresenter(
+            speciesId = defaultSpeciesId,
             button = binding.animalSexSpinner,
-            onSelectItem = ::openSexSelection,
-            hintTextResId = R.string.hint_select_sex
-        )
+            hintText = getString(R.string.hint_select_sex)
+        ) { item ->
+            selectedSex = item
+            //TODO: Remove UNIDIRECTIONAL
+            sexPresenter.displaySelectedItem(item)
+        }
         val defaultSexId = defaultSettings[DefaultSettingsTable.Columns.SEX_ID]!!
         selectedSex = sexRepo.querySex(defaultSexId).also {
             sexPresenter.displaySelectedItem(it)
@@ -257,11 +255,14 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     private fun setupOwnerSpinner() {
-        ownerPresenter = entitySelectionPresenterForName(
+        ownerPresenter = ownerSelectionPresenter(
             button = binding.ownerNameSpinner,
-            onSelectItem = ::openOwnerSelection,
-            hintTextResId = R.string.hint_select_owner
-        )
+            hintText = getString(R.string.hint_select_owner)
+        ) { item ->
+            selectedOwner = item
+            //TODO: Remove UNIDIRECTIONAL
+            ownerPresenter.displaySelectedItem(item)
+        }
         //TODO: Remove this !! from defaultOwnerId lookup.
         val defaultOwnerId = defaultSettings[DefaultSettingsTable.Columns.OWNER_CONTACT_ID]!!
         selectedOwner = ownerRepo.queryOwner(defaultOwnerId, Owner.Type.CONTACT.id).also {
@@ -270,18 +271,32 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     private fun setupIdTypeSpinners() {
-        idType1Presenter = entitySelectionPresenterForName(
+        idType1Presenter = idTypeSelectionPresenter(
             button = binding.firstTagTypeSpinner,
-            onSelectItem = { openIdTypeSelection(REQUEST_SELECT_ID_TYPE_1) }
-        )
-        idType2Presenter = entitySelectionPresenterForName(
+            requestKey = REQUEST_SELECT_ID_TYPE_1
+        ) { item ->
+            selectedIdType1 = item
+            //TODO: Remove UNIDIRECTIONAL
+            idType1Presenter.displaySelectedItem(item)
+        }
+
+        idType2Presenter = idTypeSelectionPresenter(
             button = binding.secondTagTypeSpinner,
-            onSelectItem = { openIdTypeSelection(REQUEST_SELECT_ID_TYPE_2) }
-        )
-        idType3Presenter = entitySelectionPresenterForName(
+            requestKey = REQUEST_SELECT_ID_TYPE_2
+        ) { item ->
+            selectedIdType2 = item
+            //TODO: Remove UNIDIRECTIONAL
+            idType2Presenter.displaySelectedItem(item)
+        }
+
+        idType3Presenter = idTypeSelectionPresenter(
             button = binding.thirdTagTypeSpinner,
-            onSelectItem = { openIdTypeSelection(REQUEST_SELECT_ID_TYPE_3) }
-        )
+            requestKey = REQUEST_SELECT_ID_TYPE_3
+        ) { item ->
+            selectedIdType3 = item
+            //TODO: Remove UNIDIRECTIONAL
+            idType3Presenter.displaySelectedItem(item)
+        }
 
         //Read from default settings but defer back to EID, FARM, and PAINT
         //as the original defaults in case, for whatever reason, the DB lookups fail.
@@ -299,33 +314,63 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     private fun setupTagLocationSpinners() {
-        idLocation1Presenter = entitySelectionPresenterForAbbreviation(
+        idLocation1Presenter = idLocationSelectionPresenter(
             button = binding.firstTagLocationSpinner,
-            onSelectItem = { openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_1) }
-        )
-        idLocation2Presenter = entitySelectionPresenterForAbbreviation(
+            requestKey = REQUEST_SELECT_ID_LOCATION_1,
+            itemDisplayTextProvider = AbbreviationDisplayTextProvider
+        ) { item ->
+            selectedIdLocation1 = item
+            //TODO: Remove UNIDIRECTIONAL
+            idLocation1Presenter.displaySelectedItem(item)
+        }
+        idLocation2Presenter = idLocationSelectionPresenter(
             button = binding.secondTagLocationSpinner,
-            onSelectItem = { openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_2) }
-        )
-        idLocation3Presenter = entitySelectionPresenterForAbbreviation(
+            requestKey = REQUEST_SELECT_ID_LOCATION_2,
+            itemDisplayTextProvider = AbbreviationDisplayTextProvider
+        ) { item ->
+            selectedIdLocation2 = item
+            //TODO: Remove UNIDIRECTIONAL
+            idLocation2Presenter.displaySelectedItem(item)
+        }
+        idLocation3Presenter = idLocationSelectionPresenter(
             button = binding.thirdTagLocationSpinner,
-            onSelectItem = { openIdLocationSelection(REQUEST_SELECT_ID_LOCATION_3) }
-        )
+            requestKey = REQUEST_SELECT_ID_LOCATION_3,
+            itemDisplayTextProvider = AbbreviationDisplayTextProvider
+        ) { item ->
+            selectedIdLocation3 = item
+            //TODO: Remove UNIDIRECTIONAL
+            idLocation3Presenter.displaySelectedItem(item)
+        }
     }
 
     private fun setupTagColorSpinners() {
-        idColor1Presenter = entitySelectionPresenterForAbbreviation(
+        idColor1Presenter = idColorSelectionPresenter(
             button = binding.firstTagColorSpinner,
-            onSelectItem = { openIdColorSelection(REQUEST_SELECT_ID_COLOR_1) }
-        )
-        idColor2Presenter = entitySelectionPresenterForAbbreviation(
+            requestKey = REQUEST_SELECT_ID_COLOR_1,
+            itemDisplayTextProvider = AbbreviationDisplayTextProvider
+        ) { item ->
+            selectedIdColor1 = item
+            //TODO: Remove UNIDIRECTIONAL
+            idColor1Presenter.displaySelectedItem(item)
+        }
+        idColor2Presenter = idColorSelectionPresenter(
             button = binding.secondTagColorSpinner,
-            onSelectItem = { openIdColorSelection(REQUEST_SELECT_ID_COLOR_2) }
-        )
-        idColor3Presenter = entitySelectionPresenterForAbbreviation(
+            requestKey = REQUEST_SELECT_ID_COLOR_2,
+            itemDisplayTextProvider = AbbreviationDisplayTextProvider
+        ) { item ->
+            selectedIdColor2 = item
+            //TODO: Remove UNIDIRECTIONAL
+            idColor2Presenter.displaySelectedItem(item)
+        }
+        idColor3Presenter = idColorSelectionPresenter(
             button = binding.thirdTagColorSpinner,
-            onSelectItem = { openIdColorSelection(REQUEST_SELECT_ID_COLOR_3) }
-        )
+            requestKey = REQUEST_SELECT_ID_COLOR_3,
+            itemDisplayTextProvider = AbbreviationDisplayTextProvider
+        ) { item ->
+            selectedIdColor3 = item
+            //TODO: Remove UNIDIRECTIONAL
+            idColor3Presenter.displaySelectedItem(item)
+        }
     }
 
     private fun preselectIdLocationAndColor() {
@@ -725,7 +770,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         if (mService != null) {
             try {
                 //Start eidService sending tags
-                val msg = Message.obtain(null, eidService.MSG_SEND_ME_TAGS)
+                val msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS)
                 msg.replyTo = mMessenger
                 mService!!.send(msg)
                 //	make the scan eid button green
@@ -734,159 +779,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 // In this case the service has crashed before we could even do anything with it
             }
         }
-    }
-
-    private fun openBreedSelection() {
-        SelectBreedDialogFragment.newInstance(defaultSpeciesId, REQUEST_SELECT_BREED)
-            .show(supportFragmentManager, TAG_FRAGMENT_SELECT_BREED)
-    }
-
-    private fun openAgeYearsSelection() {
-        SelectAgeYearsDialogFragment.newInstance(REQUEST_SELECT_AGE_YEARS)
-            .show(supportFragmentManager, TAG_FRAGMENT_SELECT_AGE_YEARS)
-    }
-
-    private fun openAgeMonthsSelection() {
-        SelectAgeMonthsDialogFragment.newInstance(REQUEST_SELECT_AGE_MONTHS)
-            .show(supportFragmentManager, TAG_FRAGMENT_SELECT_AGE_MONTHS)
-    }
-
-    private fun openSexSelection() {
-        SelectSexDialogFragment.newInstance(defaultSpeciesId, REQUEST_SELECT_SEX)
-            .show(supportFragmentManager, TAG_FRAGMENT_SELECT_SEX)
-    }
-
-    private fun openOwnerSelection() {
-        SelectOwnerDialogFragment.newInstance(REQUEST_SELECT_OWNER)
-            .show(supportFragmentManager, TAG_FRAGMENT_SELECT_OWNER)
-    }
-
-    private fun openIdTypeSelection(@IdTypeRequestKey requestKey: String) {
-        SelectIdTypeDialogFragment.newInstance(requestKey)
-            .show(supportFragmentManager, TAG_FRAGMENT_SELECT_ID_TYPE)
-    }
-
-    private fun openIdLocationSelection(@IdLocationRequestKey requestKey: String) {
-        SelectIdLocationDialogFragment.newInstance(requestKey)
-            .show(supportFragmentManager, TAG_FRAGMENT_SELECT_ID_LOCATION)
-    }
-
-    private fun openIdColorSelection(@IdColorRequestKey requestKey: String) {
-        SelectIdColorDialogFragment.newInstance(requestKey)
-            .show(supportFragmentManager, TAG_FRAGMENT_SELECT_ID_COLOR)
-    }
-
-    private fun registerFragmentResultListeners() {
-        val requestKeys = arrayOf(
-            REQUEST_SELECT_BREED,
-            REQUEST_SELECT_AGE_YEARS,
-            REQUEST_SELECT_AGE_MONTHS,
-            REQUEST_SELECT_SEX,
-            REQUEST_SELECT_OWNER,
-            REQUEST_SELECT_ID_TYPE_1,
-            REQUEST_SELECT_ID_TYPE_2,
-            REQUEST_SELECT_ID_TYPE_3,
-            REQUEST_SELECT_ID_LOCATION_1,
-            REQUEST_SELECT_ID_LOCATION_2,
-            REQUEST_SELECT_ID_LOCATION_3,
-            REQUEST_SELECT_ID_COLOR_1,
-            REQUEST_SELECT_ID_COLOR_2,
-            REQUEST_SELECT_ID_COLOR_3
-        )
-        for (requestKey in requestKeys) {
-            registerFragmentResultListener(requestKey)
-        }
-    }
-
-    private fun registerFragmentResultListener(requestKey: String) {
-        supportFragmentManager.setFragmentResultListener(
-            requestKey, this
-        ) { key: String, result: Bundle ->
-            handleFragmentResult(key, result)
-        }
-    }
-
-    private fun handleFragmentResult(key: String, result: Bundle) {
-        when (key) {
-            REQUEST_SELECT_BREED -> {
-                selectedBreed = selectedItemFrom<Breed>(result)
-                breedPresenter.displaySelectedItem(selectedBreed)
-            }
-
-            REQUEST_SELECT_AGE_YEARS -> {
-                selectedAgeYears = selectedIntFrom(result)
-                ageYearsPresenter.displaySelectedItem(selectedAgeYears)
-            }
-
-            REQUEST_SELECT_AGE_MONTHS -> {
-                selectedAgeMonths = selectedIntFrom(result)
-                ageMonthsPresenter.displaySelectedItem(selectedAgeMonths)
-            }
-
-            REQUEST_SELECT_SEX -> {
-                selectedSex = selectedItemFrom<Sex>(result)
-                sexPresenter.displaySelectedItem(selectedSex)
-            }
-
-            REQUEST_SELECT_OWNER -> {
-                selectedOwner = selectedItemFrom<Owner>(result)
-                ownerPresenter.displaySelectedItem(selectedOwner)
-            }
-
-            REQUEST_SELECT_ID_TYPE_1 -> {
-                selectedIdType1 = selectedItemFrom<IdType>(result)
-                idType1Presenter.displaySelectedItem(selectedIdType1)
-            }
-
-            REQUEST_SELECT_ID_TYPE_2 -> {
-                selectedIdType2 = selectedItemFrom<IdType>(result)
-                idType2Presenter.displaySelectedItem(selectedIdType2)
-            }
-
-            REQUEST_SELECT_ID_TYPE_3 -> {
-                selectedIdType3 = selectedItemFrom<IdType>(result)
-                idType3Presenter.displaySelectedItem(selectedIdType3)
-            }
-
-            REQUEST_SELECT_ID_LOCATION_1 -> {
-                selectedIdLocation1 = selectedItemFrom<IdLocation>(result)
-                idLocation1Presenter.displaySelectedItem(selectedIdLocation1)
-            }
-
-            REQUEST_SELECT_ID_LOCATION_2 -> {
-                selectedIdLocation2 = selectedItemFrom<IdLocation>(result)
-                idLocation2Presenter.displaySelectedItem(selectedIdLocation2)
-            }
-
-            REQUEST_SELECT_ID_LOCATION_3 -> {
-                selectedIdLocation3 = selectedItemFrom<IdLocation>(result)
-                idLocation3Presenter.displaySelectedItem(selectedIdLocation3)
-            }
-
-            REQUEST_SELECT_ID_COLOR_1 -> {
-                selectedIdColor1 = selectedItemFrom<IdColor>(result)
-                idColor1Presenter.displaySelectedItem(selectedIdColor1)
-            }
-
-            REQUEST_SELECT_ID_COLOR_2 -> {
-                selectedIdColor2 = selectedItemFrom<IdColor>(result)
-                idColor2Presenter.displaySelectedItem(selectedIdColor2)
-            }
-
-            REQUEST_SELECT_ID_COLOR_3 -> {
-                selectedIdColor3 = selectedItemFrom<IdColor>(result)
-                idColor3Presenter.displaySelectedItem(selectedIdColor3)
-            }
-        }
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun <T> selectedItemFrom(bundle: Bundle): T? {
-        return bundle.getParcelable<Parcelable>(SelectItem.EXTRA_SELECTED_ITEM) as T?
-    }
-
-    private fun selectedIntFrom(bundle: Bundle): Int {
-        return bundle.getInt(SelectItem.EXTRA_SELECTED_ITEM)
     }
 
     private fun checkRequiredPermissions(): Boolean {
@@ -901,13 +793,8 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         checkRequiredPermissions()
     }
 
-    private fun updateEidServiceConnectionStatus(eidServiceState: String) {
-        applyStatusColorFilter(
-            binding.imageScannerStatus,
-            eidService.STATE_STRING_CONNECTED == eidServiceState
-        )
-        val stateIconResId = iconForState(eidServiceState)
-        binding.imageScannerStatus.setImageResource(stateIconResId)
+    private fun updateEidServiceConnectionStatus(eidReaderState: String) {
+        eidReaderStatePresenter.updateReaderState(eidReaderState)
     }
 
     private fun applyStatusColorFilter(view: View, isOk: Boolean) {
@@ -921,12 +808,12 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     private fun CheckIfServiceIsRunning() {
         //If the service is running when the activity starts, we want to automatically bind to it.
         Log.i("SimpleAdd", "At eid isRunning?.")
-        if (eidService.isRunning()) {
+        if (EIDReaderService.isRunning()) {
 //			Log.i("SimpleAdd", " eidService is running");
             doBindEidService()
         } else {
 //			Log.i("SimpleAdd", " eidService is not running, start it");
-            startService(Intent(this@SimpleAddAnimalActivity, eidService::class.java))
+            startService(Intent(this@SimpleAddAnimalActivity, EIDReaderService::class.java))
             doBindEidService()
         }
     }
@@ -938,19 +825,19 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         // class name because there is no reason to be able to let other
         // applications replace our component.
 //		Log.i("SimpleAdd", "At doBind1.");
-        bindService(Intent(this, eidService::class.java), mConnection, BIND_AUTO_CREATE)
+        bindService(Intent(this, EIDReaderService::class.java), mConnection, BIND_AUTO_CREATE)
         //		Log.i("SimpleAdd", "At doBind2.");
         mIsBound = true
         mService?.let { service ->
 //			Log.i("SimpleAdd", "At doBind3.");
             try {
                 //Request status update
-                var msg = Message.obtain(null, eidService.MSG_UPDATE_STATUS, 0, 0)
+                var msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0)
                 msg.replyTo = mMessenger
                 service.send(msg)
                 //				Log.i("SimpleAdd", "At doBind4.");
                 //Request full log from service.
-                msg = Message.obtain(null, eidService.MSG_UPDATE_LOG_FULL, 0, 0)
+                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0)
                 service.send(msg)
             } catch (e: RemoteException) {
                 //NO-OP
@@ -965,7 +852,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         mService?.let { service ->
             try {
                 //Stop eidService from sending tags
-                val msg = Message.obtain(null, eidService.MSG_NO_TAGS_PLEASE)
+                val msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE)
                 msg.replyTo = mMessenger
                 service.send(msg)
             } catch (e: RemoteException) {
@@ -976,7 +863,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
             mService?.let { service ->
                 try {
-                    val msg = Message.obtain(null, eidService.MSG_UNREGISTER_CLIENT)
+                    val msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT)
                     msg.replyTo = mMessenger
                     service.send(msg)
                 } catch (e: RemoteException) {
@@ -993,12 +880,12 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         override fun handleMessage(msg: Message) {
             val bundle = msg.data
             when (msg.what) {
-                eidService.MSG_UPDATE_STATUS -> {
-                    val state: String = bundle.getString("stat", eidService.STATE_STRING_NONE)
+                EIDReaderService.MSG_UPDATE_STATUS -> {
+                    val state: String = bundle.getString("stat", EIDReaderService.STATE_STRING_NONE)
                     updateEidServiceConnectionStatus(state)
                 }
 
-                eidService.MSG_NEW_EID_FOUND -> {
+                EIDReaderService.MSG_NEW_EID_FOUND -> {
                     val scannedEID = bundle.getString("info1")
                     if (scannedEID != null) {
                         gotEID(scannedEID)
@@ -1006,12 +893,12 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                     //We have a good whole EID number
                 }
 
-                eidService.MSG_UPDATE_LOG_APPEND -> {}
-                eidService.MSG_UPDATE_LOG_FULL -> {}
-                eidService.MSG_THREAD_SUICIDE -> {
+                EIDReaderService.MSG_UPDATE_LOG_APPEND -> {}
+                EIDReaderService.MSG_UPDATE_LOG_FULL -> {}
+                EIDReaderService.MSG_THREAD_SUICIDE -> {
                     //				    Log.i("BullTest", "Service informed Activity of Suicide.");
                     doUnbindEidService()
-                    stopService(Intent(this@SimpleAddAnimalActivity, eidService::class.java))
+                    stopService(Intent(this@SimpleAddAnimalActivity, EIDReaderService::class.java))
                 }
 
                 else -> super.handleMessage(msg)
@@ -1024,7 +911,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             mService = Messenger(service)
             try {
                 //Register client with service
-                val msg = Message.obtain(null, eidService.MSG_REGISTER_CLIENT)
+                val msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT)
                 msg.replyTo = mMessenger
                 mService?.send(msg)
             } catch (e: RemoteException) {

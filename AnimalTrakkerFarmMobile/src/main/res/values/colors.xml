@@ -8,6 +8,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="success_green">#FF00FF00</color>
-    <color name="error_red">#FFFF0000</color>
+    <color name="status_ok">#FF9cff99</color>
+    <color name="status_error">#FFff919c</color>
 </resources>

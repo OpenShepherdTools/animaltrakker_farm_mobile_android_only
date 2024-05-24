@@ -138,7 +138,7 @@
         </activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.ScanAndPrint"
+            android:name="com.weyr_associates.animaltrakkerfarmmobile.ScanAndPrintActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_scan_and_print"
             android:screenOrientation="sensorPortrait"
@@ -171,7 +171,7 @@
         </activity>
 
         <service
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.eidService"
+            android:name="com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService"
             android:exported="true" >
             <intent-filter>
                 <action android:name="com.weyr_associates.animaltrakkerfarmmobile.eidService" />

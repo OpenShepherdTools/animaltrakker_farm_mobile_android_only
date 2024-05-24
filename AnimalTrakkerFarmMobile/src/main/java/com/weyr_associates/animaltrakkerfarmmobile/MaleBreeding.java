@@ -41,6 +41,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
+import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
 
 import java.time.LocalDate;
@@ -164,7 +165,7 @@ public class MaleBreeding extends ListActivity {
         @Override
         public void handleMessage(Message msg) {
             switch (msg.what) {
-                case eidService.MSG_UPDATE_STATUS:
+                case EIDReaderService.MSG_UPDATE_STATUS:
                     Bundle b1 = msg.getData();
                     String State;
                     State = (b1.getString("stat"));
@@ -176,7 +177,7 @@ public class MaleBreeding extends ListActivity {
                         btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
                     }
                     break;
-                case eidService.MSG_NEW_EID_FOUND:
+                case EIDReaderService.MSG_NEW_EID_FOUND:
                     Bundle b2 = msg.getData();
                     LastEID = (b2.getString("info1"));
 //				    We have a good whole EID number
@@ -196,7 +197,7 @@ public class MaleBreeding extends ListActivity {
 //				    We have a good baacode
                     gotBAA(null);
                     break;
-                case eidService.MSG_UPDATE_LOG_APPEND:
+                case EIDReaderService.MSG_UPDATE_LOG_APPEND:
 //				    Log.i("MaleBreeding ", "Add to Log.");
                     break;
                 case baacodeService.MSG_UPDATE_LOG_APPEND:
@@ -204,13 +205,13 @@ public class MaleBreeding extends ListActivity {
                     Bundle b5 = msg.getData();
                     Log.i("MaleBreeding", "BaaCode logappend.");
                     break;
-                case eidService.MSG_UPDATE_LOG_FULL:
+                case EIDReaderService.MSG_UPDATE_LOG_FULL:
 //				    Log.i("MaleBreeding ", "Log Full.");
                     break;
-                case eidService.MSG_THREAD_SUICIDE:
+                case EIDReaderService.MSG_THREAD_SUICIDE:
 //				    Log.i("MaleBreeding", "Service informed Activity of Suicide.");
                     doUnbindService();
-                    stopService(new Intent(MaleBreeding.this, eidService.class));
+                    stopService(new Intent(MaleBreeding.this, EIDReaderService.class));
                     break;
                 case baacodeService.MSG_THREAD_SUICIDE:
 //				    Log.i("MaleBreeding", "Service informed Activity of Suicide.");
@@ -247,7 +248,7 @@ public class MaleBreeding extends ListActivity {
 //			Log.i("MaleBreeding", "At Service.");
             try {
                 //Register client with service
-                Message msg = Message.obtain(null, eidService.MSG_REGISTER_CLIENT);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
             } catch (RemoteException e) {
@@ -328,12 +329,12 @@ public class MaleBreeding extends ListActivity {
     private void CheckIfServiceIsRunning() {
         //If the service is running when the activity starts, we want to automatically bind to it.
 		Log.i("Breeding", "At eid isRunning?.");
-        if (eidService.isRunning()) {
+        if (EIDReaderService.isRunning()) {
 //			Log.i("Breeding", " eidService is running");
             doBindService();
         } else {
 //			Log.i("Breeding", " eidService is not running, start it");
-            startService(new Intent(MaleBreeding.this, eidService.class));
+            startService(new Intent(MaleBreeding.this, EIDReaderService.class));
             doBindService();
         }
         if (scaleService.isScaleRunning()) {
@@ -362,19 +363,19 @@ public class MaleBreeding extends ListActivity {
         // class name because there is no reason to be able to let other
         // applications replace our component.
 //		Log.i("Breeding", "At doBind1.");
-        bindService(new Intent(this, eidService.class), mConnection, Context.BIND_AUTO_CREATE);
+        bindService(new Intent(this, EIDReaderService.class), mConnection, Context.BIND_AUTO_CREATE);
 //		Log.i("Breeding", "At doBind2.");
         mIsBound = true;
         if (mService != null) {
 //			Log.i("Breeding", "At doBind3.");
             try {
                 //Request status update
-                Message msg = Message.obtain(null, eidService.MSG_UPDATE_STATUS, 0, 0);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 //				Log.i("Breeding", "At doBind4.");
                 //Request full log from service.
-                msg = Message.obtain(null, eidService.MSG_UPDATE_LOG_FULL, 0, 0);
+                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
                 mService.send(msg);
             } catch (RemoteException e) {
             }
@@ -387,7 +388,7 @@ public class MaleBreeding extends ListActivity {
         if (mService != null) {
             try {
                 //Stop eidService from sending tags
-                Message msg = Message.obtain(null, eidService.MSG_NO_TAGS_PLEASE);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
             } catch (RemoteException e) {
@@ -398,7 +399,7 @@ public class MaleBreeding extends ListActivity {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
             if (mService != null) {
                 try {
-                    Message msg = Message.obtain(null, eidService.MSG_UNREGISTER_CLIENT);
+                    Message msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT);
                     msg.replyTo = mMessenger;
                     mService.send(msg);
                 } catch (RemoteException e) {
@@ -1080,7 +1081,7 @@ public class MaleBreeding extends ListActivity {
         if (mService != null) {
             try {
                 //Start eidService sending tags
-                Message msg = Message.obtain(null, eidService.MSG_SEND_ME_TAGS);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
                 //	make the scan eid button green

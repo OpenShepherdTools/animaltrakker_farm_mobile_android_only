@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile;
+package com.weyr_associates.animaltrakkerfarmmobile.eid;
 
 import android.app.Service;
 import android.bluetooth.BluetoothAdapter;
@@ -19,10 +19,8 @@ import android.widget.Toast;
 
 import android.media.AudioManager;
 import android.media.ToneGenerator;
-import android.os.Looper;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
@@ -39,10 +37,12 @@ import java.util.LinkedList;
 
 
 import com.handheldgroup.serialport.SerialPort;
+import com.weyr_associates.animaltrakkerfarmmobile.AppDirectories;
+import com.weyr_associates.animaltrakkerfarmmobile.R;
+import com.weyr_associates.animaltrakkerfarmmobile.Sdk;
 
 
-
-public class eidService extends Service {
+public class EIDReaderService extends Service {
 	//Thread nThread;
 	private SerialPort mSerialPort;
 	protected OutputStream mOutputStream;
@@ -758,7 +758,7 @@ public class eidService extends Service {
             }
 
             // Reset the ConnectThread because we're done
-            synchronized (eidService.this) {
+            synchronized (EIDReaderService.this) {
             	mBTConnectThread = null;
             }
 

@@ -67,6 +67,7 @@
                 app:layout_constraintEnd_toEndOf="@id/owner_name_spinner"
                 app:layout_constraintTop_toTopOf="parent"/>
             <EditText
+                style="?atrkkrInputFieldStyle"
                 android:id="@+id/input_animal_name"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -244,12 +245,12 @@
                         android:layout_weight="@dimen/layout_weight_id_color"
                         android:layout_gravity="center"/>
                     <EditText
+                        style="?atrkkrInputFieldStyle"
                         android:id="@+id/first_new_tag_number"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="@dimen/layout_weight_id_number"
                         android:layout_gravity="center"
-                        android:textSize="@dimen/text_size_input_field"
                         android:inputType="text"/>
                 </LinearLayout>
                 <LinearLayout
@@ -278,12 +279,12 @@
                         android:layout_weight="@dimen/layout_weight_id_color"
                         android:layout_gravity="center"/>
                     <EditText
+                        style="?atrkkrInputFieldStyle"
                         android:id="@+id/second_new_tag_number"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="@dimen/layout_weight_id_number"
                         android:layout_gravity="center"
-                        android:textSize="@dimen/text_size_input_field"
                         android:inputType="number"/>
                 </LinearLayout>
                 <LinearLayout
@@ -312,12 +313,12 @@
                         android:layout_weight="@dimen/layout_weight_id_color"
                         android:layout_gravity="center"/>
                     <EditText
+                        style="?atrkkrInputFieldStyle"
                         android:id="@+id/third_new_tag_number"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="@dimen/layout_weight_id_number"
                         android:layout_gravity="center"
-                        android:textSize="@dimen/text_size_input_field"
                         android:inputType="number"/>
                 </LinearLayout>
             </LinearLayout>

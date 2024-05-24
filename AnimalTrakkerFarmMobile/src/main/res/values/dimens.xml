@@ -21,11 +21,21 @@
     <!-- Required for auto text sizes to be considered by a spinner button -->
     <dimen name="height_spinner_button">64dp</dimen>
 
+    <!-- 3 row ID Capture -->
     <!-- Layout Weights for the "Table" of labels and spinners for ID Type, Location, and Color -->
     <!-- Currently setup to represent percentages -->
     <dimen name="layout_weight_id_type">25</dimen>
     <dimen name="layout_weight_id_location">20</dimen>
     <dimen name="layout_weight_id_color">15</dimen>
     <dimen name="layout_weight_id_number">40</dimen>
+
+    <!-- Label EID and ID Capture -->
+    <!-- Layout Weights for the labels and spinners for ID Type, Location, and Color -->
+    <!-- Currently setup to represent percentages -->
+    <dimen name="layout_weight_scan_print_eid_type">50</dimen>
+    <dimen name="layout_weight_scan_print_eid_number">50</dimen>
+    <dimen name="layout_weight_scan_print_id_type">25</dimen>
+    <dimen name="layout_weight_scan_print_id_color">25</dimen>
+    <dimen name="layout_weight_scan_print_id_number">50</dimen>
 
 </resources>

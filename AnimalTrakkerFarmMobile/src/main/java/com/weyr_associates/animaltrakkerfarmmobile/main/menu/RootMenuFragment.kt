@@ -8,7 +8,7 @@ import androidx.navigation.fragment.findNavController
 import com.weyr_associates.animaltrakkerfarmmobile.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.LoadAnimalList
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.ScanAndPrint
+import com.weyr_associates.animaltrakkerfarmmobile.ScanAndPrintActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuRootBinding
 
@@ -18,7 +18,7 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
         with(FragmentMenuRootBinding.bind(view)) {
             btnScanPrint.setOnClickListener {
                 checkDatabaseIsPresentThen {
-                    startActivity(Intent(requireActivity(), ScanAndPrint::class.java))
+                    startActivity(Intent(requireActivity(), ScanAndPrintActivity::class.java))
                 }
             }
             btnManageAnimals.setOnClickListener {

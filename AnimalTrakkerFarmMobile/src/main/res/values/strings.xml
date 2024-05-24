@@ -237,5 +237,6 @@
 
     <string name="text_no_item_options">There are currently no items to select from.</string>
     <string name="text_no_filtered_item_options">There are currently no items that match the current filter.</string>
+    <string name="text_scan_and_print_data_disclaimer">Data entered here <annotation backgroundColor="warning">IS <b>NOT</b> SAVED</annotation> and is <annotation backgroundColor="warning"><b>ONLY</b></annotation> used to print labels.</string>
 
 </resources>
