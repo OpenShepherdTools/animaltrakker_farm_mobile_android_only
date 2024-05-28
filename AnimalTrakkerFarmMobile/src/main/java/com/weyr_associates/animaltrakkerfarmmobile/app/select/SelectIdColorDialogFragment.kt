@@ -18,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDia
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdColorDialogFragment.Companion.REQUEST_KEY_SELECT_ID_COLOR
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
+import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdColorRepositoryImpl
 
 class SelectIdColorDialogFragment : SelectItemDialogFragment<IdColor>(
@@ -49,9 +50,7 @@ class SelectIdColorDialogFragment : SelectItemDialogFragment<IdColor>(
             return object : EntityItemDataSource<IdColor>(appContext) {
                 private val idColorRepo = IdColorRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<IdColor> {
-                    return idColorRepo.queryIdColors().filter {
-                        it.name.contains(filterText)
-                    }
+                    return idColorRepo.queryIdColors().filterByName(filterText)
                 }
             }
         }
