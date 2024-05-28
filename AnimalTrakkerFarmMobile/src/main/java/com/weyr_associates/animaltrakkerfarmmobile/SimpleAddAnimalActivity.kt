@@ -932,11 +932,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         private const val DEFAULT_ID_TYPE_2 = IdType.ID_TYPE_ID_FARM
         private const val DEFAULT_ID_TYPE_3 = IdType.ID_TYPE_ID_PAINT
 
-        private const val REQUEST_SELECT_BREED = "REQUEST_SELECT_BREED"
-        private const val REQUEST_SELECT_AGE_YEARS = "REQUEST_SELECT_AGE_YEARS"
-        private const val REQUEST_SELECT_AGE_MONTHS = "REQUEST_SELECT_AGE_MONTHS"
-        private const val REQUEST_SELECT_SEX = "REQUEST_SELECT_SEX"
-        private const val REQUEST_SELECT_OWNER = "REQUEST_SELECT_OWNER"
         private const val REQUEST_SELECT_ID_TYPE_1 = "REQUEST_SELECT_TAG_TYPE_1"
         private const val REQUEST_SELECT_ID_TYPE_2 = "REQUEST_SELECT_TAG_TYPE_2"
         private const val REQUEST_SELECT_ID_TYPE_3 = "REQUEST_SELECT_TAG_TYPE_3"
@@ -946,15 +941,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         private const val REQUEST_SELECT_ID_COLOR_1 = "REQUEST_SELECT_ID_COLOR_1"
         private const val REQUEST_SELECT_ID_COLOR_2 = "REQUEST_SELECT_ID_COLOR_2"
         private const val REQUEST_SELECT_ID_COLOR_3 = "REQUEST_SELECT_ID_COLOR_3"
-
-        private const val TAG_FRAGMENT_SELECT_BREED = "TAG_FRAGMENT_SELECT_BREED"
-        private const val TAG_FRAGMENT_SELECT_SEX = "TAG_FRAGMENT_SELECT_SEX"
-        private const val TAG_FRAGMENT_SELECT_OWNER = "TAG_FRAGMENT_SELECT_OWNER"
-        private const val TAG_FRAGMENT_SELECT_ID_TYPE = "TAG_FRAGMENT_SELECT_ID_TYPE"
-        private const val TAG_FRAGMENT_SELECT_ID_LOCATION = "TAG_FRAGMENT_SELECT_ID_LOCATION"
-        private const val TAG_FRAGMENT_SELECT_ID_COLOR = "TAG_FRAGMENT_SELECT_ID_COLOR"
-        private const val TAG_FRAGMENT_SELECT_AGE_YEARS = "TAG_FRAGMENT_SELECT_AGE_YEARS"
-        private const val TAG_FRAGMENT_SELECT_AGE_MONTHS = "TAG_FRAGMENT_SELECT_AGE_MONTHS"
 
         private val STATUS_FILTER_OK = LightingColorFilter(0x0000FF00, -0x630067)
         private val STATUS_FILTER_ERR = LightingColorFilter(-0x1000000, -0x6e64)
