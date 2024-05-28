@@ -211,6 +211,7 @@
     <string name="hint_select_age_years">Years</string>
     <string name="hint_select_age_months">Months</string>
 
+    <string name="title_select_default_settings">Select Default Settings</string>
     <string name="title_select_state">Select State</string>
     <string name="title_select_id_type">Select ID Type</string>
     <string name="title_select_id_location">Select ID Location</string>

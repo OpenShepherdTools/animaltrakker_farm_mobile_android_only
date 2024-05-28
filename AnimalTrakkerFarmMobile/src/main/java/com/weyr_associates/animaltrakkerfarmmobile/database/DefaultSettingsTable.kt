@@ -5,6 +5,7 @@ import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 
 object DefaultSettingsTable {
 
@@ -76,6 +77,13 @@ object DefaultSettingsTable {
         },
         ID_COLOR_ID_DEFAULT
     )
+
+    fun defaultSettingsEntryFromCursor(cursor: Cursor) = with (cursor) {
+        ItemEntry(
+            id = getInt(Columns.ID),
+            name = getString(Columns.NAME)
+        )
+    }
 
     fun defaultSettingsFromCursor(cursor: Cursor) = with (cursor) {
         DefaultSettings(
