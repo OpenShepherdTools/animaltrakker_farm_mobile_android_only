@@ -554,7 +554,7 @@ public class MaleBreeding extends ListActivity {
         thisanimal_id = 0;
         dbh = new DatabaseHandler(this, dbname);
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(dbh);
+        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
 //		CheckIfServiceIsRunning();
         LoadPreferences(true);
         Log.i("Breeding", "back from isRunning");

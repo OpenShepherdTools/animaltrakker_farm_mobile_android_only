@@ -81,4 +81,8 @@ data class DefaultSettings(
     val transferReasonContactId: Int,
     val transferReasonCompanyId: Int,
     val userSystemSerialNumber: Int
-)
+) {
+    companion object {
+        const val DEFAULT_SETTINGS_ID = 1
+    }
+}

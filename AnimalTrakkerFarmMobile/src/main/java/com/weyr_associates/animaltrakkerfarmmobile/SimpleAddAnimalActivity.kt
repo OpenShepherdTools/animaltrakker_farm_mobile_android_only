@@ -156,7 +156,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         idLocationRepo = IdLocationRepositoryImpl(dbh)
 
         // Get the defaults and fill the defaults list for use later.
-        defaultSettings = readAsMapFrom(dbh)
+        defaultSettings = readAsMapFrom(this, dbh)
         ////////////////////////////////////
         CheckIfServiceIsRunning()
         Log.i("SimpleAdd", "back from isRunning")

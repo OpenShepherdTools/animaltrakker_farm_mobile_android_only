@@ -1,7 +1,11 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.settings
 
-class SelectActiveDefaultSettings {
-    suspend operator fun invoke(defaultSettingsId: Int) {
-
+class SaveActiveDefaultSettings(
+    private val activeDefaultSettings: ActiveDefaultSettings
+) {
+    operator fun invoke(defaultSettingsId: Int) {
+        activeDefaultSettings.saveActiveDefaultSettingsId(
+            defaultSettingsId
+        )
     }
 }

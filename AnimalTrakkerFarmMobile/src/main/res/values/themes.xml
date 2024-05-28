@@ -7,6 +7,7 @@
         <item name="atrkkrInputFieldStyle">@style/Widget.AnimalTrakker.InputField</item>
         <item name="atrkkrSpinnerButtonStyle">@style/Widget.AnimalTrakker.SpinnerButton</item>
         <item name="atrkkrDisclaimerTextStyle">@style/Widget.AnimalTrakker.DisclaimerTextStyle</item>
+        <item name="atrkkrBasicInfoTextStyle">@style/Widget.AnimalTrakker.BasicInfoTextStyle</item>
     </style>
     <style name="Theme.AnimalTrakkerMobile.ItemSelectionDialog" parent="Theme.Design.Light.BottomSheetDialog">
         <item name="android:windowSoftInputMode">adjustResize</item>

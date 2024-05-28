@@ -5,5 +5,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 
 interface DefaultSettingsRepository {
     fun queryDefaultSettingsEntries(): List<ItemEntry>
-    fun queryDefaultSettings(): DefaultSettings
+    fun queryDefaultSettingsEntryById(id: Int): ItemEntry?
+    fun queryStandardDefaultSettings(): DefaultSettings
+    fun queryDefaultSettingsById(id: Int): DefaultSettings?
 }

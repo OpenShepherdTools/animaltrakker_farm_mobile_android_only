@@ -71,7 +71,7 @@ public class AddOwner extends AppCompatActivity {
         TextView TV;
         dbh = new DatabaseHandler(this, dbname);
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(dbh);
+        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
         //  Fill the state spinner
         physical_state_spinner = (Spinner) findViewById(R.id.physical_state_spinner);
         physical_state = new ArrayList<String>();

@@ -210,7 +210,7 @@ public class LoadAnimalList extends AppCompatActivity {
 
         dbh = new DatabaseHandler(this, dbfile);
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(dbh);
+        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
         //todo Fix this to not be hard coded to the location in the defaults table
         String user_system_serial_number = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.USER_SYSTEM_SERIAL_NUMBER));
         Log.i("AddDefault", "serial Num " + user_system_serial_number);

@@ -67,7 +67,7 @@
     <string name="menu_option_text_male_breeding_soundness">Male Breeding Soundness</string>
     <string name="menu_option_text_simple_births">Simple Births</string>
 
-    <string name="set_defaults_btn" translatable="false">Set Defaults</string>
+    <string name="btn_set_defaults" translatable="false">Select Saved Defaults</string>
     <string name="alert_btn" translatable="false">Alert</string>
     <string name="quit_btn" translatable="false">Quit</string>
     <string name="scan_eid_btn" translatable="false">Scan EID Tag</string>
@@ -239,5 +239,7 @@
     <string name="text_no_item_options">There are currently no items to select from.</string>
     <string name="text_no_filtered_item_options">There are currently no items that match the current filter.</string>
     <string name="text_scan_and_print_data_disclaimer">Data entered here <annotation backgroundColor="warning">IS <b>NOT</b> SAVED</annotation> and is <annotation backgroundColor="warning"><b>ONLY</b></annotation> used to print labels.</string>
+    <string name="text_active_defaults_format">Active Defaults:\n%s</string>
+    <string name="text_no_active_defaults_found">No active defaults found.</string>
 
 </resources>
