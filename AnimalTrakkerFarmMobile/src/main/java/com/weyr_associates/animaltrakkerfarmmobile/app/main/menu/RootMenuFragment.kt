@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.main.menu
+package com.weyr_associates.animaltrakkerfarmmobile.app.main.menu
 
 import android.content.Intent
 import android.os.Bundle
@@ -56,7 +56,7 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
                 btnAnimalCare,
                 btnAnimalMovements,
                 btnAnimalHistory,
-                btnSetup
+                //btnSetup
             ).forEach { it.isEnabled = false }
         }
     }

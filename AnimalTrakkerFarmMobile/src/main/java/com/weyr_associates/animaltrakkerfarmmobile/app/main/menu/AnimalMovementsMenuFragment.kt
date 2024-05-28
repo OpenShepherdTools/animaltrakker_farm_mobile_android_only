@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.main.menu
+package com.weyr_associates.animaltrakkerfarmmobile.app.main.menu
 
 import android.os.Bundle
 import android.view.View

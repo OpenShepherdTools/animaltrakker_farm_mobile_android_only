@@ -42,7 +42,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
-import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
 
 import java.time.LocalDate;
 import java.time.Period;

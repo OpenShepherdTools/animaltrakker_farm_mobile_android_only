@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.main;
+package com.weyr_associates.animaltrakkerfarmmobile.app.main;
 
 import android.app.AlertDialog;
 import android.content.ComponentName;

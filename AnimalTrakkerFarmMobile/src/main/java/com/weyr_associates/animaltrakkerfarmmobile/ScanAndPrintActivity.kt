@@ -22,7 +22,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPre
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityScanAndPrintBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
-import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 
