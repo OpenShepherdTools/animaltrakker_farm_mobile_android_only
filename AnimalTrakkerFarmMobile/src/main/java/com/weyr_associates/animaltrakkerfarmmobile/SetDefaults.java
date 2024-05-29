@@ -81,7 +81,7 @@ public class SetDefaults extends AppCompatActivity {
 		//  I'd like to see about making that a library or a utility so I don't have to repeat the code in all the activities.
 		//  Considering a Java hash table
 
-		animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(dbh);
+		animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
 
 //		Make the update database button green
 			btn = (Button) findViewById(R.id.update_database_btn);

@@ -18,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDia
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectBreedDialogFragment.Companion.REQUEST_KEY_SELECT_BREED
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
+import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.BreedRepositoryImpl
 
 class SelectBreedDialogFragment : SelectItemDialogFragment<Breed>(
@@ -51,9 +52,8 @@ class SelectBreedDialogFragment : SelectItemDialogFragment<Breed>(
             return object : EntityItemDataSource<Breed>(appContext) {
                 private val breedRepo = BreedRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<Breed> {
-                    return breedRepo.queryBreedsForSpecies(speciesId).filter {
-                        it.name.contains(filterText)
-                    }
+                    return breedRepo.queryBreedsForSpecies(speciesId)
+                        .filterByName(filterText)
                 }
             }
         }

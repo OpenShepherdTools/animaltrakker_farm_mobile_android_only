@@ -9,10 +9,17 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="@dimen/main_menu_screen_margin">
-        <Button
-            style="?atrkkrMenuCTAButtonStyle"
+        <TextView
+            style="?atrkkrBasicInfoTextStyle"
+            android:id="@+id/text_active_defaults"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Placeholder"/>
+            android:layout_margin="@dimen/activity_margin"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_select_defaults"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_set_defaults"/>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

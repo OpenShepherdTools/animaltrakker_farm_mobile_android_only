@@ -18,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDia
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialogFragment.Companion.REQUEST_KEY_SELECT_ID_TYPE
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdTypeRepositoryImpl
 
 class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
@@ -49,9 +50,7 @@ class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
             return object : EntityItemDataSource<IdType>(appContext) {
                 private val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<IdType> {
-                    return idTypeRepo.queryIdTypes().filter {
-                        it.name.contains(filterText)
-                    }
+                    return idTypeRepo.queryIdTypes().filterByName(filterText)
                 }
             }
         }

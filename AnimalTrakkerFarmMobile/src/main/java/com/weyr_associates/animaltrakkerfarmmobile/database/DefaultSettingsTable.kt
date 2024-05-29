@@ -2,9 +2,12 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 
 import android.content.Context
 import android.database.Cursor
+import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 
 object DefaultSettingsTable {
 
@@ -13,18 +16,26 @@ object DefaultSettingsTable {
     private const val ID_LOCATION_ID_DEFAULT = 1 //RIGHT EAR
     private const val ID_COLOR_ID_DEFAULT = 1 //YELLOW
 
-    private const val DEFAULT_SETTINGS_QUERY = "SELECT * FROM animaltrakker_default_settings_table"
+    private const val DEFAULT_SETTINGS_QUERY =
+        "SELECT * FROM $NAME WHERE ${Columns.ID} = ?"
 
     @JvmStatic
     fun readAsMap(context: Context): Map<String,Int> {
         DatabaseHandler.create(context).use {  databaseHandler ->
-            return readAsMapFrom(databaseHandler)
+            return readAsMapFrom(context, databaseHandler)
         }
     }
 
     @JvmStatic
-    fun readAsMapFrom(databaseHandler: DatabaseHandler): Map<String,Int> {
-        databaseHandler.readableDatabase.rawQuery(DEFAULT_SETTINGS_QUERY, null)?.use { cursor ->
+    fun readAsMapFrom(context: Context, databaseHandler: DatabaseHandler): Map<String,Int> {
+        val activeDefaultSettings = ActiveDefaultSettings(
+            PreferenceManager.getDefaultSharedPreferences(context)
+        )
+        val activeDefaultSettingsId = activeDefaultSettings.loadActiveDefaultSettingsId()
+        databaseHandler.readableDatabase.rawQuery(
+            DEFAULT_SETTINGS_QUERY,
+            arrayOf(activeDefaultSettingsId.toString())
+        )?.use { cursor ->
             if (cursor.moveToFirst()) {
                 return readAsMapFrom(cursor)
             } else {
@@ -76,6 +87,13 @@ object DefaultSettingsTable {
         },
         ID_COLOR_ID_DEFAULT
     )
+
+    fun defaultSettingsEntryFromCursor(cursor: Cursor) = with (cursor) {
+        ItemEntry(
+            id = getInt(Columns.ID),
+            name = getString(Columns.NAME)
+        )
+    }
 
     fun defaultSettingsFromCursor(cursor: Cursor) = with (cursor) {
         DefaultSettings(

@@ -18,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDia
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdLocationDialogFragment.Companion.REQUEST_KEY_SELECT_ID_LOCATION
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
+import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdLocationRepositoryImpl
 
 class SelectIdLocationDialogFragment : SelectItemDialogFragment<IdLocation>(
@@ -49,9 +50,7 @@ class SelectIdLocationDialogFragment : SelectItemDialogFragment<IdLocation>(
             return object : EntityItemDataSource<IdLocation>(appContext) {
                 private val idLocationRepo = IdLocationRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<IdLocation> {
-                    return idLocationRepo.queryIdLocations().filter {
-                        it.name.contains(filterText)
-                    }
+                    return idLocationRepo.queryIdLocations().filterByName(filterText)
                 }
             }
         }

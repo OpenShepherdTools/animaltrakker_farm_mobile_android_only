@@ -30,7 +30,7 @@ import android.widget.TextView;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
-import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
 
 import java.util.ArrayList;
 import java.util.List;

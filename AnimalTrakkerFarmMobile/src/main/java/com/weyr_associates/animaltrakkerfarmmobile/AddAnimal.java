@@ -84,7 +84,7 @@ public class AddAnimal extends AppCompatActivity {
         Log.i("AddAnimal", " after get database file");
         dbh = new DatabaseHandler(this, dbfile);
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(dbh);
+        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
         // Fill the animal Breed Spinner
         animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
         animal_breed = new ArrayList<String>();

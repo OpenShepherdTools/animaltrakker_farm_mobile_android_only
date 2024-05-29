@@ -18,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDia
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectSexDialogFragment.Companion.REQUEST_KEY_SELECT_SEX
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
+import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.SexRepositoryImpl
 
 class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
@@ -52,9 +53,7 @@ class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
             return object : EntityItemDataSource<Sex>(appContext) {
                 private val sexRepo = SexRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<Sex> {
-                    return sexRepo.querySexes(speciesId).filter {
-                        it.name.contains(filterText)
-                    }
+                    return sexRepo.querySexes(speciesId).filterByName(filterText)
                 }
             }
         }

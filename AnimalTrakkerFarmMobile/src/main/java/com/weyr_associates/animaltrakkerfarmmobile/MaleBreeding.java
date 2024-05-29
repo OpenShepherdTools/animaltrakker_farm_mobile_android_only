@@ -42,7 +42,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
-import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -554,7 +554,7 @@ public class MaleBreeding extends ListActivity {
         thisanimal_id = 0;
         dbh = new DatabaseHandler(this, dbname);
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(dbh);
+        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
 //		CheckIfServiceIsRunning();
         LoadPreferences(true);
         Log.i("Breeding", "back from isRunning");

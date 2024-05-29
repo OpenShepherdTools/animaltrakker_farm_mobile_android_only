@@ -18,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDia
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectStateDialogFragment.Companion.REQUEST_KEY_SELECT_STATE
 import com.weyr_associates.animaltrakkerfarmmobile.model.State
+import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.StateRepositoryImpl
 
 class SelectStateDialogFragment : SelectItemDialogFragment<State>(
@@ -48,9 +49,7 @@ class SelectStateDialogFragment : SelectItemDialogFragment<State>(
             return object : EntityItemDataSource<State>(appContext) {
                 private val stateRepo = StateRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<State> {
-                    return stateRepo.queryStates().filter {
-                        it.name.contains(filterText)
-                    }
+                    return stateRepo.queryStates().filterByName(filterText)
                 }
             }
         }

@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDia
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectOwnerDialogFragment.Companion.REQUEST_KEY_SELECT_OWNER
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
+import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.OwnerRepositoryImpl
 
 class SelectOwnerDialogFragment : SelectItemDialogFragment<Owner>(
@@ -50,7 +51,7 @@ class SelectOwnerDialogFragment : SelectItemDialogFragment<Owner>(
             return object : EntityItemDataSource<Owner>(appContext) {
                 private val ownerRepo = OwnerRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<Owner> {
-                    return ownerRepo.queryOwners().filter { it.name.contains(filterText) }
+                    return ownerRepo.queryOwners().filterByName(filterText)
                 }
             }
         }
