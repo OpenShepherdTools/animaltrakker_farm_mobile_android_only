@@ -15,6 +15,7 @@ import android.util.Log
 import android.view.View
 import androidx.annotation.StringDef
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.addTextChangedListener
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.AbbreviationDisplayTextProvider
@@ -61,26 +62,6 @@ import java.util.Date
 
 //TODO: Move data aggregation and submission to a view model and a background thread/coroutine.
 class SimpleAddAnimalActivity : AppCompatActivity() {
-    @StringDef(value = [
-        REQUEST_SELECT_ID_TYPE_1,
-        REQUEST_SELECT_ID_TYPE_2,
-        REQUEST_SELECT_ID_TYPE_3
-    ])
-    private annotation class IdTypeRequestKey
-
-    @StringDef(value = [
-        REQUEST_SELECT_ID_LOCATION_1,
-        REQUEST_SELECT_ID_LOCATION_2,
-        REQUEST_SELECT_ID_LOCATION_3
-    ])
-    private annotation class IdLocationRequestKey
-
-    @StringDef(value = [
-        REQUEST_SELECT_ID_COLOR_1,
-        REQUEST_SELECT_ID_COLOR_2,
-        REQUEST_SELECT_ID_COLOR_3
-    ])
-    private annotation class IdColorRequestKey
 
     private lateinit var binding: ActivitySimpleAddAnimalBinding
     private lateinit var dbh: DatabaseHandler
@@ -177,6 +158,19 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
         Log.i("add animal", " at the end of the on create class")
         applyStatusColorFilter(binding.btnUpdateDatabase, true)
+        binding.btnClearData.setOnClickListener {
+            binding.inputAnimalName.setText("")
+            binding.firstNewTagNumber.setText("")
+            binding.secondNewTagNumber.setText("")
+            binding.thirdNewTagNumber.setText("")
+        }
+        binding.inputAnimalName.addTextChangedListener { updateClearDataButton() }
+        binding.firstNewTagNumber.addTextChangedListener { updateClearDataButton() }
+        binding.secondNewTagNumber.addTextChangedListener { updateClearDataButton() }
+        binding.thirdNewTagNumber.addTextChangedListener { updateClearDataButton() }
+
+        updateClearDataButton()
+
         binding.btnUpdateDatabase.setOnClickListener { updateDatabase() }
 
         //	make the scan eid button red
@@ -405,6 +399,14 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         binding.firstNewTagNumber.setText(scannedEID)
         binding.inputAnimalName.setText(scannedEID.substring(16 - 5))
         Log.i("in gotEID ", "with LastEID of $LastEID")
+    }
+
+    private fun updateClearDataButton() {
+        binding.btnClearData.isEnabled =
+            binding.inputAnimalName.text.isNotBlank() ||
+            binding.firstNewTagNumber.text.isNotBlank() ||
+            binding.secondNewTagNumber.text.isNotBlank() ||
+            binding.thirdNewTagNumber.text.isNotBlank()
     }
 
     private fun updateDatabase() {

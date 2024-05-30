@@ -140,7 +140,7 @@
             android:layout_gravity="left|top"
             android:layout_row="0"
             android:onClick="updateDatabase"
-            android:text="@string/update_database_btn"
+            android:text="@string/btn_update_database"
             android:textSize="14sp" />
     </GridLayout>
     <GridLayout
@@ -400,7 +400,7 @@
             android:layout_toRightOf="@+id/back_to_main_btn"
             android:layout_alignParentBottom="true"
             android:onClick="clearBtn"
-            android:text="@string/clear_btn"
+            android:text="@string/btn_clear"
             android:textSize="14sp" />
 
         <Button

@@ -74,13 +74,14 @@
     <string name="counter_btn" translatable="false">Start Counter</string>
     <string name="stop_counter_btn" translatable="false">Stop Counter</string>
     <string name="scan_sample_container_btn" translatable="false">Scan TSU</string>
-    <string name="update_database_btn" translatable="false">Update Database</string>
+    <string name="btn_update_database" translatable="false">Update Database</string>
     <string name="update_tag_btn" translatable="false">Update Tags</string>
     <string name="remove_tag_btn" translatable="false">Remove Tags</string>
     <string name="look_up_animal_btn" translatable="false">Look Up Animal</string>
     <string name="next_rec_btn" translatable="false">Next Record</string>
     <string name="prev_rec_btn" translatable="false">Prev. Record</string>
-    <string name="clear_btn" translatable="false">Clear</string>
+    <string name="btn_clear" translatable="false">Clear</string>
+    <string name="btn_clear_data" translatable="false">Clear Data</string>
     <string name="back_btn" translatable="false">Back</string>
     <string name="help_btn" translatable="false">Help</string>
     <string name="take_note_btn" translatable="false">Take Note</string>

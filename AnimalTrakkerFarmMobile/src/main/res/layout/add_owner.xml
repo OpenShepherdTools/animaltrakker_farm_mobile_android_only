@@ -407,7 +407,7 @@
         android:layout_marginLeft = "10dp"
         android:layout_gravity="left|top"
         android:onClick="updateDatabase"
-        android:text="@string/update_database_btn"
+        android:text="@string/btn_update_database"
         android:textSize="14dp" />
 
 </LinearLayout>
