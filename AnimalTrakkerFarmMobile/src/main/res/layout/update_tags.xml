@@ -212,7 +212,7 @@
         android:layout_height="60dp"
         android:layout_marginLeft = "10dp"
         android:layout_gravity="left|top"
-        android:text="@string/scan_eid_btn"
+        android:text="@string/btn_scan_eid"
         android:onClick="scanEid"
         android:textSize="14dp" />
 

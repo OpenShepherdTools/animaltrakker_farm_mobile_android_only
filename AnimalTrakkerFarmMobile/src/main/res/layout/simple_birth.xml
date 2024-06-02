@@ -3,7 +3,10 @@
     android:layout_width="fill_parent"
     android:layout_height="fill_parent"
     android:orientation="vertical">
-
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
+        android:id="@+id/button_panel_top"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
     <GridLayout
         android:id="@+id/grid1"
         android:layout_width="wrap_content"
@@ -39,62 +42,26 @@
             android:typeface="monospace" >
         </EditText>
     </GridLayout>
-    <RelativeLayout
-        android:id="@+id/TopButtonRow"
-        android:orientation="horizontal"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content">
+    <GridLayout
+        android:id="@+id/secondRowButtons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:columnCount="5"
+        android:rowCount="1" >
+
         <Spinner
             android:id="@+id/tag_type_spinner"
             android:layout_width="200dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft = "10dp"
             android:layout_alignParentLeft="true" />
-        <Button
-            android:id="@+id/look_up_animal_btn"
-            android:layout_width="100dp"
-            android:layout_height="60dp"
-            android:layout_toRightOf="@+id/tag_type_spinner"
-            android:onClick="lookForAnimal"
-            android:text="@string/look_up_animal_btn"
-            android:textSize="14dp" />
-        <Button
-            android:id="@+id/alert_btn"
-            android:layout_width="100dp"
-            android:layout_height="60dp"
-            android:layout_toRightOf="@+id/look_up_animal_btn"
-            android:onClick="showAlert"
-            android:text="@string/alert_btn"
-            android:textSize="14dp" />
-        <Button
-            android:id="@+id/scan_eid_btn"
-            android:layout_width="100dp"
-            android:layout_height="60dp"
-            android:layout_toRightOf="@+id/alert_btn"
-            android:onClick="scanEid"
-            android:text="@string/scan_eid_btn"
-            android:textSize="14dp" />
-
-        <Button
-            android:id="@+id/bt_btn"
-            android:layout_width="25dp"
-            android:layout_height="wrap_content"
-            android:layout_toRightOf="@+id/scan_eid_btn"
-            />
-    </RelativeLayout>
-    <GridLayout
-        android:id="@+id/secondRowButtons"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:columnCount="4"
-        android:rowCount="1" >
 
         <Button
             android:id="@+id/prev_rec_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"
             android:layout_marginLeft = "10dp"
-            android:layout_column="0"
+            android:layout_column="1"
             android:layout_gravity="left|top"
             android:layout_row="0"
             android:onClick="previousRecord"
@@ -105,7 +72,7 @@
             android:id="@+id/next_rec_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"
-            android:layout_column="1"
+            android:layout_column="2"
             android:layout_gravity="left|top"
             android:layout_row="0"
             android:onClick="nextRecord"
@@ -116,23 +83,13 @@
             android:id="@+id/update_tag_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"
-            android:layout_column="2"
+            android:layout_column="3"
             android:layout_gravity="left|top"
             android:layout_row="0"
             android:onClick="updateTags"
             android:text="@string/update_tag_btn"
             android:textSize="14dp" />
 
-        <Button
-            android:id="@+id/update_database_btn"
-            android:layout_width="100dp"
-            android:layout_height="60dp"
-            android:layout_column="3"
-            android:layout_gravity="left|top"
-            android:layout_row="0"
-            android:onClick="updateDatabase"
-            android:text="@string/btn_update_database"
-            android:textSize="14dp" />
     </GridLayout>
     <GridLayout
         android:id="@+id/grid2"
@@ -211,7 +168,6 @@
         android:id="@+id/grid4"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_above="@+id/BottomButtonBar"
         android:stretchColumns="2"
         android:gravity="center">
 
@@ -235,32 +191,6 @@
             </ListView>
         </TableRow>
     </TableLayout>
-    <RelativeLayout
-        android:id="@+id/BottomButtonBar"
-        android:orientation="horizontal"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content">
-
-        <Button
-            android:id="@+id/clear_form_btn"
-            android:layout_width="100dp"
-            android:layout_height="50dp"
-            android:layout_alignParentBottom="true"
-            android:onClick="clearBtn"
-            android:text="@string/btn_clear"
-            android:textSize="14sp" />
-
-        <Button
-            android:id="@+id/take_note_btn"
-            android:layout_width="100dp"
-            android:layout_height="50dp"
-            android:layout_toRightOf="@+id/clear_form_btn"
-            android:layout_alignParentBottom="true"
-            android:onClick="doNote"
-            android:text="@string/take_note_btn"
-            android:textSize="14sp" />
-
-    </RelativeLayout>
     </RelativeLayout>
 
 </LinearLayout>

@@ -7,4 +7,5 @@
     <attr name="atrkkrSpinnerButtonStyle" format="reference"/>
     <attr name="atrkkrBasicInfoTextStyle" format="reference"/>
     <attr name="atrkkrDisclaimerTextStyle" format="reference"/>
+    <attr name="atrkkrTopButtonBarStyle" format="reference"/>
 </resources>

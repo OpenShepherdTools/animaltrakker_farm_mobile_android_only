@@ -3,6 +3,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
+        android:id="@+id/button_panel_top"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
     <GridLayout
         android:id="@+id/owner_id"
         android:layout_width="fill_parent"
@@ -399,15 +403,5 @@
         android:imeOptions="actionDone"
         android:textAppearance="?android:attr/textAppearanceLarge"
         android:typeface="monospace" />
-
-    <Button
-        android:id="@+id/update_database_btn"
-        android:layout_width="100dp"
-        android:layout_height="60dp"
-        android:layout_marginLeft = "10dp"
-        android:layout_gravity="left|top"
-        android:onClick="updateDatabase"
-        android:text="@string/btn_update_database"
-        android:textSize="14dp" />
 
 </LinearLayout>

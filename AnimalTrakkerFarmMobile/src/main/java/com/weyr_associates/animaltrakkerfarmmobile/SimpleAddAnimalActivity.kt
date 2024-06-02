@@ -13,11 +13,11 @@ import android.os.Messenger
 import android.os.RemoteException
 import android.util.Log
 import android.view.View
-import androidx.annotation.StringDef
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.AbbreviationDisplayTextProvider
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageMonthsSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageYearsSelectionPresenter
@@ -154,11 +154,11 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         setupTagColorSpinners()
         preselectIdLocationAndColor()
 
-        eidReaderStatePresenter = EIDReaderStatePresenter(this, binding.imageScannerStatus)
+        eidReaderStatePresenter = EIDReaderStatePresenter(this, binding.buttonPanelTop.imageScannerStatus)
 
         Log.i("add animal", " at the end of the on create class")
-        applyStatusColorFilter(binding.btnUpdateDatabase, true)
-        binding.btnClearData.setOnClickListener {
+        applyStatusColorFilter(binding.buttonPanelTop.mainActionButton, true)
+        binding.buttonPanelTop.clearDataButton.setOnClickListener {
             binding.inputAnimalName.setText("")
             binding.firstNewTagNumber.setText("")
             binding.secondNewTagNumber.setText("")
@@ -171,12 +171,19 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
         updateClearDataButton()
 
-        binding.btnUpdateDatabase.setOnClickListener { updateDatabase() }
+        binding.buttonPanelTop.mainActionButton.setOnClickListener { updateDatabase() }
 
         //	make the scan eid button red
-        applyStatusColorFilter(binding.btnScanEid, false)
-        binding.btnScanEid.setOnClickListener { scanEid() }
+        applyStatusColorFilter(binding.buttonPanelTop.scanEIDButton, false)
+        binding.buttonPanelTop.scanEIDButton.setOnClickListener { scanEid() }
         bluetoothWatcher.onActivationChanged = { onBluetoothActivationChanged() }
+
+        binding.buttonPanelTop.show(
+            TopButtonBar.UI_SCANNER_STATUS or
+            TopButtonBar.UI_SCAN_EID or
+            TopButtonBar.UI_CLEAR_DATA or
+            TopButtonBar.UI_ACTION_UPDATE_DATABASE
+        )
     }
 
     public override fun onResume() {
@@ -394,7 +401,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     // use EID reader to look up an animal
     private fun gotEID(scannedEID: String) {
         //	make the scan eid button red
-        applyStatusColorFilter(binding.btnScanEid, false)
+        applyStatusColorFilter(binding.buttonPanelTop.scanEIDButton, false)
         LastEID = scannedEID
         binding.firstNewTagNumber.setText(scannedEID)
         binding.inputAnimalName.setText(scannedEID.substring(16 - 5))
@@ -402,7 +409,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     private fun updateClearDataButton() {
-        binding.btnClearData.isEnabled =
+        binding.buttonPanelTop.clearDataButton.isEnabled =
             binding.inputAnimalName.text.isNotBlank() ||
             binding.firstNewTagNumber.text.isNotBlank() ||
             binding.secondNewTagNumber.text.isNotBlank() ||
@@ -425,8 +432,8 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         }
 
         Log.i("SimpleAdd", " ready to start the updateDatabase in SimpleAddAnimal code")
-        applyStatusColorFilter(binding.btnUpdateDatabase, false)
-        binding.btnUpdateDatabase.isEnabled = false
+        applyStatusColorFilter(binding.buttonPanelTop.mainActionButton, false)
+        binding.buttonPanelTop.mainActionButton.isEnabled = false
 
         val tagCountryCode = capturedEID?.substring(0, 3)
         var firstTagOfficialId = 0
@@ -776,7 +783,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 msg.replyTo = mMessenger
                 mService!!.send(msg)
                 //	make the scan eid button green
-                applyStatusColorFilter(binding.btnScanEid, true)
+                applyStatusColorFilter(binding.buttonPanelTop.scanEIDButton, true)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
