@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.database.Cursor;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -14,10 +13,12 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.AddAnimalBinding;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -74,10 +75,13 @@ public class AddAnimal extends AppCompatActivity {
     public Map<String,Integer> animaltrakker_defaults;
     public Date today;
 
+    private AddAnimalBinding binding;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.add_animal);
+        binding = AddAnimalBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         View v = null;
         TextView TV;
         String dbfile = getString(R.string.real_database_file);
@@ -86,7 +90,7 @@ public class AddAnimal extends AppCompatActivity {
         // Get the defaults and fill the defaults list for use later.
         animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
         // Fill the animal Breed Spinner
-        animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
+        animal_breed_spinner = binding.animalBreedSpinner;
         animal_breed = new ArrayList<String>();
         animal_breed_id_order = new ArrayList<String>();
         animal_breed_display_order = new ArrayList<String>();
@@ -153,13 +157,13 @@ public class AddAnimal extends AppCompatActivity {
             tag_types_display_order.add(tagDisplayOrder);
             Log.i("add animal", " tag type display order to add is " + tagDisplayOrder);
         }
-        first_tag_type_spinner = (Spinner) findViewById(R.id.first_tag_type_spinner);
+        first_tag_type_spinner = binding.firstTagTypeSpinner;
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_types);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         first_tag_type_spinner.setAdapter(dataAdapter);
 
-        second_tag_type_spinner = (Spinner) findViewById(R.id.second_tag_type_spinner);
+        second_tag_type_spinner = binding.secondTagTypeSpinner;
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_types);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         second_tag_type_spinner.setAdapter(dataAdapter);
@@ -171,14 +175,14 @@ public class AddAnimal extends AppCompatActivity {
 //                Log.i("add animal", " in sheep case tag type is " + second_tag_type);
                 second_tag_type_id = tag_types.indexOf(second_tag_type);
 //                Log.i("add animal", " second tag type id is " + String.valueOf(second_tag_type_id));
-                second_tag_type_spinner = (Spinner) findViewById(R.id.second_tag_type_spinner);
+                second_tag_type_spinner = binding.secondTagTypeSpinner;
                 second_tag_type_spinner.setSelection(second_tag_type_id); // farm tag
 //                second_tag_type_spinner.setSelection(2);
             case "2": // Goat
                 default_sex = "5";
                 second_tag_type = "Farm";
                 second_tag_type_id = tag_types_id_order.indexOf(second_tag_type);
-                second_tag_type_spinner = (Spinner) findViewById(R.id.second_tag_type_spinner);
+                second_tag_type_spinner = binding.secondTagTypeSpinner;
                 second_tag_type_spinner.setSelection(second_tag_type_id); // farm tag
 //                second_tag_type_spinner.setSelection(2);
             case "3":// Cattle
@@ -207,7 +211,7 @@ public class AddAnimal extends AppCompatActivity {
 //                second_tag_type_spinner.setSelection(2);
         }
 
-        third_tag_type_spinner = (Spinner) findViewById(R.id.third_tag_type_spinner);
+        third_tag_type_spinner = binding.thirdTagTypeSpinner;
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_types);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         third_tag_type_spinner.setAdapter(dataAdapter);
@@ -218,14 +222,14 @@ public class AddAnimal extends AppCompatActivity {
 //                Log.i("add animal", " in sheep case tag type is " + third_tag_type);
                 third_tag_type_id = tag_types.indexOf(third_tag_type);
 //                Log.i("add animal", " third tag type id is " + String.valueOf(third_tag_type_id));
-                third_tag_type_spinner = (Spinner) findViewById(R.id.third_tag_type_spinner);
+                third_tag_type_spinner = binding.thirdTagTypeSpinner;
                 third_tag_type_spinner.setSelection(third_tag_type_id); // farm tag
 //                third_tag_type_spinner.setSelection(2);
             case "2": // Goat
                 default_sex = "5";
                 third_tag_type = "Farm";
                 third_tag_type_id = tag_types_id_order.indexOf(third_tag_type);
-                third_tag_type_spinner = (Spinner) findViewById(R.id.third_tag_type_spinner);
+                third_tag_type_spinner = binding.thirdTagTypeSpinner;
                 third_tag_type_spinner.setSelection(third_tag_type_id); // farm tag
 //                third_tag_type_spinner.setSelection(2);
             case "3":// Cattle
@@ -259,9 +263,9 @@ public class AddAnimal extends AppCompatActivity {
         if (extras != null) {
             first_tag_type_id = extras.getInt("tagtype");
             first_tag_number = extras.getString("tagnumber");
-            TV = (TextView) findViewById(R.id.first_new_tag_number);
+            TV = binding.firstNewTagNumber;
             TV.setText(first_tag_number);
-            first_tag_type_spinner = (Spinner) findViewById(R.id.first_tag_type_spinner);
+            first_tag_type_spinner = binding.firstTagTypeSpinner;
             first_tag_type_spinner.setSelection(first_tag_type_id); // Based on the display order not the actual ID
         }
         if (default_species == "3"){
@@ -269,7 +273,7 @@ public class AddAnimal extends AppCompatActivity {
             //  This assumes yes on increment and gets the next trich tag number to use
 //            We have cattle so set the second tag to be the next trich tag
             second_tag_type = "Trich";
-            TV = (TextView) findViewById(R.id.second_new_tag_number);
+            TV = binding.secondNewTagNumber;
             second_tag_number = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.TRICH_TAG_NEXT_TAG_NUMBER));
             TV.setText(second_tag_number); // next trich tag number
             Log.i("oncreate", " next trich tag is " + second_tag_number);
@@ -391,7 +395,7 @@ public class AddAnimal extends AppCompatActivity {
             tag_location_display_order.add(tagLocationCursor.getString(3));
 //            Log.i("AddAnimal", " tag_location_display_order " + tagLocationCursor.getString(3));
         }
-        first_tag_location_spinner = (Spinner) findViewById(R.id.first_tag_location_spinner);
+        first_tag_location_spinner = binding.firstTagLocationSpinner;
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_locations);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
@@ -400,13 +404,13 @@ public class AddAnimal extends AppCompatActivity {
         first_tag_location_spinner.setSelection(first_tag_location);
 
         // todo get from defaults and handle other species with a different second tag type
-        second_tag_location_spinner = (Spinner) findViewById(R.id.second_tag_location_spinner);
+        second_tag_location_spinner = binding.secondTagLocationSpinner;
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         second_tag_location_spinner.setAdapter(dataAdapter);
         second_tag_location_spinner.setSelection(1);
 
         // todo get from defaults and handle other species with a different third tag type
-        third_tag_location_spinner = (Spinner) findViewById(R.id.third_tag_location_spinner);
+        third_tag_location_spinner = binding.thirdTagLocationSpinner;
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         third_tag_location_spinner.setAdapter(dataAdapter);
         third_tag_location_spinner.setSelection(1);
@@ -434,7 +438,7 @@ public class AddAnimal extends AppCompatActivity {
 //            Log.i("UpdateTags", " tag_color_display_order " + tagColorCursor.getString(3));
         }
 
-        first_tag_color_spinner = (Spinner) findViewById(R.id.first_tag_color_spinner);
+        first_tag_color_spinner = binding.firstTagColorSpinner;
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_colors);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
@@ -443,7 +447,7 @@ public class AddAnimal extends AppCompatActivity {
         first_tag_color_spinner.setSelection(first_tag_color);
 
         // todo fix this to pull from defaults based on what type of tag is the second tag
-        second_tag_color_spinner = (Spinner) findViewById(R.id.second_tag_color_spinner);
+        second_tag_color_spinner = binding.secondTagColorSpinner;
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_colors);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
@@ -453,7 +457,7 @@ public class AddAnimal extends AppCompatActivity {
         second_tag_color_spinner.setSelection(second_tag_color);
 
         // todo fix this to pull from defaults based on what type of tag is the third tag
-        third_tag_color_spinner = (Spinner) findViewById(R.id.third_tag_color_spinner);
+        third_tag_color_spinner = binding.thirdTagColorSpinner;
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_colors);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
@@ -464,7 +468,7 @@ public class AddAnimal extends AppCompatActivity {
 
         //  Fill the age years spinner
         //todo Do we need to have a max age in the defaults? Or shoudl we base it on the species?
-        age_year_spinner = (Spinner) findViewById(R.id.age_year_spinner);
+        age_year_spinner = binding.ageYearSpinner;
         age_years = new ArrayList<String>();
         age_years.add("Years");
         age_years.add("0");
@@ -485,7 +489,7 @@ public class AddAnimal extends AppCompatActivity {
         age_year_spinner.setSelection(0);
 
         //  Fill the age months spinner
-        age_month_spinner = (Spinner) findViewById(R.id.age_month_spinner);
+        age_month_spinner = binding.ageMonthSpinner;
         age_months = new ArrayList<String>();
         age_months.add("Months");
         age_months.add("0");
@@ -509,7 +513,7 @@ public class AddAnimal extends AppCompatActivity {
         // TODO this will only find owners who are people.
         //  But we need to find owners who are companies too and add them and know which is which.
         //  Need to think how to do this.
-        owner_name_spinner = (Spinner) findViewById(R.id.owner_name_spinner);
+        owner_name_spinner = binding.ownerNameSpinner;
         possible_owners = new ArrayList<String>();
         possible_owners_id = new ArrayList<Integer>();
         possible_owners_id_order = new ArrayList<Integer>();
@@ -542,15 +546,13 @@ public class AddAnimal extends AppCompatActivity {
         owner_name_spinner.setSelection(possible_owners_id.indexOf(default_owner));
         //       owner_name_spinner.setSelection(default_owner);
 
-
-
-
         Log.i("add animal", " at the end of the on create class");
-        btn = (Button) findViewById( R.id.add_animal_btn );
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+        binding.buttonPanelTop.show(TopButtonBar.UI_ACTION_UPDATE_DATABASE);
+        btn = binding.buttonPanelTop.getMainActionButton();
+        btn.setOnClickListener(view -> updateDatabase());
     }
 
-    public void updateDatabase( View v ) {
+    private void updateDatabase() {
         TextView TV;
         Log.i("add animal", " ready to start the updateDatabase in AddAnimal code");
         // Put empty into all required animal_table fields so the insert query doesn't fail.
@@ -592,24 +594,24 @@ public class AddAnimal extends AppCompatActivity {
 
 // todo This is fine so long as everything is at something other than item 0 in the spinners.
 //  It crashes then because the parseInt can't handle the string text of the 0th item in each of my lists
-        first_tag_type_spinner = (Spinner) findViewById(R.id.first_tag_type_spinner);
+        first_tag_type_spinner = binding.firstTagTypeSpinner;
         first_tag_type_id = first_tag_type_spinner.getSelectedItemPosition();
         Log.i("update DB ", "the tag type position is " + first_tag_type_id);
         first_tag_type_id = Integer.valueOf(tag_types_id_order.get(first_tag_type_id));
         Log.i("update DB ", "the tag type is " + first_tag_type);
         Log.i("update DB ", "the tag type id is " + first_tag_type_id);
 
-        first_tag_location_spinner = (Spinner) findViewById(R.id.first_tag_location_spinner);
+        first_tag_location_spinner = binding.firstTagLocationSpinner;
         first_tag_location = first_tag_location_spinner.getSelectedItemPosition();
         first_tag_location = Integer.parseInt(tag_location_id_order.get(first_tag_location));
         Log.i("update DB ", "the tag location is " + first_tag_location);
 
-        first_tag_color_spinner = (Spinner) findViewById(R.id.first_tag_color_spinner);
+        first_tag_color_spinner = binding.firstTagColorSpinner;
         first_tag_color = first_tag_color_spinner.getSelectedItemPosition();
         first_tag_color = Integer.parseInt(tag_color_id_order.get(first_tag_color));
         Log.i("update DB ", "the tag color is " + first_tag_color);
 
-        second_tag_type_spinner = (Spinner) findViewById(R.id.second_tag_type_spinner);
+        second_tag_type_spinner = binding.secondTagTypeSpinner;
         second_tag_type_id = second_tag_type_spinner.getSelectedItemPosition();
         if (second_tag_type_id == 0){
             Log.i("update DB ", "no second tag listed " );
@@ -619,17 +621,17 @@ public class AddAnimal extends AppCompatActivity {
 //        second_tag_type_id = Integer.parseInt(tag_types_id_order.get(second_tag_type_id));
             Log.i("update DB ", "the tag type is " + second_tag_type_id);
 
-            second_tag_location_spinner = (Spinner) findViewById(R.id.second_tag_location_spinner);
+            second_tag_location_spinner = binding.secondTagLocationSpinner;
             second_tag_location = second_tag_location_spinner.getSelectedItemPosition();
             second_tag_location = Integer.parseInt(tag_location_id_order.get(second_tag_location));
             Log.i("update DB ", "the tag location is " + second_tag_location);
 
-            second_tag_color_spinner = (Spinner) findViewById(R.id.second_tag_color_spinner);
+            second_tag_color_spinner = binding.secondTagColorSpinner;
             second_tag_color = second_tag_color_spinner.getSelectedItemPosition();
             second_tag_color = Integer.parseInt(tag_color_id_order.get(second_tag_color));
             Log.i("update DB ", "the tag color is " + second_tag_color);
 
-            TV = (TextView) findViewById(R.id.second_new_tag_number);
+            TV = binding.secondNewTagNumber;
             second_tag_number = TV.getText().toString();
             Log.i("update db ", "second tag is " + second_tag_number);
             if (second_tag_type_id == 10) {
@@ -644,7 +646,7 @@ public class AddAnimal extends AppCompatActivity {
             }
         }
 
-        third_tag_type_spinner = (Spinner) findViewById(R.id.third_tag_type_spinner);
+        third_tag_type_spinner = binding.thirdTagTypeSpinner;
         third_tag_type_id = third_tag_type_spinner.getSelectedItemPosition();
         if (third_tag_type_id == 0) {
             Log.i("update DB ", "no third tag listed ");
@@ -654,38 +656,38 @@ public class AddAnimal extends AppCompatActivity {
 //        third_tag_type_id = Integer.parseInt(tag_types_id_order.get(third_tag_type_id));
             Log.i("update DB ", "the tag type is " + third_tag_type_id);
 
-            third_tag_location_spinner = (Spinner) findViewById(R.id.third_tag_location_spinner);
+            third_tag_location_spinner = binding.thirdTagLocationSpinner;
             third_tag_location = third_tag_location_spinner.getSelectedItemPosition();
             third_tag_location = Integer.parseInt(tag_location_id_order.get(third_tag_location));
             Log.i("update DB ", "the tag location is " + third_tag_location);
 
-            third_tag_color_spinner = (Spinner) findViewById(R.id.third_tag_color_spinner);
+            third_tag_color_spinner = binding.thirdTagColorSpinner;
             third_tag_color = third_tag_color_spinner.getSelectedItemPosition();
             third_tag_color = Integer.parseInt(tag_color_id_order.get(third_tag_color));
             Log.i("add a bull ", "the tag color is " + third_tag_color);
 
-            TV = (TextView) findViewById(R.id.third_new_tag_number);
+            TV = binding.thirdNewTagNumber;
             third_tag_number = TV.getText().toString();
             Log.i("update db ", "third tag is " + third_tag_number);
         }
         Log.i("updatedb", " the official_id flag is " + official_id);
-        owner_name_spinner = (Spinner) findViewById(R.id.owner_name_spinner);
+        owner_name_spinner = binding.ownerNameSpinner;
         owner_id_contactid = owner_name_spinner.getSelectedItemPosition();
         owner_id_contactid =Integer.valueOf(possible_owners_id.get(owner_id_contactid));
  //       owner_id_contactid =Integer.parseInt(String.valueOf(possible_owners_id.get(owner_id_contactid)));
         Log.i("add a bull ", "the owner id is " + owner_id_contactid);
         id_breeder_id_contactid = owner_id_contactid;
 
-        animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
+        animal_breed_spinner = binding.animalBreedSpinner;
         current_breed_id = animal_breed_spinner.getSelectedItemPosition();
         current_breed_id = Integer.parseInt(animal_breed_id_order.get(current_breed_id));
         Log.i("add animal ", "the breed is " + current_breed_id);
 
-        age_year_spinner = (Spinner) findViewById(R.id.age_year_spinner);
+        age_year_spinner = binding.ageYearSpinner;
         current_age_year = age_year_spinner.getSelectedItemPosition();
         Log.i("update DB ", "the age year is " + current_age_year);
 
-        age_month_spinner = (Spinner) findViewById(R.id.age_month_spinner);
+        age_month_spinner = binding.ageMonthSpinner;
         current_age_month = age_month_spinner.getSelectedItemPosition();
         Log.i("update DB ", "the age month is " + current_age_month);
         if (first_tag_type_id == 0 || first_tag_location == 0 || first_tag_color == 0
@@ -782,7 +784,7 @@ public class AddAnimal extends AppCompatActivity {
             if (second_tag_number == null || second_tag_number.isEmpty()||second_tag_number.trim().isEmpty() )
                 Log.i("update db ", "no second tag entered ");
             else{
-                TV = (TextView) findViewById(R.id.second_new_tag_number);
+                TV = binding.secondNewTagNumber;
                 Log.i("update db ", "second tag is " + second_tag_number);
                 cmd = String.format("INSERT INTO animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid" +
                                 ", id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number" +

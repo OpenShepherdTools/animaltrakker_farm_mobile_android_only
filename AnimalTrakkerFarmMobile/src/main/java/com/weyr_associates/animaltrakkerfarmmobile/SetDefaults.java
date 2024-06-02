@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.database.Cursor;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -17,9 +16,11 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.SetDefaultsBinding;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -64,10 +65,13 @@ public class SetDefaults extends AppCompatActivity {
 	public SimpleCursorAdapter myadapter;
 	public RadioGroup radioGroup, radioGroup2;
 
+	private SetDefaultsBinding binding;
+
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setContentView(R.layout.set_defaults);
+		binding = SetDefaultsBinding.inflate(getLayoutInflater());
+		setContentView(binding.getRoot());
 		Log.i("SetDefaults", " after set content view");
 		String dbname = getString(R.string.real_database_file);
 		dbh = new DatabaseHandler(this, dbname);
@@ -84,9 +88,10 @@ public class SetDefaults extends AppCompatActivity {
 		animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
 
 //		Make the update database button green
-			btn = (Button) findViewById(R.id.update_database_btn);
-			btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-			btn.setEnabled(true);
+		binding.buttonPanelTop.show(TopButtonBar.UI_ACTION_UPDATE_DATABASE);
+		btn = binding.buttonPanelTop.getMainActionButton();
+		btn.setEnabled(true);
+		btn.setOnClickListener(view -> updateDatabase());
 
 // 		Fill the Species Spinner
 			Log.i("in create ", " ready to get species list");
@@ -97,7 +102,7 @@ public class SetDefaults extends AppCompatActivity {
 			Log.i("in create ", "after execute comand");
 			cursor = (Cursor) crsr;
 			dbh.moveToFirstRecord();
-			species_spinner = (Spinner) findViewById(R.id.species_spinner);
+			species_spinner = binding.speciesSpinner;
 			species_name_list = new ArrayList<String>();
 			species_id_list = new ArrayList<String>();
 			species_name_list.add("Select Species");
@@ -122,7 +127,6 @@ public class SetDefaults extends AppCompatActivity {
 			species_location = species_id_list.indexOf(default_species);
 			which_species = species_location;
 			species_spinner.setSelection(species_location);
-//		animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
 			species_spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
 				@Override
 				public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
@@ -188,7 +192,7 @@ public class SetDefaults extends AppCompatActivity {
 				Log.i("SetDefaults", "animal_breed_display_order " + breedDisplayOrder);
 			}
 			// Creating adapter for spinner
-			animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
+			animal_breed_spinner = binding.animalBreedSpinner;
 			dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, animal_breed);
 			dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
 			animal_breed_spinner.setAdapter(dataAdapter);
@@ -202,7 +206,7 @@ public class SetDefaults extends AppCompatActivity {
 			animal_breed_spinner.setSelection(breed_location);
 
 			//  Fill the lab Spinner
-			lab_name_spinner = (Spinner) findViewById(R.id.lab_name_spinner);
+			lab_name_spinner = binding.labNameSpinner;
 			possible_labs = new ArrayList<String>();
 			possible_labs_id_order = new ArrayList<String>();
 			possible_labs_display_order = new ArrayList<String>();
@@ -234,7 +238,7 @@ public class SetDefaults extends AppCompatActivity {
 			lab_name_spinner.setSelection(lab_location);
 
 			//	Fill the sample Type Spinner
-			sample_type_spinner = (Spinner) findViewById(R.id.sample_type_spinner);
+			sample_type_spinner = binding.sampleTypeSpinner;
 			Log.i("SetDefaults", " after get the place to fill the spinner ");
 			sample_type = new ArrayList<String>();
 			sample_type_id_order = new ArrayList<String>();
@@ -274,7 +278,7 @@ public class SetDefaults extends AppCompatActivity {
 			Log.i("TissueSample", " after display tissue type spinner");
 
 			//	Fill the tissue test selection spinner
-			sample_test_spinner = (Spinner) findViewById(R.id.sample_test_spinner);
+			sample_test_spinner = binding.sampleTestSpinner;
 			sample_test = new ArrayList<String>();
 			sample_test_id_order = new ArrayList<String>();
 			sample_test_display_order = new ArrayList<String>();
@@ -306,7 +310,7 @@ public class SetDefaults extends AppCompatActivity {
 			sample_test_spinner.setSelection(sample_test_location);
 
 //	    Fill the container type selection spinner
-			sample_container_type_spinner = (Spinner) findViewById(R.id.sample_container_type_spinner);
+			sample_container_type_spinner = binding.sampleContainerTypeSpinner;
 			sample_container_type_id_order = new ArrayList<String>();
 			sample_container_type = new ArrayList<String>();
 			sample_container_type_display_order = new ArrayList<String>();
@@ -342,7 +346,7 @@ public class SetDefaults extends AppCompatActivity {
 			Log.i("TissueSample", " after set container selection ");
 
 			// Fill the owner Spinner
-			owner_name_spinner = (Spinner) findViewById(R.id.owner_name_spinner);
+			owner_name_spinner = binding.ownerNameSpinner;
 			possible_owners = new ArrayList<String>();
 			possible_owners_display_order = new ArrayList<String>();
 			possible_owners_id = new ArrayList<Integer>();
@@ -369,7 +373,7 @@ public class SetDefaults extends AppCompatActivity {
 			owner_name_spinner.setSelection(default_owner);
 
 			//  Fill the Custom Evaluation Spinner
-			custom_evaluation_spinner = (Spinner) findViewById(R.id.custom_evaluation_spinner);
+			custom_evaluation_spinner = binding.customEvaluationSpinner;
 			possible_custom_evaluation = new ArrayList<String>();
 			possible_custom_evaluation_id_order = new ArrayList<String>();
 			possible_custom_evaluation_display_order = new ArrayList<String>();
@@ -407,16 +411,15 @@ public class SetDefaults extends AppCompatActivity {
 			Log.i("afterloop ", " after the spinner selection is set.  " );
 		}
 
-		public void updateDatabase (View v) {
+		private void updateDatabase() {
 			TextView TV;
 			String temp_string;
 			Log.i("in save ", " defaults stub ");
 			// Disable Update Database button and make it red to prevent getting 2 records at one time
-			btn = (Button) findViewById(R.id.update_database_btn);
-			btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+			btn = binding.buttonPanelTop.getMainActionButton();
 			btn.setEnabled(false);
 
-			species_spinner = (Spinner) findViewById(R.id.species_spinner);
+			species_spinner = binding.speciesSpinner;
 			which_species = species_spinner.getSelectedItemPosition();
 			Log.i("in save ", " defaults new species is " + which_species);
 			which_species = Integer.parseInt(species_id_list.get(which_species));
@@ -425,7 +428,7 @@ public class SetDefaults extends AppCompatActivity {
 //		Log.i("update ", "command is " + cmd);
 			crsr = dbh.exec(cmd);
 //		Log.i("in create ", "after execute comand");
-			animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
+			animal_breed_spinner = binding.animalBreedSpinner;
 			which_breed = animal_breed_spinner.getSelectedItemPosition();
 			if (which_breed < 1) {
 				// Missing data so  display an alert
@@ -437,9 +440,8 @@ public class SetDefaults extends AppCompatActivity {
 						Button btn1;
 						// User clicked OK button
 						//  Set update database button green
-						btn1 = (Button) findViewById(R.id.update_database_btn);
+						btn1 = binding.buttonPanelTop.getMainActionButton();
 						btn1.setEnabled(true);
-						btn1.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 					}
 				});
 				AlertDialog dialog = builder.create();
@@ -476,42 +478,42 @@ public class SetDefaults extends AppCompatActivity {
 			Log.i("set defaults ", "cmd is " + cmd);
 			dbh.exec(cmd);
 
-			lab_name_spinner = (Spinner) findViewById(R.id.lab_name_spinner);
+			lab_name_spinner = binding.labNameSpinner;
 			which_lab = lab_name_spinner.getSelectedItemPosition();
 			which_lab = Integer.parseInt(possible_labs_id_order.get(which_lab));
 			cmd = String.format("update animaltrakker_default_settings_table set lab_id_companyid = %s ", which_lab);
 			Log.i("update ", "command is " + cmd);
 			dbh.exec(cmd);
 
-			sample_test_spinner = (Spinner) findViewById(R.id.sample_test_spinner);
+			sample_test_spinner = binding.sampleTestSpinner;
 			which_test = sample_test_spinner.getSelectedItemPosition();
 			which_test = Integer.parseInt(sample_test_id_order.get(which_test));
 			cmd = String.format("update animaltrakker_default_settings_table set id_tissuetestid = %s ", which_test);
 			Log.i("update ", "command is " + cmd);
 			dbh.exec(cmd);
 
-			sample_type_spinner = (Spinner) findViewById(R.id.sample_type_spinner);
+			sample_type_spinner = binding.sampleTypeSpinner;
 			which_tissue = sample_type_spinner.getSelectedItemPosition();
 			which_tissue = Integer.parseInt(sample_type_id_order.get(which_tissue));
 			cmd = String.format("update animaltrakker_default_settings_table set id_tissuesampletypeid = %s ", which_tissue);
 			Log.i("update ", "command is " + cmd);
 			dbh.exec(cmd);
 
-			sample_container_type_spinner = (Spinner) findViewById(R.id.sample_container_type_spinner);
+			sample_container_type_spinner = binding.sampleContainerTypeSpinner;
 			which_container = sample_container_type_spinner.getSelectedItemPosition();
 			which_container = Integer.parseInt(sample_container_type_id_order.get(which_container));
 			cmd = String.format("update animaltrakker_default_settings_table set id_tissuesamplecontainertypeid = %s ", which_container);
 			Log.i("update ", "command is " + cmd);
 			dbh.exec(cmd);
 
-			owner_name_spinner = (Spinner) findViewById(R.id.owner_name_spinner);
+			owner_name_spinner = binding.ownerNameSpinner;
 			which_owner = owner_name_spinner.getSelectedItemPosition();
 			which_owner = possible_owners_id.get(which_owner);
 			cmd = String.format("update animaltrakker_default_settings_table set owner_id_contactid = %s ", which_owner);
 			Log.i("update ", "command is " + cmd);
 			dbh.exec(cmd);
 
-			custom_evaluation_spinner = (Spinner) findViewById(R.id.custom_evaluation_spinner);
+			custom_evaluation_spinner = binding.customEvaluationSpinner;
 			which_custom_test = custom_evaluation_spinner.getSelectedItemPosition();
 			//which_custom_test = Integer.parseInt(possible_custom_evaluation_id_order.get(which_custom_test));
 			if (which_custom_test == 0) {

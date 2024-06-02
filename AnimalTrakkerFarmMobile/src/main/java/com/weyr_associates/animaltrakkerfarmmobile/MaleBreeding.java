@@ -10,7 +10,6 @@ import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -37,12 +36,15 @@ import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.MaleBreedingSoundnessBinding;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -161,6 +163,10 @@ public class MaleBreeding extends ListActivity {
 
     private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
+    private MaleBreedingSoundnessBinding binding;
+
+    private EIDReaderStatePresenter eidReaderStatePresenter;
+
     class IncomingHandler extends Handler {
         @Override
         public void handleMessage(Message msg) {
@@ -169,12 +175,8 @@ public class MaleBreeding extends ListActivity {
                     Bundle b1 = msg.getData();
                     String State;
                     State = (b1.getString("stat"));
-                    if (State == "Connected"){
-                        btn = findViewById(R.id.bt_btn);
-                        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-                    } else {
-                        btn = findViewById(R.id.bt_btn);
-                        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+                    if (State != null) {
+                        eidReaderStatePresenter.updateReaderState(State);
                     }
                     break;
                 case EIDReaderService.MSG_NEW_EID_FOUND:
@@ -182,13 +184,6 @@ public class MaleBreeding extends ListActivity {
                     LastEID = (b2.getString("info1"));
 //				    We have a good whole EID number
                     gotEID(null);
-                    break;
-                case scaleService.MSG_NEW_SCALE_FOUND:
-                    Bundle b3 = msg.getData();
-                    Weight = (b3.getString("info1"));
-//				    Log.i("MaleBreeding", "Got Weight.");
-//				    We have a good whole Scale weight
-                    gotWeight(null);
                     break;
                 case baacodeService.MSG_NEW_Baacode_FOUND:
                     Bundle b4 = msg.getData();
@@ -507,37 +502,17 @@ public class MaleBreeding extends ListActivity {
 
     // use EID reader to look up an animal
     public void gotEID(View v) {
-        //	make the scan eid button red
-        btn = (Button) findViewById(R.id.scan_eid_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-        //	   	TextView TV = (TextView) findViewById (R.id.eidText);
-        //	   	TV.setText( LastEID );
-        // 		Log.i("Breeding", "Got EID " + LastEID);
-        TextView TV = (TextView) findViewById(R.id.inputText);
+        TextView TV = binding.inputText;
         TV.setText(LastEID);
         Log.i("in gotEID ", "with LastEID of " + LastEID);
-        btn2 = (Button) findViewById(R.id.look_up_animal_btn);
+        btn2 = binding.buttonPanelTop.getLookupAnimalButton();
         btn2.performClick();
-    }
-    // use scale to weigh the animal
-    public void gotWeight(View v) {
-        // make the scan weight button red
-        btn = (Button) findViewById(R.id.scan_weight_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-        // TODO
-        // 	Display the Weight number This needs to be the proper trait variable name not trait11
-        TextView TV = (TextView) findViewById(R.id.trait11_data);
-        TV.setText(Weight);
-        Log.i("in gotWeight ", "with weight of " + Weight);
     }
 
     // use BaaCode reader
     public void gotBAA(View v) {
-        //	make the scan sample container button red
-        btn = (Button) findViewById(R.id.scan_sample_container_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
         // 	Display the BaaCode number
-        TextView TV = (TextView) findViewById(R.id.sample_container_id);
+        TextView TV = binding.sampleContainerId;
         TV.setText(LastBAA);
         Log.i("in gotBAA ", "with LastBAA of " + LastBAA);
     }
@@ -545,7 +520,8 @@ public class MaleBreeding extends ListActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.male_breeding_soundness);
+        binding = MaleBreedingSoundnessBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         String dbname = getString(R.string.real_database_file);
         Log.i("MaleBreeding", "dbname is " + dbname);
         String cmd;
@@ -625,7 +601,7 @@ public class MaleBreeding extends ListActivity {
         trait20 = dbh.getInt(1);
 
         // Fill the animal Breed Spinner
-        animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
+        animal_breed_spinner = binding.animalBreedSpinner;
         animal_breed = new ArrayList<String>();
         animal_breed_id_order = new ArrayList<String>();
         animal_breed_display_order = new ArrayList<String>();
@@ -665,7 +641,7 @@ public class MaleBreeding extends ListActivity {
         animal_breed_spinner.setSelection((breed_location));
 
         // Fill the Tag Type Spinner
-        tag_type_spinner = (Spinner) findViewById(R.id.tag_type_spinner);
+        tag_type_spinner = binding.tagTypeSpinner;
         tag_types = new ArrayList<String>();
         tag_types_id_order = new ArrayList<String>();
         tag_types_display_order = new ArrayList<String>();
@@ -701,7 +677,7 @@ public class MaleBreeding extends ListActivity {
         tag_type_spinner.setSelection(1);
 
         //  Fill the age years spinner
-        age_year_spinner = (Spinner) findViewById(R.id.age_year_spinner);
+        age_year_spinner = binding.ageYearSpinner;
         age_years = new ArrayList<String>();
         age_years.add("Years");
         age_years.add("0");
@@ -722,7 +698,7 @@ public class MaleBreeding extends ListActivity {
         age_year_spinner.setSelection(0);
 
         //  Fill the age months spinner
-        age_month_spinner = (Spinner) findViewById(R.id.age_month_spinner);
+        age_month_spinner = binding.ageMonthSpinner;
         age_months = new ArrayList<String>();
         age_months.add("Months");
         age_months.add("0");
@@ -772,7 +748,7 @@ public class MaleBreeding extends ListActivity {
         for (int ii = 0; ii < numberrealdataitems; ii++) {
 //    		Log.i("MaleBreeding" , " ii is " + String.valueOf(ii));
 //    		Log.i ("MaleBreeding", " trait name is " + data_evaluation_traits.get(ii));
-            TableLayout table = (TableLayout) findViewById(R.id.TableLayout02);
+            TableLayout table = binding.TableLayout02;
 //			Log.i("MaleBreeding", " after TableLayout");
             TableRow row = (TableRow) inflater.inflate(R.layout.eval_data_item_entry, table, false);
             tempLabel = data_evaluation_traits.get(ii);
@@ -809,7 +785,7 @@ public class MaleBreeding extends ListActivity {
         }
         Log.i("MaleBreeding", "number of records in user traits cursor is " + String.valueOf(numberuserdataitems));
         inflater = getLayoutInflater();
-        TableLayout table = (TableLayout) findViewById(R.id.TableLayout03);
+        TableLayout table = binding.TableLayout03;
         for (int ii = 0; ii < numberuserdataitems; ii++) {
             Log.i("in for loop", " ii is " + String.valueOf(ii));
             Log.i("in first loop", " user trait number is " + String.valueOf(user_trait_numbers.get(ii)));
@@ -845,7 +821,7 @@ public class MaleBreeding extends ListActivity {
         }
         Log.i("TissueSample", " start of fill out the tissue sampling stuff ");
         //	Fill the sample Type Spinner
-        sample_type_spinner = (Spinner) findViewById(R.id.sample_type_spinner);
+        sample_type_spinner = binding.sampleTypeSpinner;
         Log.i("MaleBreeding", " after get the place to fill the spinner ");
         sample_type = new ArrayList<String>();
         sample_type_id_order = new ArrayList<String>();
@@ -883,7 +859,7 @@ public class MaleBreeding extends ListActivity {
         sample_type_spinner.setSelection(sample_type_location);
         Log.i("TissueSample", " after display tissue type spinner");
         //	Fill the tissue test selection spinner
-        sample_test_spinner = (Spinner) findViewById(R.id.sample_test_spinner);
+        sample_test_spinner = binding.sampleTestSpinner;
         sample_test = new ArrayList<String>();
         sample_test_id_order = new ArrayList<String>();
         sample_test_display_order = new ArrayList<String>();
@@ -915,7 +891,7 @@ public class MaleBreeding extends ListActivity {
         sample_test_spinner.setSelection(sample_test_location);
 
 //	    Fill the container type selection spinner
-        sample_container_type_spinner = (Spinner) findViewById(R.id.sample_container_type_spinner);
+        sample_container_type_spinner = binding.sampleContainerTypeSpinner;
         sample_container_type_id_order = new ArrayList<String>();
         sample_container_type = new ArrayList<String>();
         sample_container_type_display_order = new ArrayList<String>();
@@ -951,7 +927,7 @@ public class MaleBreeding extends ListActivity {
         Log.i("TissueSample", " after set container selection ");
 
         //  Fill the lab Spinner
-        lab_name_spinner = (Spinner) findViewById(R.id.lab_name_spinner);
+        lab_name_spinner = binding.labNameSpinner;
         possible_labs = new ArrayList<String>();
         possible_labs_id_order = new ArrayList<String>();
         possible_labs_display_order = new ArrayList<String>();
@@ -983,7 +959,7 @@ public class MaleBreeding extends ListActivity {
         // TODO this will only find owners who are people.
         //  But we need to find owners who are companies too and add them and know which is which.
         //  Need to think how to do this.
-        owner_name_spinner = (Spinner) findViewById(R.id.owner_name_spinner);
+        owner_name_spinner = binding.ownerNameSpinner;
         possible_owners = new ArrayList<String>();
         possible_owners_id = new ArrayList<Integer>();
         possible_owners_id_order = new ArrayList<Integer>();
@@ -1017,34 +993,40 @@ public class MaleBreeding extends ListActivity {
  //       owner_name_spinner.setSelection(default_owner);
 
         // make the alert button normal and disabled
-        btn = (Button) findViewById(R.id.alert_btn);
+        btn = binding.buttonPanelTop.getShowAlertButton();
+        btn.setOnClickListener(view -> showAlert());
         btn.setEnabled(false);
 
         //	make the look up animal button green
-        btn = (Button) findViewById( R.id.look_up_animal_btn );
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+        btn = binding.buttonPanelTop.getLookupAnimalButton();
+        btn.setOnClickListener(this::lookForAnimal);
 
         //	Disable the Next Record and Prev. Record buttons until we have multiple records
-        btn = (Button) findViewById(R.id.next_rec_btn);
+        btn = binding.nextRecBtn;
         btn.setEnabled(false);
-        btn = (Button) findViewById(R.id.prev_rec_btn);
+        btn = binding.prevRecBtn;
         btn.setEnabled(false);
 
         //	Disable the Update Tags, Print Label and Update Database buttons until we have an animal selected
-        btn = (Button) findViewById(R.id.update_tag_btn);
+        btn = binding.updateTagBtn;
         btn.setEnabled(false);
-        btn = (Button) findViewById(R.id.print_label_btn);
+        btn = binding.printLabelBtn;
         btn.setEnabled(false);
-        btn = (Button) findViewById(R.id.update_database_btn);
+        btn = binding.buttonPanelTop.getMainActionButton();
+        btn.setOnClickListener(view -> updateDatabase());
         btn.setEnabled(false);
 
         //	make the scan eid button red
-        btn = (Button) findViewById(R.id.scan_eid_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        btn = binding.buttonPanelTop.getScanEIDButton();
+        btn.setOnClickListener(this::scanEid);
+        btn.setEnabled(false);
 
-        //	make the scan TSU button red
-        btn = (Button) findViewById(R.id.scan_sample_container_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        binding.buttonPanelTop.show((TopButtonBar.UI_ALL & ~TopButtonBar.UI_CLEAR_DATA) |
+                TopButtonBar.UI_ACTION_UPDATE_DATABASE);
+
+        eidReaderStatePresenter = new EIDReaderStatePresenter(this,
+                binding.buttonPanelTop.getImageScannerStatus());
+
         bluetoothWatcher.setOnActivationChanged(enabled -> {
             onBluetoothActivationChanged();
             return Unit.INSTANCE;
@@ -1073,7 +1055,7 @@ public class MaleBreeding extends ListActivity {
     }
 
     //  user clicked 'Scan' button
-    public void scanEid( View v){
+    private void scanEid(View v) {
         // Here is where I need to get a tag scanned and put the data into the variable LastEID
         clearBtn(v);
         // TODO: verify that EID is always going to be selection 1 might change based on display order
@@ -1084,16 +1066,13 @@ public class MaleBreeding extends ListActivity {
                 Message msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
-                //	make the scan eid button green
-                Button btn = (Button) findViewById( R.id.scan_eid_btn );
-                btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
             }
         }
     }
 
-    public void lookForAnimal (View v){
+    private void lookForAnimal(View v){
         Boolean exists;
         Integer temp1;
         String temp2;
@@ -1103,16 +1082,15 @@ public class MaleBreeding extends ListActivity {
         InputMethodManager imm = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
         imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
 //    	Disable the Next Record and Prev. Record button until we have multiple records
-        btn = (Button) findViewById( R.id.next_rec_btn );
+        btn = binding.nextRecBtn;
         btn.setEnabled(false);
-        btn = (Button) findViewById( R.id.prev_rec_btn );
+        btn = binding.prevRecBtn;
         btn.setEnabled(false);
 
-        btn = (Button) findViewById(R.id.update_database_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+        btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(true);
 
-        TV = (TextView) findViewById( R.id.inputText );
+        TV = binding.inputText;
         String	tag_num = TV.getText().toString();
         current_tag_number = tag_num;
         Log.i("LookForAnimal", " got to LookForAnimal with Tag Number of " + String.valueOf(tag_num));
@@ -1180,7 +1158,7 @@ public class MaleBreeding extends ListActivity {
                         Log.i("searchByNumber", "This animal is record " + String.valueOf(thisanimal_id));
                         if (numberanimals >1){
                             //	Have multiple animals with this tag so enable next button
-                            btn = (Button) findViewById( R.id.next_rec_btn );
+                            btn = binding.nextRecBtn;
                             btn.setEnabled(true);
                         }
                         Log.i("searchByNumber", " Before formatting the record");
@@ -1270,16 +1248,15 @@ public class MaleBreeding extends ListActivity {
                     Log.i("searchByName", " the cursor is of size " + String.valueOf(dbh.getSize()));
                     if( dbh.getSize() == 0 ){
 //                        no animal with that name in the database so need to set up and add the animal now
-                        TV = (TextView) findViewById(R.id.inputText);
+                        TV = binding.inputText;
                         TV.setText(getResources().getString(R.string.animal_not_found));
                         return;
                     }
                     thisanimal_id = dbh.getInt(0);
                     if (numberanimals >1){
                         //	Have multiple animals with this name so enable next button
-                        btn = (Button) findViewById( R.id.next_rec_btn );
+                        btn = binding.nextRecBtn;
                         btn.setEnabled(true);
-                        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
                     }
                     //	We need to call the format the record method
                     formatAnimalRecord(v);
@@ -1287,30 +1264,22 @@ public class MaleBreeding extends ListActivity {
             } // end of case switch
         }else {
             clearBtn( null );
-//            TV = (TextView) findViewById( R.id.animalnameText );
-//            TV.setText( "Animal Database does not exist." );
         }
         //  Set update database button green
-        btn = (Button) findViewById( R.id.update_database_btn );
+        btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
     }
 
-    public void formatAnimalRecord (View v){
+    private void formatAnimalRecord(View view) {
         TextView TV;
         Log.i("formatAnimalRecord", "This animal is record " + String.valueOf(thisanimal_id));
         Log.i("formatAnimalRecord", " the animal cursor is of size " + String.valueOf(numberanimals));
         Log.i("formatAnimalRecord", " record number is " + String.valueOf(recNo));
         //  Set the Update Tags button Green
-        btn = (Button) findViewById(R.id.update_tag_btn);
+        btn = binding.updateTagBtn;
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 // todo hid this to move it into the update database button section
 
-//  Set Print Label button Green
-//        btn = (Button) findViewById(R.id.print_label_btn);
-//        btn.setEnabled(true);
-//        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         cmd = String.format( "select animal_table.animal_name, animal_id_info_table.id_number, id_location_table.id_location_abbrev," +
                 " id_color_table.id_color_name, id_type_table.id_type_name,  " +
                 "animal_id_info_table.id_animalidinfoid as _id, animal_id_info_table.id_date_off  " +
@@ -1430,7 +1399,7 @@ public class MaleBreeding extends ListActivity {
             // now I have the id of the current owner
             Log.i("get owner", " owner_id is " + String.valueOf(owner_id_contactsid));
 //            cmd = String.format("SELECT ");
-            owner_name_spinner = (Spinner) findViewById(R.id.owner_name_spinner);
+            owner_name_spinner = binding.ownerNameSpinner;
             Log.i("get owner", " after got spinner ");
             Log.i("get owner", " index " + possible_owners_id.indexOf(owner_id_contactsid));
             owner_name_spinner.setSelection(possible_owners_id.indexOf(owner_id_contactsid));
@@ -1442,7 +1411,7 @@ public class MaleBreeding extends ListActivity {
         {
             //todo should this be pulled from the defaults?
             //  no owner for this animal so set selection to get an owner
-            owner_name_spinner = (Spinner) findViewById(R.id.owner_name_spinner);
+            owner_name_spinner = binding.ownerNameSpinner;
             owner_name_spinner.setSelection(0);
         }
         Log.i("FormatRecord ", " this animal is id number " + String.valueOf(thisanimal_id));
@@ -1461,9 +1430,9 @@ public class MaleBreeding extends ListActivity {
         if (TextUtils.isEmpty(current_animal_birth_date))  {
             Log.i("formatrecord", "animal birth is empty ");
             //  Set the age spinners to the zero record
-            age_year_spinner = (Spinner) findViewById(R.id.age_year_spinner);
+            age_year_spinner = binding.ageYearSpinner;
             age_year_spinner.setSelection(0);
-            age_month_spinner = (Spinner) findViewById(R.id.age_month_spinner);
+            age_month_spinner = binding.ageMonthSpinner;
             age_month_spinner.setSelection(0);
         } else {
             LocalDate today = LocalDate.now();
@@ -1472,9 +1441,9 @@ public class MaleBreeding extends ListActivity {
             int animalday = Integer.valueOf(current_animal_birth_date.substring(8, 10));
             LocalDate birthday = LocalDate.of(animalyear, animalmonth, animalday);
             Period p = Period.between(birthday, today);
-            age_year_spinner = (Spinner) findViewById(R.id.age_year_spinner);
+            age_year_spinner = binding.ageYearSpinner;
             age_year_spinner.setSelection(p.getYears()+1);
-            age_month_spinner = (Spinner) findViewById(R.id.age_month_spinner);
+            age_month_spinner = binding.ageMonthSpinner;
             age_month_spinner.setSelection(p.getMonths()+1);
         }
 //        The current breed gets set to zero somehow and is not keeping its status with the 63 from when we added the animal.
@@ -1484,7 +1453,7 @@ public class MaleBreeding extends ListActivity {
         if (current_breed_id == 0) {
             Log.i("formatrecord", "animalbreed is empty ");
             //  Set the breed spinner to the zero record
-            animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
+            animal_breed_spinner = binding.animalBreedSpinner;
             // todo set this to the default breed?
             animal_breed_spinner.setSelection (0);
         } else{
@@ -1499,7 +1468,7 @@ public class MaleBreeding extends ListActivity {
             Log.i("formatrecord", "breed name " + breedName);
             Log.i("formatrecord", "before set the breed spinner ");
 
-            animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
+            animal_breed_spinner = binding.animalBreedSpinner;
             // todo fix this should be getting the position not the breed display order
             animal_breed_spinner.setSelection (breedDisplayOrder);
             int test = breedDisplayOrder+1;
@@ -1512,10 +1481,9 @@ public class MaleBreeding extends ListActivity {
 //    	Now to test of the animal has an alert and if so then display the alert & set the alerts button to
         if (alert_text != null && !alert_text.isEmpty() && !alert_text.trim().isEmpty()){
             // make the alert button red
-            Button btn = (Button) findViewById( R.id.alert_btn );
-            btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+            Button btn = binding.buttonPanelTop.getShowAlertButton();
             btn.setEnabled(true);
-            showAlert(v);
+            showAlert();
         }
     }
 
@@ -1628,7 +1596,7 @@ public class MaleBreeding extends ListActivity {
         }
     }
 
-    public void updateDatabase( View v ) {
+    private void updateDatabase() {
         String cmd, blank_space;
         TextView TV;
         Float tempData;
@@ -1653,8 +1621,7 @@ public class MaleBreeding extends ListActivity {
         current_container_serial_number = " ";
         current_container_expiration = " ";
         // Disable Update Database button and make it red to prevent getting 2 records at one time
-        btn = (Button) findViewById(R.id.update_database_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(false);
 
         Log.i("in updateDatabase", " this animal id is " + String.valueOf(thisanimal_id));
@@ -1689,7 +1656,7 @@ public class MaleBreeding extends ListActivity {
 
         //	get the real data values
         Log.i("in updateDatabase", " number real data points is " + String.valueOf(numberrealdataitems));
-        table = (TableLayout) findViewById(R.id.TableLayout02);
+        table = binding.TableLayout02;
 //    		Log.i("in save scores", " after find tablelayout02 ");
         if (numberrealdataitems != 0) {
             for (int ii = 0; ii < numberrealdataitems; ii++) {
@@ -1724,7 +1691,7 @@ public class MaleBreeding extends ListActivity {
 
 //    	get the User data values
 //    		Log.i("in save scores", " number user data points is " + String.valueOf(nRecs3));
-        table = (TableLayout) findViewById(R.id.TableLayout03);
+        table = binding.TableLayout03;
 //    		Log.i("in save scores", " after find tablelayout03 ");
         if (numberuserdataitems != 0) {
             for (int ii = 0; ii < numberuserdataitems; ii++) {
@@ -1852,37 +1819,37 @@ public class MaleBreeding extends ListActivity {
 
         // todo get all data before checking for needs data
         Log.i("before checkbox", " getting ready to get tissue or not ");
-        boxtissue = (CheckBox) findViewById(R.id.checkBoxTakeTissue);
+        boxtissue = binding.checkBoxTakeTissue;
         if (boxtissue.isChecked()) {
             //	Go get which sample type was selected in the spinner
-            sample_type_spinner = (Spinner) findViewById(R.id.sample_type_spinner);
+            sample_type_spinner = binding.sampleTypeSpinner;
             current_sample_type_id = sample_type_spinner.getSelectedItemPosition();
             current_sample_type_id = Integer.parseInt(sample_type_display_order.get(current_sample_type_id));
             Log.i("Update Database ", "sample type position " + current_sample_type_id);
             //	Go get which test was selected in the spinner
-            sample_test_spinner = (Spinner) findViewById(R.id.sample_test_spinner);
+            sample_test_spinner = binding.sampleTestSpinner;
             current_test_id = sample_test_spinner.getSelectedItemPosition();
             current_test_id = Integer.parseInt(sample_test_display_order.get(current_test_id));
             Log.i("Update Database ", "sample test position " + current_test_id);
             //	Go get which container was selected in the spinner
-            sample_container_type_spinner = (Spinner) findViewById(R.id.sample_container_type_spinner);
+            sample_container_type_spinner = binding.sampleContainerTypeSpinner;
             current_container_type_id = sample_container_type_spinner.getSelectedItemPosition();
             current_container_type_id = Integer.parseInt(sample_container_type_display_order.get(current_container_type_id));
             Log.i("Update Database ", "sample container type " + current_container_type_id);
             // go get which lab was selected in the spinner
             // todo verify this works if the display order of labs is changed
-            lab_name_spinner = (Spinner) findViewById(R.id.lab_name_spinner);
+            lab_name_spinner = binding.labNameSpinner;
             current_lab_name_id = lab_name_spinner.getSelectedItemPosition();
             current_lab_name_id = Integer.parseInt(possible_labs_id_order.get(current_lab_name_id));
             Log.i("Update Database ", "lab name " + current_lab_name_id);
-            TV = (TextView) findViewById(R.id.sample_container_id);
+            TV = binding.sampleContainerId;
             current_container_serial_number = TV.getText().toString();
             if (current_container_serial_number == null || current_container_serial_number.isEmpty()) {
                 current_container_serial_number = "";
             }
             Log.i("container ", "serial number is " + current_container_serial_number);
             //  Go get the container expiration date
-            TV = (TextView) findViewById(R.id.sample_exp_date);
+            TV = binding.sampleExpDate;
             current_container_expiration = TV.getText().toString();
             if (current_container_expiration == null || current_container_expiration.isEmpty()) {
                 current_container_expiration = "";
@@ -1923,7 +1890,7 @@ public class MaleBreeding extends ListActivity {
         }
         // todo verify this works if the display order of owners is changed
         Log.i("container ", "expiration date is " + current_container_expiration);
-        owner_name_spinner = (Spinner) findViewById(R.id.owner_name_spinner);
+        owner_name_spinner = binding.ownerNameSpinner;
         owner_id_contactsid = owner_name_spinner.getSelectedItemPosition();
         owner_id_contactsid = possible_owners_id.get(owner_id_contactsid);
 
@@ -1939,9 +1906,8 @@ public class MaleBreeding extends ListActivity {
                     Button btn1;
                     // User clicked OK button
                     //  Set update database button green
-                    btn1 = (Button) findViewById(R.id.update_database_btn);
+                    btn1 = binding.buttonPanelTop.getMainActionButton();
                     btn1.setEnabled(true);
-                    btn1.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
                 }
             });
             AlertDialog dialog = builder.create();
@@ -1983,7 +1949,7 @@ public class MaleBreeding extends ListActivity {
             dbh.exec(cmd);
 
             //  Go get the note if there is one
-            TV = (TextView) findViewById(R.id.note_text);
+            TV = binding.noteText;
             current_note = TV.getText().toString();
             Log.i("add note ", "add to animal_note_table this note " + current_note);
             //  Update the note if there is one
@@ -2045,7 +2011,7 @@ public class MaleBreeding extends ListActivity {
             }
 
             // todo this fails if you look up mixed species animals due to the breed spinner being set to the wrong species' list
-            animal_breed_spinner = (Spinner) findViewById(R.id.animal_breed_spinner);
+            animal_breed_spinner = binding.animalBreedSpinner;
             current_breed_id = animal_breed_spinner.getSelectedItemPosition();
             current_breed_id = Integer.parseInt(animal_breed_id_order.get(current_breed_id));
 //        Get the breed abbreviation for the selected breed and add to the summary info.
@@ -2062,14 +2028,12 @@ public class MaleBreeding extends ListActivity {
             Log.i("summary", summary_data);
 
             //  Set update database button green
-            btn = (Button) findViewById(R.id.update_database_btn);
+            btn = binding.buttonPanelTop.getMainActionButton();
             btn.setEnabled(true);
-            btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 
             //  Set Print Label button Green
-            btn = (Button) findViewById(R.id.print_label_btn);
+            btn = binding.printLabelBtn;
             btn.setEnabled(true);
-            btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 
 //        clearBtn( null );
         }
@@ -2086,8 +2050,7 @@ public class MaleBreeding extends ListActivity {
        startActivity(print);
 
             ReadyToPrint = false;
-            Button btn = (Button) findViewById( R.id.print_label_btn );
-            btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+            Button btn = binding.printLabelBtn;
             btn.setEnabled(false);
             return;
         }
@@ -2104,7 +2067,7 @@ public class MaleBreeding extends ListActivity {
             Log.i("Breeding", " OnResume after Check if service is running");
             CheckForPrint();
             // Re-draw the screen when we come back from the update tags activity
-            btn2 = (Button) findViewById(R.id.look_up_animal_btn);
+            btn2 = binding.buttonPanelTop.getLookupAnimalButton();
             btn2.performClick();
         }
         bluetoothWatcher.startWatching();
@@ -2130,9 +2093,8 @@ public class MaleBreeding extends ListActivity {
                 Log.i("MaleBreeding", " after msg.reply in scanTSU part ");
                 mBaaCodeService.send(msg);
                 //	make the scan baacode button green
-                Button btn = (Button) findViewById(R.id.scan_sample_container_btn);
-                btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-                boxtissue = (CheckBox) findViewById(R.id.checkBoxTakeTissue);
+                Button btn = binding.scanSampleContainerBtn;
+                boxtissue = binding.checkBoxTakeTissue;
                 boxtissue.setChecked(true);
                 Log.i("MaleBreeding", " set to scan TSU ");
             } catch (RemoteException e) {
@@ -2166,16 +2128,15 @@ public class MaleBreeding extends ListActivity {
         Log.i("in nextRecord", " before formatAnimalRecord ");
         formatAnimalRecord(v);
 //    	I've moved forward so I need to enable the previous record button and make it green
-        Button btn = (Button) findViewById( R.id.prev_rec_btn );
+        Button btn = binding.prevRecBtn;
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         Log.i("in nextRecord", " record number is " + String.valueOf(recNo));
         Log.i("in nextRecord", " number animal records is " + String.valueOf(numberanimals));
         Log.i("in nextRecord", " before test disable next button ");
 
         if (recNo == (numberanimals)) {
             // at end so disable next record button
-            Button btn2 = (Button) findViewById( R.id.next_rec_btn );
+            Button btn2 = binding.nextRecBtn;
             btn2.setEnabled(false);
         }
     }
@@ -2192,12 +2153,11 @@ public class MaleBreeding extends ListActivity {
         recNo         -= 1;
         formatAnimalRecord(v);
         // I've moved back so enable the next record button
-        Button btn = (Button) findViewById( R.id.next_rec_btn );
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+        Button btn = binding.nextRecBtn;
         btn.setEnabled(true);
         if (recNo == 1) {
             // at beginning so disable prev record button
-            Button btn2 = (Button) findViewById( R.id.prev_rec_btn );
+            Button btn2 = binding.prevRecBtn;
             btn2.setEnabled(false);
         }
     }
@@ -2225,7 +2185,7 @@ public class MaleBreeding extends ListActivity {
     }
 
 
-    public void clearBtn( View v )
+    private void clearBtn(View v)
     {
         // clear out the display of everything
         TextView TV ;
@@ -2233,17 +2193,16 @@ public class MaleBreeding extends ListActivity {
         // TODO: Should be the default tag type here not a fixed one
         tag_type_spinner.setSelection(1);
         //  Set update database button green
-        btn = (Button) findViewById( R.id.update_database_btn );
+        btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         TableLayout table;
-        TV = (TextView) findViewById( R.id.inputText );
+        TV = binding.inputText;
         TV.setText( "" );
-        TV = (TextView) findViewById( R.id.note_text );
+        TV = binding.noteText;
         TV.setText( "" );
-        TV = (TextView) findViewById( R.id.sample_container_id );
+        TV = binding.sampleContainerId;
         TV.setText( "" );
-        CheckBox mCheckBox = (CheckBox) findViewById(R.id.checkBoxTakeTissue);
+        CheckBox mCheckBox = binding.checkBoxTakeTissue;
         mCheckBox.setChecked(true); // set to take a tissue sample by default
         //  Clear out the tag list
         Log.i("clear btn", "before changing myadapter");
@@ -2254,7 +2213,7 @@ public class MaleBreeding extends ListActivity {
         }
         try {
             //	Clear the real scored traits
-            table = (TableLayout) findViewById(R.id.TableLayout02);
+            table = binding.TableLayout02;
             if (numberrealdataitems != 0){
                 for( int ii = 0; ii < numberrealdataitems; ii++ ){
                     TableRow row1= (TableRow)table.getChildAt(ii);
@@ -2262,12 +2221,12 @@ public class MaleBreeding extends ListActivity {
                     TV.setText ( "" );
                 }
                 //  move the scroll view up to the top of the real traits
-                sv = (ScrollView)findViewById(R.id.scroll02);
+                sv = binding.scroll02;
                 sv.scrollTo(0,0);
             }
             //	Clear the radio group checks
 //			Log.i("in clear button", " number radio group traits is " + String.valueOf(nRecs3));
-            table = (TableLayout) findViewById(R.id.TableLayout03);
+            table = binding.TableLayout03;
             if (numberuserdataitems != 0) {
                 for(int ii = 0; ii < numberuserdataitems; ii++ ){
                     TableRow row1= (TableRow)table.getChildAt(ii);
@@ -2275,7 +2234,7 @@ public class MaleBreeding extends ListActivity {
                     rg.clearCheck();
                 }
                 // move the scroll view up to the top of the radio traits
-                sv = (ScrollView)findViewById(R.id.scroll03);
+                sv = binding.scroll03;
                 sv.scrollTo(0,0);
             }
         }catch (Exception e){
@@ -2283,12 +2242,11 @@ public class MaleBreeding extends ListActivity {
 			Log.i("in clear button", " in catch of try clearing rating, real and radio groups " );
         }
         // make the alert button normal and disabled
-        btn = (Button) findViewById( R.id.alert_btn );
+        btn = binding.buttonPanelTop.getShowAlertButton();
         btn.setEnabled(false);
         //	make the scan eid button red
-        btn = (Button) findViewById( R.id.scan_eid_btn );
+        btn = binding.buttonPanelTop.getScanEIDButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
     }
     public boolean tableExists (String table){
         try {
@@ -2298,7 +2256,7 @@ public class MaleBreeding extends ListActivity {
             return false;
         }
     }
-    public void showAlert(View v) {
+    private void showAlert() {
         // Display alerts here
         AlertDialog.Builder builder = new AlertDialog.Builder( this );
         builder.setMessage( alert_text )

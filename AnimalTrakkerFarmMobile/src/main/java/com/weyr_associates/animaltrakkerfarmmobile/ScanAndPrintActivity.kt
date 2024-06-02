@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
-import android.graphics.LightingColorFilter
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -17,12 +16,13 @@ import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.getAnnotatedText
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityScanAndPrintBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 
@@ -77,12 +77,18 @@ class ScanAndPrintActivity : AppCompatActivity() {
         Log.i("Scan & Print", "back from isRunning")
         ////////////////////////////////////
 
-        eidReaderStatePresenter = EIDReaderStatePresenter(this, binding.imageScannerStatus)
+        eidReaderStatePresenter = EIDReaderStatePresenter(this, binding.buttonPanelTop.imageScannerStatus)
 
-        //	make the scan eid button red
-        binding.btnScanEid.background.colorFilter = LightingColorFilter(-0x1000000, -0x6e64)
-        binding.btnScanEid.setOnClickListener { scanEid() }
-        binding.btnPrintLabel.setOnClickListener { printLabel() }
+        binding.buttonPanelTop.scanEIDButton.setOnClickListener { scanEid() }
+        binding.buttonPanelTop.scanEIDButton.isEnabled = false
+        binding.buttonPanelTop.mainActionButton.setOnClickListener { printLabel() }
+        binding.buttonPanelTop.mainActionButton.isEnabled = false
+
+        binding.buttonPanelTop.show(
+            TopButtonBar.UI_SCANNER_STATUS or
+            TopButtonBar.UI_SCAN_EID or
+            TopButtonBar.UI_ACTION_PRINT_LABEL
+        )
 
         bluetoothWatcher.onActivationChanged = {
             onBluetoothActivationChanged()
@@ -159,9 +165,6 @@ class ScanAndPrintActivity : AppCompatActivity() {
                 msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS)
                 msg.replyTo = mMessenger
                 service.send(msg)
-                //	make the scan eid button green
-                binding.btnScanEid.background.colorFilter =
-                    LightingColorFilter(0x0000FF00, -0x630067)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
@@ -170,13 +173,10 @@ class ScanAndPrintActivity : AppCompatActivity() {
 
     private fun gotEID(scannedEID: String) {
         lastEID = scannedEID
-        //	make the scan eid button red
-        binding.btnScanEid.background.colorFilter = LightingColorFilter(-0x1000000, -0x6e64)
         binding.eidNewTagNumber.setText(lastEID)
         Log.i("Scan & Print", " with LastEID of $lastEID")
         //  Set Print Label button Green
-        binding.btnPrintLabel.isEnabled = true
-        binding.btnPrintLabel.background.colorFilter = LightingColorFilter(0x0000FF00, -0x630067)
+        binding.buttonPanelTop.mainActionButton.isEnabled = true
     }
 
     private fun printLabel() {
@@ -238,9 +238,7 @@ class ScanAndPrintActivity : AppCompatActivity() {
             }
             startActivityForResult(print, 799)
             readyToPrint = false
-            binding.btnPrintLabel.background.colorFilter =
-                LightingColorFilter(-0x1000000, -0x6e64)
-            binding.btnPrintLabel.isEnabled = false
+            binding.buttonPanelTop.mainActionButton.isEnabled = false
         }
     }
 

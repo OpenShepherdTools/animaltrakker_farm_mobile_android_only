@@ -9,7 +9,6 @@ import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -35,10 +34,13 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.SimpleBirthBinding;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -123,6 +125,10 @@ public class SimpleBirth extends AppCompatActivity {
 
     private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
+    private SimpleBirthBinding binding;
+
+    private EIDReaderStatePresenter eidReaderStatePresenter;
+
     class IncomingHandler extends Handler {
         @Override
         public void handleMessage(Message msg) {
@@ -131,12 +137,8 @@ public class SimpleBirth extends AppCompatActivity {
                     Bundle b1 = msg.getData();
                     String State;
                     State = (b1.getString("stat"));
-                    if (State == "Connected"){
-                        btn = findViewById(R.id.bt_btn);
-                        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-                    } else {
-                        btn = findViewById(R.id.bt_btn);
-                        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+                    if (State != null) {
+                        eidReaderStatePresenter.updateReaderState(State);
                     }
                     break;
                 case EIDReaderService.MSG_NEW_EID_FOUND:
@@ -144,13 +146,6 @@ public class SimpleBirth extends AppCompatActivity {
                     LastEID = (b2.getString("info1"));
 //				    We have a good whole EID number
                     gotEID(null);
-                    break;
-                case scaleService.MSG_NEW_SCALE_FOUND:
-                    Bundle b3 = msg.getData();
-                    Weight = (b3.getString("info1"));
-//				    Log.i("SimpleBirth", "Got Weight.");
-//				    We have a good whole Scale weight
-                    gotWeight(null);
                     break;
                 case baacodeService.MSG_NEW_Baacode_FOUND:
                     Bundle b4 = msg.getData();
@@ -169,16 +164,6 @@ public class SimpleBirth extends AppCompatActivity {
                     break;
                 case EIDReaderService.MSG_UPDATE_LOG_FULL:
 //				    Log.i("SimpleBirth ", "Log Full.");
-                    break;
-                case EIDReaderService.MSG_READER_CONNECTED:
-                    //             Log.e("Counter", "READER CONNECTED.");
-                    btn = findViewById(R.id.bt_btn);
-                    btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-                    break;
-                case EIDReaderService.MSG_READER_CONNECTING:
-                    //              Log.e("Counter", "READER CONNECTING.");
-                    btn = findViewById(R.id.bt_btn);
-                    btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
                     break;
                 case EIDReaderService.MSG_THREAD_SUICIDE:
 //				    Log.i("SimpleBirth", "Service informed Activity of Suicide.");
@@ -491,46 +476,23 @@ public class SimpleBirth extends AppCompatActivity {
 
     // use EID reader to look up an animal
     public void gotEID(View v) {
-        //	make the scan eid button red
-        btn = (Button) findViewById(R.id.scan_eid_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-        //	   	TextView TV = (TextView) findViewById (R.id.eidText);
-        //	   	TV.setText( LastEID );
-        // 		Log.i("SimpleBirth", "Got EID " + LastEID);
-        TextView TV = (TextView) findViewById(R.id.inputText);
+        TextView TV = binding.inputText;
         TV.setText(LastEID);
         Log.i("in gotEID ", "with LastEID of " + LastEID);
-        btn2 = (Button) findViewById(R.id.look_up_animal_btn);
+        btn2 = binding.buttonPanelTop.getLookupAnimalButton();
         btn2.performClick();
-    }
-
-    // use scale to weigh the animal
-    public void gotWeight(View v) {
-        // make the scan weight button red
-        btn = (Button) findViewById(R.id.scan_weight_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-        // TODO
-        // 	Display the Weight number This needs to be the proper trait variable name not trait11
-        TextView TV = (TextView) findViewById(R.id.trait11_data);
-        TV.setText(Weight);
-        Log.i("in gotWeight ", "with weight of " + Weight);
     }
 
     // use BaaCode reader
     public void gotBAA(View v) {
-        //	make the scan sample container button red
-        btn = (Button) findViewById(R.id.scan_sample_container_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-        // 	Display the BaaCode number
-        TextView TV = (TextView) findViewById(R.id.sample_container_id);
-        TV.setText(LastBAA);
         Log.i("in gotBAA ", "with LastBAA of " + LastBAA);
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.simple_birth);
+        binding = SimpleBirthBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         String dbname = getString(R.string.real_database_file);
         Log.i("SimpleBirth", "dbname is " + dbname);
         String cmd;
@@ -754,7 +716,7 @@ public class SimpleBirth extends AppCompatActivity {
         //todo hard coded for 7 evals for simple lambing needs to be done properly
         for (int ii = 0; ii < 7; ii++) {
             Log.i("in for loop", " trait name is " + scored_evaluation_traits.get(ii));
-            TableLayout table = (TableLayout) findViewById(R.id.TableLayout01);
+            TableLayout table = binding.TableLayout01;
             Log.i("in for loop", " after TableLayout");
             TableRow row = (TableRow) inflater.inflate(R.layout.eval_item_entry, table, false);
             tempLabel = scored_evaluation_traits.get(ii);
@@ -764,7 +726,7 @@ public class SimpleBirth extends AppCompatActivity {
             table.addView(row);
         }
         // Fill the Tag Type Spinner
-        tag_type_spinner = (Spinner) findViewById(R.id.tag_type_spinner);
+        tag_type_spinner = binding.tagTypeSpinner;
         tag_types = new ArrayList<String>();
         tag_types_id_order = new ArrayList<String>();
         tag_types_display_order = new ArrayList<String>();
@@ -802,35 +764,44 @@ public class SimpleBirth extends AppCompatActivity {
         mytoday = Utilities.TodayIs();
 
         // make the alert button normal and disabled
-        btn = (Button) findViewById(R.id.alert_btn);
+        btn = binding.buttonPanelTop.getShowAlertButton();
+        btn.setOnClickListener(this::showAlert);
         btn.setEnabled(false);
 
-        //	make the look up animal button green
-        btn = (Button) findViewById( R.id.look_up_animal_btn );
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+        btn = binding.buttonPanelTop.getLookupAnimalButton();
+        btn.setOnClickListener(this::lookForAnimal);
 
         //	Disable the Next Record and Prev. Record buttons until we have multiple records
-        btn = (Button) findViewById(R.id.next_rec_btn);
+        btn = binding.nextRecBtn;
         btn.setEnabled(false);
-        btn = (Button) findViewById(R.id.prev_rec_btn);
+        btn = binding.prevRecBtn;
         btn.setEnabled(false);
 
         //	Disable the Update Tags, Print Label and Update Database buttons until we have an animal selected
-        btn = (Button) findViewById(R.id.update_tag_btn);
+        btn = binding.updateTagBtn;
         btn.setEnabled(false);
-        btn = (Button) findViewById(R.id.update_database_btn);
+        btn = binding.buttonPanelTop.getMainActionButton();
+        btn.setOnClickListener(view -> updateDatabase());
         btn.setEnabled(false);
-        btn = (Button) findViewById(R.id.take_note_btn);
+        btn = binding.buttonPanelTop.getTakeNoteButton();
+        btn.setOnClickListener(this::doNote);
         btn.setEnabled(false);
-        btn = (Button) findViewById(R.id.clear_form_btn);
+        btn = binding.buttonPanelTop.getClearDataButton();
+        btn.setOnClickListener(this::clearBtn);
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 
         //	make the scan eid button red
-        btn = (Button) findViewById(R.id.scan_eid_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        btn = binding.buttonPanelTop.getScanEIDButton();
+        btn.setOnClickListener(this::scanEid);
+        btn.setEnabled(false);
 
-        listView = findViewById(android.R.id.list);
+        binding.buttonPanelTop.show(TopButtonBar.UI_ALL |
+                TopButtonBar.UI_ACTION_UPDATE_DATABASE);
+
+        listView = binding.list;
+
+        eidReaderStatePresenter = new EIDReaderStatePresenter(this,
+                binding.buttonPanelTop.getImageScannerStatus());
 
         bluetoothWatcher.setOnActivationChanged(enabled -> {
             onBluetoothActivationChanged();
@@ -838,7 +809,7 @@ public class SimpleBirth extends AppCompatActivity {
         });
     }
     //  user clicked 'Scan' button
-    public void scanEid( View v){
+    private void scanEid( View v){
         // Here is where I need to get a tag scanned and put the data into the variable LastEID
         clearBtn(v);
         // TODO: verify that EID is always going to be selection 1 might change based on display order
@@ -849,16 +820,13 @@ public class SimpleBirth extends AppCompatActivity {
                 Message msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
-                //	make the scan eid button green
-                Button btn = (Button) findViewById( R.id.scan_eid_btn );
-                btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
             }
         }
     }
 
-    public void lookForAnimal (View v){
+    private void lookForAnimal(View v) {
         Boolean exists;
         Integer temp1;
         String temp2;
@@ -868,12 +836,12 @@ public class SimpleBirth extends AppCompatActivity {
         InputMethodManager imm = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
         imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
 //    	Disable the Next Record and Prev. Record button until we have multiple records
-        btn = (Button) findViewById( R.id.next_rec_btn );
+        btn = binding.nextRecBtn;
         btn.setEnabled(false);
-        btn = (Button) findViewById( R.id.prev_rec_btn );
+        btn = binding.prevRecBtn;
         btn.setEnabled(false);
 
-        TV = (TextView) findViewById( R.id.inputText );
+        TV = binding.inputText;
         String	tag_num = TV.getText().toString();
         current_tag_number = tag_num;
         Log.i("LookForAnimal", " got to LookForAnimal with Tag Number of " + String.valueOf(tag_num));
@@ -941,7 +909,7 @@ public class SimpleBirth extends AppCompatActivity {
                         Log.i("searchByNumber", "This animal is record " + String.valueOf(thisanimal_id));
                         if (numberanimals >1){
                             //	Have multiple animals with this tag so enable next button
-                            btn = (Button) findViewById( R.id.next_rec_btn );
+                            btn = binding.nextRecBtn;
                             btn.setEnabled(true);
                         }
                         Log.i("searchByNumber", " Before formatting the record");
@@ -1029,16 +997,15 @@ public class SimpleBirth extends AppCompatActivity {
                     Log.i("searchByName", " the cursor is of size " + String.valueOf(dbh.getSize()));
                     if( dbh.getSize() == 0 ){
 //                        no animal with that name in the database so need to set up and add the animal now
-                        TV = (TextView) findViewById(R.id.inputText);
+                        TV = binding.inputText;
                         TV.setText(getResources().getString(R.string.animal_not_found));
                         return;
                     }
                     thisanimal_id = dbh.getInt(0);
                     if (numberanimals >1){
                         //	Have multiple animals with this name so enable next button
-                        btn = (Button) findViewById( R.id.next_rec_btn );
+                        btn = binding.nextRecBtn;
                         btn.setEnabled(true);
-                        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
                     }
                     //	We need to call the format the record method
                     formatAnimalRecord(v);
@@ -1050,26 +1017,23 @@ public class SimpleBirth extends AppCompatActivity {
 //            TV.setText( "Animal Database does not exist." );
         }
         //  Set update database button green
-        btn = (Button) findViewById( R.id.update_database_btn );
+        btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
-        btn = (Button) findViewById(R.id.take_note_btn);
+        btn = binding.buttonPanelTop.getTakeNoteButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
     }
 
 
     public void formatAnimalRecord (View v){
         TableLayout table;
         TextView TV;
-        ListView notelist = (ListView) findViewById(R.id.notelist);
+        ListView notelist = binding.notelist;
         Log.i("formatAnimalRecord", "This animal is record " + String.valueOf(thisanimal_id));
         Log.i("formatAnimalRecord", " the animal cursor is of size " + String.valueOf(numberanimals));
         Log.i("formatAnimalRecord", " record number is " + String.valueOf(recNo));
         //  Set the Update Tags button Green
-        btn = (Button) findViewById(R.id.update_tag_btn);
+        btn = binding.updateTagBtn;
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         cmd = String.format( "select animal_table.animal_name, animal_id_info_table.id_number, id_location_table.id_location_abbrev," +
                 " id_color_table.id_color_name, id_type_table.id_type_name,  " +
                 "animal_id_info_table.id_animalidinfoid as _id, animal_id_info_table.id_date_off  " +
@@ -1259,14 +1223,13 @@ public class SimpleBirth extends AppCompatActivity {
 //    	Now to test of the animal has an alert and if so then display the alert & set the alerts button to red
         if (alert_text != null && !alert_text.isEmpty() && !alert_text.trim().isEmpty()){
             // make the alert button red
-            Button btn = (Button) findViewById( R.id.alert_btn );
-            btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+            Button btn = binding.buttonPanelTop.getShowAlertButton();
             btn.setEnabled(true);
             showAlert(v);
         }
     }
 
-    public void updateDatabase( View v ) {
+    private void updateDatabase() {
         String cmd, blank_space, create_modified;
         TextView TV;
         Float tempData;
@@ -1285,15 +1248,14 @@ public class SimpleBirth extends AppCompatActivity {
         mytime = Utilities.TimeIs();
         Calendar calendar = Calendar.getInstance();
         // Disable Update Database button and make it red to prevent getting 2 records at one time
-        btn = (Button) findViewById(R.id.update_database_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(false);
 
 
         Log.i("in updateDatabase", " this animal id is " + String.valueOf(thisanimal_id));
 
         // 	get the rating bar scores and fill the rating_scores array
-        table = (TableLayout) findViewById(R.id.TableLayout01);
+        table = binding.TableLayout01;
         Log.i("in save scores", " number rating bars is " + String.valueOf(nRecs));
         if (nRecs != 0) {
             for (int ii = 0; ii < nRecs; ii++) {
@@ -1445,7 +1407,7 @@ public class SimpleBirth extends AppCompatActivity {
             CheckIfServiceIsRunning();
             Log.i("SimpleBirth", " OnResume after Check if service is running");
             // Re-draw the screen when we come back from the update tags activity
-            btn2 = (Button) findViewById(R.id.look_up_animal_btn);
+            btn2 = binding.buttonPanelTop.getLookupAnimalButton();
             btn2.performClick();
         }
         bluetoothWatcher.startWatching();
@@ -1460,7 +1422,7 @@ public class SimpleBirth extends AppCompatActivity {
         doUnbindScaleService();
         bluetoothWatcher.stopWatching();
     }
-    public void doNote( View v )
+    private void doNote(View v)
     {
         Utilities.takeNote(v, thisanimal_id, this);
     }
@@ -1485,16 +1447,15 @@ public class SimpleBirth extends AppCompatActivity {
         Log.i("in nextRecord", " before formatAnimalRecord ");
         formatAnimalRecord(v);
 //    	I've moved forward so I need to enable the previous record button and make it green
-        Button btn = (Button) findViewById( R.id.prev_rec_btn );
+        Button btn = binding.prevRecBtn;
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         Log.i("in nextRecord", " record number is " + String.valueOf(recNo));
         Log.i("in nextRecord", " number animal records is " + String.valueOf(numberanimals));
         Log.i("in nextRecord", " before test disable next button ");
 
         if (recNo == (numberanimals)) {
             // at end so disable next record button
-            Button btn2 = (Button) findViewById( R.id.next_rec_btn );
+            Button btn2 = binding.nextRecBtn;
             btn2.setEnabled(false);
         }
     }
@@ -1511,12 +1472,11 @@ public class SimpleBirth extends AppCompatActivity {
         recNo         -= 1;
         formatAnimalRecord(v);
         // I've moved back so enable the next record button
-        Button btn = (Button) findViewById( R.id.next_rec_btn );
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+        Button btn = binding.nextRecBtn;
         btn.setEnabled(true);
         if (recNo == 1) {
             // at beginning so disable prev record button
-            Button btn2 = (Button) findViewById( R.id.prev_rec_btn );
+            Button btn2 = binding.prevRecBtn;
             btn2.setEnabled(false);
         }
     }
@@ -1542,9 +1502,7 @@ public class SimpleBirth extends AppCompatActivity {
         SimpleBirth.this.startActivity(i);
     }
 
-
-    public void clearBtn( View v )
-    {
+    private void clearBtn(View v) {
         // clear out the display of everything
         TextView TV ;
         ScrollView sv;
@@ -1552,18 +1510,16 @@ public class SimpleBirth extends AppCompatActivity {
         // TODO: Should be the default tag type here not a fixed one
         tag_type_spinner.setSelection(1);
         //  Set update database button green
-        btn = (Button) findViewById( R.id.update_database_btn );
+        btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(false);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 
-        btn = (Button) findViewById( R.id.take_note_btn );
+        btn = binding.buttonPanelTop.getTakeNoteButton();
         btn.setEnabled(false);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
         TableLayout table;
-        TV = (TextView) findViewById( R.id.inputText );
+        TV = binding.inputText;
         TV.setText( "" );
         try {
-            table = (TableLayout) findViewById(R.id.TableLayout01);
+            table = binding.TableLayout01;
 //			Log.i("in clear button", " number rating bars is " + String.valueOf(nRecs));
             if (nRecs != 0) {
                 //todo Problem with clearing was that there is only 1 record when we use the
@@ -1592,12 +1548,10 @@ public class SimpleBirth extends AppCompatActivity {
         }
 
         // make the alert button normal and disabled
-        btn = (Button) findViewById( R.id.alert_btn );
+        btn = binding.buttonPanelTop.getShowAlertButton();
         btn.setEnabled(false);
-        //	make the scan eid button red
-        btn = (Button) findViewById( R.id.scan_eid_btn );
+        btn = binding.buttonPanelTop.getScanEIDButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
     }
     public boolean tableExists (String table){
         try {

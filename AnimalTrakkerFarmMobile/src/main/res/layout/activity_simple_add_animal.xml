@@ -6,59 +6,12 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
-    <!-- Possibly extract this to an included layout -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
         android:id="@+id/button_panel_top"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/white"
-        android:elevation="8dp">
-        <ImageView
-            android:id="@+id/image_scanner_status"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
-            android:layout_marginVertical="@dimen/activity_vertical_margin"
-            android:padding="8dp"
-            android:background="@drawable/background_status_indicator"
-            android:src="@drawable/ic_bluetooth_disabled"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
-        <Button
-            style="?atrkkrTopButtonStyle"
-            android:id="@+id/btn_scan_eid"
-            android:layout_width="@dimen/size_top_panel_button"
-            android:layout_height="@dimen/size_top_panel_button"
-            android:layout_marginHorizontal="@dimen/interior_spacing_margin"
-            android:layout_marginVertical="@dimen/activity_vertical_margin"
-            android:text="@string/scan_eid_btn"
-            app:layout_constraintStart_toEndOf="@id/image_scanner_status"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
-        <Button
-            style="?atrkkrTopButtonStyle"
-            android:id="@+id/btn_clear_data"
-            android:layout_width="@dimen/size_top_panel_button"
-            android:layout_height="@dimen/size_top_panel_button"
-            android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
-            android:layout_marginVertical="@dimen/activity_vertical_margin"
-            android:text="@string/btn_clear_data"
-            app:layout_constraintEnd_toStartOf="@id/btn_update_database"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
-        <Button
-            style="?atrkkrTopButtonStyle"
-            android:id="@+id/btn_update_database"
-            android:layout_width="@dimen/size_top_panel_button"
-            android:layout_height="@dimen/size_top_panel_button"
-            android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
-            android:layout_marginVertical="@dimen/activity_vertical_margin"
-            android:text="@string/btn_update_database"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
-    </androidx.constraintlayout.widget.ConstraintLayout>
+        android:elevation="8dp"/>
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
