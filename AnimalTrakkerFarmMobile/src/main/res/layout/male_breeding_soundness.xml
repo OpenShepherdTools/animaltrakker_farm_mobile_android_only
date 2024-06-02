@@ -114,6 +114,7 @@
             android:layout_alignParentLeft="true" />
 
         <Button
+            style="?atrkkrActionButtonStyle"
             android:id="@+id/prev_rec_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"
@@ -126,6 +127,7 @@
             android:textSize="14dp" />
 
         <Button
+            style="?atrkkrActionButtonStyle"
             android:id="@+id/next_rec_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"
@@ -137,6 +139,7 @@
             android:textSize="14dp" />
 
         <Button
+            style="?atrkkrActionButtonStyle"
             android:id="@+id/update_tag_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"
@@ -148,6 +151,7 @@
             android:textSize="14dp" />
 
         <Button
+            style="?atrkkrActionButtonStyle"
             android:id="@+id/print_label_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"
@@ -352,6 +356,7 @@
         </EditText>
 
         <Button
+            style="?atrkkrActionButtonStyle"
             android:id="@+id/scan_sample_container_btn"
             android:layout_width="100dp"
             android:layout_height="50dp"

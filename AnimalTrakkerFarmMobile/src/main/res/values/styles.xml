@@ -3,7 +3,10 @@
     <style name="Widget.AnimalTrakker.MenuCTAButton" parent="Widget.AppCompat.Button">
         <item name="android:textSize">24sp</item>
     </style>
-    <style name="Widget.AnimalTrakker.TopButton" parent="Widget.AppCompat.Button">
+    <style name="Widget.AnimalTrakker.ActionButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/button_action</item>
+    </style>
+    <style name="Widget.AnimalTrakker.TopButton" parent="Widget.AnimalTrakker.ActionButton">
         <item name="android:autoSizeMinTextSize">14sp</item>
         <item name="android:autoSizeMaxTextSize">22sp</item>
         <item name="android:autoSizeStepGranularity">1sp</item>

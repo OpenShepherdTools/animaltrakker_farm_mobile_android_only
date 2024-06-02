@@ -1,9 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.database.Cursor;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -117,7 +114,6 @@ public class AddOwner extends AppCompatActivity {
         binding.buttonPanelTop.show(TopButtonBar.UI_ACTION_UPDATE_DATABASE);
         btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         btn.setOnClickListener(view -> updateDatabase());
 
         binding.buttonPanelTop.show(TopButtonBar.UI_ACTION_UPDATE_DATABASE);
@@ -167,9 +163,8 @@ public class AddOwner extends AppCompatActivity {
         premise_altitude = "";
         altitude_units = 17;
 
-        // Disable Update Database button and make it red to prevent getting 2 records at one time
+        // Disable Update Database button to prevent getting 2 records at one time
         btn = binding.buttonPanelTop.getMainActionButton();
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
         btn.setEnabled(false);
 // todo this needs a total re-work with the new V5 database schema
         //  Start getting all the data into what we need to insert into the contacts database

@@ -2,6 +2,7 @@
     <!-- Base application theme. -->
     <style name="Theme.AnimalTrakkerMobile" parent="Theme.AppCompat.Light.DarkActionBar">
         <item name="atrkkrMenuCTAButtonStyle">@style/Widget.AnimalTrakker.MenuCTAButton</item>
+        <item name="atrkkrActionButtonStyle">@style/Widget.AnimalTrakker.ActionButton</item>
         <item name="atrkkrTopButtonStyle">@style/Widget.AnimalTrakker.TopButton</item>
         <item name="atrkkrInputLabelStyle">@style/Widget.AnimalTrakker.InputLabel</item>
         <item name="atrkkrInputFieldStyle">@style/Widget.AnimalTrakker.InputField</item>

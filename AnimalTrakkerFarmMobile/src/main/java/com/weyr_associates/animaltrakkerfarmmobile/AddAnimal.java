@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.database.Cursor;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -550,7 +549,6 @@ public class AddAnimal extends AppCompatActivity {
         Log.i("add animal", " at the end of the on create class");
         binding.buttonPanelTop.show(TopButtonBar.UI_ACTION_UPDATE_DATABASE);
         btn = binding.buttonPanelTop.getMainActionButton();
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         btn.setOnClickListener(view -> updateDatabase());
     }
 

@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
-import android.graphics.LightingColorFilter
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -12,12 +11,12 @@ import android.os.Message
 import android.os.Messenger
 import android.os.RemoteException
 import android.util.Log
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.AbbreviationDisplayTextProvider
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageMonthsSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageYearsSelectionPresenter
@@ -37,7 +36,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleAddAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
@@ -157,7 +155,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         eidReaderStatePresenter = EIDReaderStatePresenter(this, binding.buttonPanelTop.imageScannerStatus)
 
         Log.i("add animal", " at the end of the on create class")
-        applyStatusColorFilter(binding.buttonPanelTop.mainActionButton, true)
+        binding.buttonPanelTop.mainActionButton.isEnabled = true
         binding.buttonPanelTop.clearDataButton.setOnClickListener {
             binding.inputAnimalName.setText("")
             binding.firstNewTagNumber.setText("")
@@ -173,8 +171,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
         binding.buttonPanelTop.mainActionButton.setOnClickListener { updateDatabase() }
 
-        //	make the scan eid button red
-        applyStatusColorFilter(binding.buttonPanelTop.scanEIDButton, false)
+        binding.buttonPanelTop.scanEIDButton.isEnabled = false
         binding.buttonPanelTop.scanEIDButton.setOnClickListener { scanEid() }
         bluetoothWatcher.onActivationChanged = { onBluetoothActivationChanged() }
 
@@ -400,8 +397,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
     // use EID reader to look up an animal
     private fun gotEID(scannedEID: String) {
-        //	make the scan eid button red
-        applyStatusColorFilter(binding.buttonPanelTop.scanEIDButton, false)
         LastEID = scannedEID
         binding.firstNewTagNumber.setText(scannedEID)
         binding.inputAnimalName.setText(scannedEID.substring(16 - 5))
@@ -432,7 +427,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         }
 
         Log.i("SimpleAdd", " ready to start the updateDatabase in SimpleAddAnimal code")
-        applyStatusColorFilter(binding.buttonPanelTop.mainActionButton, false)
         binding.buttonPanelTop.mainActionButton.isEnabled = false
 
         val tagCountryCode = capturedEID?.substring(0, 3)
@@ -783,7 +777,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 msg.replyTo = mMessenger
                 mService!!.send(msg)
                 //	make the scan eid button green
-                applyStatusColorFilter(binding.buttonPanelTop.scanEIDButton, true)
+                binding.buttonPanelTop.scanEIDButton.isEnabled = true
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
@@ -804,14 +798,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
     private fun updateEidServiceConnectionStatus(eidReaderState: String) {
         eidReaderStatePresenter.updateReaderState(eidReaderState)
-    }
-
-    private fun applyStatusColorFilter(view: View, isOk: Boolean) {
-        val background = view.background
-        if (background != null) {
-            background.colorFilter =
-                if (isOk) STATUS_FILTER_OK else STATUS_FILTER_ERR
-        }
     }
 
     private fun CheckIfServiceIsRunning() {
@@ -950,8 +936,5 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         private const val REQUEST_SELECT_ID_COLOR_1 = "REQUEST_SELECT_ID_COLOR_1"
         private const val REQUEST_SELECT_ID_COLOR_2 = "REQUEST_SELECT_ID_COLOR_2"
         private const val REQUEST_SELECT_ID_COLOR_3 = "REQUEST_SELECT_ID_COLOR_3"
-
-        private val STATUS_FILTER_OK = LightingColorFilter(0x0000FF00, -0x630067)
-        private val STATUS_FILTER_ERR = LightingColorFilter(-0x1000000, -0x6e64)
     }
 }

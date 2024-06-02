@@ -10,7 +10,6 @@ import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -503,9 +502,6 @@ public class MaleBreeding extends ListActivity {
 
     // use EID reader to look up an animal
     public void gotEID(View v) {
-        //	make the scan eid button red
-        btn = binding.buttonPanelTop.getScanEIDButton();
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
         TextView TV = binding.inputText;
         TV.setText(LastEID);
         Log.i("in gotEID ", "with LastEID of " + LastEID);
@@ -515,9 +511,6 @@ public class MaleBreeding extends ListActivity {
 
     // use BaaCode reader
     public void gotBAA(View v) {
-        //	make the scan sample container button red
-        btn = binding.scanSampleContainerBtn;
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
         // 	Display the BaaCode number
         TextView TV = binding.sampleContainerId;
         TV.setText(LastBAA);
@@ -1007,7 +1000,6 @@ public class MaleBreeding extends ListActivity {
         //	make the look up animal button green
         btn = binding.buttonPanelTop.getLookupAnimalButton();
         btn.setOnClickListener(this::lookForAnimal);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 
         //	Disable the Next Record and Prev. Record buttons until we have multiple records
         btn = binding.nextRecBtn;
@@ -1027,11 +1019,7 @@ public class MaleBreeding extends ListActivity {
         //	make the scan eid button red
         btn = binding.buttonPanelTop.getScanEIDButton();
         btn.setOnClickListener(this::scanEid);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-
-        //	make the scan TSU button red
-        btn = binding.scanSampleContainerBtn;
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        btn.setEnabled(false);
 
         binding.buttonPanelTop.show((TopButtonBar.UI_ALL & ~TopButtonBar.UI_CLEAR_DATA) |
                 TopButtonBar.UI_ACTION_UPDATE_DATABASE);
@@ -1078,9 +1066,6 @@ public class MaleBreeding extends ListActivity {
                 Message msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
-                //	make the scan eid button green
-                Button btn = binding.buttonPanelTop.getScanEIDButton();
-                btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
             }
@@ -1103,7 +1088,6 @@ public class MaleBreeding extends ListActivity {
         btn.setEnabled(false);
 
         btn = binding.buttonPanelTop.getMainActionButton();
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         btn.setEnabled(true);
 
         TV = binding.inputText;
@@ -1273,7 +1257,6 @@ public class MaleBreeding extends ListActivity {
                         //	Have multiple animals with this name so enable next button
                         btn = binding.nextRecBtn;
                         btn.setEnabled(true);
-                        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
                     }
                     //	We need to call the format the record method
                     formatAnimalRecord(v);
@@ -1285,7 +1268,6 @@ public class MaleBreeding extends ListActivity {
         //  Set update database button green
         btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
     }
 
     private void formatAnimalRecord(View view) {
@@ -1296,7 +1278,6 @@ public class MaleBreeding extends ListActivity {
         //  Set the Update Tags button Green
         btn = binding.updateTagBtn;
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 // todo hid this to move it into the update database button section
 
         cmd = String.format( "select animal_table.animal_name, animal_id_info_table.id_number, id_location_table.id_location_abbrev," +
@@ -1501,7 +1482,6 @@ public class MaleBreeding extends ListActivity {
         if (alert_text != null && !alert_text.isEmpty() && !alert_text.trim().isEmpty()){
             // make the alert button red
             Button btn = binding.buttonPanelTop.getShowAlertButton();
-            btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
             btn.setEnabled(true);
             showAlert();
         }
@@ -1642,7 +1622,6 @@ public class MaleBreeding extends ListActivity {
         current_container_expiration = " ";
         // Disable Update Database button and make it red to prevent getting 2 records at one time
         btn = binding.buttonPanelTop.getMainActionButton();
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
         btn.setEnabled(false);
 
         Log.i("in updateDatabase", " this animal id is " + String.valueOf(thisanimal_id));
@@ -1929,7 +1908,6 @@ public class MaleBreeding extends ListActivity {
                     //  Set update database button green
                     btn1 = binding.buttonPanelTop.getMainActionButton();
                     btn1.setEnabled(true);
-                    btn1.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
                 }
             });
             AlertDialog dialog = builder.create();
@@ -2052,12 +2030,10 @@ public class MaleBreeding extends ListActivity {
             //  Set update database button green
             btn = binding.buttonPanelTop.getMainActionButton();
             btn.setEnabled(true);
-            btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 
             //  Set Print Label button Green
             btn = binding.printLabelBtn;
             btn.setEnabled(true);
-            btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 
 //        clearBtn( null );
         }
@@ -2075,7 +2051,6 @@ public class MaleBreeding extends ListActivity {
 
             ReadyToPrint = false;
             Button btn = binding.printLabelBtn;
-            btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
             btn.setEnabled(false);
             return;
         }
@@ -2119,7 +2094,6 @@ public class MaleBreeding extends ListActivity {
                 mBaaCodeService.send(msg);
                 //	make the scan baacode button green
                 Button btn = binding.scanSampleContainerBtn;
-                btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
                 boxtissue = binding.checkBoxTakeTissue;
                 boxtissue.setChecked(true);
                 Log.i("MaleBreeding", " set to scan TSU ");
@@ -2156,7 +2130,6 @@ public class MaleBreeding extends ListActivity {
 //    	I've moved forward so I need to enable the previous record button and make it green
         Button btn = binding.prevRecBtn;
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         Log.i("in nextRecord", " record number is " + String.valueOf(recNo));
         Log.i("in nextRecord", " number animal records is " + String.valueOf(numberanimals));
         Log.i("in nextRecord", " before test disable next button ");
@@ -2181,7 +2154,6 @@ public class MaleBreeding extends ListActivity {
         formatAnimalRecord(v);
         // I've moved back so enable the next record button
         Button btn = binding.nextRecBtn;
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         btn.setEnabled(true);
         if (recNo == 1) {
             // at beginning so disable prev record button
@@ -2223,7 +2195,6 @@ public class MaleBreeding extends ListActivity {
         //  Set update database button green
         btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
         TableLayout table;
         TV = binding.inputText;
         TV.setText( "" );
@@ -2276,7 +2247,6 @@ public class MaleBreeding extends ListActivity {
         //	make the scan eid button red
         btn = binding.buttonPanelTop.getScanEIDButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
     }
     public boolean tableExists (String table){
         try {

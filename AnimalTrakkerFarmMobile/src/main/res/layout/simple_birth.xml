@@ -57,6 +57,7 @@
             android:layout_alignParentLeft="true" />
 
         <Button
+            style="?atrkkrActionButtonStyle"
             android:id="@+id/prev_rec_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"
@@ -69,6 +70,7 @@
             android:textSize="14dp" />
 
         <Button
+            style="?atrkkrActionButtonStyle"
             android:id="@+id/next_rec_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"
@@ -80,6 +82,7 @@
             android:textSize="14dp" />
 
         <Button
+            style="?atrkkrActionButtonStyle"
             android:id="@+id/update_tag_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"

@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.database.Cursor;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -91,7 +90,6 @@ public class SetDefaults extends AppCompatActivity {
 //		Make the update database button green
 		binding.buttonPanelTop.show(TopButtonBar.UI_ACTION_UPDATE_DATABASE);
 		btn = binding.buttonPanelTop.getMainActionButton();
-		btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 		btn.setEnabled(true);
 		btn.setOnClickListener(view -> updateDatabase());
 
@@ -419,7 +417,6 @@ public class SetDefaults extends AppCompatActivity {
 			Log.i("in save ", " defaults stub ");
 			// Disable Update Database button and make it red to prevent getting 2 records at one time
 			btn = binding.buttonPanelTop.getMainActionButton();
-			btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
 			btn.setEnabled(false);
 
 			species_spinner = binding.speciesSpinner;
@@ -445,7 +442,6 @@ public class SetDefaults extends AppCompatActivity {
 						//  Set update database button green
 						btn1 = binding.buttonPanelTop.getMainActionButton();
 						btn1.setEnabled(true);
-						btn1.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
 					}
 				});
 				AlertDialog dialog = builder.create();
