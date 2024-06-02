@@ -71,8 +71,9 @@
     <string name="btn_show_alert" translatable="false">Alert</string>
     <string name="quit_btn" translatable="false">Quit</string>
     <string name="btn_scan_eid" translatable="false">Scan EID</string>
-    <string name="counter_btn" translatable="false">Start Counter</string>
-    <string name="stop_counter_btn" translatable="false">Stop Counter</string>
+    <string name="btn_start_counter" translatable="false">Start Counter</string>
+    <string name="btn_stop_counter" translatable="false">Stop Counter</string>
+    <string name="btn_reset_counter" translatable="false">Reset Counter</string>
     <string name="scan_sample_container_btn" translatable="false">Scan TSU</string>
     <string name="btn_update_database" translatable="false">Update Database</string>
     <string name="update_tag_btn" translatable="false">Update Tags</string>
