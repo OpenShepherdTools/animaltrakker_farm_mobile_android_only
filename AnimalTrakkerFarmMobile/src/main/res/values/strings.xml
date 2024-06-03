@@ -244,4 +244,7 @@
     <string name="text_active_defaults_format">Active Defaults:\n%s</string>
     <string name="text_no_active_defaults_found">No active defaults found.</string>
 
+    <string name="dialog_title_partial_tag_entry_error">Partial Tag Entry</string>
+    <string name="dialog_message_partial_tag_entry_error">A tag has been partially entered.  Please enter all tag data or clear all tag data.</string>
+
 </resources>

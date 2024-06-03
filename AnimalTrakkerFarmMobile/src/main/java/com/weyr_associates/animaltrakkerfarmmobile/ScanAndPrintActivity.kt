@@ -12,14 +12,15 @@ import android.os.Messenger
 import android.os.RemoteException
 import android.preference.PreferenceManager
 import android.util.Log
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.getAnnotatedText
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdColorSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityScanAndPrintBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
@@ -57,13 +58,13 @@ class ScanAndPrintActivity : AppCompatActivity() {
         binding = ActivityScanAndPrintBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        idTypeSelection = idTypeSelectionPresenter(binding.otherTagTypeSpinner) { item ->
+        idTypeSelection = optionalIdTypeSelectionPresenter(binding.otherTagTypeSpinner) { item ->
             selectedOtherIdType = item
             //TODO: Remove UNIDIRECTIONAL
             idTypeSelection.displaySelectedItem(item)
         }
 
-        idColorSelection = idColorSelectionPresenter(binding.otherTagColorSpinner) { item ->
+        idColorSelection = optionalIdColorSelectionPresenter(binding.otherTagColorSpinner) { item ->
             selectedOtherIdColor = item
             //TODO: Remove UNIDIRECTIONAL
             idColorSelection.displaySelectedItem(item)
@@ -179,15 +180,28 @@ class ScanAndPrintActivity : AppCompatActivity() {
 
     private fun printLabel() {
 
-        val otherTagTypeName = selectedOtherIdType?.name ?: return
+        val otherTagTypeName = selectedOtherIdType?.name
         Log.i("Scan & Print", " type is $otherTagTypeName")
 
-        val otherTagColorName = selectedOtherIdColor?.name ?: return
+        val otherTagColorName = selectedOtherIdColor?.name
         Log.i("Scan & Print", " Color is $otherTagColorName")
 
         val otherTagNumber = binding.otherNewTagNumber.text.toString()
-            .takeIf { it.isNotBlank() } ?: return
+            .takeIf { it.isNotBlank() }
         Log.i("Scan & Print", " Number is /$otherTagNumber/")
+
+        val hasOtherTag = otherTagTypeName != null &&
+                otherTagColorName != null &&
+                otherTagNumber != null
+
+        val hasNoOtherTag = otherTagTypeName == null &&
+                otherTagColorName == null &&
+                otherTagNumber == null
+
+        if (!hasOtherTag && !hasNoOtherTag) {
+            showPartialIdEntryError()
+            return
+        }
 
         val contents = lastEID?.takeIf { 16 <= it.length }?.let {
             it.substring(0, 3) + it.substring(4, 16)
@@ -212,10 +226,12 @@ class ScanAndPrintActivity : AppCompatActivity() {
             encodeIntent.putExtra("ENCODE_DATA1", labelText)
             encodeIntent.putExtra("ENCODE_DATE", Utilities.TodayIs() + "  " + Utilities.TimeIs())
             Log.i("Scan & Print", " before put extra sheepName ")
-            encodeIntent.putExtra(
-                "ENCODE_SHEEPNAME",
-                "$otherTagTypeName = $otherTagNumber $otherTagColorName"
-            )
+            if (otherTagNumber != null) {
+                encodeIntent.putExtra(
+                    "ENCODE_SHEEPNAME",
+                    "$otherTagTypeName = $otherTagNumber $otherTagColorName"
+                )
+            }
             Log.i("Scan & Print", " after put extra sheepName $otherTagNumber $otherTagColorName")
             encodeIntent.setFlags(0)
             startActivityForResult(encodeIntent, 899)
@@ -238,6 +254,15 @@ class ScanAndPrintActivity : AppCompatActivity() {
             readyToPrint = false
             binding.buttonPanelTop.mainActionButton.isEnabled = false
         }
+    }
+
+    private fun showPartialIdEntryError() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_partial_tag_entry_error)
+            .setMessage(R.string.dialog_message_partial_tag_entry_error)
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
     }
 
     private fun clearData() {
