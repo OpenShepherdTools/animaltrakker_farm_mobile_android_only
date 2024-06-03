@@ -14,7 +14,7 @@
     <dimen name="text_size_item_selection_item_text">32sp</dimen>
 
     <!-- Required for auto text sizes to be considered by a top panel button -->
-    <dimen name="size_top_panel_button">96dp</dimen>
+    <dimen name="size_top_panel_button">84dp</dimen>
     <dimen name="width_top_panel_button">@dimen/size_top_panel_button</dimen>
     <dimen name="height_top_panel_button">@dimen/size_top_panel_button</dimen>
 
