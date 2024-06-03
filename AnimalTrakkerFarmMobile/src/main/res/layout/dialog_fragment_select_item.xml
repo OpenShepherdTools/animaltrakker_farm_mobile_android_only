@@ -10,10 +10,10 @@
         android:background="@color/white"
         app:liftOnScroll="true"
         app:liftOnScrollTargetViewId="@id/recycler_view">
-        <Toolbar
+        <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"/>
         <EditText
             style="?atrkkrInputFieldStyle"
             android:id="@+id/filter_edit_text"

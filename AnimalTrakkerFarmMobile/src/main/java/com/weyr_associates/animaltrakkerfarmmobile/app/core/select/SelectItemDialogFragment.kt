@@ -37,6 +37,10 @@ abstract class SelectItemDialogFragment<T : Any>(
     private val binding: DialogFragmentSelectItemBinding by viewBinding()
     private val resultType: ResultType
 
+    private val isOptional: Boolean by lazy {
+        requireArguments().getBoolean(SelectItem.EXTRA_IS_OPTIONAL, false)
+    }
+
     private enum class ResultType {
         INT,
         STRING,
@@ -69,6 +73,15 @@ abstract class SelectItemDialogFragment<T : Any>(
             setTitle(titleResId)
             setNavigationIcon(R.drawable.ic_close)
             setNavigationOnClickListener { dismiss() }
+            if (isOptional) {
+                inflateMenu(R.menu.menu_item_selection)
+                setOnMenuItemClickListener { menuItem ->
+                    if (menuItem.itemId == R.id.action_clear) {
+                        dismissWithSelection(null)
+                        true
+                    } else false
+                }
+            }
         }
         with(binding.recyclerView) {
             layoutManager = LinearLayoutManager(
@@ -142,17 +155,27 @@ abstract class SelectItemDialogFragment<T : Any>(
         }
     }
 
-    private fun dismissWithSelection(item: T) {
+    private fun dismissWithSelection(item: T?) {
+        if (!isOptional && item == null) {
+            throw IllegalStateException("Cannot emit a null result when selection does not allow clear.")
+        }
         val resultKey = SelectItem.EXTRA_SELECTED_ITEM
         setFragmentResult(
             requireNotNull(requireArguments().getString(SelectItem.EXTRA_REQUEST_KEY)) {
                 "Unable to obtain request key from arguments."
             },
             Bundle().apply {
-                when (resultType) {
-                    ResultType.INT -> putInt(resultKey, item as Int)
-                    ResultType.STRING -> putString(resultKey, item as String)
-                    ResultType.PARCELABLE -> putParcelable(resultKey, item as Parcelable)
+                putInt(
+                    SelectItem.EXTRA_RESULT,
+                    if (item == null) SelectItem.RESULT_ITEM_CLEARED
+                    else SelectItem.RESULT_ITEM_SELECTED
+                )
+                if (item != null) {
+                    when (resultType) {
+                        ResultType.INT -> putInt(resultKey, item as Int)
+                        ResultType.STRING -> putString(resultKey, item as String)
+                        ResultType.PARCELABLE -> putParcelable(resultKey, item as Parcelable)
+                    }
                 }
             }
         )

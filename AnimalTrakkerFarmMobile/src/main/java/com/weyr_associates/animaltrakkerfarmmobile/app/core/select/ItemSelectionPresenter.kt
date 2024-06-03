@@ -13,18 +13,34 @@ class ItemSelectionPresenter<T>(button: Button? = null) {
     private var _button: WeakReference<Button?> = WeakReference(button)
 
     init {
-        _button.get()?.setOnClickListener { onSelectItem.invoke() }
+        updateSelectItemHandler()
     }
 
     var button: Button?
         get() = _button.get()
         set(value) {
-            _button.get()?.setOnClickListener(null)
+            _button.get()?.apply {
+                setOnClickListener(null)
+                setOnLongClickListener(null)
+                isLongClickable = false
+            }
             _button = WeakReference(value)
-            value?.setOnClickListener { onSelectItem.invoke() }
+            updateSelectItemHandler()
+            updateClearItemHandler()
         }
 
     var onSelectItem: () -> Unit = {}
+        set(value) {
+            field = value
+            updateSelectItemHandler()
+        }
+
+    var onClearItem: (() -> Unit)? = null
+        set(value) {
+            field = value
+            updateClearItemHandler()
+        }
+
     var itemDisplayTextProvider: ItemDisplayTextProvider<T> = ToStringItemDisplayTextProvider()
     var noItemDisplayTextProvider: NoItemDisplayTextProvider = EmptyNoItemDisplayTextProvider
 
@@ -33,6 +49,31 @@ class ItemSelectionPresenter<T>(button: Button? = null) {
         button.text = when {
             item == null -> noItemDisplayTextProvider.displayTextForNoItem()
             else -> itemDisplayTextProvider.displayTextForItem(item)
+        }
+    }
+
+    private fun updateSelectItemHandler() {
+        _button.get()?.setOnClickListener { onSelectItem.invoke() }
+    }
+
+    private fun updateClearItemHandler() {
+        _button.get()?.apply {
+             when (val clearItemHandler = onClearItem) {
+                null -> {
+                    setOnLongClickListener(null)
+                    false
+                }
+                else -> {
+                    setOnLongClickListener {
+                        clearItemHandler.invoke()
+                        true
+                    }
+                    true
+                }
+            }.also {
+                isLongClickable = it
+                isHapticFeedbackEnabled = it
+            }
         }
     }
 }
@@ -54,11 +95,43 @@ fun intItemSelectionPresenter(
         itemDisplayTextProvider,
         onItemSelected = { _, data ->
             onItemSelected.invoke(
-                data.selectedIntItem()
+                extractRequiredInt(data)
             )
         },
-        dialogFactory
+        makeItemSelectionOptional(
+            dialogFactory,
+            isOptional = false
+        )
     )
+}
+
+fun optionalIntSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    requestKey: String,
+    button: Button?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<Int>,
+    onItemSelected: (Int?) -> Unit,
+    dialogFactory: () -> DialogFragment
+): ItemSelectionPresenter<Int> {
+    return itemSelectionPresenter(
+        registrar,
+        requestKey,
+        button,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected = { _, data ->
+            onItemSelected.invoke(
+                extractOptionalInt(data)
+            )
+        },
+        makeItemSelectionOptional(
+            dialogFactory,
+            isOptional = true
+        )
+    ).apply {
+        onClearItem = { onItemSelected.invoke(null) }
+    }
 }
 
 fun stringItemSelectionPresenter(
@@ -78,11 +151,43 @@ fun stringItemSelectionPresenter(
         itemDisplayTextProvider,
         onItemSelected = { _, data ->
             onItemSelected.invoke(
-                data.selectedStringItem()
+                extractRequiredString(data)
             )
         },
-        dialogFactory
+        makeItemSelectionOptional(
+            dialogFactory,
+            isOptional = false
+        )
     )
+}
+
+fun optionalStringItemSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    requestKey: String,
+    button: Button?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<String>,
+    onItemSelected: (String?) -> Unit,
+    dialogFactory: () -> DialogFragment
+): ItemSelectionPresenter<String> {
+    return itemSelectionPresenter(
+        registrar,
+        requestKey,
+        button,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected = { _, data ->
+            onItemSelected.invoke(
+                extractOptionalString(data)
+            )
+        },
+        makeItemSelectionOptional(
+            dialogFactory,
+            isOptional = true
+        )
+    ).apply {
+        onClearItem = { onItemSelected.invoke(null) }
+    }
 }
 
 fun <T> itemSelectionPresenter(
@@ -101,17 +206,97 @@ fun <T> itemSelectionPresenter(
         hintText,
         itemDisplayTextProvider,
         onItemSelected = { _, data ->
-            @Suppress("DEPRECATION")
             onItemSelected.invoke(
-                requireNotNull(
-                    data.getParcelable(
-                        SelectItem.EXTRA_SELECTED_ITEM
-                    )
-                )
+                extractRequiredItem(data)
             )
         },
-        dialogFactory
+        makeItemSelectionOptional(
+            dialogFactory,
+            isOptional = false
+        )
     )
+}
+
+fun <T> optionalItemSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    requestKey: String,
+    button: Button?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<T>,
+    onItemSelected: (T?) -> Unit,
+    dialogFactory: () -> DialogFragment
+): ItemSelectionPresenter<T> where T : Parcelable {
+    return itemSelectionPresenter(
+        registrar,
+        requestKey,
+        button,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected = { _, data ->
+            onItemSelected.invoke(
+                extractOptionalItem(data)
+            )
+        },
+        makeItemSelectionOptional(
+            dialogFactory,
+            isOptional = true
+        )
+    ).apply {
+        onClearItem = { onItemSelected.invoke(null) }
+    }
+}
+
+private fun extractRequiredInt(data: Bundle): Int {
+    if (data.getInt(SelectItem.EXTRA_RESULT) != SelectItem.RESULT_ITEM_SELECTED) {
+        throw IllegalStateException("Selection dialog is required to provide a result.")
+    }
+    return data.selectedIntItem()
+}
+
+private fun extractOptionalInt(data: Bundle): Int? {
+    return when (data.getInt(SelectItem.EXTRA_RESULT)) {
+        SelectItem.RESULT_ITEM_SELECTED -> data.selectedIntItem()
+        else -> null
+    }
+}
+
+private fun extractRequiredString(data: Bundle): String {
+    if (data.getInt(SelectItem.EXTRA_RESULT) != SelectItem.RESULT_ITEM_SELECTED) {
+        throw IllegalStateException("Selection dialog is required to provide a result.")
+    }
+    return data.selectedStringItem()
+}
+
+private fun extractOptionalString(data: Bundle): String? {
+    return when (data.getInt(SelectItem.EXTRA_RESULT)) {
+        SelectItem.RESULT_ITEM_SELECTED -> data.selectedStringItem()
+        else -> null
+    }
+}
+
+private fun <T> extractRequiredItem(data: Bundle): T where T : Parcelable {
+    if (data.getInt(SelectItem.EXTRA_RESULT) != SelectItem.RESULT_ITEM_SELECTED) {
+        throw IllegalStateException("Selection dialog is required to provide a result.")
+    }
+    @Suppress("DEPRECATION")
+    return requireNotNull(data.getParcelable(SelectItem.EXTRA_SELECTED_ITEM))
+}
+
+private fun <T> extractOptionalItem(data: Bundle): T? {
+    return when (data.getInt(SelectItem.EXTRA_RESULT)) {
+        SelectItem.RESULT_ITEM_SELECTED -> requireNotNull(
+            @Suppress("DEPRECATION")
+            data.getParcelable(SelectItem.EXTRA_SELECTED_ITEM)
+        )
+        else -> null
+    }
+}
+
+private fun makeItemSelectionOptional(dialogFactory: () -> DialogFragment, isOptional: Boolean): () -> DialogFragment {
+    return { dialogFactory.invoke().apply {
+            requireArguments().putBoolean(SelectItem.EXTRA_IS_OPTIONAL, isOptional)
+        }
+    }
 }
 
 fun <T> itemSelectionPresenter(
