@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.optionalItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialogFragment.Companion.REQUEST_KEY_SELECT_ID_TYPE
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
@@ -29,10 +30,14 @@ class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
 
     companion object {
         @JvmStatic
-        fun newInstance(requestKey: String = REQUEST_KEY_SELECT_ID_TYPE) =
+        fun newInstance(
+            requestKey: String = REQUEST_KEY_SELECT_ID_TYPE,
+            isOptional: Boolean = false
+        ) =
             SelectIdTypeDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
+                    putBoolean(SelectItem.EXTRA_IS_OPTIONAL, isOptional)
                 }
             }
 
@@ -76,6 +81,23 @@ fun FragmentActivity.idTypeSelectionPresenter(
     )
 }
 
+fun FragmentActivity.optionalIdTypeSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>? = null,
+    onItemSelected: (IdType?) -> Unit
+): ItemSelectionPresenter<IdType> {
+    return optionalIdTypeSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
 fun Fragment.idTypeSelectionPresenter(
     button: Button? = null,
     requestKey: String? = null,
@@ -84,6 +106,23 @@ fun Fragment.idTypeSelectionPresenter(
     onItemSelected: (IdType) -> Unit
 ): ItemSelectionPresenter<IdType> {
     return idTypeSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
+fun Fragment.optionalIdTypeSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>? = null,
+    onItemSelected: (IdType?) -> Unit
+): ItemSelectionPresenter<IdType> {
+    return optionalIdTypeSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
         button,
         requestKey,
@@ -103,6 +142,25 @@ private fun idTypeSelectionPresenter(
 ): ItemSelectionPresenter<IdType> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_TYPE
     return itemSelectionPresenter(
+        registrar,
+        requestKeyActual,
+        button,
+        hintText,
+        itemDisplayTextProvider.orNameAsDefault(),
+        onItemSelected
+    ) { SelectIdTypeDialogFragment.newInstance(requestKeyActual) }
+}
+
+private fun optionalIdTypeSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    button: Button?,
+    requestKey: String?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>?,
+    onItemSelected: (IdType?) -> Unit
+): ItemSelectionPresenter<IdType> {
+    val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_TYPE
+    return optionalItemSelectionPresenter(
         registrar,
         requestKeyActual,
         button,

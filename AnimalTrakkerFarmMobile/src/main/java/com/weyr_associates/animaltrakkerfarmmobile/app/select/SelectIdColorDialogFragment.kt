@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.optionalItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdColorDialogFragment.Companion.REQUEST_KEY_SELECT_ID_COLOR
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
@@ -29,10 +30,14 @@ class SelectIdColorDialogFragment : SelectItemDialogFragment<IdColor>(
 
     companion object {
         @JvmStatic
-        fun newInstance(requestKey: String = REQUEST_KEY_SELECT_ID_COLOR) =
+        fun newInstance(
+            requestKey: String = REQUEST_KEY_SELECT_ID_COLOR,
+            isOptional: Boolean = false
+        ) =
             SelectIdColorDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
+                    putBoolean(SelectItem.EXTRA_IS_OPTIONAL, isOptional)
                 }
             }
 
@@ -76,6 +81,23 @@ fun FragmentActivity.idColorSelectionPresenter(
     )
 }
 
+fun FragmentActivity.optionalIdColorSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdColor>? = null,
+    onItemSelected: (IdColor?) -> Unit
+): ItemSelectionPresenter<IdColor> {
+    return optionalIdColorSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
 fun Fragment.idColorSelectionPresenter(
     button: Button? = null,
     requestKey: String? = null,
@@ -84,6 +106,23 @@ fun Fragment.idColorSelectionPresenter(
     onItemSelected: (IdColor) -> Unit
 ): ItemSelectionPresenter<IdColor> {
     return idColorSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
+fun Fragment.optionalIdColorSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdColor>? = null,
+    onItemSelected: (IdColor?) -> Unit
+): ItemSelectionPresenter<IdColor> {
+    return optionalIdColorSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
         button,
         requestKey,
@@ -103,6 +142,25 @@ private fun idColorSelectionPresenter(
 ): ItemSelectionPresenter<IdColor> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_COLOR
     return itemSelectionPresenter(
+        registrar,
+        requestKeyActual,
+        button,
+        hintText,
+        itemDisplayTextProvider.orNameAsDefault(),
+        onItemSelected
+    ) { SelectIdColorDialogFragment.newInstance(requestKeyActual) }
+}
+
+private fun optionalIdColorSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    button: Button?,
+    requestKey: String?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdColor>?,
+    onItemSelected: (IdColor?) -> Unit
+): ItemSelectionPresenter<IdColor> {
+    val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_COLOR
+    return optionalItemSelectionPresenter(
         registrar,
         requestKeyActual,
         button,
