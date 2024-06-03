@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.optionalItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdLocationDialogFragment.Companion.REQUEST_KEY_SELECT_ID_LOCATION
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
@@ -29,10 +30,14 @@ class SelectIdLocationDialogFragment : SelectItemDialogFragment<IdLocation>(
 
     companion object {
         @JvmStatic
-        fun newInstance(requestKey: String = REQUEST_KEY_SELECT_ID_LOCATION) =
+        fun newInstance(
+            requestKey: String = REQUEST_KEY_SELECT_ID_LOCATION,
+            isOptional: Boolean = false
+        ) =
             SelectIdLocationDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
+                    putBoolean(SelectItem.EXTRA_IS_OPTIONAL, isOptional)
                 }
             }
 
@@ -76,6 +81,23 @@ fun FragmentActivity.idLocationSelectionPresenter(
     )
 }
 
+fun FragmentActivity.optionalIdLocationSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdLocation>? = null,
+    onItemSelected: (IdLocation?) -> Unit
+): ItemSelectionPresenter<IdLocation> {
+    return optionalIdLocationSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
 fun Fragment.idLocationSelectionPresenter(
     button: Button? = null,
     requestKey: String? = null,
@@ -84,6 +106,23 @@ fun Fragment.idLocationSelectionPresenter(
     onItemSelected: (IdLocation) -> Unit
 ): ItemSelectionPresenter<IdLocation> {
     return idLocationSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
+fun Fragment.optionalIdLocationSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdLocation>? = null,
+    onItemSelected: (IdLocation?) -> Unit
+): ItemSelectionPresenter<IdLocation> {
+    return optionalIdLocationSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
         button,
         requestKey,
@@ -103,6 +142,25 @@ private fun idLocationSelectionPresenter(
 ): ItemSelectionPresenter<IdLocation> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_LOCATION
     return itemSelectionPresenter(
+        registrar,
+        requestKeyActual,
+        button,
+        hintText,
+        itemDisplayTextProvider.orNameAsDefault(),
+        onItemSelected
+    ) { SelectIdLocationDialogFragment.newInstance(requestKeyActual) }
+}
+
+private fun optionalIdLocationSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    button: Button?,
+    requestKey: String?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdLocation>?,
+    onItemSelected: (IdLocation?) -> Unit
+): ItemSelectionPresenter<IdLocation> {
+    val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_LOCATION
+    return optionalItemSelectionPresenter(
         registrar,
         requestKeyActual,
         button,
