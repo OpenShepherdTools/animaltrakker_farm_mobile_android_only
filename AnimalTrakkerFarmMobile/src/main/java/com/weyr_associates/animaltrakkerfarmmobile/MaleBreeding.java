@@ -1019,7 +1019,6 @@ public class MaleBreeding extends ListActivity {
         //	make the scan eid button red
         btn = binding.buttonPanelTop.getScanEIDButton();
         btn.setOnClickListener(this::scanEid);
-        btn.setEnabled(false);
 
         binding.buttonPanelTop.show((TopButtonBar.UI_ALL & ~TopButtonBar.UI_CLEAR_DATA) |
                 TopButtonBar.UI_ACTION_UPDATE_DATABASE);

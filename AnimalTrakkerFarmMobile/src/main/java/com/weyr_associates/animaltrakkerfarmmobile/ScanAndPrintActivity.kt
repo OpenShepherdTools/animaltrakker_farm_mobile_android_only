@@ -80,9 +80,7 @@ class ScanAndPrintActivity : AppCompatActivity() {
         eidReaderStatePresenter = EIDReaderStatePresenter(this, binding.buttonPanelTop.imageScannerStatus)
 
         binding.buttonPanelTop.scanEIDButton.setOnClickListener { scanEid() }
-        binding.buttonPanelTop.scanEIDButton.isEnabled = false
         binding.buttonPanelTop.mainActionButton.setOnClickListener { printLabel() }
-        binding.buttonPanelTop.mainActionButton.isEnabled = false
 
         binding.buttonPanelTop.show(
             TopButtonBar.UI_SCANNER_STATUS or
