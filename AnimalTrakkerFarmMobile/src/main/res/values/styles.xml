@@ -8,7 +8,7 @@
     </style>
     <style name="Widget.AnimalTrakker.TopButton" parent="Widget.AnimalTrakker.ActionButton">
         <item name="android:autoSizeMinTextSize">14sp</item>
-        <item name="android:autoSizeMaxTextSize">22sp</item>
+        <item name="android:autoSizeMaxTextSize">20sp</item>
         <item name="android:autoSizeStepGranularity">1sp</item>
         <item name="android:autoSizeTextType">uniform</item>
         <item name="android:maxLines">2</item>
