@@ -155,7 +155,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         eidReaderStatePresenter = EIDReaderStatePresenter(this, binding.buttonPanelTop.imageScannerStatus)
 
         Log.i("add animal", " at the end of the on create class")
-        binding.buttonPanelTop.mainActionButton.isEnabled = true
         binding.buttonPanelTop.clearDataButton.setOnClickListener {
             binding.inputAnimalName.setText("")
             binding.firstNewTagNumber.setText("")
@@ -171,7 +170,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
         binding.buttonPanelTop.mainActionButton.setOnClickListener { updateDatabase() }
 
-        binding.buttonPanelTop.scanEIDButton.isEnabled = false
         binding.buttonPanelTop.scanEIDButton.setOnClickListener { scanEid() }
         bluetoothWatcher.onActivationChanged = { onBluetoothActivationChanged() }
 
@@ -776,8 +774,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 val msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS)
                 msg.replyTo = mMessenger
                 mService!!.send(msg)
-                //	make the scan eid button green
-                binding.buttonPanelTop.scanEIDButton.isEnabled = true
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }

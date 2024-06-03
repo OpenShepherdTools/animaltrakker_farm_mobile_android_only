@@ -424,7 +424,6 @@ public class UpdateTags extends ListActivity {
         //	make the scan eid button red
         btn = binding.buttonPanelTop.getScanEIDButton();
         btn.setOnClickListener(this::scanEid);
-        btn.setEnabled(false);
 
         //	make the remove tags button red and disabled
         btn = binding.removeTagsBtn;

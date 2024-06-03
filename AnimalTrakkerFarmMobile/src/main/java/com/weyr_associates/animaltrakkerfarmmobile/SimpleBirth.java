@@ -793,7 +793,6 @@ public class SimpleBirth extends AppCompatActivity {
         //	make the scan eid button red
         btn = binding.buttonPanelTop.getScanEIDButton();
         btn.setOnClickListener(this::scanEid);
-        btn.setEnabled(false);
 
         binding.buttonPanelTop.show(TopButtonBar.UI_ALL |
                 TopButtonBar.UI_ACTION_UPDATE_DATABASE);
@@ -1510,11 +1509,6 @@ public class SimpleBirth extends AppCompatActivity {
         // TODO: Should be the default tag type here not a fixed one
         tag_type_spinner.setSelection(1);
         //  Set update database button green
-        btn = binding.buttonPanelTop.getMainActionButton();
-        btn.setEnabled(false);
-
-        btn = binding.buttonPanelTop.getTakeNoteButton();
-        btn.setEnabled(false);
         TableLayout table;
         TV = binding.inputText;
         TV.setText( "" );
