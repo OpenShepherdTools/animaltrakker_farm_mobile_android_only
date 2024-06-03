@@ -11,6 +11,7 @@ import android.os.Message
 import android.os.Messenger
 import android.os.RemoteException
 import android.util.Log
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
@@ -24,6 +25,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.breedSelectionPres
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdColorSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdLocationSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
@@ -276,7 +280,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             idType1Presenter.displaySelectedItem(item)
         }
 
-        idType2Presenter = idTypeSelectionPresenter(
+        idType2Presenter = optionalIdTypeSelectionPresenter(
             button = binding.secondTagTypeSpinner,
             requestKey = REQUEST_SELECT_ID_TYPE_2
         ) { item ->
@@ -285,7 +289,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             idType2Presenter.displaySelectedItem(item)
         }
 
-        idType3Presenter = idTypeSelectionPresenter(
+        idType3Presenter = optionalIdTypeSelectionPresenter(
             button = binding.thirdTagTypeSpinner,
             requestKey = REQUEST_SELECT_ID_TYPE_3
         ) { item ->
@@ -319,7 +323,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             //TODO: Remove UNIDIRECTIONAL
             idLocation1Presenter.displaySelectedItem(item)
         }
-        idLocation2Presenter = idLocationSelectionPresenter(
+        idLocation2Presenter = optionalIdLocationSelectionPresenter(
             button = binding.secondTagLocationSpinner,
             requestKey = REQUEST_SELECT_ID_LOCATION_2,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
@@ -328,7 +332,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             //TODO: Remove UNIDIRECTIONAL
             idLocation2Presenter.displaySelectedItem(item)
         }
-        idLocation3Presenter = idLocationSelectionPresenter(
+        idLocation3Presenter = optionalIdLocationSelectionPresenter(
             button = binding.thirdTagLocationSpinner,
             requestKey = REQUEST_SELECT_ID_LOCATION_3,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
@@ -349,7 +353,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             //TODO: Remove UNIDIRECTIONAL
             idColor1Presenter.displaySelectedItem(item)
         }
-        idColor2Presenter = idColorSelectionPresenter(
+        idColor2Presenter = optionalIdColorSelectionPresenter(
             button = binding.secondTagColorSpinner,
             requestKey = REQUEST_SELECT_ID_COLOR_2,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
@@ -358,7 +362,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             //TODO: Remove UNIDIRECTIONAL
             idColor2Presenter.displaySelectedItem(item)
         }
-        idColor3Presenter = idColorSelectionPresenter(
+        idColor3Presenter = optionalIdColorSelectionPresenter(
             button = binding.thirdTagColorSpinner,
             requestKey = REQUEST_SELECT_ID_COLOR_3,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
@@ -419,13 +423,60 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             return
         }
 
-        //Can't proceed it there isn't at least one id setup.
-        if (selectedIdType1 == null || selectedIdLocation1 == null || selectedIdColor1 == null) {
+        val firstTagNumber = binding.firstNewTagNumber.text.toString()
+            .takeIf { it.isNotBlank() }
+        val firstTagTypeId = selectedIdType1?.id
+        val firstTagColorId = selectedIdColor1?.id
+        val firstTagLocationId = selectedIdLocation1?.id
+
+        if (firstTagNumber == null || firstTagTypeId == null || firstTagColorId == null || firstTagLocationId == null) {
+            showIdEntryIsRequiredError()
+            return
+        }
+
+        val secondTagNumber = binding.secondNewTagNumber.text.toString()
+            .takeIf { it.isNotBlank() }
+        val secondTagTypeId = selectedIdType2?.id
+        val secondTagColorId = selectedIdColor2?.id
+        val secondTagLocationId = selectedIdLocation2?.id
+
+        val hasSecondId = secondTagNumber != null &&
+                secondTagTypeId != null &&
+                secondTagColorId != null &&
+                secondTagLocationId != null
+
+        val hasNoSecondId = secondTagNumber == null &&
+                secondTagTypeId == null &&
+                secondTagColorId == null &&
+                secondTagLocationId == null
+
+        if (!hasSecondId && !hasNoSecondId) {
+            showPartialIdEntryError()
+            return
+        }
+
+        val thirdTagNumber = binding.thirdNewTagNumber.text.toString()
+            .takeIf { it.isNotBlank() }
+        val thirdTagTypeId = selectedIdType3?.id
+        val thirdTagColorId = selectedIdColor3?.id
+        val thirdTagLocationId = selectedIdLocation3?.id
+
+        val hasThirdId = thirdTagNumber != null &&
+                thirdTagTypeId != null &&
+                thirdTagColorId != null &&
+                thirdTagLocationId != null
+
+        val hasNoThirdId = thirdTagNumber == null &&
+                thirdTagTypeId == null &&
+                thirdTagColorId == null &&
+                thirdTagLocationId == null
+
+        if (!hasThirdId && !hasNoThirdId) {
+            showPartialIdEntryError()
             return
         }
 
         Log.i("SimpleAdd", " ready to start the updateDatabase in SimpleAddAnimal code")
-        binding.buttonPanelTop.mainActionButton.isEnabled = false
 
         val tagCountryCode = capturedEID?.substring(0, 3)
         var firstTagOfficialId = 0
@@ -485,30 +536,12 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         val myToday = Utilities.TodayIs()
         var myTime = Utilities.TimeIs()
         val today = Date()
-        val firstTagNumber = binding.firstNewTagNumber.toString()
-        //TODO: Smart case selected items and resolve !!
-        val firstTagTypeId = selectedIdType1!!.id
-        Log.i("update DB ", "the first tag type id is $firstTagTypeId")
-        val firstTagLocationId = selectedIdLocation1!!.id
-        Log.i("update DB ", "the first tag location id is $firstTagLocationId")
-        val firstTagColorId = selectedIdColor1!!.id
-        Log.i("update DB ", "the first tag color id is $firstTagColorId")
-        val secondTagNumber = binding.secondNewTagNumber.toString()
-        var secondTagTypeId = -1
-        var secondTagLocationId = -1
-        var secondTagColorId = -1
-        val thirdTagNumber = binding.thirdNewTagNumber.toString()
-        var thirdTagTypeId = -1
-        var thirdTagLocationId = -1
-        var thirdTagColorId = -1
-        if (selectedIdType2 == null || selectedIdLocation2 == null || selectedIdColor2 == null) {
+
+        if (secondTagNumber == null) {
             Log.i("update DB ", "no second tag listed ")
         } else {
-            secondTagTypeId = selectedIdType2!!.id
             Log.i("update DB ", "the second tag type is $secondTagTypeId")
-            secondTagLocationId = selectedIdLocation2!!.id
             Log.i("update DB ", "the second tag location is $secondTagLocationId")
-            secondTagColorId = selectedIdColor2!!.id
             Log.i("update DB ", "the second tag color is $secondTagColorId")
             Log.i("update db ", "second tag is $secondTagNumber")
             if (secondTagTypeId == IdType.ID_TYPE_ID_TRICH) {
@@ -524,15 +557,12 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 Log.i("update db ", "after update next trich tag to use ")
             }
         }
-        if (selectedIdType3 == null || selectedIdLocation3 == null || selectedIdColor3 == null) {
+
+        if (thirdTagNumber == null) {
             Log.i("update DB ", "no third tag listed ")
         } else {
-            //TODO: Smart cast selected values and resolve !!
-            thirdTagTypeId = selectedIdType3!!.id
             Log.i("update DB ", "the tag type is $thirdTagTypeId")
-            thirdTagLocationId = selectedIdLocation3!!.id
             Log.i("update DB ", "the tag location is $thirdTagLocationId")
-            thirdTagColorId = selectedIdColor3!!.id
             Log.i("add a bull ", "the tag color is $thirdTagColorId")
             Log.i("update db ", "third tag is $thirdTagNumber")
         }
@@ -646,9 +676,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         Log.i("update db ", "cmd is $cmd")
         dbh.exec(cmd)
         Log.i("update db ", " after insert EID tag info ")
-        if (secondTagTypeId == -1 || secondTagLocationId == -1 || secondTagColorId == -1 || secondTagNumber.isEmpty() ||
-            secondTagNumber.trim { it <= ' ' }.isEmpty()
-        ) {
+        if (secondTagNumber == null) {
             Log.i("update db ", "no second tag entered ")
         } else {
             Log.i("update db ", "second tag is $secondTagNumber")
@@ -678,9 +706,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             Log.i("update db ", " after insert second tag info ")
         }
         //
-        if (thirdTagTypeId == -1 || thirdTagLocationId == -1 || thirdTagColorId == -1 || thirdTagNumber.isEmpty() ||
-            thirdTagNumber.trim { it <= ' ' }.isEmpty()
-        ) {
+        if (thirdTagNumber == null) {
             Log.i("update db ", "no third tag entered ")
         } else {
             Log.i("update db ", "third tag is $thirdTagNumber")
@@ -759,6 +785,24 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         Log.i("update db ", " after insert breed ")
         //        }
 //        clearBtn(v);
+    }
+
+    private fun showIdEntryIsRequiredError() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_id_entry_required_error)
+            .setMessage(R.string.dialog_message_id_entry_entry_required_error)
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
+    private fun showPartialIdEntryError() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_partial_tag_entry_error)
+            .setMessage(R.string.dialog_message_partial_tag_entry_error)
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
     }
 
     //  user clicked 'Scan' button

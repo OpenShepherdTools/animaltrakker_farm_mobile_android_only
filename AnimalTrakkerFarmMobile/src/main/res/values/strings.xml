@@ -246,5 +246,7 @@
 
     <string name="dialog_title_partial_tag_entry_error">Partial Tag Entry</string>
     <string name="dialog_message_partial_tag_entry_error">A tag has been partially entered.  Please enter all tag data or clear all tag data.</string>
+    <string name="dialog_title_id_entry_required_error">Id Entry Required</string>
+    <string name="dialog_message_id_entry_entry_required_error">An id entry is required to proceed.</string>
 
 </resources>
