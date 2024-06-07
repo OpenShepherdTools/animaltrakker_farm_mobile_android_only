@@ -172,6 +172,11 @@
             android:label="@string/app_name_about" >
         </activity>
 
+        <activity
+            android:name=".app.select.SelectAnimalActivity"
+            android:theme="@style/Theme.AnimalTrakkerMobile.Modal"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="adjustResize"/>
         <service
             android:name="com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService"
             android:exported="true" >

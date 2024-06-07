@@ -38,6 +38,7 @@ import android.widget.TextView;
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
@@ -45,6 +46,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.MaleBreedingSoundnessBinding;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter;
+import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -1071,7 +1073,11 @@ public class MaleBreeding extends ListActivity {
         }
     }
 
-    private void lookForAnimal(View v){
+    private void lookForAnimal(View v) {
+        startActivity(SelectAnimalActivity.newIntent(this, SexStandard.MALE));
+        return;
+    }
+    private void placeholderMethodName(View v) {
         Boolean exists;
         Integer temp1;
         String temp2;
@@ -1132,7 +1138,7 @@ public class MaleBreeding extends ListActivity {
                         Log.i("searchByNumber", " nRecs = "+ String.valueOf(numberanimals));
                         dbh.moveToFirstRecord();
                         Log.i("searchByNumber", " the cursor is of size " + String.valueOf(dbh.getSize()));
-                        if( dbh.getSize() == 0 ){
+                        if( dbh.getSize() == 0 ) {
                             AlertDialog.Builder builder = new AlertDialog.Builder(this);
                                 builder.setMessage(R.string.add_bull);
                                 builder.setTitle(R.string.add_bull);
@@ -2066,8 +2072,8 @@ public class MaleBreeding extends ListActivity {
             Log.i("Breeding", " OnResume after Check if service is running");
             CheckForPrint();
             // Re-draw the screen when we come back from the update tags activity
-            btn2 = binding.buttonPanelTop.getLookupAnimalButton();
-            btn2.performClick();
+            //btn2 = binding.buttonPanelTop.getLookupAnimalButton();
+            //btn2.performClick();
         }
         bluetoothWatcher.startWatching();
     }

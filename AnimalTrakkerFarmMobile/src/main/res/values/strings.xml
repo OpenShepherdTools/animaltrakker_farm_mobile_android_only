@@ -212,6 +212,7 @@
     <string name="hint_select_owner">Owner</string>
     <string name="hint_select_age_years">Years</string>
     <string name="hint_select_age_months">Months</string>
+    <string name="hint_search_animal">Search Animals</string>
 
     <string name="title_select_default_settings">Select Default Settings</string>
     <string name="title_select_state">Select State</string>
@@ -248,5 +249,8 @@
     <string name="dialog_message_partial_tag_entry_error">A tag has been partially entered.  Please enter all tag data or clear all tag data.</string>
     <string name="dialog_title_id_entry_required_error">Id Entry Required</string>
     <string name="dialog_message_id_entry_entry_required_error">An id entry is required to proceed.</string>
+
+    <string name="title_select_animal">Select an Animal</string>
+    <string name="text_no_animals_found">No animals found</string>
 
 </resources>
