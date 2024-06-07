@@ -36,11 +36,13 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.SimpleBirthBinding;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter;
+import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -826,6 +828,10 @@ public class SimpleBirth extends AppCompatActivity {
     }
 
     private void lookForAnimal(View v) {
+        startActivity(SelectAnimalActivity.newIntent(this, SexStandard.FEMALE));
+    }
+
+    private void placeholderMethod(View v) {
         Boolean exists;
         Integer temp1;
         String temp2;
@@ -1406,8 +1412,8 @@ public class SimpleBirth extends AppCompatActivity {
             CheckIfServiceIsRunning();
             Log.i("SimpleBirth", " OnResume after Check if service is running");
             // Re-draw the screen when we come back from the update tags activity
-            btn2 = binding.buttonPanelTop.getLookupAnimalButton();
-            btn2.performClick();
+//            btn2 = binding.buttonPanelTop.getLookupAnimalButton();
+//            btn2.performClick();
         }
         bluetoothWatcher.startWatching();
     }

@@ -11,6 +11,9 @@
         <item name="atrkkrBasicInfoTextStyle">@style/Widget.AnimalTrakker.BasicInfoTextStyle</item>
         <item name="atrkkrTopButtonBarStyle">@style/Widget.AnimalTrakker.TopButtonBar</item>
     </style>
+    <style name="Theme.AnimalTrakkerMobile.Modal">
+        <item name="homeAsUpIndicator">@drawable/ic_home_as_up_close</item>
+    </style>
     <style name="Theme.AnimalTrakkerMobile.ItemSelectionDialog" parent="Theme.Design.Light.BottomSheetDialog">
         <item name="android:windowSoftInputMode">adjustResize</item>
     </style>

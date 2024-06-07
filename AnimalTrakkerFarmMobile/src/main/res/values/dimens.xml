@@ -21,6 +21,11 @@
     <!-- Required for auto text sizes to be considered by a spinner button -->
     <dimen name="height_spinner_button">64dp</dimen>
 
+    <!-- Android Design Guidelines Max Width for UI Elements -->
+    <dimen name="width_max_input_field">488dp</dimen>
+    <dimen name="width_max_button">320dp</dimen>
+    <dimen name="width_max_spinner_button">320dp</dimen>
+
     <!-- 3 row ID Capture -->
     <!-- Layout Weights for the "Table" of labels and spinners for ID Type, Location, and Color -->
     <!-- Currently setup to represent percentages -->
@@ -38,4 +43,7 @@
     <dimen name="layout_weight_scan_print_id_color">25</dimen>
     <dimen name="layout_weight_scan_print_id_number">50</dimen>
 
+    <!-- Select Animal Top Bar Dimensions -->
+    <dimen name="width_min_select_animal_input_search_animal">200dp</dimen>
+    <dimen name="width_min_select_animal_spinner_id_type">200dp</dimen>
 </resources>
