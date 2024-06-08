@@ -60,6 +60,7 @@ class SelectAnimalActivity : AppCompatActivity() {
 
     companion object {
         @JvmStatic
+        @JvmOverloads
         fun newIntent(context: Context, sexStandard: SexStandard? = null) =
             Intent(context, SelectAnimalActivity::class.java).apply {
                 if (sexStandard != null) {

@@ -25,5 +25,8 @@ object ContactTable {
         const val TITLE_ID = "id_contacttitleid"
         const val CREATED = "created"
         const val MODIFIED = "modified"
+
+        const val FULL_NAME_ALIAS = "contact_full_name"
+        const val FULL_NAME_PROJECTION = """$NAME.$FIRST_NAME || ' ' || $NAME.$LAST_NAME"""
     }
 }

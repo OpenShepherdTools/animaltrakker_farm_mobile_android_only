@@ -100,6 +100,17 @@ fun Cursor.getOptString(columnName: String): String? =
     nullOrValueAtIndex(columnName) { columnIndex -> getString(columnIndex) }
 
 /**
+ * Indicates whether or not the specified column
+ * contains a null value.
+ *
+ * @param columnName The column name to check for null values.
+ * @return true if the column contains a null value, false if
+ * it does not.
+ */
+fun Cursor.isNull(columnName: String): Boolean {
+    return isNull(getColumnIndexOrThrow(columnName))
+}
+/**
  * Converts column name to index and checks if the column is null.
  * This is a private helper to reduce boiler plate for providing
  * optional value lookup in [Cursor]s.
