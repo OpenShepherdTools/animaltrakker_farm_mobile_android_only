@@ -180,6 +180,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         private fun idBasicInfoFrom(cursor: Cursor): IdBasicInfo {
             return IdBasicInfo(
                 id = cursor.getInt(AnimalIdInfoTable.Columns.ID),
+                number = cursor.getString(AnimalIdInfoTable.Columns.NUMBER),
                 typeName = cursor.getString(IdTypeTable.Columns.NAME),
                 colorAbbreviation = cursor.getString(IdColorTable.Columns.ABBREVIATION),
                 locationAbbreviation = cursor.getString(IdLocationTable.Columns.ABBREVIATION)

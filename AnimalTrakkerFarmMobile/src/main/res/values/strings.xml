@@ -122,6 +122,7 @@
     <string name="animal_note_lbl" translatable="false">Notes</string>
     <string name="animal_sire_lbl" translatable="false">Sire</string>
     <string name="animal_dam_lbl" translatable="false">Dam</string>
+    <string name="animal_flock_lbl" translatable="false">Flock</string>
     <string name="custom_evaluation_lbl" translatable="false">Custom Evaluation</string>
     <string name="electronic_id_lbl" translatable="false">Electronic ID</string>
     <string name="farm_id_lbl" translatable="false">Farm ID</string>

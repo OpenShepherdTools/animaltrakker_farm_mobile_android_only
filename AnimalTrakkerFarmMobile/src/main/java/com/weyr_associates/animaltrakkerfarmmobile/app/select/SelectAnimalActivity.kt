@@ -4,6 +4,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -15,10 +19,12 @@ import android.os.RemoteException
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.MenuItem
+import android.view.View
 import android.view.ViewGroup
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
@@ -32,6 +38,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.RecyclerView.ItemDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
@@ -44,6 +51,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySelectAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalBasicInfoBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalBasicInfoIdBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -124,10 +132,13 @@ class SelectAnimalActivity : AppCompatActivity() {
         }
         with(binding.recyclerAnimals) {
             adapter = AnimalBasicInfoAdapter(::onItemClicked).also { animalInfoAdapter = it }
-            binding.recyclerAnimals.layoutManager = LinearLayoutManager(
+            layoutManager = LinearLayoutManager(
                 this@SelectAnimalActivity,
                 RecyclerView.VERTICAL,
                 false
+            )
+            addItemDecoration(
+                AnimalBasicInfoDividerDecoration(this@SelectAnimalActivity)
             )
         }
         lifecycleScope.launch {
@@ -450,9 +461,37 @@ private class ViewHolder(
     private val binding: ItemAnimalBasicInfoBinding,
     private val onItemClicked: () -> Unit
 ) : RecyclerView.ViewHolder(binding.root) {
+
+    private val idInfoViewCache = mutableListOf<ItemAnimalBasicInfoIdBinding>()
+
     fun bind(item: AnimalBasicInfo) {
         binding.root.setOnClickListener { onItemClicked.invoke() }
         binding.textAnimalName.text = item.name
+        binding.textOwnerName.text = item.ownerName
+        binding.textFlockName.text = item.flockPrefix
+        bindAnimalIdViews(item)
+    }
+
+    private fun bindAnimalIdViews(item: AnimalBasicInfo) {
+        while (idInfoViewCache.size < item.ids.size) {
+            idInfoViewCache.add(
+                ItemAnimalBasicInfoIdBinding.inflate(
+                    LayoutInflater.from(binding.containerAnimalIds.context),
+                    binding.containerAnimalIds,
+                    true
+                )
+            )
+        }
+        idInfoViewCache.forEachIndexed { index, idViewBinding ->
+            val idInfo = index.takeIf { it < item.ids.size }?.let { item.ids[index] }
+            with(idViewBinding) {
+                textIdNumber.text = idInfo?.number ?: ""
+                textIdTypeName.text = idInfo?.typeName ?: ""
+                textIdColorAbbreviation.text = idInfo?.colorAbbreviation ?: ""
+                textIdLocationAbbreviation.text = idInfo?.locationAbbreviation ?: ""
+                root.isGone = idInfo == null
+            }
+        }
     }
 }
 
@@ -463,5 +502,124 @@ private object AnimalBasicInfoDiff: DiffUtil.ItemCallback<AnimalBasicInfo>() {
 
     override fun areContentsTheSame(oldItem: AnimalBasicInfo, newItem: AnimalBasicInfo): Boolean {
         return oldItem == newItem
+    }
+}
+
+private class AnimalBasicInfoDividerDecoration(context: Context) : ItemDecoration() {
+    private val inset = context.resources.getDimensionPixelOffset(R.dimen.interior_spacing_margin)
+    private val insetInterior = inset / 2
+    private val insetPaint = Paint().apply {
+        color = ContextCompat.getColor(context, R.color.background_widget)
+    }
+    private val childBounds = Rect()
+    private val decorationRect = RectF()
+
+    override fun getItemOffsets(
+        outRect: Rect,
+        view: View,
+        parent: RecyclerView,
+        state: RecyclerView.State
+    ) {
+        val itemPosition = parent.getChildAdapterPosition(view)
+        when (itemPosition) {
+            0 -> {
+                outRect.set(inset, inset, inset, insetInterior)
+            }
+            state.itemCount - 1 -> {
+                outRect.set(inset, insetInterior, inset, inset)
+            }
+            else -> {
+                outRect.set(inset, insetInterior, inset, insetInterior)
+            }
+        }
+    }
+
+    override fun onDraw(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+        canvas.save()
+
+        var left = 0
+        var right = parent.width
+        var top = 0
+        var bottom = parent.height
+
+        if (parent.clipToPadding) {
+            left = parent.paddingLeft
+            right = parent.width - parent.paddingRight
+            top = parent.paddingTop
+            bottom = parent.height - parent.paddingBottom
+            canvas.clipRect(left, top, right, bottom)
+        }
+
+        val childCount = parent.childCount
+        for (index: Int in 0 until childCount) {
+            val child = parent.getChildAt(index)
+            val itemPosition = parent.getChildAdapterPosition(child)
+            parent.getDecoratedBoundsWithMargins(child, childBounds)
+            val translationX = child.translationX
+            val translationY = child.translationY
+
+            //Draw left decoration
+            decorationRect.set(
+                left.toFloat(),
+                childBounds.top + translationY,
+                childBounds.left + translationX + inset,
+                childBounds.bottom + translationY
+            )
+            drawCurrentDecoration(canvas)
+
+            //Draw right decoration
+            decorationRect.set(
+                childBounds.right + translationX - inset,
+                childBounds.top + translationY,
+                right.toFloat(),
+                childBounds.bottom + translationY
+            )
+            drawCurrentDecoration(canvas)
+
+            //Draw top decoration
+            when (itemPosition) {
+                0 -> decorationRect.set(
+                    left.toFloat(),
+                    top.toFloat(),
+                    right.toFloat(),
+                    childBounds.top + translationY + inset
+                )
+                else -> decorationRect.set(
+                    left.toFloat(),
+                    childBounds.top + translationY,
+                    right.toFloat(),
+                    childBounds.top + translationY + insetInterior
+                )
+            }
+            drawCurrentDecoration(canvas)
+
+            //Draw bottom decoration
+            when (itemPosition) {
+                state.itemCount - 1 -> decorationRect.set(
+                    left.toFloat(),
+                    childBounds.bottom + translationY - inset,
+                    right.toFloat(),
+                    bottom.toFloat()
+                )
+                else -> decorationRect.set(
+                    left.toFloat(),
+                    childBounds.bottom + translationY - insetInterior,
+                    right.toFloat(),
+                    childBounds.bottom + translationY
+                )
+            }
+            drawCurrentDecoration(canvas)
+        }
+        canvas.restore()
+    }
+
+    private fun drawCurrentDecoration(canvas: Canvas) {
+        canvas.drawRect(
+            decorationRect.left,
+            decorationRect.top,
+            decorationRect.right,
+            decorationRect.bottom,
+            insetPaint
+        )
     }
 }
