@@ -137,6 +137,7 @@ class SelectAnimalActivity : AppCompatActivity() {
                 RecyclerView.VERTICAL,
                 false
             )
+            itemAnimator = null
             addItemDecoration(
                 AnimalBasicInfoDividerDecoration(this@SelectAnimalActivity)
             )
