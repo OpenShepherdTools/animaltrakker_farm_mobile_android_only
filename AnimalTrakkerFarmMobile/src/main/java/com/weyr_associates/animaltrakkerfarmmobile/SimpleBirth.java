@@ -771,7 +771,7 @@ public class SimpleBirth extends AppCompatActivity {
         btn.setEnabled(false);
 
         btn = binding.buttonPanelTop.getLookupAnimalButton();
-        btn.setOnClickListener(this::lookForAnimal);
+        btn.setOnClickListener(this::onLookupAnimalClicked);
 
         //	Disable the Next Record and Prev. Record buttons until we have multiple records
         btn = binding.nextRecBtn;
@@ -827,11 +827,11 @@ public class SimpleBirth extends AppCompatActivity {
         }
     }
 
-    private void lookForAnimal(View v) {
+    private void onLookupAnimalClicked(View v) {
         startActivity(SelectAnimalActivity.newIntent(this, SexStandard.FEMALE));
     }
 
-    private void placeholderMethod(View v) {
+    public void lookForAnimal(View v) {
         Boolean exists;
         Integer temp1;
         String temp2;
@@ -1412,8 +1412,8 @@ public class SimpleBirth extends AppCompatActivity {
             CheckIfServiceIsRunning();
             Log.i("SimpleBirth", " OnResume after Check if service is running");
             // Re-draw the screen when we come back from the update tags activity
-//            btn2 = binding.buttonPanelTop.getLookupAnimalButton();
-//            btn2.performClick();
+            btn2 = binding.btnLookUpAnimalTemp;
+            btn2.performClick();
         }
         bluetoothWatcher.startWatching();
     }
