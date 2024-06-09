@@ -12,7 +12,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.IdTypeRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,8 +21,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -47,28 +44,13 @@ class SelectAnimalViewModel(
         private const val MINIMUM_SEARCH_TERM_LENGTH = 1
     }
 
-    enum class SearchType {
-        USER_SEARCH_TERM,
-        SCANNED_EID
-    }
-
     data class ViewState(
         val isLoading: Boolean = false,
         val isScanning: Boolean = false,
         val searchTerm: String = "",
         val idType: IdType = ID_TYPE_PLACEHOLDER,
-        val searchType: SearchType = SearchType.USER_SEARCH_TERM,
         val animalInfo: List<AnimalBasicInfo>? = null
     )
-
-    sealed interface ViewEvent {
-        data class AddAnimalPrompt(val eidNumber: String) : ViewEvent
-    }
-
-    sealed interface ScanEvent {
-        data object StartScanning : ScanEvent
-        data object EndScanning : ScanEvent
-    }
 
     private data class Defaults(
         val speciesId: Int,
@@ -79,7 +61,6 @@ class SelectAnimalViewModel(
         val searchTerm: String,
         val idType: IdType,
         val speciesId: Int,
-        val searchType: SearchType
     )
 
     private data class SearchResults(
@@ -93,20 +74,13 @@ class SelectAnimalViewModel(
     private val searchTermFlow = MutableStateFlow("")
     private val searchIdTypeFlow = MutableStateFlow(ID_TYPE_PLACEHOLDER)
 
-    private val searchByTermFlow = combine(
+    private val searchFlow = combine(
         defaultsFlow,
         searchTermFlow.debounce(500L),
         searchIdTypeFlow
     ) { defaults, term, idType ->
-        Search(term, idType, defaults.speciesId, SearchType.USER_SEARCH_TERM)
+        Search(term, idType, defaults.speciesId)
     }
-
-    private val searchByEIDScanChannel = Channel<String>()
-    private val searchByEIDScanFlow = combine(defaultsFlow, searchByEIDScanChannel.receiveAsFlow()) { defaults, eidNumber ->
-        Search(eidNumber, defaults.eidIdType, defaults.speciesId, SearchType.SCANNED_EID)
-    }
-
-    private val searchFlow: Flow<Search> = merge(searchByTermFlow, searchByEIDScanFlow)
 
     private val searchResultsFlow = searchFlow.mapLatest { search ->
         performSearch(search)
@@ -123,12 +97,6 @@ class SelectAnimalViewModel(
     private val viewStateMutableFlow = MutableStateFlow(ViewState(true))
     val viewStateFlow: StateFlow<ViewState> = viewStateMutableFlow
 
-    private val viewEventsChannel = Channel<ViewEvent>()
-    val viewEventsFlow = viewEventsChannel.receiveAsFlow()
-
-    private val scanEventsChannel = Channel<ScanEvent>()
-    val scanEventsFlow = scanEventsChannel.receiveAsFlow()
-
     fun updateSearchTerm(term: String) {
         searchTermFlow.value = term.trim()
     }
@@ -136,39 +104,6 @@ class SelectAnimalViewModel(
     fun updateSearchIdType(idType: IdType) {
         searchIdTypeFlow.value = idType
         viewStateMutableFlow.update { it.copy(idType = idType) }
-    }
-
-    fun startEIDScan() {
-        viewModelScope.launch {
-            if (!viewStateMutableFlow.value.isScanning) {
-                viewStateMutableFlow.update {
-                    it.copy(isScanning = true)
-                }
-                scanEventsChannel.send(ScanEvent.StartScanning)
-            }
-        }
-    }
-
-    fun onEIDScanned(eidNumber: String) {
-        viewModelScope.launch {
-            if (viewStateMutableFlow.value.isScanning) {
-                searchByEIDScanChannel.send(eidNumber)
-                viewStateMutableFlow.update {
-                    it.copy(isScanning = false)
-                }
-            }
-        }
-    }
-
-    fun cancelEIDScan() {
-        viewModelScope.launch {
-            if (viewStateMutableFlow.value.isScanning) {
-                viewStateMutableFlow.update {
-                    it.copy(isScanning = false)
-                }
-                scanEventsChannel.send(ScanEvent.EndScanning)
-            }
-        }
     }
 
     override fun onCleared() {
@@ -180,11 +115,11 @@ class SelectAnimalViewModel(
         viewStateMutableFlow.update {
             it.copy(isLoading = true)
         }
-        //TODO: Remove once underlying repositories use suspend and are made main safe.
+        //TODO: Remove explicit dispatcher here once underlying repositories use suspend and are made main safe.
         val defaultSettingsAsync = viewModelScope.async(Dispatchers.IO) {
             loadDefaultSettings()
         }
-        //TODO: Remove once underlying repositories use suspend and are made main safe.
+        //TODO: Remove explicit dispatcher here once underlying repositories use suspend and are made main safe.
         val defaultIdTypeAsync = viewModelScope.async(Dispatchers.IO) {
             idTypesRepository.queryForIdType(IdType.ID_TYPE_ID_EID)
         }
@@ -200,8 +135,7 @@ class SelectAnimalViewModel(
     }
 
     private suspend fun performSearch(search: Search): SearchResults {
-        if (search.searchType == SearchType.USER_SEARCH_TERM &&
-            search.searchTerm.length < MINIMUM_SEARCH_TERM_LENGTH) {
+        if (search.searchTerm.length < MINIMUM_SEARCH_TERM_LENGTH) {
             return SearchResults(search, null)
         }
         val results = when (search.idType.id) {
@@ -220,31 +154,9 @@ class SelectAnimalViewModel(
         return SearchResults(search, results)
     }
 
-    private suspend fun updateViewStateWithSearchResults(searchResults: SearchResults) {
+    private fun updateViewStateWithSearchResults(searchResults: SearchResults) {
         viewStateMutableFlow.update {
-            when (searchResults.search.searchType) {
-                SearchType.USER_SEARCH_TERM -> {
-                    it.copy(
-                        searchType = SearchType.USER_SEARCH_TERM,
-                        animalInfo = searchResults.animalInfo
-                    )
-                }
-                SearchType.SCANNED_EID -> {
-                    it.copy(
-                        searchTerm = searchResults.search.searchTerm,
-                        searchType = SearchType.SCANNED_EID,
-                        idType = searchResults.search.idType,
-                        animalInfo = searchResults.animalInfo
-                    )
-                }
-            }
-        }
-        if (searchResults.animalInfo != null &&
-            searchResults.animalInfo.isEmpty() &&
-            searchResults.search.searchType == SearchType.SCANNED_EID) {
-            viewEventsChannel.send(
-                ViewEvent.AddAnimalPrompt(searchResults.search.searchTerm)
-            )
+            it.copy(animalInfo = searchResults.animalInfo)
         }
     }
 }
