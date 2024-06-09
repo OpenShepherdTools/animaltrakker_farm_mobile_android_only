@@ -1,6 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Theme.AnimalTrakkerMobile" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="atrkkrDividerStyleHorizontal">@style/Widget.AnimalTrakker.Divider.Horizontal</item>
+        <item name="atrkkrDividerStyleVertical">@style/Widget.AnimalTrakker.Divider.Vertical</item>
         <item name="atrkkrMenuCTAButtonStyle">@style/Widget.AnimalTrakker.MenuCTAButton</item>
         <item name="atrkkrActionButtonStyle">@style/Widget.AnimalTrakker.ActionButton</item>
         <item name="atrkkrTopButtonStyle">@style/Widget.AnimalTrakker.TopButton</item>
@@ -8,6 +10,7 @@
         <item name="atrkkrInputFieldStyle">@style/Widget.AnimalTrakker.InputField</item>
         <item name="atrkkrSpinnerButtonStyle">@style/Widget.AnimalTrakker.SpinnerButton</item>
         <item name="atrkkrDisclaimerTextStyle">@style/Widget.AnimalTrakker.DisclaimerTextStyle</item>
+        <item name="atrkkrBasicInfoLabelStyle">@style/Widget.AnimalTrakker.BasicInfoLabelStyle</item>
         <item name="atrkkrBasicInfoTextStyle">@style/Widget.AnimalTrakker.BasicInfoTextStyle</item>
         <item name="atrkkrTopButtonBarStyle">@style/Widget.AnimalTrakker.TopButtonBar</item>
     </style>

@@ -96,6 +96,7 @@ abstract class SelectItemDialogFragment<T : Any>(
             }.also {
                 itemListAdapter = it
             }
+            itemAnimator = null
         }
         with(binding.filterEditText) {
             isVisible = provideFilter

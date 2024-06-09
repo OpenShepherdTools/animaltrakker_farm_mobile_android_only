@@ -1001,7 +1001,7 @@ public class MaleBreeding extends ListActivity {
 
         //	make the look up animal button green
         btn = binding.buttonPanelTop.getLookupAnimalButton();
-        btn.setOnClickListener(this::lookForAnimal);
+        btn.setOnClickListener(this::onLookupAnimalClicked);
 
         //	Disable the Next Record and Prev. Record buttons until we have multiple records
         btn = binding.nextRecBtn;
@@ -1073,11 +1073,12 @@ public class MaleBreeding extends ListActivity {
         }
     }
 
-    private void lookForAnimal(View v) {
+    private void onLookupAnimalClicked(View v) {
         startActivity(SelectAnimalActivity.newIntent(this, SexStandard.MALE));
         return;
     }
-    private void placeholderMethodName(View v) {
+
+    public void lookForAnimal(View v) {
         Boolean exists;
         Integer temp1;
         String temp2;
@@ -2072,8 +2073,8 @@ public class MaleBreeding extends ListActivity {
             Log.i("Breeding", " OnResume after Check if service is running");
             CheckForPrint();
             // Re-draw the screen when we come back from the update tags activity
-            //btn2 = binding.buttonPanelTop.getLookupAnimalButton();
-            //btn2.performClick();
+            btn2 = binding.btnLookUpAnimalTemp;
+            btn2.performClick();
         }
         bluetoothWatcher.startWatching();
     }

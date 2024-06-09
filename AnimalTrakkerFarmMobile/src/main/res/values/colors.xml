@@ -10,4 +10,5 @@
 
     <color name="status_ok">#FF9cff99</color>
     <color name="status_error">#FFff919c</color>
+    <color name="background_widget">#FFD6D7D7</color>
 </resources>
