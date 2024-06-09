@@ -481,7 +481,7 @@ public class SimpleBirth extends AppCompatActivity {
         TextView TV = binding.inputText;
         TV.setText(LastEID);
         Log.i("in gotEID ", "with LastEID of " + LastEID);
-        btn2 = binding.buttonPanelTop.getLookupAnimalButton();
+        btn2 = binding.btnLookUpAnimalTemp;
         btn2.performClick();
     }
 
