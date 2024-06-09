@@ -12,6 +12,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.IdColorTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
@@ -37,7 +38,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE.takeIf { sexStandard == null }
                     ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD,
                 appendOptionalSexStandardParam(
-                    arrayOf(speciesId.toString(), idTypeId.toString(), partialId),
+                    arrayOf(
+                        speciesId.toString(),
+                        idTypeId.toString(),
+                        Sql.escapeWildcards(partialId)
+                    ),
                     sexStandard
                 )
             )?.use { it.readAllItems(::animalBasicInfoFrom) } ?: emptyList()
@@ -54,7 +59,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME.takeIf { sexStandard == null}
                     ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD,
                 appendOptionalSexStandardParam(
-                    arrayOf(speciesId.toString(), partialName),
+                    arrayOf(
+                        speciesId.toString(),
+                        Sql.escapeWildcards(partialName)
+                    ),
                     sexStandard
                 )
             )?.use { it.readAllItems(::animalBasicInfoFrom) } ?: emptyList()
@@ -116,7 +124,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     SELECT ${AnimalIdInfoTable.Columns.ANIMAL_ID}
                     FROM ${AnimalIdInfoTable.NAME}
                     WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ?2
-                    AND ${AnimalIdInfoTable.Columns.NUMBER} LIKE '%' || ?3 || '%'
+                    AND ${AnimalIdInfoTable.Columns.NUMBER}
+                        LIKE '%' || ?3 || '%' ${Sql.ESCAPE_CLAUSE}
                 )"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE =
@@ -132,7 +141,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME =
-            """AND ${AnimalTable.Columns.NAME} LIKE '%' || ?2 || '%'"""
+            """AND ${AnimalTable.Columns.NAME}
+                LIKE '%' || ?2 || '%' ${Sql.ESCAPE_CLAUSE}"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME =
             """$SQL_QUERY_ANIMAL_BASIC_INFO 
