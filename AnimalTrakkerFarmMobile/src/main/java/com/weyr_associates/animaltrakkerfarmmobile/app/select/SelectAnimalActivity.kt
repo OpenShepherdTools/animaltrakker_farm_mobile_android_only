@@ -145,10 +145,10 @@ class SelectAnimalActivity : AppCompatActivity() {
     private fun renderViewState(viewState: SelectAnimalViewModel.ViewState) {
         binding.progressSpinnerLoading.isVisible = viewState.isLoading
         idTypeSelectionPresenter.displaySelectedItem(viewState.idType)
+        animalInfoAdapter.submitList(viewState.animalInfo) {
+            binding.recyclerAnimals.isGone = viewState.animalInfo.isNullOrEmpty()
+            binding.textNoResults.isVisible = viewState.animalInfo?.isEmpty() == true
         }
-        animalInfoAdapter.submitList(viewState.animalInfo)
-        binding.recyclerAnimals.isGone = viewState.animalInfo.isNullOrEmpty()
-        binding.textNoResults.isVisible = viewState.animalInfo?.isEmpty() == true
     }
 
     private fun checkRequiredPermissions(): Boolean {
