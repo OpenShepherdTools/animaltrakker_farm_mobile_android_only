@@ -253,5 +253,6 @@
 
     <string name="title_select_animal">Select an Animal</string>
     <string name="text_no_animals_found">No animals found</string>
+    <string name="text_no_ids_found">No IDs found.</string>
 
 </resources>

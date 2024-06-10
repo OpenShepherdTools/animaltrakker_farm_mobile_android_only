@@ -89,13 +89,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${IdColorTable.NAME}.${IdColorTable.Columns.ABBREVIATION},
                     ${IdLocationTable.NAME}.${IdLocationTable.Columns.ABBREVIATION}
                 FROM ${AnimalTable.NAME}
-                INNER JOIN ${AnimalIdInfoTable.NAME}
+                LEFT OUTER JOIN ${AnimalIdInfoTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ANIMAL_ID}
                 LEFT OUTER JOIN ${IdColorTable.NAME} 
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.MALE_ID_COLOR_ID} = ${IdColorTable.NAME}.${IdColorTable.Columns.ID}
                 LEFT OUTER JOIN ${IdLocationTable.NAME}
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_LOCATION_ID} = ${IdLocationTable.NAME}.${IdLocationTable.Columns.ID}
-                INNER JOIN ${IdTypeTable.NAME}
+                LEFT OUTER JOIN ${IdTypeTable.NAME}
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID}
                 INNER JOIN ${AnimalFlockPrefixTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.ANIMAL_ID}
@@ -171,13 +171,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 }
             )
             val ids = mutableListOf<IdBasicInfo>().also {
-                it.add(cursor.readItem(::idBasicInfoFrom))
+                if (hasIdBasicInfoIn(cursor)) {
+                    it.add(cursor.readItem(::idBasicInfoFrom))
+                }
                 while (cursor.moveToNext()) {
                     val animalId = cursor.getInt(
                         AnimalTable.Columns.ID
                     )
                     if (animalBasicInfo.id == animalId) {
-                        it.add(cursor.readItem(::idBasicInfoFrom))
+                        if (hasIdBasicInfoIn(cursor)) {
+                            it.add(cursor.readItem(::idBasicInfoFrom))
+                        }
                     } else {
                         cursor.moveToPrevious()
                         break;
@@ -185,6 +189,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 }
             }
             return animalBasicInfo.copy(ids = ids)
+        }
+
+        private fun hasIdBasicInfoIn(cursor: Cursor): Boolean {
+            return !cursor.isNull(AnimalIdInfoTable.Columns.ID) &&
+                !cursor.isNull(AnimalIdInfoTable.Columns.NUMBER) &&
+                !cursor.isNull(IdTypeTable.Columns.NAME) &&
+                !cursor.isNull(IdColorTable.Columns.ABBREVIATION) &&
+                !cursor.isNull(IdLocationTable.Columns.ABBREVIATION)
         }
 
         private fun idBasicInfoFrom(cursor: Cursor): IdBasicInfo {

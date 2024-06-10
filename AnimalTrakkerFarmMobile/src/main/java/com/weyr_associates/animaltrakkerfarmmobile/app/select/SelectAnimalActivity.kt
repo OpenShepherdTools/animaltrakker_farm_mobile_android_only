@@ -226,6 +226,7 @@ private class ViewHolder(
     }
 
     private fun bindAnimalIdViews(item: AnimalBasicInfo) {
+        binding.textNoIdsFound.isVisible = item.ids.isEmpty()
         while (idInfoViewCache.size < item.ids.size) {
             idInfoViewCache.add(
                 ItemAnimalBasicInfoIdBinding.inflate(
