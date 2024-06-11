@@ -47,7 +47,7 @@ object AnimalOwnershipHistoryTable {
                 ${Columns.FROM_COMPANY_ID},
                 ${Columns.TRANSFER_REASON_ID}, 
                 ${Columns.SELL_PRICE}, 
-                ${Columns.SELL_PRICE_UNITS_ID}, 
+                ${Columns.SELL_PRICE_UNITS_ID}
             FROM $NAME
             WHERE ${Columns.ANIMAL_ID} = ?1
             GROUP BY ${Columns.ANIMAL_ID}"""

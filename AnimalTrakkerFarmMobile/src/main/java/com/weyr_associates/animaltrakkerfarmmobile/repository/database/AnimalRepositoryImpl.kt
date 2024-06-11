@@ -102,7 +102,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 LEFT OUTER JOIN ${AnimalFlockPrefixTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.ANIMAL_ID}
                 LEFT OUTER JOIN ${FlockPrefixTable.NAME}
-                    ON ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.ID} = ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.ID}
+                    ON ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.FLOCK_PREFIX_ID} = ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.ID}
                 LEFT OUTER JOIN (
                     ${AnimalOwnershipHistoryTable.Sql.SQL_CURRENT_ANIMAL_OWNERSHIP}
                 ) AS animal_ownership_table
