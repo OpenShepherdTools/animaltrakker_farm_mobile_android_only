@@ -220,12 +220,17 @@ private class ViewHolder(
     fun bind(item: AnimalBasicInfo) {
         binding.root.setOnClickListener { onItemClicked.invoke() }
         binding.textAnimalName.text = item.name
-        binding.textOwnerName.text = item.ownerName
-        binding.textFlockName.text = item.flockPrefix
+        binding.textOwnerName.text = item.ownerName ?: getNotApplicableString()
+        binding.textFlockName.text = item.flockPrefix ?: getNotApplicableString()
         bindAnimalIdViews(item)
     }
 
+    private fun getNotApplicableString(): String {
+        return itemView.context.getString(R.string.text_not_applicable)
+    }
+
     private fun bindAnimalIdViews(item: AnimalBasicInfo) {
+        binding.textNoIdsFound.isVisible = item.ids.isEmpty()
         while (idInfoViewCache.size < item.ids.size) {
             idInfoViewCache.add(
                 ItemAnimalBasicInfoIdBinding.inflate(

@@ -4,6 +4,7 @@ import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFlockPrefixTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalIdInfoTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalOwnershipHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
@@ -14,6 +15,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
+import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
@@ -89,22 +91,26 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${IdColorTable.NAME}.${IdColorTable.Columns.ABBREVIATION},
                     ${IdLocationTable.NAME}.${IdLocationTable.Columns.ABBREVIATION}
                 FROM ${AnimalTable.NAME}
-                INNER JOIN ${AnimalIdInfoTable.NAME}
+                LEFT OUTER JOIN ${AnimalIdInfoTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ANIMAL_ID}
                 LEFT OUTER JOIN ${IdColorTable.NAME} 
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.MALE_ID_COLOR_ID} = ${IdColorTable.NAME}.${IdColorTable.Columns.ID}
                 LEFT OUTER JOIN ${IdLocationTable.NAME}
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_LOCATION_ID} = ${IdLocationTable.NAME}.${IdLocationTable.Columns.ID}
-                INNER JOIN ${IdTypeTable.NAME}
+                LEFT OUTER JOIN ${IdTypeTable.NAME}
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID}
-                INNER JOIN ${AnimalFlockPrefixTable.NAME}
+                LEFT OUTER JOIN ${AnimalFlockPrefixTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.ANIMAL_ID}
-                INNER JOIN ${FlockPrefixTable.NAME}
+                LEFT OUTER JOIN ${FlockPrefixTable.NAME}
                     ON ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.ID} = ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.ID}
+                LEFT OUTER JOIN (
+                    ${AnimalOwnershipHistoryTable.Sql.SQL_CURRENT_ANIMAL_OWNERSHIP}
+                ) AS animal_ownership_table
+                    ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = animal_ownership_table.${AnimalOwnershipHistoryTable.Columns.ANIMAL_ID}
                 LEFT OUTER JOIN ${CompanyTable.NAME}
-                    ON ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.OWNER_COMPANY_ID} = ${CompanyTable.NAME}.${CompanyTable.Columns.ID}
+                    ON animal_ownership_table.${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} = ${CompanyTable.NAME}.${CompanyTable.Columns.ID}
                 LEFT OUTER JOIN ${ContactTable.NAME}
-                    ON ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.OWNER_CONTACT_ID} = ${ContactTable.NAME}.${ContactTable.Columns.ID}
+                    ON animal_ownership_table.${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} = ${ContactTable.NAME}.${ContactTable.Columns.ID}
                 INNER JOIN ${SexTable.NAME} 
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.SEX_ID} = ${SexTable.NAME}.${SexTable.Columns.ID}
                 WHERE ${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ?1
@@ -159,7 +165,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             val animalBasicInfo = AnimalBasicInfo(
                 id = cursor.getInt(AnimalTable.Columns.ID),
                 name = cursor.getString(AnimalTable.Columns.NAME),
-                flockPrefix = cursor.getString(FlockPrefixTable.Columns.PREFIX),
+                flockPrefix = cursor.getOptString(FlockPrefixTable.Columns.PREFIX),
                 ownerName = when {
                     !cursor.isNull(CompanyTable.Columns.NAME) -> {
                         cursor.getString(CompanyTable.Columns.NAME)
@@ -167,17 +173,21 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     !cursor.isNull(ContactTable.Columns.FULL_NAME_ALIAS) -> {
                         cursor.getString(ContactTable.Columns.FULL_NAME_ALIAS)
                     }
-                    else -> ""
+                    else -> null
                 }
             )
             val ids = mutableListOf<IdBasicInfo>().also {
-                it.add(cursor.readItem(::idBasicInfoFrom))
+                if (hasIdBasicInfoIn(cursor)) {
+                    it.add(cursor.readItem(::idBasicInfoFrom))
+                }
                 while (cursor.moveToNext()) {
                     val animalId = cursor.getInt(
                         AnimalTable.Columns.ID
                     )
                     if (animalBasicInfo.id == animalId) {
-                        it.add(cursor.readItem(::idBasicInfoFrom))
+                        if (hasIdBasicInfoIn(cursor)) {
+                            it.add(cursor.readItem(::idBasicInfoFrom))
+                        }
                     } else {
                         cursor.moveToPrevious()
                         break;
@@ -185,6 +195,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 }
             }
             return animalBasicInfo.copy(ids = ids)
+        }
+
+        private fun hasIdBasicInfoIn(cursor: Cursor): Boolean {
+            return !cursor.isNull(AnimalIdInfoTable.Columns.ID) &&
+                !cursor.isNull(AnimalIdInfoTable.Columns.NUMBER) &&
+                !cursor.isNull(IdTypeTable.Columns.NAME) &&
+                !cursor.isNull(IdColorTable.Columns.ABBREVIATION) &&
+                !cursor.isNull(IdLocationTable.Columns.ABBREVIATION)
         }
 
         private fun idBasicInfoFrom(cursor: Cursor): IdBasicInfo {
