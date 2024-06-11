@@ -88,7 +88,7 @@
         </activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.MaleBreeding"
+            android:name="com.weyr_associates.animaltrakkerfarmmobile.MaleBreedingSoundnessActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_breeding_soundness"
             android:screenOrientation="sensorPortrait" >

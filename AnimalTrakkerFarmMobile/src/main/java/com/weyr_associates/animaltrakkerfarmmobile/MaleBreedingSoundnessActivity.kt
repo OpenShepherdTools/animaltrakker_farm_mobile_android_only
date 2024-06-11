@@ -1,7 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile
 
 import android.app.AlertDialog
-import android.app.ListActivity
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
@@ -31,6 +30,7 @@ import android.widget.Spinner
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
@@ -41,7 +41,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.readAsMapFrom
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.MaleBreedingSoundnessBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityMaleBreedingSoundnessBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
@@ -50,7 +50,7 @@ import java.time.Period
 import java.util.Calendar
 import java.util.Date
 
-class MaleBreeding : ListActivity() {
+class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private lateinit var cmd: String
     private var tempText: String? = null
     private var tempLabel: String? = null
@@ -274,7 +274,7 @@ class MaleBreeding : ListActivity() {
 
     private val bluetoothWatcher = BluetoothWatcher(this)
 
-    private lateinit var binding: MaleBreedingSoundnessBinding
+    private lateinit var binding: ActivityMaleBreedingSoundnessBinding
     private lateinit var eidReaderStatePresenter: EIDReaderStatePresenter
 
     internal inner class IncomingHandler : Handler() {
@@ -314,19 +314,19 @@ class MaleBreeding : ListActivity() {
                 EIDReaderService.MSG_THREAD_SUICIDE -> {
                     //				    Log.i("MaleBreeding", "Service informed Activity of Suicide.");
                     doUnbindService()
-                    stopService(Intent(this@MaleBreeding, EIDReaderService::class.java))
+                    stopService(Intent(this@MaleBreedingSoundnessActivity, EIDReaderService::class.java))
                 }
 
                 baacodeService.MSG_THREAD_SUICIDE -> {
                     //				    Log.i("MaleBreeding", "Service informed Activity of Suicide.");
                     doUnbindbaacodeService()
-                    stopService(Intent(this@MaleBreeding, baacodeService::class.java))
+                    stopService(Intent(this@MaleBreedingSoundnessActivity, baacodeService::class.java))
                 }
 
                 scaleService.MSG_THREAD_SUICIDE -> {
                     //				Log.i("MaleBreeding", "Service informed Activity of Suicide.");
                     doUnbindScaleService()
-                    stopService(Intent(this@MaleBreeding, scaleService::class.java))
+                    stopService(Intent(this@MaleBreedingSoundnessActivity, scaleService::class.java))
                 }
 
                 else -> super.handleMessage(msg)
@@ -447,7 +447,7 @@ class MaleBreeding : ListActivity() {
             doBindService()
         } else {
 //			Log.i("Breeding", " eidService is not running, start it");
-            startService(Intent(this@MaleBreeding, EIDReaderService::class.java))
+            startService(Intent(this@MaleBreedingSoundnessActivity, EIDReaderService::class.java))
             doBindService()
         }
         if (scaleService.isScaleRunning()) {
@@ -455,7 +455,7 @@ class MaleBreeding : ListActivity() {
             doBindScaleService()
         } else {
 //			Log.i("Breeding", " scaleService is not running, start it");
-            startService(Intent(this@MaleBreeding, scaleService::class.java))
+            startService(Intent(this@MaleBreedingSoundnessActivity, scaleService::class.java))
             doBindScaleService()
         }
         if (baacodeService.isBaaRunning()) {
@@ -463,7 +463,7 @@ class MaleBreeding : ListActivity() {
             doBindbaacodeService()
         } else {
             Log.i("Breeding", " baacodeService is not running, start it")
-            startService(Intent(this@MaleBreeding, baacodeService::class.java))
+            startService(Intent(this@MaleBreedingSoundnessActivity, baacodeService::class.java))
             Log.i("Breeding", "At baacodeService service started")
             doBindbaacodeService()
             Log.i("Breeding", "At baacodeService service bound")
@@ -647,7 +647,7 @@ class MaleBreeding : ListActivity() {
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = MaleBreedingSoundnessBinding.inflate(
+        binding = ActivityMaleBreedingSoundnessBinding.inflate(
             layoutInflater
         )
         setContentView(binding.root)
@@ -1385,7 +1385,7 @@ class MaleBreeding : ListActivity() {
         //        Log.i("FormatRecord", "after setting string array toViews");
         myadapter = SimpleCursorAdapter(this, R.layout.tag_list, tagCursor, fromColumns, toViews, 0)
         //        Log.i("FormatRecord", "after setting myadapter");
-        listAdapter = myadapter
+        binding.list.adapter = myadapter
         //        Log.i("FormatRecord", "after setting list adapter");
         try {
 //            Log.i("try block", " Before finding an electronic tag if it exists");
@@ -1669,7 +1669,7 @@ class MaleBreeding : ListActivity() {
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         Log.i("BreedingSound", "requestCode ")
         if (requestCode == 999) {
@@ -2285,7 +2285,7 @@ class MaleBreeding : ListActivity() {
 
     private fun CheckForPrint() {
         if (ReadyToPrint) {
-            val print = Intent(this@MaleBreeding, StartMenu::class.java)
+            val print = Intent(this@MaleBreedingSoundnessActivity, StartMenu::class.java)
             print.putExtra(Intent.EXTRA_STREAM, StartMenu.tempFileForBarcodePrinting(this))
             print.setType("image/png")
             if (AutoPrint) {
@@ -2405,10 +2405,10 @@ class MaleBreeding : ListActivity() {
     fun addAnimal(v: View?) {
         Log.i("addAnimal", " at the beginning")
         var i: Intent? = null
-        i = Intent(this@MaleBreeding, AddAnimal::class.java)
+        i = Intent(this@MaleBreedingSoundnessActivity, AddAnimal::class.java)
         i.putExtra("tagtype", current_tag_type_id)
         i.putExtra("tagnumber", current_tag_number)
-        this@MaleBreeding.startActivity(i)
+        this@MaleBreedingSoundnessActivity.startActivity(i)
     }
 
     fun updateTags(v: View?) {
@@ -2417,11 +2417,11 @@ class MaleBreeding : ListActivity() {
         if (thisanimal_id == 0) {
             return
         }
-        i = Intent(this@MaleBreeding, UpdateTags::class.java)
+        i = Intent(this@MaleBreedingSoundnessActivity, UpdateTags::class.java)
         Log.i("breeding soundness", " before send to update this animal ID is  $thisanimal_id")
         i.putExtra("id_animalid", thisanimal_id)
         i.putExtra("animal_eid", LastEID)
-        this@MaleBreeding.startActivity(i)
+        this@MaleBreedingSoundnessActivity.startActivity(i)
     }
 
 

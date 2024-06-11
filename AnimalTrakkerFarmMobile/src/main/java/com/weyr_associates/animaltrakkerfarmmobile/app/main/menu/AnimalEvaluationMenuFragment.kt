@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
-import com.weyr_associates.animaltrakkerfarmmobile.MaleBreeding
+import com.weyr_associates.animaltrakkerfarmmobile.MaleBreedingSoundnessActivity
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuAnimalEvaluationBinding
@@ -15,7 +15,7 @@ class AnimalEvaluationMenuFragment : Fragment(R.layout.fragment_menu_animal_eval
         with(FragmentMenuAnimalEvaluationBinding.bind(view)) {
             btnMaleBreedingSoundness.setOnClickListener {
                 checkDatabaseIsPresentThen {
-                    startActivity(Intent(requireActivity(), MaleBreeding::class.java))
+                    startActivity(Intent(requireActivity(), MaleBreedingSoundnessActivity::class.java))
                 }
             }
             listOf(
