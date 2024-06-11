@@ -38,6 +38,7 @@ import android.widget.TextView;
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal;
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
@@ -59,6 +60,9 @@ import java.util.Map;
 import kotlin.Unit;
 
 public class MaleBreeding extends ListActivity {
+
+    private static final int REQUEST_CODE_SELECT_ANIMAL = 200;
+
     String cmd, tempText;
     String tempLabel;
     String[] radioBtnText;
@@ -1074,8 +1078,10 @@ public class MaleBreeding extends ListActivity {
     }
 
     private void onLookupAnimalClicked(View v) {
-        startActivity(SelectAnimalActivity.newIntent(this, SexStandard.MALE));
-        return;
+        startActivityForResult(
+                SelectAnimalActivity.newIntent(this, SexStandard.MALE),
+                REQUEST_CODE_SELECT_ANIMAL
+        );
     }
 
     public void lookForAnimal(View v) {
@@ -1596,8 +1602,16 @@ public class MaleBreeding extends ListActivity {
                 ReadyToPrint = true;
             }
         }
-        else
-        if(resultCode == RESULT_OK){
+        else if (requestCode == REQUEST_CODE_SELECT_ANIMAL) {
+            if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
+                int selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1);
+                if (selectedAnimalId != -1) {
+                    thisanimal_id = selectedAnimalId;
+                    formatAnimalRecord(null);
+                }
+            }
+        }
+        else if(resultCode == RESULT_OK){
             Log.i("MaleBreeding4", "zzz ");
         }
     }

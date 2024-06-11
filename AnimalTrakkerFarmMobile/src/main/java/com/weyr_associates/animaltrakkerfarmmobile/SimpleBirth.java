@@ -32,10 +32,12 @@ import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal;
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
@@ -53,6 +55,9 @@ import kotlin.Unit;
 
 
 public class SimpleBirth extends AppCompatActivity {
+
+    private static final int REQUEST_CODE_SELECT_ANIMAL = 500;
+
     String cmd;
     String tempLabel;
     Integer i;
@@ -827,8 +832,26 @@ public class SimpleBirth extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        if (requestCode == REQUEST_CODE_SELECT_ANIMAL) {
+            if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
+                int selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1);
+                if (selectedAnimalId != -1) {
+                    thisanimal_id = selectedAnimalId;
+                    formatAnimalRecord(null);
+                }
+            }
+        } else {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+
     private void onLookupAnimalClicked(View v) {
-        startActivity(SelectAnimalActivity.newIntent(this, SexStandard.FEMALE));
+        startActivityForResult(
+                SelectAnimalActivity.newIntent(this, SexStandard.FEMALE),
+                REQUEST_CODE_SELECT_ANIMAL
+        );
     }
 
     public void lookForAnimal(View v) {
