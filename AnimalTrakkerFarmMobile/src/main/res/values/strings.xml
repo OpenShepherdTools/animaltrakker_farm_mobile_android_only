@@ -255,6 +255,10 @@
     <string name="title_select_owner">Select Owner</string>
     <string name="title_select_age_in_years">Select Age in Years</string>
     <string name="title_select_age_in_months">Select Age in Months</string>
+    <string name="title_select_tissue_sample_type">Select Tissue Sample Type</string>
+    <string name="title_select_tissue_test">Select Tissue Test</string>
+    <string name="title_select_tissue_sample_container_type">Select Tissue Sample Container Type</string>
+    <string name="title_select_laboratory">Select Laboratory</string>
 
     <string name="format_age_years">%d %s</string>
 
