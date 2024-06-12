@@ -26,25 +26,39 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.SimpleCursorAdapter
-import android.widget.Spinner
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity.Companion.newIntent
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageMonthsSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageYearsSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.breedSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.laboratorySelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueSampleContainerTypeSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueSampleTypeSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueTestSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.readAsMapFrom
-import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityMaleBreedingSoundnessBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
+import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
+import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
 import java.time.LocalDate
 import java.time.Period
 import java.util.Calendar
@@ -55,11 +69,8 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private var tempText: String? = null
     private var tempLabel: String? = null
     private var radioBtnText: Array<String> = emptyArray()
-    private var i: Int? = null
 
-    private var button: Button? = null
     private lateinit var btn: Button
-    private var btn2: Button? = null
 
     private var trait01_data: Float = 0.0f
     private var trait02_data: Float = 0.0f
@@ -109,8 +120,6 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private var trait14_unitid: Int = 0
     private var trait15_unitid: Int = 0
 
-    private lateinit var tag_types_display_order: MutableList<String>
-    private lateinit var tag_types_id_order: MutableList<String>
     private lateinit var alert_text: String
     private lateinit var summary_data: String
     private var breed_code: String? = null
@@ -126,10 +135,9 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private var numberanimals: Int = 0
     private var currentanimalrecord: Int = 0
 
-    private lateinit var animal_breed_spinner: Spinner
-    private lateinit var animal_breed: MutableList<String>
-    private lateinit var animal_breed_id_order: MutableList<String>
-    private lateinit var animal_breed_display_order: MutableList<String>
+    private lateinit var breedSpinnerPresenter: ItemSelectionPresenter<Breed>
+    private var selectedBreed: Breed? = null
+
     private lateinit var user_scores: MutableList<Int>
     private lateinit var real_scores: MutableList<Float>
 
@@ -140,10 +148,11 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private lateinit var user_trait_numbers: MutableList<Int>
     private lateinit var user_trait_number_items: MutableList<Int>
 
-    private lateinit var age_month_spinner: Spinner
-    private lateinit var age_months: MutableList<String>
-    private lateinit var age_year_spinner: Spinner
-    private lateinit var age_years: MutableList<String>
+    private lateinit var ageYearSpinnerPresenter: ItemSelectionPresenter<Int>
+    private var selectedAgeYears: Int = 0
+
+    private lateinit var ageMonthSpinnerPresenter: ItemSelectionPresenter<Int>
+    private var selectedAgeMonths: Int = 0
 
     private var last_owner: Int = 0
     private var breed_location: Int = 0
@@ -155,40 +164,35 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private var last_location: Int = 0
     private var default_owner: Int = 0
     private var to_id_premiseid: Int = 0
-    private lateinit var default_species: String
-    private lateinit var default_breed: String
-    private lateinit var default_sample_type: String
-    private lateinit var default_sample_test: String
-    private lateinit var default_container_type: String
-    private lateinit var default_lab: String
+    private var default_species: Int = -1
+    private var default_breed: Int = -1
+    private var default_sample_type: Int = -1
+    private var default_sample_test: Int = -1
+    private var default_container_type: Int = -1
+    private var default_lab: Int = -1
     private lateinit var current_animal_birth_date: String
     private lateinit var current_tag_number: String
     private lateinit var this_animal_alert: String
     private var created: String? = null
     private var modified: String? = null
-    private lateinit var owner_name_spinner: Spinner
-    private lateinit var lab_name_spinner: Spinner
-    private lateinit var tag_type_spinner: Spinner
-    private lateinit var tag_types: MutableList<String>
+
+    private lateinit var ownerNameSpinnerPresenter: ItemSelectionPresenter<Owner>
+    private var selectedOwner: Owner? = null
+
+    private lateinit var labNameSpinnerPresenter: ItemSelectionPresenter<Laboratory>
+    private var selectedLab: Laboratory? = null
 
     private lateinit var boxtissue: CheckBox
-    private lateinit var sample_type_spinner: Spinner
-    private lateinit var sample_test_spinner: Spinner
-    private lateinit var sample_container_type_spinner: Spinner
-    private lateinit var sample_type: MutableList<String>
-    private lateinit var sample_type_id_order: MutableList<String>
-    private lateinit var sample_type_display_order: MutableList<String>
-    private lateinit var sample_test: MutableList<String>
-    private lateinit var sample_test_id_order: MutableList<String>
-    private lateinit var sample_test_display_order: MutableList<String>
-    private lateinit var possible_labs_display_order: MutableList<String>
-    private lateinit var possible_labs_id_order: MutableList<String>
-    private lateinit var possible_owners_display_order: List<String>
-    private lateinit var possible_owners_id_order: MutableList<Int>
-    private lateinit var sample_container_type: MutableList<String>
-    private lateinit var sample_container_type_id_order: MutableList<String>
-    private lateinit var sample_container_type_display_order: MutableList<String>
-    private lateinit var possible_owners_id: MutableList<Int>
+
+    private lateinit var sampleContainerTypeSpinnerPresenter: ItemSelectionPresenter<TissueSampleContainerType>
+    private var selectedTissueSampleContainerType: TissueSampleContainerType? = null
+
+    private lateinit var sampleTypeSpinnerPresenter: ItemSelectionPresenter<TissueSampleType>
+    private var selectedTissueSampleType: TissueSampleType? = null
+
+    private lateinit var sampleTestSpinnerPresenter: ItemSelectionPresenter<TissueTest>
+    private var selectedTissueTest: TissueTest? = null
+
     private var current_sample_type_id: Int = 0
     private var sample_type_location: Int = 0
     private var lab_location: Int = 0
@@ -206,10 +210,7 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private var tissue_test_results_time: String? = null
     private var id_tissue_test_results_id_animalexternalfileid: Int = 0
 
-    private lateinit var possible_owners: MutableList<String>
-    private lateinit var possible_labs: MutableList<String>
     private var owner_id_contactsid: Int = 0
-    private lateinit var dataAdapter: ArrayAdapter<String>
 
     private lateinit var dbh: DatabaseHandler
     
@@ -221,7 +222,6 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private lateinit var animalcursor: Cursor
     private lateinit var breedCursor: Cursor
     private lateinit var ownerCursor: Cursor
-    private lateinit var labCursor: Cursor
     private lateinit var locationCursor: Cursor
     private lateinit var crsr: Any
     private lateinit var crsr2: Any
@@ -231,7 +231,6 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private lateinit var animalcrsr: Any
     private lateinit var breedcrsr: Any
     private lateinit var ownercrsr: Any
-    private lateinit var labcrsr: Any
     private lateinit var locationcrsr: Any
 
     private lateinit var animaltrakker_defaults: Map<String, Int>
@@ -651,12 +650,10 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
             layoutInflater
         )
         setContentView(binding.root)
-        val dbname = getString(R.string.real_database_file)
-        Log.i("MaleBreeding", "dbname is $dbname")
+
         var cmd: String
-        var TV: TextView
         thisanimal_id = 0
-        dbh = DatabaseHandler(this, dbname)
+        dbh = DatabaseHandler.create(this)
         // Get the defaults and fill the defaults list for use later.
         animaltrakker_defaults = readAsMapFrom(this, dbh)
         //		CheckIfServiceIsRunning();
@@ -729,89 +726,31 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         trait20 = dbh.getInt(1)
 
         // Capture default species to support looking up breed.
-        default_species =
-            animaltrakker_defaults[DefaultSettingsTable.Columns.SPECIES_ID].toString()
-        default_breed = animaltrakker_defaults[DefaultSettingsTable.Columns.BREED_ID].toString()
+        default_species = animaltrakker_defaults[DefaultSettingsTable.Columns.SPECIES_ID]!!
+        default_breed = animaltrakker_defaults[DefaultSettingsTable.Columns.BREED_ID]!!
+        default_sample_type = animaltrakker_defaults[DefaultSettingsTable.Columns.TISSUE_SAMPLE_TYPE_ID]!!
+        //TODO: SpinnerUpdates - Handle this for owner/contact
+        default_owner = animaltrakker_defaults[DefaultSettingsTable.Columns.OWNER_CONTACT_ID]!!
+        default_lab = animaltrakker_defaults[DefaultSettingsTable.Columns.LAB_COMPANY_ID]!!
+        default_container_type = animaltrakker_defaults[DefaultSettingsTable.Columns.TISSUE_CONTAINER_TYPE_ID]!!
 
-        // Fill the Tag Type Spinner
-        tag_type_spinner = binding.tagTypeSpinner
-        tag_types = ArrayList()
-        tag_types_id_order = ArrayList()
-        tag_types_display_order = ArrayList()
-        // Select All fields from id types to build the spinner
-        cmd = "SELECT * FROM id_type_table ORDER BY id_type_display_order"
-        Log.i("fill tag spinner", "command is $cmd")
-        tagcrsr = dbh.exec(cmd)
-        tagCursor = tagcrsr as Cursor
-        Log.i("fill tag spinner", "number tag types is " + tagCursor.count.toString())
-        dbh.moveToFirstRecord()
-        tag_types.add("Select a Type")
-        tag_types_id_order.add("tag_types_id")
-        tag_types_display_order.add("tag_type_display_order")
-        Log.i("fill tag spinner", "added first option ")
-        // looping through all rows and adding to list
-        tagCursor.moveToFirst()
-        while (!tagCursor.isAfterLast) {
-            val tagId = tagCursor.getString(IdTypeTable.Columns.ID)
-            tag_types_id_order.add(tagId)
-            Log.i("MaleBreeding", "tag_types_id_order $tagId")
-            val tagName = tagCursor.getString(IdTypeTable.Columns.NAME)
-            tag_types.add(tagName)
-            Log.i("MaleBreeding", "tag_type$tagName")
-            val tagDisplayOrder = tagCursor.getString(IdTypeTable.Columns.ORDER)
-            tag_types_display_order.add(tagDisplayOrder)
-            Log.i("MaleBreeding", "tag_types_display_order $tagDisplayOrder")
-            tagCursor.moveToNext()
+        breedSpinnerPresenter = breedSelectionPresenter(
+            speciesId = default_species,
+            binding.animalBreedSpinner
+        ) {
+            selectedBreed = it
+            breedSpinnerPresenter.displaySelectedItem(it)
         }
-        // Creating adapter for spinner
-        dataAdapter = ArrayAdapter(this, R.layout.large_spinner_item, tag_types)
-        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item)
-        tag_type_spinner.adapter = dataAdapter
-        //	set initial tag type to look for to be EID it's based on the display order
-        // TODO: 12/30/21 possible default for what tag type to look for initially
-        tag_type_spinner.setSelection(1)
 
-        //  Fill the age years spinner
-        age_year_spinner = binding.ageYearSpinner
-        age_years = ArrayList()
-        age_years.add("Years")
-        age_years.add("0")
-        age_years.add("1")
-        age_years.add("2")
-        age_years.add("3")
-        age_years.add("4")
-        age_years.add("5")
-        age_years.add("6")
-        age_years.add("7")
-        age_years.add("8")
-        age_years.add("9")
-        age_years.add("10")
-        age_years.add("11")
-        dataAdapter = ArrayAdapter(this, R.layout.large_spinner_item_center, age_years)
-        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item_center)
-        age_year_spinner.adapter = dataAdapter
-        age_year_spinner.setSelection(0)
+        ageYearSpinnerPresenter = ageYearsSelectionPresenter(binding.ageYearSpinner) {
+            selectedAgeYears = it
+            ageYearSpinnerPresenter.displaySelectedItem(it)
+        }
 
-        //  Fill the age months spinner
-        age_month_spinner = binding.ageMonthSpinner
-        age_months = ArrayList()
-        age_months.add("Months")
-        age_months.add("0")
-        age_months.add("1")
-        age_months.add("2")
-        age_months.add("3")
-        age_months.add("4")
-        age_months.add("5")
-        age_months.add("6")
-        age_months.add("7")
-        age_months.add("8")
-        age_months.add("9")
-        age_months.add("10")
-        age_months.add("11")
-        dataAdapter = ArrayAdapter(this, R.layout.large_spinner_item_center, age_months)
-        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item_center)
-        age_month_spinner.adapter = dataAdapter
-        age_month_spinner.setSelection(0)
+        ageMonthSpinnerPresenter = ageMonthsSelectionPresenter(binding.ageMonthSpinner) {
+            selectedAgeMonths = it
+            ageMonthSpinnerPresenter.displaySelectedItem(it)
+        }
 
         //  Fill the data traits
 //        FROM last_evaluation_table  LEFT JOIN evaluation_trait_table on
@@ -932,200 +871,41 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
             Log.i("MaleBreeding ", " after inflate the row")
         }
         Log.i("TissueSample", " start of fill out the tissue sampling stuff ")
-        //	Fill the sample Type Spinner
-        sample_type_spinner = binding.sampleTypeSpinner
-        Log.i("MaleBreeding", " after get the place to fill the spinner ")
-        sample_type = ArrayList()
-        sample_type_id_order = ArrayList()
-        sample_type_display_order = ArrayList()
-        cmd = String.format(
-            "SELECT id_tissuesampletypeid, tissue_sample_type_name, tissue_sample_type_display_order  " +
-                    " FROM tissue_sample_type_table ORDER BY tissue_sample_type_display_order ASC "
-        )
-        Log.i("tissue types", "command is $cmd")
-        crsr = dbh.exec(cmd)
-        cursor = crsr as Cursor
-        dbh.moveToFirstRecord()
-        sample_type.add("Select a Sample Type")
-        sample_type_id_order.add("sample_type_id")
-        sample_type_display_order.add("sample_type_display_order")
-        Log.i("tissue types", "after add sample type order  ")
-        // looping through all rows and adding to list
-        cursor.moveToFirst()
-        while (!cursor.isAfterLast) {
-            Log.i("TissueSample", " adding tissue id " + cursor.getInt(0))
-            sample_type_id_order.add(cursor.getString(0))
-            Log.i("TissueSample", " adding tissue type " + cursor.getString(1))
-            sample_type.add(cursor.getString(1))
-            Log.i("TissueSample", " in loop fill spinner after get sample type ")
-            sample_type_display_order.add(cursor.getString(2))
-            Log.i("TissueSample", " in loop fill spinner after get sample type display order ")
-            cursor.moveToNext()
-        }
-        Log.i("TissueSample", " after filling tissue sample type spinner")
-        // Creating adapter for spinner
-        dataAdapter = ArrayAdapter(this, R.layout.large_spinner_item, sample_type)
-        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item)
-        sample_type_spinner.adapter = dataAdapter
-        default_sample_type =
-            animaltrakker_defaults[DefaultSettingsTable.Columns.TISSUE_SAMPLE_TYPE_ID].toString()
-        Log.i("sample type default ", " is $default_sample_type")
-        sample_type_location = sample_type_id_order.indexOf(default_sample_type)
-        Log.i("sample type location ", " is $sample_type_location")
-        //  Then set the spinner to that number
-        sample_type_spinner.setSelection(sample_type_location)
-        Log.i("TissueSample", " after display tissue type spinner")
-        //	Fill the tissue test selection spinner
-        sample_test_spinner = binding.sampleTestSpinner
-        sample_test = ArrayList()
-        sample_test_id_order = ArrayList()
-        sample_test_display_order = ArrayList()
-        // Select All fields from test options to build the spinner
-        cmd = "select id_tissuetestid, tissue_test_abbrev, tissue_test_display_order from " +
-                "tissue_test_table order by tissue_test_display_order"
-        Log.i("fill sample spinner", "command is $cmd")
-        crsr = dbh.exec(cmd)
-        cursor = crsr as Cursor
-        dbh.moveToFirstRecord()
-        sample_test.add("Select a Test")
-        sample_test_id_order.add("sample_test_id_order")
-        sample_test_display_order.add("sample_test_display_order")
-        // looping through all rows and adding to list
-        cursor.moveToFirst()
-        while (!cursor.isAfterLast) {
-            sample_test_id_order.add(cursor.getString(0))
-            sample_test.add(cursor.getString(1))
-            Log.i("TissueSample", " tissue test " + cursor.getString(1))
-            sample_test_display_order.add(cursor.getString(2))
-            Log.i(
-                "TissueSample",
-                " after add to tissue test display spinner " + cursor.getString(2)
-            )
-            cursor.moveToNext()
-        }
-        // Creating adapter for spinner
-        dataAdapter = ArrayAdapter(this, R.layout.large_spinner_item, sample_test)
-        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item)
-        sample_test_spinner.adapter = dataAdapter
-        default_sample_test =
-            animaltrakker_defaults[DefaultSettingsTable.Columns.TISSUE_TEST_ID].toString()
-        Log.i("sampletest default is ", " is $default_sample_test")
-        sample_test_location = sample_test_id_order.indexOf(default_sample_test)
-        sample_test_spinner.setSelection(sample_test_location)
 
-        //	    Fill the container type selection spinner
-        sample_container_type_spinner = binding.sampleContainerTypeSpinner
-        sample_container_type_id_order = ArrayList()
-        sample_container_type = ArrayList()
-        sample_container_type_display_order = ArrayList()
-        // Select All fields from test options to build the spinner
-        cmd =
-            "select id_tissuesamplecontainertypeid, tissue_sample_container_name, tissue_sample_container_display_order " +
-                    "from tissue_sample_container_type_table order by tissue_sample_container_display_order"
-        Log.i("fill container spinner", "command is $cmd")
-        crsr = dbh.exec(cmd)
-        cursor = crsr as Cursor
-        dbh.moveToFirstRecord()
-        sample_container_type_id_order.add("sample_container_type_id_location")
-        sample_container_type.add("Select a Container")
-        sample_container_type_display_order.add("sample_container_type_display_order")
-        // looping through all rows and adding to list
-        cursor.moveToFirst()
-        while (!cursor.isAfterLast) {
-            sample_container_type_id_order.add(cursor.getString(0))
-            Log.i("TissueSample", " tissue test id spinner " + cursor.getString(0))
-            sample_container_type.add(cursor.getString(1))
-            Log.i("TissueSample", " container " + cursor.getString(1))
-            sample_container_type_display_order.add(cursor.getString(2))
-            Log.i("TissueSample", " tissue test display spinner " + cursor.getString(2))
-            cursor.moveToNext()
+        sampleTypeSpinnerPresenter = tissueSampleTypeSelectionPresenter(
+            binding.sampleTypeSpinner
+        ) {
+            selectedTissueSampleType = it
+            sampleTypeSpinnerPresenter.displaySelectedItem(it)
         }
-        // Creating adapter for spinner
-        Log.i("TissueSample", " before get container spinner ")
-        dataAdapter = ArrayAdapter(this, R.layout.large_spinner_item, sample_container_type)
-        Log.i("TissueSample", " after get container spinner ")
-        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item)
-        sample_container_type_spinner.adapter = dataAdapter
-        Log.i("TissueSample", " after set container spinner adapter")
-        default_container_type =
-            animaltrakker_defaults[DefaultSettingsTable.Columns.TISSUE_CONTAINER_TYPE_ID].toString()
-        sample_container_type_location = sample_container_type_id_order.indexOf(
-            default_container_type
-        )
-        sample_container_type_spinner.setSelection(sample_container_type_location)
-        Log.i("TissueSample", " after set container selection ")
 
-        //  Fill the lab Spinner
-        lab_name_spinner = binding.labNameSpinner
-        possible_labs = ArrayList()
-        possible_labs_id_order = ArrayList()
-        possible_labs_display_order = ArrayList()
-        //  Select the fields we need from the list of owners that are laboratories
-        cmd =
-            "SELECT company_table.id_companyid, company_table.company, company_laboratory_table.laboratory_display_order FROM company_table " +
-                    "INNER JOIN company_laboratory_table on company_table.id_companyid = company_laboratory_table.id_companyid " + "ORDER BY company_laboratory_table.laboratory_display_order "
-        Log.i("fill lab spinner", "command is $cmd")
-        labcrsr = dbh.exec(cmd)
-        labCursor = labcrsr as Cursor
-        dbh.moveToFirstRecord()
-        possible_labs.add("Select a Laboratory")
-        possible_labs_id_order.add("possible_labs_id_order")
-        possible_labs_display_order.add("possible_labs_display_order")
-        labCursor.moveToFirst()
-        while (!labCursor.isAfterLast) {
-            possible_labs_id_order.add(labCursor.getString(0))
-            possible_labs.add(labCursor.getString(1))
-            possible_labs_display_order.add(labCursor.getString(2))
-            labCursor.moveToNext()
+        sampleTestSpinnerPresenter = tissueTestSelectionPresenter(
+            binding.sampleTestSpinner
+        ) {
+            selectedTissueTest = it
+            sampleTestSpinnerPresenter.displaySelectedItem(it)
         }
-        // Creating adapter for spinner
-        dataAdapter = ArrayAdapter(this, R.layout.large_spinner_item, possible_labs)
-        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item)
-        lab_name_spinner.adapter = dataAdapter
-        default_lab =
-            animaltrakker_defaults[DefaultSettingsTable.Columns.LAB_COMPANY_ID].toString()
-        lab_location = possible_labs_id_order.indexOf(default_lab)
-        lab_name_spinner.setSelection(lab_location)
 
-        // Fill the owner Spinner
-        // TODO this will only find owners who are people.
-        //  But we need to find owners who are companies too and add them and know which is which.
-        //  Need to think how to do this.
-        owner_name_spinner = binding.ownerNameSpinner
-        possible_owners = ArrayList()
-        possible_owners_id = ArrayList()
-        possible_owners_id_order = ArrayList()
-        //     possible_owners_display_order = new ArrayList<String>();
-        //  Select the fields we need from the list of owners
-        cmd = "SELECT id_contactid, contact_first_name, contact_last_name from contact_table"
-        Log.i("fill owner spinner", "command is $cmd")
-        ownercrsr = dbh.exec(cmd)
-        ownerCursor = ownercrsr as Cursor
-        dbh.moveToFirstRecord()
-        possible_owners_id.add(0)
-        possible_owners.add("Select a Ranch or Owner")
-        possible_owners_id_order.add(0)
-        var i = 0
-        ownerCursor.moveToFirst()
-        while (!ownerCursor.isAfterLast) {
-            i = i + 1
-            possible_owners_id.add(ownerCursor.getInt(0))
-            //TODO This only works for people as owners. Need to fix to handle the company tables as well.
-            //           possible_owners.add(ownerCursor.getString(1)+ " " + ownerCursor.getString(2) + " " +ownerCursor.getString(3));
-            possible_owners.add(ownerCursor.getString(1) + " " + ownerCursor.getString(2))
-            possible_owners_id_order.add(i)
-            ownerCursor.moveToNext()
+        sampleContainerTypeSpinnerPresenter = tissueSampleContainerTypeSelectionPresenter(
+            binding.sampleContainerTypeSpinner
+        ) {
+            selectedTissueSampleContainerType = it
+            sampleContainerTypeSpinnerPresenter.displaySelectedItem(it)
         }
-        // Creating adapter for spinner
-        dataAdapter = ArrayAdapter(this, R.layout.large_spinner_item, possible_owners)
-        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item)
-        owner_name_spinner.adapter = dataAdapter
-        // TODO: 12/30/22 set the default owner name again this only works for people as owners. Fix to handle companies as well
-        //TODO: Add the default breeder
-        default_owner = animaltrakker_defaults[DefaultSettingsTable.Columns.OWNER_CONTACT_ID]!!
-        owner_name_spinner.setSelection(possible_owners_id.indexOf(default_owner))
 
-        //       owner_name_spinner.setSelection(default_owner);
+        labNameSpinnerPresenter = laboratorySelectionPresenter(
+            binding.labNameSpinner
+        ) {
+            selectedLab = it
+            labNameSpinnerPresenter.displaySelectedItem(it)
+        }
+
+        ownerNameSpinnerPresenter = ownerSelectionPresenter(
+            binding.ownerNameSpinner
+        ) {
+            selectedOwner = it
+            ownerNameSpinnerPresenter.displaySelectedItem(it)
+        }
 
         // make the alert button normal and disabled
         var btn = binding.buttonPanelTop.showAlertButton
@@ -1198,8 +978,6 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private fun scanEid(v: View) {
         // Here is where I need to get a tag scanned and put the data into the variable LastEID
         clearBtn(v)
-        // TODO: verify that EID is always going to be selection 1 might change based on display order
-        tag_type_spinner.setSelection(1)
         mService?.let { service ->
             try {
                 //Start eidService sending tags
@@ -1238,25 +1016,22 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         TV = binding.inputText
         var tag_num = TV.text.toString()
         current_tag_number = tag_num
+        //TODO: SpinnerUpdates - resolve these locals like tempX
         Log.i("LookForAnimal", " got to LookForAnimal with Tag Number of $tag_num")
-        Log.i(
-            "LookForAnimal",
-            " got to LookForAnimal with Tag position of " + tag_type_spinner.selectedItemPosition
-        )
-        var temp2 = tag_type_spinner.selectedItemPosition.toString()
-        current_tag_type_id = tag_type_spinner.selectedItemPosition
+        var temp2 = IdType.ID_TYPE_ID_EID
+        current_tag_type_id = IdType.ID_TYPE_ID_EID
         Log.i("LookForAnimal", " got to LookForAnimal with Tag spinner number of $temp2")
-        temp1 = temp2.toInt()
-        temp2 = tag_types_id_order[temp1]
+        temp1 = IdType.ID_TYPE_ID_EID
+        temp2 = IdType.ID_TYPE_ID_EID
         Log.i("LookForAnimal", " got to LookForAnimal with Tag type id order number of $temp2")
-        temp1 = temp2.toInt()
+        temp1 = IdType.ID_TYPE_ID_EID
         Log.i("LookForAnimal", " got to LookForAnimal with Tag type id number of $temp1")
         val exists = tableExists("animal_table")
         // todo edit to add the Bangs tag option Wait till I get a new Bangs tag as they are 840 EID tags now
         if (exists) {
             // In this case temp1 holds the id_typeid for the selected item.
             // It's not the display order but the real primary key into the id_type_table
-            when (temp1) {
+            when (temp1) { //TODO: SpinnerUpdates - remove this WHEN.  Always EID now.
                 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12 -> if (tag_num.length > 0) {
                     // Get the animal id from the id table for this tag number and selected tag type
                     cmd = String.format(
@@ -1479,18 +1254,14 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
             // now I have the id of the current owner
             Log.i("get owner", " owner_id is $owner_id_contactsid")
             //            cmd = String.format("SELECT ");
-            owner_name_spinner = binding.ownerNameSpinner
-            Log.i("get owner", " after got spinner ")
-            Log.i("get owner", " index " + possible_owners_id.indexOf(owner_id_contactsid))
-            owner_name_spinner.setSelection(possible_owners_id.indexOf(owner_id_contactsid))
-            //          owner_name_spinner.setSelection(owner_id_contactsid);
-            Log.i("get owner", " after got  index ")
-            //       owner_name_spinner.setSelection(possible_owners_id.get(owner_id_contactsid));
+            //TODO: SpinnerUpdates - should set selected owner to something
+            //selectedOwner = <something>
+//            owner_name_spinner = binding.ownerNameSpinner
+//            owner_name_spinner.setSelection(possible_owners_id.indexOf(owner_id_contactsid))
         } catch (r: Exception) {
-            //todo should this be pulled from the defaults?
-            //  no owner for this animal so set selection to get an owner
-            owner_name_spinner = binding.ownerNameSpinner
-            owner_name_spinner.setSelection(0)
+            //TODO: SpinnerUpdates - should set to default here? Old implementation was unselecting spinner.
+            selectedOwner = null
+            ownerNameSpinnerPresenter.displaySelectedItem(null)
         }
         Log.i("FormatRecord ", " this animal is id number $thisanimal_id")
         cmd = String.format(
@@ -1510,10 +1281,8 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         if (TextUtils.isEmpty(current_animal_birth_date)) {
             Log.i("formatrecord", "animal birth is empty ")
             //  Set the age spinners to the zero record
-            age_year_spinner = binding.ageYearSpinner
-            age_year_spinner.setSelection(0)
-            age_month_spinner = binding.ageMonthSpinner
-            age_month_spinner.setSelection(0)
+            selectedAgeYears = 0
+            selectedAgeMonths = 0
         } else {
             val today = LocalDate.now()
             val animalyear = current_animal_birth_date.substring(0, 4).toInt()
@@ -1521,11 +1290,12 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
             val animalday = current_animal_birth_date.substring(8, 10).toInt()
             val birthday = LocalDate.of(animalyear, animalmonth, animalday)
             val p = Period.between(birthday, today)
-            age_year_spinner = binding.ageYearSpinner
-            age_year_spinner.setSelection(p.years + 1)
-            age_month_spinner = binding.ageMonthSpinner
-            age_month_spinner.setSelection(p.months + 1)
+            selectedAgeYears = p.years + 1
+            selectedAgeMonths = p.months + 1
         }
+
+        ageYearSpinnerPresenter.displaySelectedItem(selectedAgeYears)
+        ageMonthSpinnerPresenter.displaySelectedItem(selectedAgeMonths)
 
         //        The current breed gets set to zero somehow and is not keeping its status with the 63 from when we added the animal.
         current_breed_id = dbh.getInt(2)
@@ -1533,9 +1303,9 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         if (current_breed_id == 0) {
             Log.i("formatrecord", "animalbreed is empty ")
             //  Set the breed spinner to the zero record
-            animal_breed_spinner = binding.animalBreedSpinner
-            // todo set this to the default breed?
-            animal_breed_spinner.setSelection(0)
+            // TODO: SpinnerUpdates -  set this to the default breed?
+            breedSpinnerPresenter.displaySelectedItem(null)
+            selectedBreed = null
         } else {
             Log.i("formatrecord", "animal breed $current_breed_id")
             cmd = String.format(
@@ -1551,9 +1321,12 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
             Log.i("formatrecord", "breed name $breedName")
             Log.i("formatrecord", "before set the breed spinner ")
 
-            animal_breed_spinner = binding.animalBreedSpinner
-            // todo fix this should be getting the position not the breed display order
-            animal_breed_spinner.setSelection(breedDisplayOrder)
+            // TODO: SpinnerUpdates -  fix this should be getting the position not the breed display order
+            //selectedBreed = <something>
+            breedSpinnerPresenter.displaySelectedItem(selectedBreed)
+//            animal_breed_spinner = binding.animalBreedSpinner
+//            animal_breed_spinner.setSelection(breedDisplayOrder)
+
             val test = breedDisplayOrder + 1
             Log.i("formatrecord", "animal breed spinner selection $test")
             Log.i("formatrecord", "animal breed spinner selection " + (breedDisplayOrder + 1))
@@ -1970,26 +1743,20 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         boxtissue = binding.checkBoxTakeTissue
         if (boxtissue.isChecked) {
             //	Go get which sample type was selected in the spinner
-            sample_type_spinner = binding.sampleTypeSpinner
-            current_sample_type_id = sample_type_spinner.selectedItemPosition
-            current_sample_type_id = sample_type_display_order[current_sample_type_id].toInt()
+            //TODO: SpinnerUpdates - handle !!
+            current_sample_type_id = selectedTissueSampleType?.id!!
             Log.i("Update Database ", "sample type position $current_sample_type_id")
             //	Go get which test was selected in the spinner
-            sample_test_spinner = binding.sampleTestSpinner
-            current_test_id = sample_test_spinner.selectedItemPosition
-            current_test_id = sample_test_display_order[current_test_id].toInt()
+            //TODO: SpinnerUpdates - handle !!
+            current_test_id = selectedTissueTest?.id!!
             Log.i("Update Database ", "sample test position $current_test_id")
             //	Go get which container was selected in the spinner
-            sample_container_type_spinner = binding.sampleContainerTypeSpinner
-            current_container_type_id = sample_container_type_spinner.selectedItemPosition
-            current_container_type_id =
-                sample_container_type_display_order[current_container_type_id].toInt()
+            //TODO: SpinnerUpdates - handle !!
+            current_container_type_id = selectedTissueSampleContainerType?.id!!
             Log.i("Update Database ", "sample container type $current_container_type_id")
             // go get which lab was selected in the spinner
-            // todo verify this works if the display order of labs is changed
-            lab_name_spinner = binding.labNameSpinner
-            current_lab_name_id = lab_name_spinner.selectedItemPosition
-            current_lab_name_id = possible_labs_id_order[current_lab_name_id].toInt()
+            //TODO: SpinnerUpdates - handle !!
+            current_lab_name_id = selectedLab?.id!!
             Log.i("Update Database ", "lab name $current_lab_name_id")
             TV = binding.sampleContainerId
             current_container_serial_number = TV.text.toString()
@@ -2052,9 +1819,8 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         }
         // todo verify this works if the display order of owners is changed
         Log.i("container ", "expiration date is $current_container_expiration")
-        owner_name_spinner = binding.ownerNameSpinner
-        owner_id_contactsid = owner_name_spinner.selectedItemPosition
-        owner_id_contactsid = possible_owners_id[owner_id_contactsid]
+        //TODO: SpinnerUpdates - update to handle company/contact
+        owner_id_contactsid = selectedOwner?.id!!
 
         //        if (current_tag_type_id == 0 || owner_id_contactsid == 0 || current_breed_id == 0 ||
 //                current_lab_name_id == 0) {
@@ -2249,9 +2015,9 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
             }
 
             // todo this fails if you look up mixed species animals due to the breed spinner being set to the wrong species' list
-            animal_breed_spinner = binding.animalBreedSpinner
-            current_breed_id = animal_breed_spinner.selectedItemPosition
-            current_breed_id = animal_breed_id_order[current_breed_id].toInt()
+            // TODO: SpinnerUpdates - make sure this becomes a local extracted from selectedBreed
+            current_breed_id = selectedBreed?.id!!
+
             //        Get the breed abbreviation for the selected breed and add to the summary info.
             cmd = String.format(
                 "SELECT breed_abbrev from breed_table where id_breedid = '%s'",
@@ -2263,7 +2029,8 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
             //        Add the breed code to the summary data here
             breed_code = breedCursor.getString(BreedTable.Columns.ABBREVIATION) // Breed code
 
-            ageinyears = age_year_spinner.selectedItem.toString()
+            //TODO: SpinnerUpdates - make this an Int ID.
+            ageinyears = selectedAgeYears.toString()
             //        Trait11 is scrotal circumgerence, trait 14 is body condition score
             summary_data = LastEID.substring(
                 13,
@@ -2429,8 +2196,6 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         // clear out the display of everything
         var TV: TextView
         var sv: ScrollView
-        // TODO: Should be the default tag type here not a fixed one
-        tag_type_spinner.setSelection(1)
         //  Set update database button green
         btn = binding.buttonPanelTop.mainActionButton
         btn.isEnabled = true
