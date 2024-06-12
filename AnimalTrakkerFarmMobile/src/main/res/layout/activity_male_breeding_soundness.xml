@@ -15,17 +15,6 @@
         android:rowCount="4">
 
         <TextView
-            android:layout_width="205dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="left"
-            android:layout_marginLeft = "10dp"
-            android:layout_column="0"
-            android:layout_row="0"
-            android:inputType="none"
-            android:textSize="20sp"
-            android:textColor= "@color/black"
-            android:text="@string/input_id_lbl" />
-        <TextView
             android:layout_width="180dp"
             android:layout_height="wrap_content"
             android:layout_column="1"
@@ -55,21 +44,6 @@
             android:textSize="20sp"
             android:textColor= "@color/black"
             android:text="@string/animal_months_lbl" />
-
-        <EditText
-            android:id="@+id/inputText"
-            android:layout_width="205dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="left"
-            android:layout_marginLeft = "10dp"
-            android:layout_column="0"
-            android:layout_row="1"
-            android:enabled="true"
-            android:textSize="20sp"
-            android:textColor= "@color/black"
-            android:inputType="text"
-            android:typeface="monospace" >
-        </EditText>
         <Button
             style="?atrkkrSpinnerButtonStyle"
             android:id="@+id/animal_breed_spinner"
@@ -110,30 +84,6 @@
         android:columnCount="5"
         android:rowCount="3" >
 
-        <Button
-            style="?atrkkrActionButtonStyle"
-            android:id="@+id/prev_rec_btn"
-            android:layout_width="100dp"
-            android:layout_height="60dp"
-            android:layout_marginLeft = "10dp"
-            android:layout_column="1"
-            android:layout_gravity="left|top"
-            android:layout_row="0"
-            android:onClick="previousRecord"
-            android:text="@string/prev_rec_btn"
-            android:textSize="14dp" />
-
-        <Button
-            style="?atrkkrActionButtonStyle"
-            android:id="@+id/next_rec_btn"
-            android:layout_width="100dp"
-            android:layout_height="60dp"
-            android:layout_column="2"
-            android:layout_gravity="left|top"
-            android:layout_row="0"
-            android:onClick="nextRecord"
-            android:text="@string/next_rec_btn"
-            android:textSize="14dp" />
 
         <Button
             style="?atrkkrActionButtonStyle"
@@ -157,18 +107,6 @@
             android:layout_row="0"
             android:onClick="printLabel"
             android:text="@string/btn_print_label"
-            android:textSize="14dp" />
-
-        <Button
-            style="?atrkkrActionButtonStyle"
-            android:id="@+id/btn_look_up_animal_temp"
-            android:layout_width="100dp"
-            android:layout_height="60dp"
-            android:layout_column="1"
-            android:layout_gravity="left|top"
-            android:layout_row="1"
-            android:onClick="lookForAnimal"
-            android:text="@string/btn_look_up_animal"
             android:textSize="14dp" />
 
     </GridLayout>

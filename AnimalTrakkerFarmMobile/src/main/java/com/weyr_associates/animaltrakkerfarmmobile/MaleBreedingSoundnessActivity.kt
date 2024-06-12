@@ -630,10 +630,8 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
 
     // use EID reader to look up an animal
     fun gotEID(v: View?) {
-        val TV: TextView = binding.inputText
-        TV.text = LastEID
         Log.i("in gotEID ", "with LastEID of $LastEID")
-        binding.btnLookUpAnimalTemp.performClick()
+        lookForAnimal()
     }
 
     // use BaaCode reader
@@ -916,12 +914,6 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         btn = binding.buttonPanelTop.lookupAnimalButton
         btn.setOnClickListener { v: View -> this.onLookupAnimalClicked(v) }
 
-        //	Disable the Next Record and Prev. Record buttons until we have multiple records
-        btn = binding.nextRecBtn
-        btn.isEnabled = false
-        btn = binding.prevRecBtn
-        btn.isEnabled = false
-
         //	Disable the Update Tags, Print Label and Update Database buttons until we have an animal selected
         btn = binding.updateTagBtn
         btn.isEnabled = false
@@ -977,7 +969,7 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     //  user clicked 'Scan' button
     private fun scanEid(v: View) {
         // Here is where I need to get a tag scanned and put the data into the variable LastEID
-        clearBtn(v)
+        clearBtn()
         mService?.let { service ->
             try {
                 //Start eidService sending tags
@@ -997,24 +989,14 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         )
     }
 
-    fun lookForAnimal(v: View) {
+    fun lookForAnimal() {
         var temp1: Int
         var TV: TextView
-        //        exists = true;
-        // Hide the keyboard when you click the button
-        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.hideSoftInputFromWindow(v.windowToken, 0)
-        //    	Disable the Next Record and Prev. Record button until we have multiple records
-        btn = binding.nextRecBtn
-        btn.isEnabled = false
-        btn = binding.prevRecBtn
-        btn.isEnabled = false
 
         btn = binding.buttonPanelTop.mainActionButton
         btn.isEnabled = true
 
-        TV = binding.inputText
-        var tag_num = TV.text.toString()
+        var tag_num = LastEID
         current_tag_number = tag_num
         //TODO: SpinnerUpdates - resolve these locals like tempX
         Log.i("LookForAnimal", " got to LookForAnimal with Tag Number of $tag_num")
@@ -1052,11 +1034,11 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
                         builder.setMessage(R.string.add_bull)
                         builder.setTitle(R.string.add_bull)
                         builder.setPositiveButton(R.string.yes_label) { dialog, idx -> // User clicked yes button
-                            addAnimal(v)
+                            addAnimal()
                         }
                         builder.setNegativeButton(R.string.no_label) { dialog, idx -> // User clicked no button
                             dialog.dismiss()
-                            clearBtn(v)
+                            clearBtn()
                         }
                         val dialog = builder.create()
                         dialog.show()
@@ -1064,14 +1046,9 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
                     }
                     thisanimal_id = dbh.getInt(0)
                     Log.i("searchByNumber", "This animal is record $thisanimal_id")
-                    if (numberanimals > 1) {
-                        //	Have multiple animals with this tag so enable next button
-                        btn = binding.nextRecBtn
-                        btn.isEnabled = true
-                    }
                     Log.i("searchByNumber", " Before formatting the record")
                     //	We need to call the format the record method
-                    formatAnimalRecord(v)
+                    formatAnimalRecord()
                 }
 
                 8 -> {
@@ -1090,31 +1067,20 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
                     Log.i("searchByName", " number of animals  = $numberanimals")
                     dbh.moveToFirstRecord()
                     Log.i("searchByName", " the cursor is of size " + dbh.size.toString())
-                    if (dbh.size == 0) {
-//                        no animal with that name in the database so need to set up and add the animal now
-                        TV = binding.inputText
-                        TV.setText(resources.getString(R.string.animal_not_found))
-                        return
-                    }
                     thisanimal_id = dbh.getInt(0)
-                    if (numberanimals > 1) {
-                        //	Have multiple animals with this name so enable next button
-                        btn = binding.nextRecBtn
-                        btn.isEnabled = true
-                    }
                     //	We need to call the format the record method
-                    formatAnimalRecord(v)
+                    formatAnimalRecord()
                 }
             }
         } else {
-            clearBtn(null)
+            clearBtn()
         }
         //  Set update database button green
         btn = binding.buttonPanelTop.mainActionButton
         btn.isEnabled = true
     }
 
-    private fun formatAnimalRecord(view: View?) {
+    private fun formatAnimalRecord() {
         var TV: TextView
         Log.i("formatAnimalRecord", "This animal is record $thisanimal_id")
         Log.i("formatAnimalRecord", " the animal cursor is of size $numberanimals")
@@ -1461,7 +1427,7 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
                 val selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1)
                 if (selectedAnimalId != -1) {
                     thisanimal_id = selectedAnimalId
-                    formatAnimalRecord(null)
+                    formatAnimalRecord()
                 }
             }
         } else if (resultCode == RESULT_OK) {
@@ -2078,7 +2044,8 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
             Log.i("Breeding", " OnResume after Check if service is running")
             CheckForPrint()
             // Re-draw the screen when we come back from the update tags activity
-            binding.btnLookUpAnimalTemp.performClick()
+            //TODO: Check on the necessity of this, but if it is required make it reload selected animal, not search for animal.
+            //lookForAnimal()
         }
         bluetoothWatcher.startWatching()
     }
@@ -2116,60 +2083,7 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         Utilities.takeNote(v, thisanimal_id, this)
     }
 
-    // user clicked the "next record" button
-    fun nextRecord(v: View?) {
-        Log.i("in nextRecord", "this animal ID is $thisanimal_id")
-        Log.i("in nextRecord", " the animal cursor is of size $numberanimals")
-        Log.i("in nextRecord", " record number is $recNo")
-        Log.i("in nextRecord", "before moving the cursor ")
-        //	Clear out the display first
-        clearBtn(v)
-        //	Go get the animal id of this record
-        Log.i("in next record", "this animal ID is $thisanimal_id")
-        animalcursor.moveToNext()
-        Log.i("in next record", "after moving the cursor ")
-        thisanimal_id = animalcursor.getInt(0)
-        Log.i("in next record", "this animal ID is $thisanimal_id")
-        recNo += 1
-        Log.i("in nextRecord", " first record number is $recNo")
-        Log.i("in nextRecord", " before formatAnimalRecord ")
-        formatAnimalRecord(v)
-        //    	I've moved forward so I need to enable the previous record button and make it green
-        val btn = binding.prevRecBtn
-        btn.isEnabled = true
-        Log.i("in nextRecord", " record number is $recNo")
-        Log.i("in nextRecord", " number animal records is $numberanimals")
-        Log.i("in nextRecord", " before test disable next button ")
-
-        if (recNo == (numberanimals)) {
-            // at end so disable next record button
-            val btn2 = binding.nextRecBtn
-            btn2.isEnabled = false
-        }
-    }
-
-    // user clicked the "previous record" button
-    fun previousRecord(v: View?) {
-        //	    	Clear out the display first
-        clearBtn(v)
-        Log.i("in prev record", "this animal ID is $thisanimal_id")
-        animalcursor.moveToPrevious()
-        Log.i("in prev record", "after moving the cursor ")
-        thisanimal_id = animalcursor.getInt(0)
-        Log.i("in prev record", "this animal ID is $thisanimal_id")
-        recNo -= 1
-        formatAnimalRecord(v)
-        // I've moved back so enable the next record button
-        val btn = binding.nextRecBtn
-        btn.isEnabled = true
-        if (recNo == 1) {
-            // at beginning so disable prev record button
-            val btn2 = binding.prevRecBtn
-            btn2.isEnabled = false
-        }
-    }
-
-    fun addAnimal(v: View?) {
+    private fun addAnimal() {
         Log.i("addAnimal", " at the beginning")
         var i: Intent? = null
         i = Intent(this@MaleBreedingSoundnessActivity, AddAnimal::class.java)
@@ -2192,7 +2106,7 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     }
 
 
-    private fun clearBtn(v: View?) {
+    private fun clearBtn() {
         // clear out the display of everything
         var TV: TextView
         var sv: ScrollView
@@ -2200,8 +2114,6 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         btn = binding.buttonPanelTop.mainActionButton
         btn.isEnabled = true
         var table: TableLayout
-        TV = binding.inputText
-        TV.setText("")
         TV = binding.noteText
         TV.setText("")
         TV = binding.sampleContainerId
@@ -2269,19 +2181,6 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
             .setTitle(R.string.alert_warning)
         builder.setPositiveButton(R.string.ok) { dialog, idx ->
             // User clicked OK button
-        }
-        val dialog = builder.create()
-        dialog.show()
-    }
-
-    fun notImplemented(v: View?) {
-        // Display alerts here
-        val builder = AlertDialog.Builder(this)
-        builder.setMessage("This is not yet implemented.")
-            .setTitle(R.string.alert_warning)
-        builder.setPositiveButton(R.string.ok) { dialog, idx ->
-            // User clicked OK button
-//                finish();
         }
         val dialog = builder.create()
         dialog.show()
