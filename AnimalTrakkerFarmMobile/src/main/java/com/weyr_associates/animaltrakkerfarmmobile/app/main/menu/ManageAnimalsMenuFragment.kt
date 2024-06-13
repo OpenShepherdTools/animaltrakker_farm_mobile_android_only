@@ -24,6 +24,12 @@ class ManageAnimalsMenuFragment : Fragment(R.layout.fragment_menu_manage_animals
                     startActivity(Intent(requireActivity(), SimpleAddAnimalActivity::class.java))
                 }
             }
+            listOf(
+                btnUpdateAnimalId,
+                btnUpdateAnimalId,
+                btnAnimalDeaths,
+                btnUpdateAnimalDetails
+            ).forEach { it.deactivate() }
         }
     }
 }

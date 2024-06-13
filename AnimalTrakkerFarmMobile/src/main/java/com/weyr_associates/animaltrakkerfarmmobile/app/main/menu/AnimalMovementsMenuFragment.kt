@@ -10,7 +10,13 @@ class AnimalMovementsMenuFragment : Fragment(R.layout.fragment_menu_animal_movem
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         with(FragmentMenuAnimalMovementsBinding.bind(view)) {
-            //TODO: add buttons for future menu options.
+            listOf(
+                btnSimpleSort,
+                btnChangePremise,
+                btnBuyAnimals,
+                btnSortEwesBreeding,
+                btnSellAnimals
+            ).forEach { it.deactivate() }
         }
     }
 }

@@ -18,6 +18,14 @@ class AnimalEvaluationMenuFragment : Fragment(R.layout.fragment_menu_animal_eval
                     startActivity(Intent(requireActivity(), MaleBreeding::class.java))
                 }
             }
+            listOf(
+                btnOptimalAgRamBse,
+                btnOptimalAgEweUltrasound,
+                btnTakeTissueSample,
+                btnEvaluateAnimal,
+                btnSelectEvaluation,
+                btnCreateEvaluation
+            ).forEach { it.deactivate() }
         }
     }
 }

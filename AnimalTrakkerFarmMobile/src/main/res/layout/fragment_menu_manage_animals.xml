@@ -21,5 +21,23 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/menu_option_text_simple_add_animal" />
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_update_animal_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_update_animal_id"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_animal_deaths"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_animal_deaths"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_update_animal_details"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_update_animal_details"/>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

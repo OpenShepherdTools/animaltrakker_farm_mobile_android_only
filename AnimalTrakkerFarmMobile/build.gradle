@@ -26,6 +26,8 @@ android {
         versionCode 10
 //  Changed the versionName to be major.minor.build instead of versionName "0.1.9RC17-MMddhhss"
         versionName "${getVersionCode(0)}"
+
+        buildConfigField "Boolean", "SHOW_INACTIVE_MENU_OPTIONS_AS_ENABLED", "false"
     }
 
     buildTypes {

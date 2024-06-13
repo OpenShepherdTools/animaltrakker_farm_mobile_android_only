@@ -45,7 +45,7 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
                 findNavController().navigate(R.id.nav_dst_menu_setup)
             }
             btnManageDatabase.setOnClickListener {
-                startActivity(Intent(requireActivity(), LoadAnimalList::class.java))
+                findNavController().navigate(R.id.nav_dst_menu_manage_database)
             }
             btnQuitApp.setOnClickListener {
                 requireActivity().finishAffinity()
@@ -56,8 +56,7 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
                 btnAnimalCare,
                 btnAnimalMovements,
                 btnAnimalHistory,
-                //btnSetup
-            ).forEach { it.isEnabled = false }
+            ).forEach { it.deactivate() }
         }
     }
 }
