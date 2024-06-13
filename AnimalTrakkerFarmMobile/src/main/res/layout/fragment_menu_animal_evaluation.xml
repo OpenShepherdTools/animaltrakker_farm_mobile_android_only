@@ -14,5 +14,41 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/menu_option_text_male_breeding_soundness"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_optimal_ag_ram_bse"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_optimal_ag_ram_bse"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_optimal_ag_ewe_ultrasound"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_optimal_ag_ewe_ultrasound"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_take_tissue_sample"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_take_tissue_sample"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_evaluate_animal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_evaluate_animal"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_select_evaluation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_select_evaluation"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_create_evaluation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_create_evaluation"/>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

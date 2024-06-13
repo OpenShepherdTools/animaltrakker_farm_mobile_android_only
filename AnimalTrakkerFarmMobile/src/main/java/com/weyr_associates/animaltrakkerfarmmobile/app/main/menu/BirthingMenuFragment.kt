@@ -13,11 +13,16 @@ class BirthingMenuFragment : Fragment(R.layout.fragment_menu_birthing) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         with(FragmentMenuBirthingBinding.bind(view)) {
-            btnSimpleBirths.setOnClickListener {
+            btnSimpleLambing.setOnClickListener {
                 checkDatabaseIsPresentThen {
                     startActivity(Intent(requireActivity(), SimpleBirth::class.java))
                 }
             }
+            listOf(
+                btnDetailedLambing,
+                btnSimpleBirths,
+                btnAddFemaleBirthingHistory
+            ).forEach { it.deactivate() }
         }
     }
 }

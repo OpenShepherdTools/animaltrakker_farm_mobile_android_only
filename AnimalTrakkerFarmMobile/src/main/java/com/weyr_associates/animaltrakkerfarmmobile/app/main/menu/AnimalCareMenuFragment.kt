@@ -10,7 +10,13 @@ class AnimalCareMenuFragment : Fragment(R.layout.fragment_menu_animal_care) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         with(FragmentMenuAnimalCareBinding.bind(view)) {
-            //TODO: Assign click handlers for future buttons here.
+            listOf(
+                btnSickAnimals,
+                btnVaccinateDeworm,
+                btnGeneralAnimalCare,
+                btnGroupVaccinateDeworm,
+                btnGroupGeneralAnimalCare
+            ).forEach { it.deactivate() }
         }
     }
 }

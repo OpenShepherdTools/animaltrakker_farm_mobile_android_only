@@ -55,11 +55,20 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.btnSelectDefaults.setOnClickListener {
-            checkDatabaseIsPresentThen {
-                SelectDefaultSettingsDialogFragment.newInstance()
-                    .show(childFragmentManager, TAG_FRAGMENT_SELECT_DEFAULT_SETTINGS)
+        with(binding) {
+            btnSelectDefaults.setOnClickListener {
+                checkDatabaseIsPresentThen {
+                    SelectDefaultSettingsDialogFragment.newInstance()
+                        .show(childFragmentManager, TAG_FRAGMENT_SELECT_DEFAULT_SETTINGS)
+                }
             }
+            listOf(
+                btnAddContacts,
+                btnDefineNotes,
+                btnCreateDefaults,
+                btnAddVeterinarian,
+                btnAddLaboratory
+            ).forEach { it.deactivate() }
         }
     }
 
