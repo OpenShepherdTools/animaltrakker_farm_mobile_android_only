@@ -41,7 +41,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal;
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.SimpleBirthBinding;
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleLambingBinding;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter;
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard;
@@ -54,7 +54,7 @@ import java.util.List;
 import kotlin.Unit;
 
 
-public class SimpleBirth extends AppCompatActivity {
+public class SimpleLambingActivity extends AppCompatActivity {
 
     private static final int REQUEST_CODE_SELECT_ANIMAL = 500;
 
@@ -122,7 +122,7 @@ public class SimpleBirth extends AppCompatActivity {
     boolean mIsScaleBound;
     boolean mIsBAABound;
 
-    final Messenger mMessenger = new Messenger(new SimpleBirth.IncomingHandler());
+    final Messenger mMessenger = new Messenger(new SimpleLambingActivity.IncomingHandler());
     // variable to hold the string
     public String LastEID;
     private String LastBAA;
@@ -132,7 +132,7 @@ public class SimpleBirth extends AppCompatActivity {
 
     private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
-    private SimpleBirthBinding binding;
+    private ActivitySimpleLambingBinding binding;
 
     private EIDReaderStatePresenter eidReaderStatePresenter;
 
@@ -152,7 +152,7 @@ public class SimpleBirth extends AppCompatActivity {
                     Bundle b2 = msg.getData();
                     LastEID = (b2.getString("info1"));
 //				    We have a good whole EID number
-                    gotEID(null);
+                    onEIDScanned(null);
                     break;
                 case baacodeService.MSG_NEW_Baacode_FOUND:
                     Bundle b4 = msg.getData();
@@ -175,17 +175,17 @@ public class SimpleBirth extends AppCompatActivity {
                 case EIDReaderService.MSG_THREAD_SUICIDE:
 //				    Log.i("SimpleBirth", "Service informed Activity of Suicide.");
                     doUnbindService();
-                    stopService(new Intent(SimpleBirth.this, EIDReaderService.class));
+                    stopService(new Intent(SimpleLambingActivity.this, EIDReaderService.class));
                     break;
                 case baacodeService.MSG_THREAD_SUICIDE:
 //				    Log.i("SimpleBirth", "Service informed Activity of Suicide.");
                     doUnbindbaacodeService();
-                    stopService(new Intent(SimpleBirth.this, baacodeService.class));
+                    stopService(new Intent(SimpleLambingActivity.this, baacodeService.class));
                     break;
                 case scaleService.MSG_THREAD_SUICIDE:
 //				Log.i("SimpleBirth", "Service informed Activity of Suicide.");
                     doUnbindScaleService();
-                    stopService(new Intent(SimpleBirth.this, scaleService.class));
+                    stopService(new Intent(SimpleLambingActivity.this, scaleService.class));
                     break;
                 default:
                     super.handleMessage(msg);
@@ -303,7 +303,7 @@ public class SimpleBirth extends AppCompatActivity {
             doBindService();
         } else {
 //			Log.i("SimpleBirth", " eidService is not running, start it");
-            startService(new Intent(SimpleBirth.this, EIDReaderService.class));
+            startService(new Intent(SimpleLambingActivity.this, EIDReaderService.class));
             doBindService();
         }
         if (scaleService.isScaleRunning()) {
@@ -311,7 +311,7 @@ public class SimpleBirth extends AppCompatActivity {
             doBindScaleService();
         } else {
 //			Log.i("SimpleBirth", " scaleService is not running, start it");
-            startService(new Intent(SimpleBirth.this, scaleService.class));
+            startService(new Intent(SimpleLambingActivity.this, scaleService.class));
             doBindScaleService();
         }
         if (baacodeService.isBaaRunning()) {
@@ -319,7 +319,7 @@ public class SimpleBirth extends AppCompatActivity {
             doBindbaacodeService();
         } else {
             Log.i("SimpleBirth", " baacodeService is not running, start it");
-            startService(new Intent(SimpleBirth.this, baacodeService.class));
+            startService(new Intent(SimpleLambingActivity.this, baacodeService.class));
             Log.i("SimpleBirth", "At baacodeService service started");
             doBindbaacodeService();
             Log.i("SimpleBirth", "At baacodeService service bound");
@@ -482,7 +482,7 @@ public class SimpleBirth extends AppCompatActivity {
     }
 
     // use EID reader to look up an animal
-    public void gotEID(View v) {
+    public void onEIDScanned(View v) {
         TextView TV = binding.inputText;
         TV.setText(LastEID);
         Log.i("in gotEID ", "with LastEID of " + LastEID);
@@ -498,7 +498,7 @@ public class SimpleBirth extends AppCompatActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = SimpleBirthBinding.inflate(getLayoutInflater());
+        binding = ActivitySimpleLambingBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         String dbname = getString(R.string.real_database_file);
         Log.i("SimpleBirth", "dbname is " + dbname);
@@ -859,10 +859,6 @@ public class SimpleBirth extends AppCompatActivity {
         Integer temp1;
         String temp2;
         TextView TV;
-//        exists = true;
-        // Hide the keyboard when you click the button
-        InputMethodManager imm = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
-        imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
 //    	Disable the Next Record and Prev. Record button until we have multiple records
         btn = binding.nextRecBtn;
         btn.setEnabled(false);
@@ -1512,10 +1508,10 @@ public class SimpleBirth extends AppCompatActivity {
     public void addAnimal( View v ){
         Log.i("addAnimal", " at the beginning");
         Intent i = null;
-        i = new Intent(SimpleBirth.this, AddAnimal.class);
+        i = new Intent(SimpleLambingActivity.this, AddAnimal.class);
         i.putExtra("tagtype", current_tag_type_id);
         i.putExtra("tagnumber", current_tag_number);
-        SimpleBirth.this.startActivity(i);
+        SimpleLambingActivity.this.startActivity(i);
     }
     public void updateTags (View v){
         Log.i("updateTags btn", " at the beginning");
@@ -1523,11 +1519,11 @@ public class SimpleBirth extends AppCompatActivity {
         if (thisanimal_id == 0){
             return;
         }
-        i = new Intent(SimpleBirth.this, UpdateTags.class);
+        i = new Intent(SimpleLambingActivity.this, UpdateTags.class);
         Log.i("breeding soundness", " before send to update this animal ID is  " + String.valueOf(thisanimal_id));
         i.putExtra("id_animalid", thisanimal_id);
         i.putExtra("animal_eid", LastEID);
-        SimpleBirth.this.startActivity(i);
+        SimpleLambingActivity.this.startActivity(i);
     }
 
     private void clearBtn(View v) {
