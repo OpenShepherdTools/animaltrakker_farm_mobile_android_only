@@ -48,15 +48,15 @@ class SimpleLambingActivity : AppCompatActivity() {
     var thisanimal_id: Int = 0
     var id_predefinednotesid: Int = 0
     var button: Button? = null
-    var btn: Button? = null
-    var btn2: Button? = null
-    private var listView: ListView? = null
-    var tag_type_spinner: Spinner? = null
-    var tag_location_spinner: Spinner? = null
-    var tag_color_spinner: Spinner? = null
-    val tag_types: MutableList<String> = mutableListOf()
-    val tag_locations: List<String> = listOf()
-    val tag_colors: List<String> = listOf()
+    lateinit var btn: Button
+    lateinit var btn2: Button
+    private lateinit var listView: ListView
+    private lateinit var tag_type_spinner: Spinner
+    private lateinit var tag_location_spinner: Spinner
+    private lateinit var tag_color_spinner: Spinner
+    private val tag_types: MutableList<String> = mutableListOf()
+    private val tag_locations: List<String> = listOf()
+    private val tag_colors: List<String> = listOf()
 
     var current_tag_type_id: Int = 0
     var last_location: Int = 0
@@ -107,10 +107,10 @@ class SimpleLambingActivity : AppCompatActivity() {
     var trait13_unitid: Int = 0
     var trait14_unitid: Int = 0
     var trait15_unitid: Int = 0
-    var ratingBar: RatingBar? = null
+    lateinit var ratingBar: RatingBar
     val tag_types_display_order: MutableList<String> = mutableListOf()
     val tag_types_id_order: MutableList<String> = mutableListOf()
-    var alert_text: String? = null
+    lateinit var alert_text: String
     var current_note: String? = null
     var current_tag_number: String? = null
     var this_animal_alert: String? = null
@@ -136,7 +136,7 @@ class SimpleLambingActivity : AppCompatActivity() {
     val user_trait_numbers: List<Int> = listOf()
     val user_trait_number_items: List<Int> = listOf()
 
-    var dataAdapter: ArrayAdapter<String>? = null
+    private lateinit var dataAdapter: ArrayAdapter<String>
 
     private var LabelText: String? = ""
     private val EID = ""
@@ -151,57 +151,57 @@ class SimpleLambingActivity : AppCompatActivity() {
     private var BirthSummary = false
     private val ReadyToPrint = false
 
-    var myadapter: SimpleCursorAdapter? = null
-    var noteadapter: SimpleCursorAdapter? = null
-    private var dbh: DatabaseHandler? = null
+    lateinit var myadapter: SimpleCursorAdapter
+    lateinit var noteadapter: SimpleCursorAdapter
+    private lateinit var dbh: DatabaseHandler
 
-    var cursor: Cursor? = null
-    var cursor2: Cursor? = null
-    var cursor3: Cursor? = null
-    var cursor4: Cursor? = null
-    var tagCursor: Cursor? = null
-    var animalcursor: Cursor? = null
-    var breedCursor: Cursor? = null
-    var ownerCursor: Cursor? = null
-    var labCursor: Cursor? = null
-    var locationCursor: Cursor? = null
-    var noteCursor: Cursor? = null
-    var crsr: Any? = null
-    var crsr2: Any? = null
-    var crsr3: Any? = null
-    var crsr4: Any? = null
-    var tagcrsr: Any? = null
-    var animalcrsr: Any? = null
-    var breedcrsr: Any? = null
-    var ownercrsr: Any? = null
-    var labcrsr: Any? = null
-    var locationcrsr: Any? = null
-    var notecrsr: Any? = null
-    var numnotes: Int = 0
-    var note_text: String? = null
-    var today: Date? = null
+    private lateinit var cursor: Cursor
+    private lateinit var cursor2: Cursor
+    private lateinit var cursor3: Cursor
+    private lateinit var cursor4: Cursor
+    private lateinit var tagCursor: Cursor
+    private lateinit var animalcursor: Cursor
+    private lateinit var breedCursor: Cursor
+    private lateinit var ownerCursor: Cursor
+    private lateinit var labCursor: Cursor
+    private lateinit var locationCursor: Cursor
+    private lateinit var noteCursor: Cursor
+    private lateinit var crsr: Any
+    private lateinit var crsr2: Any
+    private lateinit var crsr3: Any
+    private lateinit var crsr4: Any
+    private lateinit var tagcrsr: Any
+    private lateinit var animalcrsr: Any
+    private lateinit var breedcrsr: Any
+    private lateinit var ownercrsr: Any
+    private lateinit var labcrsr: Any
+    private lateinit var locationcrsr: Any
+    private lateinit var notecrsr: Any
+    private var numnotes: Int = 0
+    private var note_text: String? = null
+    private var today: Date? = null
 
-    var mService: Messenger? = null
-    var mScaleService: Messenger? = null
-    var mBaaCodeService: Messenger? = null
-    var mIsBound: Boolean = false
-    var mIsScaleBound: Boolean = false
-    var mIsBAABound: Boolean = false
+    private var mService: Messenger? = null
+    private var mScaleService: Messenger? = null
+    private var mBaaCodeService: Messenger? = null
+    private var mIsBound: Boolean = false
+    private var mIsScaleBound: Boolean = false
+    private var mIsBAABound: Boolean = false
 
-    val mMessenger: Messenger = Messenger(IncomingHandler())
+    private val mMessenger: Messenger = Messenger(IncomingHandler())
 
     // variable to hold the string
-    var LastEID: String? = null
+    private var LastEID: String? = null
     private var LastBAA: String? = null
     private val Weight: String? = null
-    var mytoday: String? = null
-    var mytime: String? = null
+    private var mytoday: String? = null
+    private var mytime: String? = null
 
     private val bluetoothWatcher = BluetoothWatcher(this)
 
-    private var binding: ActivitySimpleLambingBinding? = null
+    private lateinit var binding: ActivitySimpleLambingBinding
 
-    private var eidReaderStatePresenter: EIDReaderStatePresenter? = null
+    private lateinit var eidReaderStatePresenter: EIDReaderStatePresenter
 
     internal inner class IncomingHandler : Handler() {
         override fun handleMessage(msg: Message) {
@@ -210,7 +210,7 @@ class SimpleLambingActivity : AppCompatActivity() {
                     val b1 = msg.data
                     val State = b1.getString("stat")
                     if (State != null) {
-                        eidReaderStatePresenter!!.updateReaderState(State)
+                        eidReaderStatePresenter.updateReaderState(State)
                     }
                 }
 
@@ -277,14 +277,14 @@ class SimpleLambingActivity : AppCompatActivity() {
 
     //    ***    Service connections & disconnections one for each eidService baacodeService and scaleService
     var mConnection: ServiceConnection = object : ServiceConnection {
-        override fun onServiceConnected(className: ComponentName, service: IBinder) {
-            mService = Messenger(service)
+        override fun onServiceConnected(className: ComponentName, binder: IBinder) {
+            val service = Messenger(binder).also { mService = it }
             //			Log.i("SimpleBirth", "At Service.");
             try {
                 //Register client with service
                 val msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT)
                 msg.replyTo = mMessenger
-                mService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
@@ -300,13 +300,13 @@ class SimpleLambingActivity : AppCompatActivity() {
 
     //    ***    Now the scale service connection
     var mScaleConnection: ServiceConnection = object : ServiceConnection {
-        override fun onServiceConnected(className: ComponentName, service: IBinder) {
-            mScaleService = Messenger(service)
+        override fun onServiceConnected(className: ComponentName, binder: IBinder) {
+            val service = Messenger(binder).also { mScaleService = it }
             try {
                 //Register client with service
                 val msg = Message.obtain(null, scaleService.MSG_REGISTER_CLIENT)
                 msg.replyTo = mMessenger
-                mScaleService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
@@ -322,14 +322,14 @@ class SimpleLambingActivity : AppCompatActivity() {
 
     //  baacode service connection & disconnection
     var mbaacodeConnection: ServiceConnection = object : ServiceConnection {
-        override fun onServiceConnected(className: ComponentName, service: IBinder) {
-            mBaaCodeService = Messenger(service)
+        override fun onServiceConnected(className: ComponentName, binder: IBinder) {
+            val service = Messenger(binder).also { mBaaCodeService = it }
             Log.i("SimpleBirth", "At baacodeService.")
             try {
                 //Register client with service
                 val msg = Message.obtain(null, baacodeService.MSG_REGISTER_CLIENT)
                 msg.replyTo = mMessenger
-                mBaaCodeService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
                 Log.i("SimpleBirth", "At baacodeService exception.")
                 // In this case the service has crashed before we could even do anything with it
@@ -338,7 +338,7 @@ class SimpleLambingActivity : AppCompatActivity() {
             try {
                 val msg = Message.obtain(null, baacodeService.MSG_UPDATE_STATUS, 0, 0)
                 msg.replyTo = mMessenger
-                mBaaCodeService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
                 Log.i("SimpleBirth", "At baacodeService update status crash.")
                 // In this case the service has crashed before we could even do anything with it
@@ -348,7 +348,7 @@ class SimpleLambingActivity : AppCompatActivity() {
                 //Update status
                 val msg = Message.obtain(null, baacodeService.MSG_UPDATE_LOG_FULL, 0, 0)
                 msg.replyTo = mMessenger
-                mBaaCodeService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
                 Log.i("SimpleBirth", "At baacodeService update log full crash.")
                 // In this case the service has crashed before we could even do anything with it
@@ -406,18 +406,19 @@ class SimpleLambingActivity : AppCompatActivity() {
         bindService(Intent(this, EIDReaderService::class.java), mConnection, BIND_AUTO_CREATE)
         //		Log.i("SimpleBirth", "At doBind2.");
         mIsBound = true
-        if (mService != null) {
+        mService?.let { service ->
 //			Log.i("SimpleBirth", "At doBind3.");
             try {
                 //Request status update
                 var msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0)
                 msg.replyTo = mMessenger
-                mService!!.send(msg)
+                service.send(msg)
                 //				Log.i("SimpleBirth", "At doBind4.");
                 //Request full log from service.
                 msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0)
-                mService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
+                //NO-OP
             }
         }
         //		Log.i("SimpleBirth", "At doBind5.");
@@ -426,23 +427,23 @@ class SimpleLambingActivity : AppCompatActivity() {
     //     Next the unbind eid servides
     fun doUnbindService() {
 //		Log.i("SimpleBirth", "At DoUnbindservice");
-        if (mService != null) {
+        mService?.let { service ->
             try {
                 //Stop eidService from sending tags
                 val msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE)
                 msg.replyTo = mMessenger
-                mService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
         }
         if (mIsBound) {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
-            if (mService != null) {
+            mService?.let { service ->
                 try {
                     val msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT)
                     msg.replyTo = mMessenger
-                    mService!!.send(msg)
+                    service.send(msg)
                 } catch (e: RemoteException) {
                     // There is nothing special we need to do if the service has crashed.
                 }
@@ -467,23 +468,23 @@ class SimpleLambingActivity : AppCompatActivity() {
     //      And unbind
     fun doUnbindScaleService() {
 //		Log.i("SimpleBirth", "At DoUnbindscaleservice");
-        if (mScaleService != null) {
+        mScaleService?.let { service ->
             try {
                 //Stop eidService from sending tags
                 val msg = Message.obtain(null, scaleService.MSG_NO_TAGS_PLEASE)
                 msg.replyTo = mMessenger
-                mScaleService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
         }
         if (mIsScaleBound) {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
-            if (mScaleService != null) {
+            mScaleService?.let { service ->
                 try {
                     val msg = Message.obtain(null, scaleService.MSG_UNREGISTER_CLIENT)
                     msg.replyTo = mMessenger
-                    mScaleService!!.send(msg)
+                    service.send(msg)
                 } catch (e: RemoteException) {
                     // There is nothing special we need to do if the service has crashed.
                 }
@@ -502,16 +503,16 @@ class SimpleLambingActivity : AppCompatActivity() {
         Log.i("SimpleBirth", "At baacode bind1.")
         bindService(Intent(this, baacodeService::class.java), mbaacodeConnection, BIND_AUTO_CREATE)
         mIsBAABound = true
-        if (mBaaCodeService != null) {
+        mBaaCodeService?.let { service ->
             try {
                 //Request status update
                 var msg = Message.obtain(null, baacodeService.MSG_UPDATE_STATUS, 0, 0)
                 msg.replyTo = mMessenger
-                mBaaCodeService!!.send(msg)
+                service.send(msg)
                 //			Log.i("SimpleBirth", "At baacode bind2.");
                 //Request full log from service.
                 msg = Message.obtain(null, baacodeService.MSG_UPDATE_LOG_FULL, 0, 0)
-                mBaaCodeService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
 //			Log.i("SimpleBirth", "message exception bind");
             }
@@ -521,24 +522,24 @@ class SimpleLambingActivity : AppCompatActivity() {
     /// baacode unbind
     fun doUnbindbaacodeService() {
         Log.i("SimpleBirth", "At baacodeUnbindservice")
-        if (mBaaCodeService != null) {
+        mBaaCodeService?.let { service ->
             try {
                 //Stop baacodeService from sending tags
                 val msg = Message.obtain(null, baacodeService.MSG_NO_TAGS_PLEASE)
                 msg.replyTo = mMessenger
                 Log.i("SimpleBirth", "At baacode unbind.")
-                mBaaCodeService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
         }
         if (mIsBAABound) {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
-            if (mBaaCodeService != null) {
+            mBaaCodeService?.let { service ->
                 try {
                     val msg = Message.obtain(null, baacodeService.MSG_UNREGISTER_CLIENT)
                     msg.replyTo = mMessenger
-                    mBaaCodeService!!.send(msg)
+                    service.send(msg)
                 } catch (e: RemoteException) {
                     // There is nothing special we need to do if the service has crashed.
                 }
@@ -551,11 +552,10 @@ class SimpleLambingActivity : AppCompatActivity() {
 
     // use EID reader to look up an animal
     fun onEIDScanned(v: View?) {
-        val TV: TextView = binding!!.inputText
+        val TV: TextView = binding.inputText
         TV.text = LastEID
         Log.i("in gotEID ", "with LastEID of $LastEID")
-        btn2 = binding!!.btnLookUpAnimalTemp
-        btn2!!.performClick()
+        binding.btnLookUpAnimalTemp.performClick()
     }
 
     // use BaaCode reader
@@ -568,7 +568,7 @@ class SimpleLambingActivity : AppCompatActivity() {
         binding = ActivitySimpleLambingBinding.inflate(
             layoutInflater
         )
-        setContentView(binding!!.root)
+        setContentView(binding.root)
         val dbname = getString(R.string.real_database_file)
         Log.i("SimpleBirth", "dbname is $dbname")
         var TV: TextView
@@ -583,53 +583,52 @@ class SimpleLambingActivity : AppCompatActivity() {
             "Select * from saved_evaluations_table where evaluation_name LIKE 'Simple Lambing%' AND " +
                     " saved_evaluation_id_companyid = 700 "
         //        cmd = "select * from last_evaluation_table";
-        crsr = dbh!!.exec(cmd)
-        cursor = crsr as Cursor?
-        nRecs = cursor!!.count
-        dbh!!.moveToFirstRecord()
-        cursor!!.moveToFirst()
+        crsr = dbh.exec(cmd)
+        cursor = crsr as Cursor
+        nRecs = cursor.count
+        dbh.moveToFirstRecord()
+        cursor.moveToFirst()
         //        evaluation_name = dbh.getString(cursor.getColumnIndex("evaluation_name"));
         // We don't care about whose evaluation this is so we ignore the contact and company
 //        id_contactid = dbh.getInt(cursor.getColumnIndex("saved_evaluation_id_contactid"));
 //        id_companyid = dbh.getInt(cursor.getColumnIndex("saved_evaluation_id_companyid"));
         //trait01 = dbh.getInt(cursor.getColumnIndex("trait_name01"));
-        trait01 = dbh!!.getInt(4)
+        trait01 = dbh.getInt(4)
         scored_trait_numbers.add(trait01)
-        trait02 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name02"))
+        trait02 = dbh.getInt(cursor.getColumnIndex("trait_name02"))
         scored_trait_numbers.add(trait02)
-        trait03 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name03"))
+        trait03 = dbh.getInt(cursor.getColumnIndex("trait_name03"))
         scored_trait_numbers.add(trait03)
-        trait04 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name04"))
+        trait04 = dbh.getInt(cursor.getColumnIndex("trait_name04"))
         scored_trait_numbers.add(trait04)
-        trait05 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name05"))
+        trait05 = dbh.getInt(cursor.getColumnIndex("trait_name05"))
         scored_trait_numbers.add(trait05)
-        trait06 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name06"))
+        trait06 = dbh.getInt(cursor.getColumnIndex("trait_name06"))
         scored_trait_numbers.add(trait06)
-        trait07 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name07"))
+        trait07 = dbh.getInt(cursor.getColumnIndex("trait_name07"))
         scored_trait_numbers.add(trait07)
-        trait08 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name08"))
+        trait08 = dbh.getInt(cursor.getColumnIndex("trait_name08"))
         scored_trait_numbers.add(trait08)
-        trait09 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name09"))
+        trait09 = dbh.getInt(cursor.getColumnIndex("trait_name09"))
         scored_trait_numbers.add(trait09)
-        trait10 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name10"))
+        trait10 = dbh.getInt(cursor.getColumnIndex("trait_name10"))
         scored_trait_numbers.add(trait10)
-        trait11 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name11"))
-        trait11_unitid = dbh!!.getInt(cursor!!.getColumnIndex("trait_units11"))
-        trait12 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name12"))
-        trait12_unitid = dbh!!.getInt(cursor!!.getColumnIndex("trait_units12"))
-        trait13 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name13"))
-        trait13_unitid = dbh!!.getInt(cursor!!.getColumnIndex("trait_units13"))
-        trait14 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name14"))
-        trait14_unitid = dbh!!.getInt(cursor!!.getColumnIndex("trait_units14"))
-        trait15 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name15"))
-        trait15_unitid = dbh!!.getInt(cursor!!.getColumnIndex("trait_units15"))
-        trait16 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name16"))
-        trait17 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name17"))
-        trait18 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name18"))
-        trait19 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name19"))
-        trait20 = dbh!!.getInt(cursor!!.getColumnIndex("trait_name20"))
-
-
+        trait11 = dbh.getInt(cursor.getColumnIndex("trait_name11"))
+        trait11_unitid = dbh.getInt(cursor.getColumnIndex("trait_units11"))
+        trait12 = dbh.getInt(cursor.getColumnIndex("trait_name12"))
+        trait12_unitid = dbh.getInt(cursor.getColumnIndex("trait_units12"))
+        trait13 = dbh.getInt(cursor.getColumnIndex("trait_name13"))
+        trait13_unitid = dbh.getInt(cursor.getColumnIndex("trait_units13"))
+        trait14 = dbh.getInt(cursor.getColumnIndex("trait_name14"))
+        trait14_unitid = dbh.getInt(cursor.getColumnIndex("trait_units14"))
+        trait15 = dbh.getInt(cursor.getColumnIndex("trait_name15"))
+        trait15_unitid = dbh.getInt(cursor.getColumnIndex("trait_units15"))
+        trait16 = dbh.getInt(cursor.getColumnIndex("trait_name16"))
+        trait17 = dbh.getInt(cursor.getColumnIndex("trait_name17"))
+        trait18 = dbh.getInt(cursor.getColumnIndex("trait_name18"))
+        trait19 = dbh.getInt(cursor.getColumnIndex("trait_name19"))
+        trait20 = dbh.getInt(cursor.getColumnIndex("trait_name20"))
+        
         //	Fill the trait name variables from the last evaluation
 //        trait01 = dbh.getInt(1);
 //        cursor.moveToNext();
@@ -684,78 +683,78 @@ class SimpleLambingActivity : AppCompatActivity() {
             "SELECT trait_name FROM evaluation_trait_table WHERE id_evaluationtraitid = '%s' ",
             trait01
         )
-        crsr = dbh!!.exec(cmd)
-        cursor = crsr as Cursor?
-        dbh!!.moveToFirstRecord()
-        cursor!!.moveToFirst()
-        scored_evaluation_traits.add(cursor!!.getString(0))
-        Log.i("evaluate2", " trait name is " + cursor!!.getString(0))
+        crsr = dbh.exec(cmd)
+        cursor = crsr as Cursor
+        dbh.moveToFirstRecord()
+        cursor.moveToFirst()
+        scored_evaluation_traits.add(cursor.getString(0))
+        Log.i("evaluate2", " trait name is " + cursor.getString(0))
 
         cmd = String.format(
             "SELECT trait_name FROM evaluation_trait_table WHERE id_evaluationtraitid = '%s' ",
             trait02
         )
-        crsr = dbh!!.exec(cmd)
-        cursor = crsr as Cursor?
-        dbh!!.moveToFirstRecord()
-        cursor!!.moveToFirst()
-        scored_evaluation_traits.add(cursor!!.getString(0))
-        Log.i("evaluate2", " trait name is " + cursor!!.getString(0))
+        crsr = dbh.exec(cmd)
+        cursor = crsr as Cursor
+        dbh.moveToFirstRecord()
+        cursor.moveToFirst()
+        scored_evaluation_traits.add(cursor.getString(0))
+        Log.i("evaluate2", " trait name is " + cursor.getString(0))
 
         cmd = String.format(
             "SELECT trait_name FROM evaluation_trait_table WHERE id_evaluationtraitid = '%s' ",
             trait03
         )
-        crsr = dbh!!.exec(cmd)
-        cursor = crsr as Cursor?
-        dbh!!.moveToFirstRecord()
-        cursor!!.moveToFirst()
-        scored_evaluation_traits.add(cursor!!.getString(0))
-        Log.i("evaluate2", " trait name is " + cursor!!.getString(0))
+        crsr = dbh.exec(cmd)
+        cursor = crsr as Cursor
+        dbh.moveToFirstRecord()
+        cursor.moveToFirst()
+        scored_evaluation_traits.add(cursor.getString(0))
+        Log.i("evaluate2", " trait name is " + cursor.getString(0))
 
         cmd = String.format(
             "SELECT trait_name FROM evaluation_trait_table WHERE id_evaluationtraitid = '%s' ",
             trait04
         )
-        crsr = dbh!!.exec(cmd)
-        cursor = crsr as Cursor?
-        dbh!!.moveToFirstRecord()
-        cursor!!.moveToFirst()
-        scored_evaluation_traits.add(cursor!!.getString(0))
-        Log.i("evaluate2", " trait name is " + cursor!!.getString(0))
+        crsr = dbh.exec(cmd)
+        cursor = crsr as Cursor
+        dbh.moveToFirstRecord()
+        cursor.moveToFirst()
+        scored_evaluation_traits.add(cursor.getString(0))
+        Log.i("evaluate2", " trait name is " + cursor.getString(0))
 
         cmd = String.format(
             "SELECT trait_name FROM evaluation_trait_table WHERE id_evaluationtraitid = '%s' ",
             trait05
         )
-        crsr = dbh!!.exec(cmd)
-        cursor = crsr as Cursor?
-        dbh!!.moveToFirstRecord()
-        cursor!!.moveToFirst()
-        scored_evaluation_traits.add(cursor!!.getString(0))
-        Log.i("evaluate2", " trait name is " + cursor!!.getString(0))
+        crsr = dbh.exec(cmd)
+        cursor = crsr as Cursor
+        dbh.moveToFirstRecord()
+        cursor.moveToFirst()
+        scored_evaluation_traits.add(cursor.getString(0))
+        Log.i("evaluate2", " trait name is " + cursor.getString(0))
 
         cmd = String.format(
             "SELECT trait_name FROM evaluation_trait_table WHERE id_evaluationtraitid = '%s' ",
             trait06
         )
-        crsr = dbh!!.exec(cmd)
-        cursor = crsr as Cursor?
-        dbh!!.moveToFirstRecord()
-        cursor!!.moveToFirst()
-        scored_evaluation_traits.add(cursor!!.getString(0))
-        Log.i("evaluate2", " trait name is " + cursor!!.getString(0))
+        crsr = dbh.exec(cmd)
+        cursor = crsr as Cursor
+        dbh.moveToFirstRecord()
+        cursor.moveToFirst()
+        scored_evaluation_traits.add(cursor.getString(0))
+        Log.i("evaluate2", " trait name is " + cursor.getString(0))
 
         cmd = String.format(
             "SELECT trait_name FROM evaluation_trait_table WHERE id_evaluationtraitid = '%s' ",
             trait07
         )
-        crsr = dbh!!.exec(cmd)
-        cursor = crsr as Cursor?
-        dbh!!.moveToFirstRecord()
-        cursor!!.moveToFirst()
-        scored_evaluation_traits.add(cursor!!.getString(0))
-        Log.i("evaluate2", " trait name is " + cursor!!.getString(0))
+        crsr = dbh.exec(cmd)
+        cursor = crsr as Cursor
+        dbh.moveToFirstRecord()
+        cursor.moveToFirst()
+        scored_evaluation_traits.add(cursor.getString(0))
+        Log.i("evaluate2", " trait name is " + cursor.getString(0))
 
         //        cmd = String.format("SELECT trait_name FROM evaluation_trait_table WHERE id_evaluationtraitid = '%s' ", trait08);
 //        crsr = dbh.exec(cmd);
@@ -803,7 +802,7 @@ class SimpleLambingActivity : AppCompatActivity() {
         //todo hard coded for 7 evals for simple lambing needs to be done properly
         for (ii in 0..6) {
             Log.i("in for loop", " trait name is " + scored_evaluation_traits.get(ii))
-            val table = binding!!.TableLayout01
+            val table = binding.TableLayout01
             Log.i("in for loop", " after TableLayout")
             val row = inflater.inflate(R.layout.eval_item_entry, table, false) as TableRow
             tempLabel = scored_evaluation_traits.get(ii)
@@ -813,83 +812,83 @@ class SimpleLambingActivity : AppCompatActivity() {
             table.addView(row)
         }
         // Fill the Tag Type Spinner
-        tag_type_spinner = binding!!.tagTypeSpinner
+        tag_type_spinner = binding.tagTypeSpinner
         // Select All fields from id types to build the spinner
         cmd = "SELECT * FROM id_type_table ORDER BY id_type_display_order"
         Log.i("fill tag spinner", "command is $cmd")
-        tagcrsr = dbh!!.exec(cmd)
-        tagCursor = tagcrsr as Cursor?
-        Log.i("fill tag spinner", "number tag types is " + tagCursor!!.count.toString())
-        dbh!!.moveToFirstRecord()
+        tagcrsr = dbh.exec(cmd)
+        tagCursor = tagcrsr as Cursor
+        Log.i("fill tag spinner", "number tag types is " + tagCursor.count.toString())
+        dbh.moveToFirstRecord()
         tag_types.add("Select a Type")
         tag_types_id_order.add("tag_types_id")
         tag_types_display_order.add("tag_type_display_order")
         Log.i("fill tag spinner", "added first option ")
         // looping through all rows and adding to list
-        tagCursor!!.moveToFirst()
-        while (!tagCursor!!.isAfterLast) {
-            val tagId = tagCursor!!.getString(IdTypeTable.Columns.ID)
+        tagCursor.moveToFirst()
+        while (!tagCursor.isAfterLast) {
+            val tagId = tagCursor.getString(IdTypeTable.Columns.ID)
             tag_types_id_order.add(tagId)
             Log.i("BreedingSoundness", "tag_types_id_order $tagId")
-            val tagName = tagCursor!!.getString(IdTypeTable.Columns.NAME)
+            val tagName = tagCursor.getString(IdTypeTable.Columns.NAME)
             tag_types.add(tagName)
             Log.i("BreedingSoundness", "tag_type$tagName")
-            val tagDisplayOrder = tagCursor!!.getString(IdTypeTable.Columns.ORDER)
+            val tagDisplayOrder = tagCursor.getString(IdTypeTable.Columns.ORDER)
             tag_types_display_order.add(tagDisplayOrder)
             Log.i("BreedingSoundness", "tag_types_display_order $tagDisplayOrder")
-            tagCursor!!.moveToNext()
+            tagCursor.moveToNext()
         }
         // Creating adapter for spinner
         dataAdapter = ArrayAdapter(this, R.layout.large_spinner_item, tag_types)
-        dataAdapter!!.setDropDownViewResource(R.layout.large_spinner_item)
-        tag_type_spinner!!.adapter = dataAdapter
+        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item)
+        tag_type_spinner.adapter = dataAdapter
         //	set initial tag type to look for to be EID it's based on the display order
         // TODO: 12/30/21 possible default for what tag type to look for initially
-        tag_type_spinner!!.setSelection(1)
+        tag_type_spinner.setSelection(1)
 
         mytoday = Utilities.TodayIs()
 
         // make the alert button normal and disabled
-        var btn = binding!!.buttonPanelTop.showAlertButton
+        var btn = binding.buttonPanelTop.showAlertButton
         btn.setOnClickListener { v: View? -> this.showAlert(v) }
         btn.isEnabled = false
 
-        btn = binding!!.buttonPanelTop.lookupAnimalButton
+        btn = binding.buttonPanelTop.lookupAnimalButton
         btn.setOnClickListener { v: View -> this.onLookupAnimalClicked(v) }
 
         //	Disable the Next Record and Prev. Record buttons until we have multiple records
-        btn = binding!!.nextRecBtn
+        btn = binding.nextRecBtn
         btn.isEnabled = false
-        btn = binding!!.prevRecBtn
+        btn = binding.prevRecBtn
         btn.isEnabled = false
 
         //	Disable the Update Tags, Print Label and Update Database buttons until we have an animal selected
-        btn = binding!!.updateTagBtn
+        btn = binding.updateTagBtn
         btn.isEnabled = false
-        btn = binding!!.buttonPanelTop.mainActionButton
+        btn = binding.buttonPanelTop.mainActionButton
         btn.setOnClickListener { view: View? -> updateDatabase() }
         btn.isEnabled = false
-        btn = binding!!.buttonPanelTop.takeNoteButton
+        btn = binding.buttonPanelTop.takeNoteButton
         btn.setOnClickListener { v: View -> this.doNote(v) }
         btn.isEnabled = false
-        btn = binding!!.buttonPanelTop.clearDataButton
+        btn = binding.buttonPanelTop.clearDataButton
         btn.setOnClickListener { v: View? -> this.clearBtn(v) }
         btn.isEnabled = true
 
         //	make the scan eid button red
-        btn = binding!!.buttonPanelTop.scanEIDButton
+        btn = binding.buttonPanelTop.scanEIDButton
         btn.setOnClickListener { v: View -> this.scanEid(v) }
 
-        binding!!.buttonPanelTop.show(
+        binding.buttonPanelTop.show(
             TopButtonBar.UI_ALL or
                     TopButtonBar.UI_ACTION_UPDATE_DATABASE
         )
 
-        listView = binding!!.list
+        listView = binding.list
 
         eidReaderStatePresenter = EIDReaderStatePresenter(
             this,
-            binding!!.buttonPanelTop.imageScannerStatus
+            binding.buttonPanelTop.imageScannerStatus
         )
 
         bluetoothWatcher.onActivationChanged = { enabled: Boolean? ->
@@ -903,13 +902,13 @@ class SimpleLambingActivity : AppCompatActivity() {
         // Here is where I need to get a tag scanned and put the data into the variable LastEID
         clearBtn(v)
         // TODO: verify that EID is always going to be selection 1 might change based on display order
-        tag_type_spinner!!.setSelection(1)
-        if (mService != null) {
+        tag_type_spinner.setSelection(1)
+        mService?.let { service ->
             try {
                 //Start eidService sending tags
                 val msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS)
                 msg.replyTo = mMessenger
-                mService!!.send(msg)
+                service.send(msg)
             } catch (e: RemoteException) {
                 // In this case the service has crashed before we could even do anything with it
             }
@@ -941,24 +940,24 @@ class SimpleLambingActivity : AppCompatActivity() {
         var temp1: Int
         var TV: TextView
         //    	Disable the Next Record and Prev. Record button until we have multiple records
-        btn = binding!!.nextRecBtn
-        btn!!.isEnabled = false
-        btn = binding!!.prevRecBtn
-        btn!!.isEnabled = false
+        btn = binding.nextRecBtn
+        btn.isEnabled = false
+        btn = binding.prevRecBtn
+        btn.isEnabled = false
 
-        TV = binding!!.inputText
+        TV = binding.inputText
         var tag_num = TV.text.toString()
         current_tag_number = tag_num
         Log.i("LookForAnimal", " got to LookForAnimal with Tag Number of $tag_num")
         Log.i(
             "LookForAnimal",
-            " got to LookForAnimal with Tag position of " + tag_type_spinner!!.selectedItemPosition
+            " got to LookForAnimal with Tag position of " + tag_type_spinner.selectedItemPosition
         )
-        var temp2 = tag_type_spinner!!.selectedItemPosition.toString()
-        current_tag_type_id = tag_type_spinner!!.selectedItemPosition
+        var temp2 = tag_type_spinner.selectedItemPosition.toString()
+        current_tag_type_id = tag_type_spinner.selectedItemPosition
         Log.i("LookForAnimal", " got to LookForAnimal with Tag spinner number of $temp2")
         temp1 = temp2.toInt()
-        temp2 = tag_types_id_order!![temp1]
+        temp2 = tag_types_id_order[temp1]
         Log.i("LookForAnimal", " got to LookForAnimal with Tag type id order number of $temp2")
         temp1 = temp2.toInt()
         Log.i("LookForAnimal", " got to LookForAnimal with Tag type id number of $temp1")
@@ -976,14 +975,14 @@ class SimpleLambingActivity : AppCompatActivity() {
                         tag_num, temp1
                     )
                     Log.i("searchByNumber", "command is $cmd")
-                    animalcrsr = dbh!!.exec(cmd)
-                    animalcursor = animalcrsr as Cursor?
+                    animalcrsr = dbh.exec(cmd)
+                    animalcursor = animalcrsr as Cursor
                     recNo = 1
-                    numberanimals = animalcursor!!.count
+                    numberanimals = animalcursor.count
                     Log.i("searchByNumber", " nRecs = $numberanimals")
-                    dbh!!.moveToFirstRecord()
-                    Log.i("searchByNumber", " the cursor is of size " + dbh!!.size.toString())
-                    if (dbh!!.size == 0) {
+                    dbh.moveToFirstRecord()
+                    Log.i("searchByNumber", " the cursor is of size " + dbh.size.toString())
+                    if (dbh.size == 0) {
                         val builder = AlertDialog.Builder(this)
                         builder.setMessage(R.string.add_bull)
                         builder.setTitle(R.string.add_bull)
@@ -998,12 +997,12 @@ class SimpleLambingActivity : AppCompatActivity() {
                         dialog.show()
                         return
                     }
-                    thisanimal_id = dbh!!.getInt(0)
+                    thisanimal_id = dbh.getInt(0)
                     Log.i("searchByNumber", "This animal is record $thisanimal_id")
                     if (numberanimals > 1) {
                         //	Have multiple animals with this tag so enable next button
-                        btn = binding!!.nextRecBtn
-                        btn!!.isEnabled = true
+                        btn = binding.nextRecBtn
+                        btn.isEnabled = true
                     }
                     Log.i("searchByNumber", " Before formatting the record")
                     //	We need to call the format the record method
@@ -1018,25 +1017,25 @@ class SimpleLambingActivity : AppCompatActivity() {
                         tag_num
                     )
                     Log.i("searchByName", "command is $cmd")
-                    crsr = dbh!!.exec(cmd)
-                    animalcrsr = dbh!!.exec(cmd)
-                    animalcursor = animalcrsr as Cursor?
+                    crsr = dbh.exec(cmd)
+                    animalcrsr = dbh.exec(cmd)
+                    animalcursor = animalcrsr as Cursor
                     recNo = 1
-                    numberanimals = animalcursor!!.count
+                    numberanimals = animalcursor.count
                     Log.i("searchByName", " number of animals  = $numberanimals")
-                    dbh!!.moveToFirstRecord()
-                    Log.i("searchByName", " the cursor is of size " + dbh!!.size.toString())
-                    if (dbh!!.size == 0) {
+                    dbh.moveToFirstRecord()
+                    Log.i("searchByName", " the cursor is of size " + dbh.size.toString())
+                    if (dbh.size == 0) {
 //                        no animal with that name in the database so need to set up and add the animal now
-                        TV = binding!!.inputText
+                        TV = binding.inputText
                         TV.setText(resources.getString(R.string.animal_not_found))
                         return
                     }
-                    thisanimal_id = dbh!!.getInt(0)
+                    thisanimal_id = dbh.getInt(0)
                     if (numberanimals > 1) {
                         //	Have multiple animals with this name so enable next button
-                        btn = binding!!.nextRecBtn
-                        btn!!.isEnabled = true
+                        btn = binding.nextRecBtn
+                        btn.isEnabled = true
                     }
                     //	We need to call the format the record method
                     formatAnimalRecord(v)
@@ -1048,23 +1047,23 @@ class SimpleLambingActivity : AppCompatActivity() {
 //            TV.setText( "Animal Database does not exist." );
         }
         //  Set update database button green
-        btn = binding!!.buttonPanelTop.mainActionButton
-        btn!!.isEnabled = true
-        btn = binding!!.buttonPanelTop.takeNoteButton
-        btn!!.isEnabled = true
+        btn = binding.buttonPanelTop.mainActionButton
+        btn.isEnabled = true
+        btn = binding.buttonPanelTop.takeNoteButton
+        btn.isEnabled = true
     }
 
 
     fun formatAnimalRecord(v: View?) {
         var table: TableLayout
         var TV: TextView
-        val notelist = binding!!.notelist
+        val notelist = binding.notelist
         Log.i("formatAnimalRecord", "This animal is record $thisanimal_id")
         Log.i("formatAnimalRecord", " the animal cursor is of size $numberanimals")
         Log.i("formatAnimalRecord", " record number is $recNo")
         //  Set the Update Tags button Green
-        btn = binding!!.updateTagBtn
-        btn!!.isEnabled = true
+        btn = binding.updateTagBtn
+        btn.isEnabled = true
         cmd = String.format(
             "select animal_table.animal_name, animal_id_info_table.id_number, id_location_table.id_location_abbrev," +
                     " id_color_table.id_color_name, id_type_table.id_type_name,  " +
@@ -1078,14 +1077,14 @@ class SimpleLambingActivity : AppCompatActivity() {
             thisanimal_id
         )
         Log.i("formatAnimalRecord", " Before running get ids command")
-        tagcrsr = dbh!!.exec(cmd)
-        tagCursor = tagcrsr as Cursor?
-        tagCursor!!.moveToFirst()
-        Log.i("formatAnimalRecord", " the id cursor is of size " + dbh!!.size.toString())
+        tagcrsr = dbh.exec(cmd)
+        tagCursor = tagcrsr as Cursor
+        tagCursor.moveToFirst()
+        Log.i("formatAnimalRecord", " the id cursor is of size " + dbh.size.toString())
         Log.i("formatAnimalRecord", " before formatting results")
         //        TV = (TextView) findViewById(R.id.inputText);
 //        TV.setText(dbh.getStr(0));
-        AnimalName = dbh!!.getStr(0)
+        AnimalName = dbh.getStr(0)
         //	Get set up to use the CursorAdapter to display all the tag data
         //	Select only the columns I need for the tag display section
         val fromColumns =
@@ -1101,7 +1100,7 @@ class SimpleLambingActivity : AppCompatActivity() {
         //        Log.i("FormatRecord", "after setting string array toViews");
         myadapter = SimpleCursorAdapter(this, R.layout.tag_list, tagCursor, fromColumns, toViews, 0)
         //        Log.i("FormatRecord", "after setting myadapter");
-        listView!!.adapter = myadapter
+        listView.adapter = myadapter
         //        Log.i("FormatRecord", "after setting list adapter");
         try {
 //            Log.i("try block", " Before finding an electronic tag if it exists");
@@ -1115,11 +1114,11 @@ class SimpleLambingActivity : AppCompatActivity() {
                         "animal_id_info_table.id_idtypeid = 2 " +
                         "order by id_type_name asc", thisanimal_id
             )
-            crsr4 = dbh!!.exec(cmd)
-            cursor4 = crsr4 as Cursor?
-            cursor4!!.moveToFirst()
-            LastEID = dbh!!.getStr(2)
-            Log.i("LastEID is ", dbh!!.getStr(2))
+            crsr4 = dbh.exec(cmd)
+            cursor4 = crsr4 as Cursor
+            cursor4.moveToFirst()
+            LastEID = dbh.getStr(2)
+            Log.i("LastEID is ", dbh.getStr(2))
         } catch (r: Exception) {
             LastEID = "000_000000000000"
             Log.v("fill LAST EID ", " in  SimpleBirth test RunTimeException with all zeros$r")
@@ -1140,12 +1139,12 @@ class SimpleLambingActivity : AppCompatActivity() {
                         "animal_id_info_table.id_idtypeid = 10 " +
                         "order by id_type_name asc", thisanimal_id
             )
-            crsr4 = dbh!!.exec(cmd)
-            cursor4 = crsr4 as Cursor?
-            cursor4!!.moveToFirst()
-            TrichTag = dbh!!.getStr(2)
-            TrichTagColor = dbh!!.getStr(3)
-            Log.i("TrichTag is ", dbh!!.getStr(2))
+            crsr4 = dbh.exec(cmd)
+            cursor4 = crsr4 as Cursor
+            cursor4.moveToFirst()
+            TrichTag = dbh.getStr(2)
+            TrichTagColor = dbh.getStr(3)
+            Log.i("TrichTag is ", dbh.getStr(2))
         } catch (r: Exception) {
             TrichTag = "99999"
             Log.v("fill trich ", " in  SimpleBirth test RunTimeException with nines$r")
@@ -1166,13 +1165,13 @@ class SimpleLambingActivity : AppCompatActivity() {
                         "animal_id_info_table.id_idtypeid = 4 " +
                         "order by id_type_name asc", thisanimal_id
             )
-            crsr4 = dbh!!.exec(cmd)
-            cursor4 = crsr4 as Cursor?
-            cursor4!!.moveToFirst()
-            ThirdTag = dbh!!.getStr(2)
-            ThirdTagColor = dbh!!.getStr(3)
+            crsr4 = dbh.exec(cmd)
+            cursor4 = crsr4 as Cursor
+            cursor4.moveToFirst()
+            ThirdTag = dbh.getStr(2)
+            ThirdTagColor = dbh.getStr(3)
             ThirdTagType = "Farm"
-            Log.i("FarmTag is ", dbh!!.getStr(2))
+            Log.i("FarmTag is ", dbh.getStr(2))
         } catch (r: Exception) {
             ThirdTag = "99999"
             Log.v("fill third tag ", " in simplebirth test RunTimeException with nines$r")
@@ -1221,11 +1220,11 @@ class SimpleLambingActivity : AppCompatActivity() {
                     "order by note_date desc ", thisanimal_id
         )
         Log.i("format record", " command is  $cmd")
-        notecrsr = dbh!!.exec(cmd)
-        noteCursor = notecrsr as Cursor?
-        numnotes = noteCursor!!.count
+        notecrsr = dbh.exec(cmd)
+        noteCursor = notecrsr as Cursor
+        numnotes = noteCursor.count
         Log.i("formatrecord", " nRecs4 is $numnotes")
-        noteCursor!!.moveToFirst()
+        noteCursor.moveToFirst()
         if (numnotes > 0) {
             // format the note records
             val fromColumns3 = arrayOf("note_date", "note_text", "predefined_note_text")
@@ -1256,10 +1255,10 @@ class SimpleLambingActivity : AppCompatActivity() {
     """.trimIndent(), thisanimal_id
         )
         Log.i("formatrecord", "command is $cmd")
-        crsr2 = dbh!!.exec(cmd)
-        cursor2 = crsr2 as Cursor?
-        cursor2!!.moveToFirst()
-        alert_text = dbh!!.getStr(3)
+        crsr2 = dbh.exec(cmd)
+        cursor2 = crsr2 as Cursor
+        cursor2.moveToFirst()
+        alert_text = dbh.getStr(3)
         this_animal_alert = alert_text
         Log.i("formatrecord", "alert text  is $alert_text")
 
@@ -1267,10 +1266,10 @@ class SimpleLambingActivity : AppCompatActivity() {
 
 //        Log.i("in formatAnimalRecord ", "Alert Text is " + alert_text);
 //    	Now to test of the animal has an alert and if so then display the alert & set the alerts button to red
-        if (alert_text != null && !alert_text!!.isEmpty() && !alert_text!!.trim { it <= ' ' }
+        if (alert_text != null && !alert_text.isEmpty() && !alert_text.trim { it <= ' ' }
                 .isEmpty()) {
             // make the alert button red
-            val btn = binding!!.buttonPanelTop.showAlertButton
+            val btn = binding.buttonPanelTop.showAlertButton
             btn.isEnabled = true
             showAlert(v)
         }
@@ -1289,23 +1288,23 @@ class SimpleLambingActivity : AppCompatActivity() {
         mytime = Utilities.TimeIs()
         val calendar = Calendar.getInstance()
         // Disable Update Database button and make it red to prevent getting 2 records at one time
-        val btn = binding!!.buttonPanelTop.mainActionButton
+        val btn = binding.buttonPanelTop.mainActionButton
         btn.isEnabled = false
 
 
         Log.i("in updateDatabase", " this animal id is $thisanimal_id")
 
         // 	get the rating bar scores and fill the rating_scores array
-        val table = binding!!.TableLayout01
+        val table = binding.TableLayout01
         Log.i("in save scores", " number rating bars is $nRecs")
         if (nRecs != 0) {
             for (ii in 0 until nRecs) {
                 Log.i("in save scores", " in 1st for loop ii is$ii")
                 val row1 = table.getChildAt(ii) as TableRow
                 ratingBar = row1.getChildAt(1) as RatingBar
-                rating_scores.add(ratingBar!!.rating.toInt())
+                rating_scores.add(ratingBar.rating.toInt())
                 //  rating_scores.add(ratingBar.getRating());
-                Log.i("RatingBar01 ", ratingBar!!.rating.toString())
+                Log.i("RatingBar01 ", ratingBar.rating.toString())
             }
             //	Fill the rest of the array with zeros
             for (ii in nRecs..9) {
@@ -1389,11 +1388,11 @@ class SimpleLambingActivity : AppCompatActivity() {
             thisanimal_id
         )
         Log.i("get birthdate eval ", cmd)
-        dbh!!.exec(cmd)
-        crsr3 = dbh!!.exec(cmd)
-        cursor3 = crsr3 as Cursor?
-        dbh!!.moveToFirstRecord()
-        val temp_integer = Utilities.GetJulianDate().toInt() - (dbh!!.getInt(0))
+        dbh.exec(cmd)
+        crsr3 = dbh.exec(cmd)
+        cursor3 = crsr3 as Cursor
+        dbh.moveToFirstRecord()
+        val temp_integer = Utilities.GetJulianDate().toInt() - (dbh.getInt(0))
         Log.i("get age in days ", temp_integer.toString())
         val create_modified = "$mytoday $mytime"
         cmd = String.format(
@@ -1463,7 +1462,7 @@ class SimpleLambingActivity : AppCompatActivity() {
             create_modified
         )
         Log.i("save eval ", cmd)
-        dbh!!.exec(cmd)
+        dbh.exec(cmd)
         //todo fix this to read the trait data more accurately from the actual trait evaluation table
         alert_text = """$mytoday$mytime
 Lambed Already
@@ -1480,13 +1479,13 @@ $alert_text"""
             alert_text,
             thisanimal_id
         )
-        dbh!!.exec(cmd)
+        dbh.exec(cmd)
         cmd = String.format(
             "update animal_table set modified ='%s' where id_animalid=%d",
             create_modified,
             thisanimal_id
         )
-        dbh!!.exec(cmd)
+        dbh.exec(cmd)
         note_text = """Lambed Already
 $trait01_data Wether Lambs 
 $trait02_data Ewe Lambs 
@@ -1506,7 +1505,7 @@ $trait07_data Adopted Lambs """
             create_modified,
             create_modified
         )
-        dbh!!.exec(cmd)
+        dbh.exec(cmd)
         clearBtn(null)
     }
 
@@ -1517,8 +1516,7 @@ $trait07_data Adopted Lambs """
             CheckIfServiceIsRunning()
             Log.i("SimpleBirth", " OnResume after Check if service is running")
             // Re-draw the screen when we come back from the update tags activity
-            btn2 = binding!!.btnLookUpAnimalTemp
-            btn2!!.performClick()
+            binding.btnLookUpAnimalTemp.performClick()
         }
         bluetoothWatcher.startWatching()
     }
@@ -1546,16 +1544,16 @@ $trait07_data Adopted Lambs """
         clearBtn(v)
         //	Go get the animal id of this record
         Log.i("in next record", "this animal ID is $thisanimal_id")
-        animalcursor!!.moveToNext()
+        animalcursor.moveToNext()
         Log.i("in next record", "after moving the cursor ")
-        thisanimal_id = animalcursor!!.getInt(0)
+        thisanimal_id = animalcursor.getInt(0)
         Log.i("in next record", "this animal ID is $thisanimal_id")
         recNo += 1
         Log.i("in nextRecord", " first record number is $recNo")
         Log.i("in nextRecord", " before formatAnimalRecord ")
         formatAnimalRecord(v)
         //    	I've moved forward so I need to enable the previous record button and make it green
-        val btn = binding!!.prevRecBtn
+        val btn = binding.prevRecBtn
         btn.isEnabled = true
         Log.i("in nextRecord", " record number is $recNo")
         Log.i("in nextRecord", " number animal records is $numberanimals")
@@ -1563,7 +1561,7 @@ $trait07_data Adopted Lambs """
 
         if (recNo == (numberanimals)) {
             // at end so disable next record button
-            val btn2 = binding!!.nextRecBtn
+            val btn2 = binding.nextRecBtn
             btn2.isEnabled = false
         }
     }
@@ -1573,18 +1571,18 @@ $trait07_data Adopted Lambs """
         //	    	Clear out the display first
         clearBtn(v)
         Log.i("in prev record", "this animal ID is $thisanimal_id")
-        animalcursor!!.moveToPrevious()
+        animalcursor.moveToPrevious()
         Log.i("in prev record", "after moving the cursor ")
-        thisanimal_id = animalcursor!!.getInt(0)
+        thisanimal_id = animalcursor.getInt(0)
         Log.i("in prev record", "this animal ID is $thisanimal_id")
         recNo -= 1
         formatAnimalRecord(v)
         // I've moved back so enable the next record button
-        val btn = binding!!.nextRecBtn
+        val btn = binding.nextRecBtn
         btn.isEnabled = true
         if (recNo == 1) {
             // at beginning so disable prev record button
-            val btn2 = binding!!.prevRecBtn
+            val btn2 = binding.prevRecBtn
             btn2.isEnabled = false
         }
     }
@@ -1615,14 +1613,14 @@ $trait07_data Adopted Lambs """
         var sv: ScrollView
         var ratingBar: RatingBar
         // TODO: Should be the default tag type here not a fixed one
-        tag_type_spinner!!.setSelection(1)
+        tag_type_spinner.setSelection(1)
         //  Set update database button green
         val table: TableLayout
         // clear out the display of everything
-        val TV: TextView = binding!!.inputText
+        val TV: TextView = binding.inputText
         TV.text = ""
         try {
-            table = binding!!.TableLayout01
+            table = binding.TableLayout01
             //			Log.i("in clear button", " number rating bars is " + String.valueOf(nRecs));
             if (nRecs != 0) {
                 //todo Problem with clearing was that there is only 1 record when we use the
@@ -1645,21 +1643,21 @@ $trait07_data Adopted Lambs """
         //  Clear out the tag list
         Log.i("clear btn", "before changing myadapter")
         try {
-            myadapter!!.changeCursor(null)
+            myadapter.changeCursor(null)
         } catch (e: Exception) {
             // In this case there is no adapter so do nothing
         }
 
         // make the alert button normal and disabled
-        btn = binding!!.buttonPanelTop.showAlertButton
-        btn!!.isEnabled = false
-        btn = binding!!.buttonPanelTop.scanEIDButton
-        btn!!.isEnabled = true
+        btn = binding.buttonPanelTop.showAlertButton
+        btn.isEnabled = false
+        btn = binding.buttonPanelTop.scanEIDButton
+        btn.isEnabled = true
     }
 
     fun tableExists(table: String): Boolean {
         try {
-            dbh!!.exec("select * from $table")
+            dbh.exec("select * from $table")
             return true
         } catch (e: SQLiteException) {
             return false
@@ -1693,7 +1691,7 @@ $trait07_data Adopted Lambs """
 
     public override fun onDestroy() {
         super.onDestroy()
-        dbh!!.close()
+        dbh.close()
     }
 
     private fun checkRequiredPermissions(): Boolean {
