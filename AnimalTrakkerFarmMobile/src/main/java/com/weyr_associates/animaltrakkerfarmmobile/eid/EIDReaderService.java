@@ -38,11 +38,14 @@ import java.util.LinkedList;
 
 import com.handheldgroup.serialport.SerialPort;
 import com.weyr_associates.animaltrakkerfarmmobile.AppDirectories;
+import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig;
 import com.weyr_associates.animaltrakkerfarmmobile.R;
 import com.weyr_associates.animaltrakkerfarmmobile.Sdk;
 
 
 public class EIDReaderService extends Service {
+
+	private static final String TEST_EID = "840_003206262373";
 	//Thread nThread;
 	private SerialPort mSerialPort;
 	protected OutputStream mOutputStream;
@@ -163,6 +166,10 @@ public class EIDReaderService extends Service {
 					break;
 				case MSG_SEND_ME_TAGS:
 					sendTagsOK = true; // Client requested Tags
+					if (BuildConfig.EID_READER_SERVICE_AUTO_POST_TEST_EID_ON_SCAN) {
+						LastEID = TEST_EID;
+						sendNewEIDMessageToUI();
+					}
 //				Log.i("eidService", "sendTagsOK.");
 					break;
 				case MSG_NO_TAGS_PLEASE:

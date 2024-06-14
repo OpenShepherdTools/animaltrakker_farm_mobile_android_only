@@ -138,7 +138,9 @@ class SelectAnimalActivity : AppCompatActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    private fun onItemClicked() {
+    private fun onItemClicked(item: AnimalBasicInfo) {
+        val data = Intent().putExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, item.id)
+        setResult(RESULT_OK, data)
         finish()
     }
 
@@ -192,7 +194,7 @@ private class ViewModelProviderFactory(
 }
 
 private class AnimalBasicInfoAdapter(
-    private val onItemClicked: () -> Unit
+    private val onItemClicked: (AnimalBasicInfo) -> Unit
 ) : ListAdapter<AnimalBasicInfo, ViewHolder>(AnimalBasicInfoDiff) {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         return ViewHolder(
@@ -212,13 +214,13 @@ private class AnimalBasicInfoAdapter(
 
 private class ViewHolder(
     private val binding: ItemAnimalBasicInfoBinding,
-    private val onItemClicked: () -> Unit
+    private val onItemClicked: (AnimalBasicInfo) -> Unit
 ) : RecyclerView.ViewHolder(binding.root) {
 
     private val idInfoViewCache = mutableListOf<ItemAnimalBasicInfoIdBinding>()
 
     fun bind(item: AnimalBasicInfo) {
-        binding.root.setOnClickListener { onItemClicked.invoke() }
+        binding.root.setOnClickListener { onItemClicked.invoke(item) }
         binding.textAnimalName.text = item.name
         binding.textOwnerName.text = item.ownerName ?: getNotApplicableString()
         binding.textFlockName.text = item.flockPrefix ?: getNotApplicableString()
