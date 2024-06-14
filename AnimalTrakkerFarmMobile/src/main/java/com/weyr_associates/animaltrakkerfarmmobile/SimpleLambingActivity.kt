@@ -37,6 +37,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleLambingBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import java.util.Calendar
 import java.util.Date
@@ -51,12 +52,6 @@ class SimpleLambingActivity : AppCompatActivity() {
     lateinit var btn: Button
     lateinit var btn2: Button
     private lateinit var listView: ListView
-    private lateinit var tag_type_spinner: Spinner
-    private lateinit var tag_location_spinner: Spinner
-    private lateinit var tag_color_spinner: Spinner
-    private val tag_types: MutableList<String> = mutableListOf()
-    private val tag_locations: List<String> = listOf()
-    private val tag_colors: List<String> = listOf()
 
     var current_tag_type_id: Int = 0
     var last_location: Int = 0
@@ -552,10 +547,8 @@ class SimpleLambingActivity : AppCompatActivity() {
 
     // use EID reader to look up an animal
     fun onEIDScanned(v: View?) {
-        val TV: TextView = binding.inputText
-        TV.text = LastEID
         Log.i("in gotEID ", "with LastEID of $LastEID")
-        binding.btnLookUpAnimalTemp.performClick()
+        lookForAnimal(null)
     }
 
     // use BaaCode reader
@@ -811,40 +804,6 @@ class SimpleLambingActivity : AppCompatActivity() {
             Log.i("in for loop", " after set text view")
             table.addView(row)
         }
-        // Fill the Tag Type Spinner
-        tag_type_spinner = binding.tagTypeSpinner
-        // Select All fields from id types to build the spinner
-        cmd = "SELECT * FROM id_type_table ORDER BY id_type_display_order"
-        Log.i("fill tag spinner", "command is $cmd")
-        tagcrsr = dbh.exec(cmd)
-        tagCursor = tagcrsr as Cursor
-        Log.i("fill tag spinner", "number tag types is " + tagCursor.count.toString())
-        dbh.moveToFirstRecord()
-        tag_types.add("Select a Type")
-        tag_types_id_order.add("tag_types_id")
-        tag_types_display_order.add("tag_type_display_order")
-        Log.i("fill tag spinner", "added first option ")
-        // looping through all rows and adding to list
-        tagCursor.moveToFirst()
-        while (!tagCursor.isAfterLast) {
-            val tagId = tagCursor.getString(IdTypeTable.Columns.ID)
-            tag_types_id_order.add(tagId)
-            Log.i("BreedingSoundness", "tag_types_id_order $tagId")
-            val tagName = tagCursor.getString(IdTypeTable.Columns.NAME)
-            tag_types.add(tagName)
-            Log.i("BreedingSoundness", "tag_type$tagName")
-            val tagDisplayOrder = tagCursor.getString(IdTypeTable.Columns.ORDER)
-            tag_types_display_order.add(tagDisplayOrder)
-            Log.i("BreedingSoundness", "tag_types_display_order $tagDisplayOrder")
-            tagCursor.moveToNext()
-        }
-        // Creating adapter for spinner
-        dataAdapter = ArrayAdapter(this, R.layout.large_spinner_item, tag_types)
-        dataAdapter.setDropDownViewResource(R.layout.large_spinner_item)
-        tag_type_spinner.adapter = dataAdapter
-        //	set initial tag type to look for to be EID it's based on the display order
-        // TODO: 12/30/21 possible default for what tag type to look for initially
-        tag_type_spinner.setSelection(1)
 
         mytoday = Utilities.TodayIs()
 
@@ -856,15 +815,6 @@ class SimpleLambingActivity : AppCompatActivity() {
         btn = binding.buttonPanelTop.lookupAnimalButton
         btn.setOnClickListener { v: View -> this.onLookupAnimalClicked(v) }
 
-        //	Disable the Next Record and Prev. Record buttons until we have multiple records
-        btn = binding.nextRecBtn
-        btn.isEnabled = false
-        btn = binding.prevRecBtn
-        btn.isEnabled = false
-
-        //	Disable the Update Tags, Print Label and Update Database buttons until we have an animal selected
-        btn = binding.updateTagBtn
-        btn.isEnabled = false
         btn = binding.buttonPanelTop.mainActionButton
         btn.setOnClickListener { view: View? -> updateDatabase() }
         btn.isEnabled = false
@@ -901,8 +851,6 @@ class SimpleLambingActivity : AppCompatActivity() {
     private fun scanEid(v: View) {
         // Here is where I need to get a tag scanned and put the data into the variable LastEID
         clearBtn(v)
-        // TODO: verify that EID is always going to be selection 1 might change based on display order
-        tag_type_spinner.setSelection(1)
         mService?.let { service ->
             try {
                 //Start eidService sending tags
@@ -937,122 +885,50 @@ class SimpleLambingActivity : AppCompatActivity() {
     }
 
     fun lookForAnimal(v: View?) {
-        var temp1: Int
-        var TV: TextView
-        //    	Disable the Next Record and Prev. Record button until we have multiple records
-        btn = binding.nextRecBtn
-        btn.isEnabled = false
-        btn = binding.prevRecBtn
-        btn.isEnabled = false
-
-        TV = binding.inputText
-        var tag_num = TV.text.toString()
+        var tag_num = LastEID
         current_tag_number = tag_num
         Log.i("LookForAnimal", " got to LookForAnimal with Tag Number of $tag_num")
-        Log.i(
-            "LookForAnimal",
-            " got to LookForAnimal with Tag position of " + tag_type_spinner.selectedItemPosition
+        current_tag_type_id = IdType.ID_TYPE_ID_EID
+        cmd = String.format(
+            "select id_animalid from animal_id_info_table where id_number='%s' " +
+                    "and animal_id_info_table.id_idtypeid='%s' ",
+            tag_num, IdType.ID_TYPE_ID_EID
         )
-        var temp2 = tag_type_spinner.selectedItemPosition.toString()
-        current_tag_type_id = tag_type_spinner.selectedItemPosition
-        Log.i("LookForAnimal", " got to LookForAnimal with Tag spinner number of $temp2")
-        temp1 = temp2.toInt()
-        temp2 = tag_types_id_order[temp1]
-        Log.i("LookForAnimal", " got to LookForAnimal with Tag type id order number of $temp2")
-        temp1 = temp2.toInt()
-        Log.i("LookForAnimal", " got to LookForAnimal with Tag type id number of $temp1")
-        val exists = tableExists("animal_table")
-        // todo edit to add the Bangs tag option
-        if (exists) {
-            // In this case temp1 holds the id_typeid for the selected item.
-            // It's not the display order but the real primary key into the id_type_table
-            when (temp1) {
-                1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12 -> if (tag_num.length > 0) {
-                    // Get the animal id from the id table for this tag number and selected tag type
-                    cmd = String.format(
-                        "select id_animalid from animal_id_info_table where id_number='%s' " +
-                                "and animal_id_info_table.id_idtypeid='%s' ",
-                        tag_num, temp1
-                    )
-                    Log.i("searchByNumber", "command is $cmd")
-                    animalcrsr = dbh.exec(cmd)
-                    animalcursor = animalcrsr as Cursor
-                    recNo = 1
-                    numberanimals = animalcursor.count
-                    Log.i("searchByNumber", " nRecs = $numberanimals")
-                    dbh.moveToFirstRecord()
-                    Log.i("searchByNumber", " the cursor is of size " + dbh.size.toString())
-                    if (dbh.size == 0) {
-                        val builder = AlertDialog.Builder(this)
-                        builder.setMessage(R.string.add_bull)
-                        builder.setTitle(R.string.add_bull)
-                        builder.setPositiveButton(R.string.yes_label) { dialog, idx -> // User clicked yes button
-                            addAnimal(v)
-                        }
-                        builder.setNegativeButton(R.string.no_label) { dialog, idx -> // User clicked no button
-                            dialog.dismiss()
-                            clearBtn(v)
-                        }
-                        val dialog = builder.create()
-                        dialog.show()
-                        return
-                    }
-                    thisanimal_id = dbh.getInt(0)
-                    Log.i("searchByNumber", "This animal is record $thisanimal_id")
-                    if (numberanimals > 1) {
-                        //	Have multiple animals with this tag so enable next button
-                        btn = binding.nextRecBtn
-                        btn.isEnabled = true
-                    }
-                    Log.i("searchByNumber", " Before formatting the record")
-                    //	We need to call the format the record method
-                    formatAnimalRecord(v)
-                }
-
-                8 -> {
-                    //	got a name
-                    tag_num = "%$tag_num%"
-                    cmd = String.format(
-                        "select id_animalid, animal_name from animal_table where animal_name like '%s'",
-                        tag_num
-                    )
-                    Log.i("searchByName", "command is $cmd")
-                    crsr = dbh.exec(cmd)
-                    animalcrsr = dbh.exec(cmd)
-                    animalcursor = animalcrsr as Cursor
-                    recNo = 1
-                    numberanimals = animalcursor.count
-                    Log.i("searchByName", " number of animals  = $numberanimals")
-                    dbh.moveToFirstRecord()
-                    Log.i("searchByName", " the cursor is of size " + dbh.size.toString())
-                    if (dbh.size == 0) {
-//                        no animal with that name in the database so need to set up and add the animal now
-                        TV = binding.inputText
-                        TV.setText(resources.getString(R.string.animal_not_found))
-                        return
-                    }
-                    thisanimal_id = dbh.getInt(0)
-                    if (numberanimals > 1) {
-                        //	Have multiple animals with this name so enable next button
-                        btn = binding.nextRecBtn
-                        btn.isEnabled = true
-                    }
-                    //	We need to call the format the record method
-                    formatAnimalRecord(v)
-                }
+        Log.i("searchByNumber", "command is $cmd")
+        animalcrsr = dbh.exec(cmd)
+        animalcursor = animalcrsr as Cursor
+        recNo = 1
+        numberanimals = animalcursor.count
+        Log.i("searchByNumber", " nRecs = $numberanimals")
+        dbh.moveToFirstRecord()
+        Log.i("searchByNumber", " the cursor is of size " + dbh.size.toString())
+        if (dbh.size == 0) {
+            val builder = AlertDialog.Builder(this)
+            builder.setMessage(R.string.add_bull)
+            builder.setTitle(R.string.add_bull)
+            builder.setPositiveButton(R.string.yes_label) { dialog, idx -> // User clicked yes button
+                addAnimal(v)
             }
-        } else {
-            clearBtn(null)
-            //            TV = (TextView) findViewById( R.id.animalnameText );
-//            TV.setText( "Animal Database does not exist." );
+            builder.setNegativeButton(R.string.no_label) { dialog, idx -> // User clicked no button
+                dialog.dismiss()
+                clearBtn(v)
+            }
+            val dialog = builder.create()
+            dialog.show()
+            return
         }
+        thisanimal_id = dbh.getInt(0)
+        Log.i("searchByNumber", "This animal is record $thisanimal_id")
+        Log.i("searchByNumber", " Before formatting the record")
+        //	We need to call the format the record method
+        formatAnimalRecord(v)
+
         //  Set update database button green
         btn = binding.buttonPanelTop.mainActionButton
         btn.isEnabled = true
         btn = binding.buttonPanelTop.takeNoteButton
         btn.isEnabled = true
     }
-
 
     fun formatAnimalRecord(v: View?) {
         var table: TableLayout
@@ -1062,8 +938,6 @@ class SimpleLambingActivity : AppCompatActivity() {
         Log.i("formatAnimalRecord", " the animal cursor is of size $numberanimals")
         Log.i("formatAnimalRecord", " record number is $recNo")
         //  Set the Update Tags button Green
-        btn = binding.updateTagBtn
-        btn.isEnabled = true
         cmd = String.format(
             "select animal_table.animal_name, animal_id_info_table.id_number, id_location_table.id_location_abbrev," +
                     " id_color_table.id_color_name, id_type_table.id_type_name,  " +
@@ -1516,7 +1390,7 @@ $trait07_data Adopted Lambs """
             CheckIfServiceIsRunning()
             Log.i("SimpleBirth", " OnResume after Check if service is running")
             // Re-draw the screen when we come back from the update tags activity
-            binding.btnLookUpAnimalTemp.performClick()
+            //TODO: look up animal by EID here if required, removing lookup animal click dispatch
         }
         bluetoothWatcher.startWatching()
     }
@@ -1534,59 +1408,6 @@ $trait07_data Adopted Lambs """
         Utilities.takeNote(v, thisanimal_id, this)
     }
 
-    // user clicked the "next record" button
-    fun nextRecord(v: View?) {
-        Log.i("in nextRecord", "this animal ID is $thisanimal_id")
-        Log.i("in nextRecord", " the animal cursor is of size $numberanimals")
-        Log.i("in nextRecord", " record number is $recNo")
-        Log.i("in nextRecord", "before moving the cursor ")
-        //	Clear out the display first
-        clearBtn(v)
-        //	Go get the animal id of this record
-        Log.i("in next record", "this animal ID is $thisanimal_id")
-        animalcursor.moveToNext()
-        Log.i("in next record", "after moving the cursor ")
-        thisanimal_id = animalcursor.getInt(0)
-        Log.i("in next record", "this animal ID is $thisanimal_id")
-        recNo += 1
-        Log.i("in nextRecord", " first record number is $recNo")
-        Log.i("in nextRecord", " before formatAnimalRecord ")
-        formatAnimalRecord(v)
-        //    	I've moved forward so I need to enable the previous record button and make it green
-        val btn = binding.prevRecBtn
-        btn.isEnabled = true
-        Log.i("in nextRecord", " record number is $recNo")
-        Log.i("in nextRecord", " number animal records is $numberanimals")
-        Log.i("in nextRecord", " before test disable next button ")
-
-        if (recNo == (numberanimals)) {
-            // at end so disable next record button
-            val btn2 = binding.nextRecBtn
-            btn2.isEnabled = false
-        }
-    }
-
-    // user clicked the "previous record" button
-    fun previousRecord(v: View?) {
-        //	    	Clear out the display first
-        clearBtn(v)
-        Log.i("in prev record", "this animal ID is $thisanimal_id")
-        animalcursor.moveToPrevious()
-        Log.i("in prev record", "after moving the cursor ")
-        thisanimal_id = animalcursor.getInt(0)
-        Log.i("in prev record", "this animal ID is $thisanimal_id")
-        recNo -= 1
-        formatAnimalRecord(v)
-        // I've moved back so enable the next record button
-        val btn = binding.nextRecBtn
-        btn.isEnabled = true
-        if (recNo == 1) {
-            // at beginning so disable prev record button
-            val btn2 = binding.prevRecBtn
-            btn2.isEnabled = false
-        }
-    }
-
     fun addAnimal(v: View?) {
         Log.i("addAnimal", " at the beginning")
         var i: Intent? = null
@@ -1596,29 +1417,13 @@ $trait07_data Adopted Lambs """
         this@SimpleLambingActivity.startActivity(i)
     }
 
-    fun updateTags(v: View?) {
-        Log.i("updateTags btn", " at the beginning")
-        var i: Intent? = null
-        if (thisanimal_id == 0) {
-            return
-        }
-        i = Intent(this@SimpleLambingActivity, UpdateTags::class.java)
-        Log.i("breeding soundness", " before send to update this animal ID is  $thisanimal_id")
-        i.putExtra("id_animalid", thisanimal_id)
-        i.putExtra("animal_eid", LastEID)
-        this@SimpleLambingActivity.startActivity(i)
-    }
 
     private fun clearBtn(v: View?) {
         var sv: ScrollView
         var ratingBar: RatingBar
-        // TODO: Should be the default tag type here not a fixed one
-        tag_type_spinner.setSelection(1)
         //  Set update database button green
         val table: TableLayout
         // clear out the display of everything
-        val TV: TextView = binding.inputText
-        TV.text = ""
         try {
             table = binding.TableLayout01
             //			Log.i("in clear button", " number rating bars is " + String.valueOf(nRecs));
@@ -1655,15 +1460,6 @@ $trait07_data Adopted Lambs """
         btn.isEnabled = true
     }
 
-    fun tableExists(table: String): Boolean {
-        try {
-            dbh.exec("select * from $table")
-            return true
-        } catch (e: SQLiteException) {
-            return false
-        }
-    }
-
     fun showAlert(v: View?) {
         // Display alerts here
         val builder = AlertDialog.Builder(this)
@@ -1671,19 +1467,6 @@ $trait07_data Adopted Lambs """
             .setTitle(R.string.alert_warning)
         builder.setPositiveButton(R.string.ok) { dialog, idx ->
             // User clicked OK button
-        }
-        val dialog = builder.create()
-        dialog.show()
-    }
-
-    fun notImplemented(v: View?) {
-        // Display alerts here
-        val builder = AlertDialog.Builder(this)
-        builder.setMessage("This is not yet implemented.")
-            .setTitle(R.string.alert_warning)
-        builder.setPositiveButton(R.string.ok) { dialog, idx ->
-            // User clicked OK button
-//                finish();
         }
         val dialog = builder.create()
         dialog.show()
