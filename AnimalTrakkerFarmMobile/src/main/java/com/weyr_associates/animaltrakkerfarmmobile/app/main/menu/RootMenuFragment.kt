@@ -5,8 +5,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import com.weyr_associates.animaltrakkerfarmmobile.AddAnimal
-import com.weyr_associates.animaltrakkerfarmmobile.LoadAnimalList
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.ScanAndPrintActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen

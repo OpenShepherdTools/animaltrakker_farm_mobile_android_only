@@ -102,7 +102,7 @@
         </activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.AddAnimal"
+            android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal"
             android:configChanges="orientation"
             android:label="@string/title_activity_add_animal"
             android:screenOrientation="sensorPortrait" >
@@ -156,7 +156,7 @@
         </activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.SimpleAddAnimalActivity"
+            android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_simple_add_animal"
             android:screenOrientation="sensorPortrait"

@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.add
 
 import android.content.ComponentName
 import android.content.Intent
@@ -14,7 +14,11 @@ import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
+import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
+import com.weyr_associates.animaltrakkerfarmmobile.Utilities
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity

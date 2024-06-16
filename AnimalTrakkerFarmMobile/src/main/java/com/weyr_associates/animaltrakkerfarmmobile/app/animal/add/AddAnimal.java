@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile;
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.add;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
@@ -13,6 +13,9 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler;
+import com.weyr_associates.animaltrakkerfarmmobile.R;
+import com.weyr_associates.animaltrakkerfarmmobile.Utilities;
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable;
 import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
