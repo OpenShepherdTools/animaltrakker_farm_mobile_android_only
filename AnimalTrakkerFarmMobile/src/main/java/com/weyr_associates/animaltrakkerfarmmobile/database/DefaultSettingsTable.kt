@@ -117,9 +117,9 @@ object DefaultSettingsTable {
             speciesId = getInt(Columns.SPECIES_ID),
             breedId = getInt(Columns.BREED_ID),
             sexId = getInt(Columns.SEX_ID),
-            eidTypeIdPrimary = getInt(Columns.EID_TYPE_ID_PRIMARY),
-            eidTypeIdSecondary = getInt(Columns.EID_TYPE_ID_SECONDARY),
-            eidTypeIdTertiary = getInt(Columns.EID_TYPE_ID_TERTIARY),
+            eidTypeIdPrimary = getInt(Columns.ID_TYPE_ID_PRIMARY),
+            eidTypeIdSecondary = getInt(Columns.ID_TYPE_ID_SECONDARY),
+            eidTypeIdTertiary = getInt(Columns.ID_TYPE_ID_TERTIARY),
             eidKeepMaleFemaleTagColorSame = getBoolean(Columns.EID_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
             eidTagColorMale = getInt(Columns.EID_TAG_COLOR_MALE),
             eidTagColorFemale = getInt(Columns.EID_TAG_COLOR_FEMALE),
@@ -201,9 +201,9 @@ object DefaultSettingsTable {
         const val SPECIES_ID = "id_speciesid"
         const val BREED_ID = "id_breedid"
         const val SEX_ID = "id_sexid"
-        const val EID_TYPE_ID_PRIMARY = "id_idtypeid_primary"
-        const val EID_TYPE_ID_SECONDARY = "id_idtypeid_secondary"
-        const val EID_TYPE_ID_TERTIARY = "id_idtypeid_tertiary"
+        const val ID_TYPE_ID_PRIMARY = "id_idtypeid_primary"
+        const val ID_TYPE_ID_SECONDARY = "id_idtypeid_secondary"
+        const val ID_TYPE_ID_TERTIARY = "id_idtypeid_tertiary"
         const val EID_TAG_MALE_COLOR_FEMALE_COLOR_SAME = "id_eid_tag_male_color_female_color_same"
         const val EID_TAG_COLOR_MALE = "eid_tag_color_male"
         const val EID_TAG_COLOR_FEMALE = "eid_tag_color_female"

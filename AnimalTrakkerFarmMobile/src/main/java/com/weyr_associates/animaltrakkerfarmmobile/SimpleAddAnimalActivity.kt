@@ -31,9 +31,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdTypeSele
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.EID_TYPE_ID_PRIMARY
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.EID_TYPE_ID_SECONDARY
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.EID_TYPE_ID_TERTIARY
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.ID_TYPE_ID_PRIMARY
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.ID_TYPE_ID_SECONDARY
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.ID_TYPE_ID_TERTIARY
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.defaultIdColorFromIdTypeId
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.defaultIdLocationFromIdTypeId
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.readAsMapFrom
@@ -301,15 +301,15 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         //Read from default settings but defer back to EID, FARM, and PAINT
         //as the original defaults in case, for whatever reason, the DB lookups fail.
         selectedIdType1 = idTypeRepo.queryForIdType(
-            defaultSettings[EID_TYPE_ID_PRIMARY] ?: DEFAULT_ID_TYPE_1
+            defaultSettings[ID_TYPE_ID_PRIMARY] ?: DEFAULT_ID_TYPE_1
         ).also { idType1Presenter.displaySelectedItem(it) }
 
         selectedIdType2 = idTypeRepo.queryForIdType(
-            defaultSettings[EID_TYPE_ID_SECONDARY] ?: DEFAULT_ID_TYPE_2
+            defaultSettings[ID_TYPE_ID_SECONDARY] ?: DEFAULT_ID_TYPE_2
         ).also { idType2Presenter.displaySelectedItem(it) }
 
         selectedIdType3 = idTypeRepo.queryForIdType(
-            defaultSettings[EID_TYPE_ID_TERTIARY] ?: DEFAULT_ID_TYPE_3
+            defaultSettings[ID_TYPE_ID_TERTIARY] ?: DEFAULT_ID_TYPE_3
         ).also { idType3Presenter.displaySelectedItem(it) }
     }
 
