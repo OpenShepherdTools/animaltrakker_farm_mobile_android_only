@@ -11,7 +11,7 @@ class ActiveDefaultSettings(private val preferences: SharedPreferences) {
     fun loadActiveDefaultSettingsId(): Int {
         return preferences.getInt(
             PREFS_KEY_ACTIVE_DEFAULT_SETTINGS_ID,
-            DefaultSettings.DEFAULT_SETTINGS_ID
+            DefaultSettings.SETTINGS_ID_DEFAULT
         )
     }
 

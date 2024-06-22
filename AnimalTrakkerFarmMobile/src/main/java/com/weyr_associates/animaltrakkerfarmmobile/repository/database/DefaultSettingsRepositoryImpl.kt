@@ -1,12 +1,15 @@
 package com.weyr_associates.animaltrakkerfarmmobile.repository.database
 
+import android.content.ContentValues
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.repository.DefaultSettingsRepository
+import java.time.LocalDateTime
 
 class DefaultSettingsRepositoryImpl(private val databaseHandler: DatabaseHandler) : DefaultSettingsRepository {
 
@@ -47,7 +50,7 @@ class DefaultSettingsRepositoryImpl(private val databaseHandler: DatabaseHandler
     override fun queryStandardDefaultSettings(): DefaultSettings {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_DEFAULT_SETTINGS_BY_ID,
-            arrayOf(DefaultSettings.DEFAULT_SETTINGS_ID.toString())
+            arrayOf(DefaultSettings.SETTINGS_ID_DEFAULT.toString())
         )?.use { cursor ->
             cursor.readFirstItem(DefaultSettingsTable::defaultSettingsFromCursor)
                 ?: throw IllegalStateException("Standard default settings records found.")
@@ -60,5 +63,17 @@ class DefaultSettingsRepositoryImpl(private val databaseHandler: DatabaseHandler
         )?.use { cursor ->
             cursor.readFirstItem(DefaultSettingsTable::defaultSettingsFromCursor)
         }
+    }
+
+    override fun updateNextTrichIdNumber(id: Int, nextTrichId: Int): Int {
+        return databaseHandler.writableDatabase.update(
+            DefaultSettingsTable.NAME,
+            ContentValues().apply {
+                put(DefaultSettingsTable.Columns.TRICH_TAG_NEXT_TAG_NUMBER, nextTrichId)
+                put(DefaultSettingsTable.Columns.MODIFIED, Sql.formatDateTime(LocalDateTime.now()))
+            },
+            "${DefaultSettingsTable.Columns.ID} = ?",
+            arrayOf(id.toString())
+        )
     }
 }

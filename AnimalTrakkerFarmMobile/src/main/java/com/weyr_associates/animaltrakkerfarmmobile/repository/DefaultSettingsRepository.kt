@@ -8,4 +8,6 @@ interface DefaultSettingsRepository {
     fun queryDefaultSettingsEntryById(id: Int): ItemEntry?
     fun queryStandardDefaultSettings(): DefaultSettings
     fun queryDefaultSettingsById(id: Int): DefaultSettings?
+
+    fun updateNextTrichIdNumber(id: Int, nextTrichId: Int): Int
 }

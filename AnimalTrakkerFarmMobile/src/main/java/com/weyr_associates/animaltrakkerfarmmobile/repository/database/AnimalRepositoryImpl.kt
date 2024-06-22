@@ -1,9 +1,12 @@
 package com.weyr_associates.animaltrakkerfarmmobile.repository.database
 
+import android.content.ContentValues
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalBreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFlockPrefixTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalIdInfoTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLocationHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalOwnershipHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
@@ -18,14 +21,22 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
+import com.weyr_associates.animaltrakkerfarmmobile.database.putOrNullish
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
+import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
+import com.weyr_associates.animaltrakkerfarmmobile.model.Species
+import com.weyr_associates.animaltrakkerfarmmobile.model.TransferReason
+import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : AnimalRepository {
 
@@ -68,6 +79,163 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     sexStandard
                 )
             )?.use { it.readAllItems(::animalBasicInfoFrom) } ?: emptyList()
+        }
+    }
+
+    override suspend fun addAnimal(
+        animalName: String,
+        breedId: Int,
+        sexId: Int,
+        birthDate: LocalDate,
+        birthTypeId: Int,
+        rearTypeId: Int,
+        ownerId: Int,
+        ownerType: Owner.Type,
+        ownerPremiseId: Int,
+        timeStampOn: LocalDateTime
+    ): Long {
+        return databaseHandler.writableDatabase.run {
+            val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
+            val birthDateString = Sql.formatDate(birthDate)
+            beginTransaction()
+            try {
+                val animalId = insertOrThrow(
+                    AnimalTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalTable.Columns.NAME, animalName)
+                        put(AnimalTable.Columns.SEX_ID, sexId)
+                        put(AnimalTable.Columns.BIRTH_DATE, birthDateString)
+                        put(AnimalTable.Columns.BIRTH_TIME, "08:00:00")
+                        put(AnimalTable.Columns.BIRTH_TYPE_ID, birthTypeId)
+                        put(AnimalTable.Columns.BIRTH_WEIGHT, Sql.NULLISH)
+                        put(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID, Sql.NULLISH)
+                        put(AnimalTable.Columns.BIRTH_ORDER, 0)
+                        put(AnimalTable.Columns.REAR_TYPE, rearTypeId)
+                        put(AnimalTable.Columns.WEANED_DATE, Sql.NULLISH)
+                        put(AnimalTable.Columns.DEATH_DATE, Sql.NULLISH)
+                        put(AnimalTable.Columns.DEATH_REASON_ID, 0)
+                        put(
+                            AnimalTable.Columns.SIRE_ID,
+                            Species.unknownSireIdForSpecies(
+                                Sex.speciesIdFromSexId(sexId)
+                            )
+                        )
+                        put(
+                            AnimalTable.Columns.DAM_ID,
+                            Species.unknownDamIdForSpecies(
+                                Sex.speciesIdFromSexId(sexId)
+                            )
+                        )
+                        put(AnimalTable.Columns.FOSTER_DAM_ID, Sql.NULLISH)
+                        put(AnimalTable.Columns.SURROGATE_DAM_ID, Sql.NULLISH)
+                        put(AnimalTable.Columns.IS_HAND_REARED, Sql.NULLISH)
+                        put(AnimalTable.Columns.MANAGEMENT_GROUP_ID, Sql.NULLISH)
+                        put(AnimalTable.Columns.ALERT, Sql.NULLISH)
+                        put(AnimalTable.Columns.CREATED, createdAtDateTimeString)
+                        put(AnimalTable.Columns.MODIFIED, createdAtDateTimeString)
+                    }
+                )
+                insertOrThrow(
+                    AnimalOwnershipHistoryTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalOwnershipHistoryTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalOwnershipHistoryTable.Columns.TRANSFER_DATE, birthDateString)
+                        put(AnimalOwnershipHistoryTable.Columns.FROM_CONTACT_ID, Sql.NULLISH)
+                        put(AnimalOwnershipHistoryTable.Columns.FROM_COMPANY_ID, Sql.NULLISH)
+                        putOrNullish(
+                            AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID,
+                            ownerId,
+                            shouldPutValue = ownerType.isContact
+                        )
+                        putOrNullish(
+                            AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID,
+                            ownerId,
+                            shouldPutValue = ownerType.isCompany)
+                        put(
+                            AnimalOwnershipHistoryTable.Columns.TRANSFER_REASON_ID,
+                            TransferReason.ID_NATURAL_ADDITION
+                        )
+                        put(AnimalOwnershipHistoryTable.Columns.SELL_PRICE, 0)
+                        put(
+                            AnimalOwnershipHistoryTable.Columns.SELL_PRICE_UNITS_ID,
+                            UnitOfMeasure.SALE_PRICE_US_DOLLARS
+                        )
+                        put(
+                            AnimalOwnershipHistoryTable.Columns.CREATED,
+                            createdAtDateTimeString
+                        )
+                        put(
+                            AnimalOwnershipHistoryTable.Columns.MODIFIED,
+                            createdAtDateTimeString
+                        )
+                    }
+                )
+                insertOrThrow(
+                    AnimalLocationHistoryTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalLocationHistoryTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalLocationHistoryTable.Columns.FROM_PREMISE_ID, Sql.NULLISH)
+                        put(AnimalLocationHistoryTable.Columns.TO_PREMISE_ID, ownerPremiseId)
+                        put(AnimalLocationHistoryTable.Columns.MOVEMENT_DATE, birthDateString)
+                        put(AnimalLocationHistoryTable.Columns.CREATED, createdAtDateTimeString)
+                        put(AnimalLocationHistoryTable.Columns.MODIFIED, createdAtDateTimeString)
+                    }
+                )
+                insertOrThrow(
+                    AnimalBreedTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalBreedTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalBreedTable.Columns.BREED_ID, breedId)
+                        //TODO (Post-Wool-Growers) this is currently a single breed. Structure in database in place to handle breed percentages but not implemented yet
+                        put(AnimalBreedTable.Columns.BREED_PERCENTAGE, 100)
+                        put(AnimalBreedTable.Columns.CREATED, createdAtDateTimeString)
+                        put(AnimalBreedTable.Columns.MODIFIED, createdAtDateTimeString)
+                    }
+                )
+                setTransactionSuccessful()
+                animalId
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override suspend fun addIdToAnimal(
+        animalId: Long,
+        idTypeId: Int,
+        idColorId: Int,
+        idLocationId: Int,
+        idNumber: String,
+        isOfficial: Boolean,
+        timeStampOn: LocalDateTime
+    ): Long {
+        return databaseHandler.writableDatabase.run {
+            val createdAtDateTimeString = Sql.formatDateTime(LocalDateTime.now())
+            insertOrThrow(
+                AnimalIdInfoTable.NAME,
+                null,
+                ContentValues().apply {
+                    put(AnimalIdInfoTable.Columns.ANIMAL_ID, animalId)
+                    put(AnimalIdInfoTable.Columns.ID_TYPE_ID, idTypeId)
+                    put(AnimalIdInfoTable.Columns.MALE_ID_COLOR_ID, idColorId)
+                    put(AnimalIdInfoTable.Columns.FEMALE_ID_COLOR_ID, idColorId)
+                    put(AnimalIdInfoTable.Columns.ID_LOCATION_ID, idLocationId)
+                    put(AnimalIdInfoTable.Columns.NUMBER, idNumber)
+                    put(AnimalIdInfoTable.Columns.IS_OFFICIAL_ID, Sql.booleanValue(isOfficial))
+                    put(AnimalIdInfoTable.Columns.DATE_ON, Sql.formatDate(timeStampOn))
+                    put(AnimalIdInfoTable.Columns.TIME_ON, Sql.formatTime(timeStampOn))
+                    put(AnimalIdInfoTable.Columns.DATE_OFF, Sql.NULLISH)
+                    put(AnimalIdInfoTable.Columns.TIME_OFF, Sql.NULLISH)
+                    put(AnimalIdInfoTable.Columns.REMOVE_REASON_ID, Sql.NULLISH)
+                    put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, Sql.NULLISH)
+                    put(AnimalIdInfoTable.Columns.CREATED, createdAtDateTimeString)
+                    put(AnimalIdInfoTable.Columns.MODIFIED, createdAtDateTimeString)
+                }
+            )
         }
     }
 
