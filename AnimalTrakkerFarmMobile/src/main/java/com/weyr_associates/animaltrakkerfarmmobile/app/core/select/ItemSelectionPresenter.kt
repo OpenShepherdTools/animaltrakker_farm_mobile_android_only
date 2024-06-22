@@ -5,7 +5,14 @@ import android.os.Parcelable
 import android.widget.Button
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentResultListener
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleCoroutineScope
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListenerRegistrar
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 
 class ItemSelectionPresenter<T>(button: Button? = null) {
@@ -49,6 +56,17 @@ class ItemSelectionPresenter<T>(button: Button? = null) {
         button.text = when {
             item == null -> noItemDisplayTextProvider.displayTextForNoItem()
             else -> itemDisplayTextProvider.displayTextForItem(item)
+        }
+    }
+
+    fun bindToFlow(
+        lifecycleOwner: LifecycleOwner,
+        scope: LifecycleCoroutineScope,
+        flow: Flow<T?>): Job {
+        return scope.launch {
+            return@launch lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                return@repeatOnLifecycle flow.collect { displaySelectedItem(it) }
+            }
         }
     }
 
