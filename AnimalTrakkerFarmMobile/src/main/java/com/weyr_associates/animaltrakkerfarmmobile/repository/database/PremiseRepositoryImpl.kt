@@ -23,7 +23,7 @@ class PremiseRepositoryImpl(private val databaseHandler: DatabaseHandler) : Prem
                     Owner.Type.CONTACT -> SQL_QUERY_CONTACT_CURRENT_PHYSICAL_PREMISE
                     Owner.Type.COMPANY -> SQL_QUERY_COMPANY_CURRENT_PHYSICAL_PREMISE
                 },
-                arrayOf()
+                arrayOf(ownerId.toString())
             )?.use { cursor -> cursor.readFirstItem(::premiseFromCursor) }
         }
     }

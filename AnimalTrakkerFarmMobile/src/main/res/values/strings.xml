@@ -280,14 +280,30 @@
     <string name="text_active_defaults_format">Active Defaults:\n%s</string>
     <string name="text_no_active_defaults_found">No active defaults found.</string>
 
+    <string name="dialog_title_incomplete_animal_entry">Missing Information</string>
+    <string name="dialog_message_incomplete_animal_entry">Please complete all required entries before attempting to save the animal to the database.</string>
     <string name="dialog_title_partial_tag_entry_error">Partial Tag Entry</string>
     <string name="dialog_message_partial_tag_entry_error">A tag has been partially entered.  Please enter all tag data or clear all tag data.</string>
     <string name="dialog_title_id_entry_required_error">Id Entry Required</string>
     <string name="dialog_message_id_entry_entry_required_error">An id entry is required to proceed.</string>
+    <string name="dialog_title_id_number_format_error_generic">Invalid ID Number Format</string>
+    <string name="dialog_message_id_number_format_error_generic">The ID number \"%s\" for %s ID type is improperly formatted.</string>
+    <string name="dialog_title_name_id_type_not_supported">Unsupported ID Type</string>
+    <string name="dialog_message_name_id_type_not_supported">The Name ID type is no longer supported and should not be used to add IDs.</string>
+    <string name="dialog_title_id_limit_exceeded_for_type">Too many % IDs</string>
+    <string name="dialog_message_id_limit_exceeded_for_type">An animal may only have %d of ID type %s.</string>
+    <string name="dialog_title_required_official_id_number_not_met">Missing Official IDs</string>
+    <string name="dialog_message_required_official_id_number_not_met">"An animal is required to have %d or more offical IDs. "</string>
+    <string name="dialog_title_invalid_number_electronic_ids">Invalid Number of EIDs</string>
+    <string name="dialog_message_invalid_number_electronic_ids">An animal may only have %d official and %d unofficial electronic IDs.</string>
+
+    <string name="toast_add_animal_success">Animal \"%s\" was successfully added</string>
+    <string name="toast_add_animal_failure">An error occurred while saving animal \"%s\"</string>
 
     <string name="title_select_animal">Select an Animal</string>
     <string name="text_no_animals_found">No animals found</string>
     <string name="text_no_ids_found">No IDs found.</string>
     <string name="text_not_applicable">N/A</string>
+
 
 </resources>

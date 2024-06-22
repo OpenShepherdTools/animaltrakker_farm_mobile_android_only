@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.add
 
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Bundle
@@ -11,14 +12,32 @@ import android.os.Message
 import android.os.Messenger
 import android.os.RemoteException
 import android.util.Log
+import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
-import com.weyr_associates.animaltrakkerfarmmobile.Utilities
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.Event
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.InputEvent
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.UpdateDatabaseEvent
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdValidations
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError.ExceededEIDOfficialIdLimits
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError.ExceededIdLimitForIdType
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError.RequiredOfficialIdsNotMet
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
@@ -34,13 +53,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.ID_TYPE_ID_PRIMARY
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.ID_TYPE_ID_SECONDARY
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.Columns.ID_TYPE_ID_TERTIARY
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.defaultIdColorFromIdTypeId
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.defaultIdLocationFromIdTypeId
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.readAsMapFrom
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleAddAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
@@ -50,34 +64,27 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
-import com.weyr_associates.animaltrakkerfarmmobile.repository.BreedRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.IdColorRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.IdLocationRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.IdTypeRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.OwnerRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.SexRepository
+import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.BreedRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdColorRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdLocationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.OwnerRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.repository.database.PremiseRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.SexRepositoryImpl
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
-//TODO: Move data aggregation and submission to a view model and a background thread/coroutine.
 class SimpleAddAnimalActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivitySimpleAddAnimalBinding
-    private lateinit var dbh: DatabaseHandler
+    private val viewModel: SimpleAddAnimalViewModel
+        by viewModels<SimpleAddAnimalViewModel> {
+            ViewModelFactory(this)
+        }
 
-    private lateinit var breedRepo: BreedRepository
-    private lateinit var sexRepo: SexRepository
-    private lateinit var ownerRepo: OwnerRepository
-    private lateinit var idTypeRepo: IdTypeRepository
-    private lateinit var idColorRepo: IdColorRepository
-    private lateinit var idLocationRepo: IdLocationRepository
+    private lateinit var binding: ActivitySimpleAddAnimalBinding
 
     private lateinit var breedPresenter: ItemSelectionPresenter<Breed>
     private lateinit var ageYearsPresenter: ItemSelectionPresenter<Int>
@@ -99,101 +106,38 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
     private lateinit var eidReaderStatePresenter: EIDReaderStatePresenter
 
-    private var selectedBreed: Breed? = null
-    private var selectedAgeYears = 0
-    private var selectedAgeMonths = 0
-    private var selectedSex: Sex? = null
-    private var selectedOwner: Owner? = null
-
-    private var selectedIdType1: IdType? = null
-    private var selectedIdColor1: IdColor? = null
-    private var selectedIdLocation1: IdLocation? = null
-
-    private var selectedIdType2: IdType? = null
-    private var selectedIdColor2: IdColor? = null
-    private var selectedIdLocation2: IdLocation? = null
-
-    private var selectedIdType3: IdType? = null
-    private var selectedIdColor3: IdColor? = null
-    private var selectedIdLocation3: IdLocation? = null
-
-    private var defaultSpeciesId = 0
-    private lateinit var defaultSettings: Map<String, Int>
-
-    private var LastEID: String? = null
-
     private var mService: Messenger? = null
     private var mIsBound = false
     private val mMessenger: Messenger = Messenger(IncomingHandler(Looper.getMainLooper()))
     private val bluetoothWatcher = BluetoothWatcher(this)
     private val mConnection: ServiceConnection = EidServiceConnection()
 
+    private var breedCollectionJob: Job? = null
+    private var sexCollectionJob: Job? = null
+
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         binding = ActivitySimpleAddAnimalBinding.inflate(layoutInflater)
         setContentView(binding.getRoot())
-
-        dbh = DatabaseHandler.create(this)
-        breedRepo = BreedRepositoryImpl(dbh)
-        sexRepo = SexRepositoryImpl(dbh)
-        ownerRepo = OwnerRepositoryImpl(dbh)
-        idTypeRepo = IdTypeRepositoryImpl(dbh)
-        idColorRepo = IdColorRepositoryImpl(dbh)
-        idLocationRepo = IdLocationRepositoryImpl(dbh)
-
-        // Get the defaults and fill the defaults list for use later.
-        defaultSettings = readAsMapFrom(this, dbh)
-        ////////////////////////////////////
-        CheckIfServiceIsRunning()
-        Log.i("SimpleAdd", "back from isRunning")
-        ////////////////////////////////////
-
-        defaultSpeciesId = defaultSettings[DefaultSettingsTable.Columns.SPECIES_ID]!!
-
-        setupBreedSpinner()
+        checkIfServiceIsRunning()
+        setupTopButtonBar()
+        setupInputFields()
+        setupBreedAndSexSpinner()
         setupAgeSpinners()
-        setupSexSpinner()
         setupOwnerSpinner()
         setupIdTypeSpinners()
         setupTagLocationSpinners()
         setupTagColorSpinners()
-        preselectIdLocationAndColor()
-
+        bindToEvents()
         eidReaderStatePresenter = EIDReaderStatePresenter(this, binding.buttonPanelTop.imageScannerStatus)
-
-        Log.i("add animal", " at the end of the on create class")
-        binding.buttonPanelTop.clearDataButton.setOnClickListener {
-            binding.inputAnimalName.setText("")
-            binding.firstNewTagNumber.setText("")
-            binding.secondNewTagNumber.setText("")
-            binding.thirdNewTagNumber.setText("")
-        }
-        binding.inputAnimalName.addTextChangedListener { updateClearDataButton() }
-        binding.firstNewTagNumber.addTextChangedListener { updateClearDataButton() }
-        binding.secondNewTagNumber.addTextChangedListener { updateClearDataButton() }
-        binding.thirdNewTagNumber.addTextChangedListener { updateClearDataButton() }
-
-        updateClearDataButton()
-
-        binding.buttonPanelTop.mainActionButton.setOnClickListener { updateDatabase() }
-
-        binding.buttonPanelTop.scanEIDButton.setOnClickListener { scanEid() }
         bluetoothWatcher.onActivationChanged = { onBluetoothActivationChanged() }
-
-        binding.buttonPanelTop.show(
-            TopButtonBar.UI_SCANNER_STATUS or
-            TopButtonBar.UI_SCAN_EID or
-            TopButtonBar.UI_CLEAR_DATA or
-            TopButtonBar.UI_ACTION_UPDATE_DATABASE
-        )
     }
 
     public override fun onResume() {
         super.onResume()
         Log.i("SimpleAdd", " OnResume")
         if (checkRequiredPermissions()) {
-            CheckIfServiceIsRunning()
+            checkIfServiceIsRunning()
             Log.i("SimpleAdd", " OnResume after Check ")
         }
         bluetoothWatcher.startWatching()
@@ -204,19 +148,84 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         bluetoothWatcher.stopWatching()
     }
 
-    private fun setupBreedSpinner() {
-        breedPresenter = breedSelectionPresenter(
-            speciesId = defaultSpeciesId,
-            button = binding.animalBreedSpinner,
-            hintText = getString(R.string.hint_select_breed)
-        ) { item ->
-            selectedBreed = item
-            //TODO: Remove UNIDIRECTIONAL
-            breedPresenter.displaySelectedItem(item)
+    private fun setupTopButtonBar() {
+        binding.buttonPanelTop.show(
+            TopButtonBar.UI_SCANNER_STATUS or
+                    TopButtonBar.UI_SCAN_EID or
+                    TopButtonBar.UI_CLEAR_DATA or
+                    TopButtonBar.UI_ACTION_UPDATE_DATABASE
+        )
+        binding.buttonPanelTop.scanEIDButton.setOnClickListener { scanEid() }
+        binding.buttonPanelTop.clearDataButton.setOnClickListener {
+            viewModel.clearData()
         }
-        val defaultBreedId = defaultSettings[DefaultSettingsTable.Columns.BREED_ID]!!
-        selectedBreed = breedRepo.queryBreed(defaultBreedId).also {
-            breedPresenter.displaySelectedItem(it)
+        binding.buttonPanelTop.mainActionButton.setOnClickListener {
+            viewModel.saveToDatabase()
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.canClearData.collectLatest { canClear ->
+                    binding.buttonPanelTop.clearDataButton.isEnabled = canClear
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.canSaveToDatabase.collectLatest { canSave ->
+                    binding.buttonPanelTop.mainActionButton.isEnabled = canSave
+                }
+            }
+        }
+    }
+
+    private fun setupInputFields() {
+        binding.inputAnimalName.addTextChangedListener {
+            viewModel.animalName = it.toString()
+        }
+        binding.firstNewTagNumber.addTextChangedListener {
+            viewModel.idNumber1 = it.toString()
+        }
+        binding.secondNewTagNumber.addTextChangedListener {
+            viewModel.idNumber2 = it.toString()
+        }
+        binding.thirdNewTagNumber.addTextChangedListener {
+            viewModel.idNumber3 = it.toString()
+        }
+    }
+
+    private fun setupBreedAndSexSpinner() {
+        //Reassign breed and sex presenters
+        //whenever the species ID changes
+        //so proper breed and sex options are available.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.speciesId.collect { speciesId ->
+                    breedCollectionJob?.cancel()
+                    breedPresenter = breedSelectionPresenter(
+                        speciesId = speciesId,
+                        button = binding.animalBreedSpinner,
+                        hintText = getString(R.string.hint_select_breed)
+                    ) { breed -> viewModel.selectBreed(breed) }.also {
+                        breedCollectionJob = it.bindToFlow(
+                            this@SimpleAddAnimalActivity,
+                            lifecycleScope,
+                            viewModel.selectedBreed
+                        )
+                    }
+                    sexCollectionJob?.cancel()
+                    sexPresenter = sexSelectionPresenter(
+                        speciesId = speciesId,
+                        button = binding.animalSexSpinner,
+                        hintText = getString(R.string.hint_select_sex)
+                    ) { sex -> viewModel.selectSex(sex) }.also {
+                        sexCollectionJob = it.bindToFlow(
+                            this@SimpleAddAnimalActivity,
+                            lifecycleScope,
+                            viewModel.selectedSex
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -224,37 +233,15 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         ageYearsPresenter = ageYearsSelectionPresenter(
             button = binding.ageYearSpinner,
             hintText = getString(R.string.hint_select_age_years)
-        ) { ageYears ->
-            selectedAgeYears = ageYears
-            //TODO: Remove UNIDIRECTIONAL
-            ageYearsPresenter.displaySelectedItem(ageYears)
+        ) { ageYears -> viewModel.selectAgeYears(ageYears) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedAgeYears)
         }
-        ageYearsPresenter.displaySelectedItem(selectedAgeYears)
 
         ageMonthsPresenter = ageMonthsSelectionPresenter(
             button = binding.ageMonthSpinner,
             hintText = getString(R.string.hint_select_age_months)
-        ) { ageMonths ->
-            selectedAgeMonths = ageMonths
-            //TODO: Remove UNIDIRECTIONAL
-            ageMonthsPresenter.displaySelectedItem(ageMonths)
-        }
-        ageMonthsPresenter.displaySelectedItem(selectedAgeMonths)
-    }
-
-    private fun setupSexSpinner() {
-        sexPresenter = sexSelectionPresenter(
-            speciesId = defaultSpeciesId,
-            button = binding.animalSexSpinner,
-            hintText = getString(R.string.hint_select_sex)
-        ) { item ->
-            selectedSex = item
-            //TODO: Remove UNIDIRECTIONAL
-            sexPresenter.displaySelectedItem(item)
-        }
-        val defaultSexId = defaultSettings[DefaultSettingsTable.Columns.SEX_ID]!!
-        selectedSex = sexRepo.querySex(defaultSexId).also {
-            sexPresenter.displaySelectedItem(it)
+        ) { ageMonths -> viewModel.selectAgeMonths(ageMonths) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedAgeMonths)
         }
     }
 
@@ -262,15 +249,8 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         ownerPresenter = ownerSelectionPresenter(
             button = binding.ownerNameSpinner,
             hintText = getString(R.string.hint_select_owner)
-        ) { item ->
-            selectedOwner = item
-            //TODO: Remove UNIDIRECTIONAL
-            ownerPresenter.displaySelectedItem(item)
-        }
-        //TODO: Remove this !! from defaultOwnerId lookup.
-        val defaultOwnerId = defaultSettings[DefaultSettingsTable.Columns.OWNER_CONTACT_ID]!!
-        selectedOwner = ownerRepo.queryOwner(defaultOwnerId, Owner.Type.CONTACT.id).also {
-            ownerPresenter.displaySelectedItem(it)
+        ) { owner -> viewModel.selectOwner(owner) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedOwner)
         }
     }
 
@@ -278,43 +258,21 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         idType1Presenter = idTypeSelectionPresenter(
             button = binding.firstTagTypeSpinner,
             requestKey = REQUEST_SELECT_ID_TYPE_1
-        ) { item ->
-            selectedIdType1 = item
-            //TODO: Remove UNIDIRECTIONAL
-            idType1Presenter.displaySelectedItem(item)
+        ) { idType -> viewModel.selectIdType1(idType) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType1)
         }
-
         idType2Presenter = optionalIdTypeSelectionPresenter(
             button = binding.secondTagTypeSpinner,
             requestKey = REQUEST_SELECT_ID_TYPE_2
-        ) { item ->
-            selectedIdType2 = item
-            //TODO: Remove UNIDIRECTIONAL
-            idType2Presenter.displaySelectedItem(item)
+        ) { idType -> viewModel.selectIdType2(idType) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType2)
         }
-
         idType3Presenter = optionalIdTypeSelectionPresenter(
             button = binding.thirdTagTypeSpinner,
             requestKey = REQUEST_SELECT_ID_TYPE_3
-        ) { item ->
-            selectedIdType3 = item
-            //TODO: Remove UNIDIRECTIONAL
-            idType3Presenter.displaySelectedItem(item)
+        ) { idType -> viewModel.selectIdType3(idType) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType3)
         }
-
-        //Read from default settings but defer back to EID, FARM, and PAINT
-        //as the original defaults in case, for whatever reason, the DB lookups fail.
-        selectedIdType1 = idTypeRepo.queryForIdType(
-            defaultSettings[ID_TYPE_ID_PRIMARY] ?: DEFAULT_ID_TYPE_1
-        ).also { idType1Presenter.displaySelectedItem(it) }
-
-        selectedIdType2 = idTypeRepo.queryForIdType(
-            defaultSettings[ID_TYPE_ID_SECONDARY] ?: DEFAULT_ID_TYPE_2
-        ).also { idType2Presenter.displaySelectedItem(it) }
-
-        selectedIdType3 = idTypeRepo.queryForIdType(
-            defaultSettings[ID_TYPE_ID_TERTIARY] ?: DEFAULT_ID_TYPE_3
-        ).also { idType3Presenter.displaySelectedItem(it) }
     }
 
     private fun setupTagLocationSpinners() {
@@ -322,28 +280,22 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             button = binding.firstTagLocationSpinner,
             requestKey = REQUEST_SELECT_ID_LOCATION_1,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { item ->
-            selectedIdLocation1 = item
-            //TODO: Remove UNIDIRECTIONAL
-            idLocation1Presenter.displaySelectedItem(item)
+        ) { idLocation -> viewModel.selectIdLocation1(idLocation) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdLocation1)
         }
         idLocation2Presenter = optionalIdLocationSelectionPresenter(
             button = binding.secondTagLocationSpinner,
             requestKey = REQUEST_SELECT_ID_LOCATION_2,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { item ->
-            selectedIdLocation2 = item
-            //TODO: Remove UNIDIRECTIONAL
-            idLocation2Presenter.displaySelectedItem(item)
+        ) { idLocation -> viewModel.selectIdLocation2(idLocation) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdLocation2)
         }
         idLocation3Presenter = optionalIdLocationSelectionPresenter(
             button = binding.thirdTagLocationSpinner,
             requestKey = REQUEST_SELECT_ID_LOCATION_3,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { item ->
-            selectedIdLocation3 = item
-            //TODO: Remove UNIDIRECTIONAL
-            idLocation3Presenter.displaySelectedItem(item)
+        ) { idLocation -> viewModel.selectIdLocation3(idLocation) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdLocation3)
         }
     }
 
@@ -352,443 +304,114 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             button = binding.firstTagColorSpinner,
             requestKey = REQUEST_SELECT_ID_COLOR_1,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { item ->
-            selectedIdColor1 = item
-            //TODO: Remove UNIDIRECTIONAL
-            idColor1Presenter.displaySelectedItem(item)
+        ) { idColor -> viewModel.selectIdColor1(idColor) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdColor1)
         }
         idColor2Presenter = optionalIdColorSelectionPresenter(
             button = binding.secondTagColorSpinner,
             requestKey = REQUEST_SELECT_ID_COLOR_2,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { item ->
-            selectedIdColor2 = item
-            //TODO: Remove UNIDIRECTIONAL
-            idColor2Presenter.displaySelectedItem(item)
+        ) { idColor -> viewModel.selectIdColor2(idColor) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdColor2)
         }
         idColor3Presenter = optionalIdColorSelectionPresenter(
             button = binding.thirdTagColorSpinner,
             requestKey = REQUEST_SELECT_ID_COLOR_3,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { item ->
-            selectedIdColor3 = item
-            //TODO: Remove UNIDIRECTIONAL
-            idColor3Presenter.displaySelectedItem(item)
+        ) { idColor -> viewModel.selectIdColor3(idColor) }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdColor3)
         }
     }
 
-    private fun preselectIdLocationAndColor() {
-        val firstTagType = selectedIdType1?.id ?: DEFAULT_ID_TYPE_1
-        val secondTagType = selectedIdType2?.id ?: DEFAULT_ID_TYPE_2
-        val thirdTagType = selectedIdType3?.id ?: DEFAULT_ID_TYPE_3
-        selectedIdLocation1 = idLocationRepo.queryIdLocation(
-            defaultIdLocationFromIdTypeId(defaultSettings, firstTagType)
-        ).also { idLocation1Presenter.displaySelectedItem(it) }
-        selectedIdLocation2 = idLocationRepo.queryIdLocation(
-            defaultIdLocationFromIdTypeId(defaultSettings, secondTagType)
-        ).also { idLocation2Presenter.displaySelectedItem(it) }
-        selectedIdLocation3 = idLocationRepo.queryIdLocation(
-            defaultIdLocationFromIdTypeId(defaultSettings, thirdTagType)
-        ).also { idLocation3Presenter.displaySelectedItem(it) }
-        selectedIdColor1 = idColorRepo.queryIdColor(
-            defaultIdColorFromIdTypeId(defaultSettings, firstTagType)
-        ).also { idColor1Presenter.displaySelectedItem(it) }
-        selectedIdColor2 = idColorRepo.queryIdColor(
-            defaultIdColorFromIdTypeId(defaultSettings, secondTagType)
-        ).also { idColor2Presenter.displaySelectedItem(it) }
-        selectedIdColor3 = idColorRepo.queryIdColor(
-            defaultIdColorFromIdTypeId(defaultSettings, thirdTagType)
-        ).also { idColor3Presenter.displaySelectedItem(it) }
+    private fun bindToEvents() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.events.observeOneTimeEvents {
+                    handleEvent(it)
+                }
+            }
+        }
     }
 
     // use EID reader to look up an animal
-    private fun gotEID(scannedEID: String) {
-        LastEID = scannedEID
-        binding.firstNewTagNumber.setText(scannedEID)
-        binding.inputAnimalName.setText(scannedEID.substring(16 - 5))
-        Log.i("in gotEID ", "with LastEID of $LastEID")
+    private fun onEIDScanned(scannedEID: String) {
+        viewModel.onEIDScanned(scannedEID)
+        Log.i("in onEIDScanned ", "with EID of $scannedEID")
     }
 
-    private fun updateClearDataButton() {
-        binding.buttonPanelTop.clearDataButton.isEnabled =
-            binding.inputAnimalName.text.isNotBlank() ||
-            binding.firstNewTagNumber.text.isNotBlank() ||
-            binding.secondNewTagNumber.text.isNotBlank() ||
-            binding.thirdNewTagNumber.text.isNotBlank()
+    private fun handleEvent(event: Event) {
+        when (event) {
+            is InputEvent -> handleInputEvent(event)
+            is ValidationError -> handleValidationError(event)
+            is UpdateDatabaseEvent -> handleUpdateDatabaseEvent(event)
+        }
     }
 
-    private fun updateDatabase() {
-
-        val animalName = binding.inputAnimalName.text.toString()
-        val capturedEID = LastEID
-
-        //Can't proceed if basic information is not filled out.
-        if (animalName.isBlank() || selectedBreed == null || selectedSex == null || selectedOwner == null) {
-            return
-        }
-
-        val firstTagNumber = binding.firstNewTagNumber.text.toString()
-            .takeIf { it.isNotBlank() }
-        val firstTagTypeId = selectedIdType1?.id
-        val firstTagColorId = selectedIdColor1?.id
-        val firstTagLocationId = selectedIdLocation1?.id
-
-        if (firstTagNumber == null || firstTagTypeId == null || firstTagColorId == null || firstTagLocationId == null) {
-            showIdEntryIsRequiredError()
-            return
-        }
-
-        val secondTagNumber = binding.secondNewTagNumber.text.toString()
-            .takeIf { it.isNotBlank() }
-        val secondTagTypeId = selectedIdType2?.id
-        val secondTagColorId = selectedIdColor2?.id
-        val secondTagLocationId = selectedIdLocation2?.id
-
-        val hasSecondId = secondTagNumber != null &&
-                secondTagTypeId != null &&
-                secondTagColorId != null &&
-                secondTagLocationId != null
-
-        val hasNoSecondId = secondTagNumber == null &&
-                secondTagTypeId == null &&
-                secondTagColorId == null &&
-                secondTagLocationId == null
-
-        if (!hasSecondId && !hasNoSecondId) {
-            showPartialIdEntryError()
-            return
-        }
-
-        val thirdTagNumber = binding.thirdNewTagNumber.text.toString()
-            .takeIf { it.isNotBlank() }
-        val thirdTagTypeId = selectedIdType3?.id
-        val thirdTagColorId = selectedIdColor3?.id
-        val thirdTagLocationId = selectedIdLocation3?.id
-
-        val hasThirdId = thirdTagNumber != null &&
-                thirdTagTypeId != null &&
-                thirdTagColorId != null &&
-                thirdTagLocationId != null
-
-        val hasNoThirdId = thirdTagNumber == null &&
-                thirdTagTypeId == null &&
-                thirdTagColorId == null &&
-                thirdTagLocationId == null
-
-        if (!hasThirdId && !hasNoThirdId) {
-            showPartialIdEntryError()
-            return
-        }
-
-        Log.i("SimpleAdd", " ready to start the updateDatabase in SimpleAddAnimal code")
-
-        val tagCountryCode = capturedEID?.substring(0, 3)
-        var firstTagOfficialId = 0
-        val secondTagOfficialId = 0
-        val thirdTagOfficialId = 0
-        Log.i("SimpleAdd", " tag_country_code is $tagCountryCode")
-        if (tagCountryCode == "840") { // USA code
-            firstTagOfficialId = 1
-            Log.i("SimpleAdd", " 840 official_id $firstTagOfficialId")
-        }
-        if (tagCountryCode == "124") { // Canada code
-            firstTagOfficialId = 1
-            Log.i("SimpleAdd", " 124 official_id $firstTagOfficialId")
-        }
-        if (tagCountryCode == "484") { // Mexico code
-            firstTagOfficialId = 1
-            Log.i("SimpleAdd", " 484 official_id $firstTagOfficialId")
-        }
-        if (tagCountryCode == "826") { // UK code
-            firstTagOfficialId = 1
-            Log.i("SimpleAdd", " 826 official_id $firstTagOfficialId")
-        }
-        if (tagCountryCode == "756") { // Switzerland code
-            firstTagOfficialId = 1
-            Log.i("SimpleAdd", " 756 official_id $firstTagOfficialId")
-        }
-        //todo get these from defaults not hard coded
-
-        val birthTime = "08:00:00"
-        val weanedDate = "0"
-        val deathDate = "0"
-        val alert = ""
-        val birthWeight = "0"
-        val inbreeding = "0"
-        val birthWeightIdUnitsId = "0"
-        val idBirthTypeId = 42 //TODO: from defaults
-        val rearType = 42 //TODO: from defaults
-        val idDeathReasonId = "0" //TODO: from defaults
-        val sireId = 608 // Hard coded for unknown animal in all Customer DBs except us and ABWMSA
-        val damId = 608 // Hard coded for unknown animal in all Customer DBs except us and ABWMSA
-        val fosterDamId = 0
-        val surrogateDamId = 0
-        val handReared = "0"
-        val birthOrder = 0
-
-        //TODO: Add spinners for these fields.
-        //TODO: Resolve !! required for defaultSettings lookups
-        var idBreederIdContactId =
-            defaultSettings[DefaultSettingsTable.Columns.BREEDER_CONTACT_ID]!!
-        val idManagementGroupId =
-            0 //management group table. none defined at present. DB static data updates to come.
-        val idBreederIdPremiseId =
-            defaultSettings[DefaultSettingsTable.Columns.BREEDER_PREMISE_ID]!!
-        val idOwnerIdPremiseId =
-            defaultSettings[DefaultSettingsTable.Columns.OWNER_PREMISE_ID]!!
-        val ownerIdPremiseId = defaultSettings[DefaultSettingsTable.Columns.OWNER_PREMISE_ID]!!
-        val myToday = Utilities.TodayIs()
-        var myTime = Utilities.TimeIs()
-        val today = Date()
-
-        if (secondTagNumber == null) {
-            Log.i("update DB ", "no second tag listed ")
-        } else {
-            Log.i("update DB ", "the second tag type is $secondTagTypeId")
-            Log.i("update DB ", "the second tag location is $secondTagLocationId")
-            Log.i("update DB ", "the second tag color is $secondTagColorId")
-            Log.i("update db ", "second tag is $secondTagNumber")
-            if (secondTagTypeId == IdType.ID_TYPE_ID_TRICH) {
-                Log.i("update db ", "Trich tag $secondTagNumber")
-                val trichTagNum = secondTagNumber.toInt() + 1
-                Log.i("update db ", "next trich tag is $trichTagNum")
-                val cmd = String.format(
-                    "update animaltrakker_default_settings_table set trich_tag_next_tag_number = %s",
-                    trichTagNum
-                )
-                Log.i("update db ", "cmd is $cmd")
-                dbh.exec(cmd)
-                Log.i("update db ", "after update next trich tag to use ")
+    private fun handleInputEvent(inputEvent: InputEvent) {
+        when (inputEvent) {
+            InputEvent.AnimalNameChanged -> {
+                binding.inputAnimalName.setText(viewModel.animalName)
+            }
+            InputEvent.IdNumber1Changed -> {
+                binding.firstNewTagNumber.setText(viewModel.idNumber1)
+            }
+            InputEvent.IdNumber2Changed -> {
+                binding.secondNewTagNumber.setText(viewModel.idNumber2)
+            }
+            InputEvent.IdNumber3Changed -> {
+                binding.thirdNewTagNumber.setText(viewModel.idNumber3)
             }
         }
+    }
 
-        if (thirdTagNumber == null) {
-            Log.i("update DB ", "no third tag listed ")
-        } else {
-            Log.i("update DB ", "the tag type is $thirdTagTypeId")
-            Log.i("update DB ", "the tag location is $thirdTagLocationId")
-            Log.i("add a bull ", "the tag color is $thirdTagColorId")
-            Log.i("update db ", "third tag is $thirdTagNumber")
+    private fun handleValidationError(validationError: ValidationError) {
+        when (validationError) {
+            ValidationError.IncompleteAnimalEntry -> {
+                showIncompleteAnimalEntryError()
+            }
+            ValidationError.IdEntryRequired -> {
+                showIdEntryIsRequiredError()
+            }
+            ValidationError.PartialIdEntry -> {
+                showPartialIdEntryError()
+            }
+            is ValidationError.InvalidIdNumberFormat -> {
+                showIdNumberFormatError(validationError.idEntry)
+            }
+            is ValidationError.InvalidIdCombination -> {
+                showIdCombinationError(validationError.error)
+            }
         }
-        Log.i("updatedb", " the first_tag_official_id flag is $firstTagOfficialId")
-        val ownerIdContactId = selectedOwner!!.id
-        //       owner_id_contactid =Integer.parseInt(String.valueOf(possible_owners_id.get(owner_id_contactid)));
-        Log.i("SimpleAdd", " the owner id is $ownerIdContactId")
-        idBreederIdContactId = ownerIdContactId
-        val currentBreedId = selectedBreed!!.id
-        Log.i("add animal ", "the breed is $currentBreedId")
+    }
 
-        //todo may need to put this back to integers if the string conversions fail
-//        if (first_tag_type_id == 0 || Integer.parseInt(first_tag_location) == 0 || Integer.parseInt(first_tag_color) == 0
-//                || owner_id_contactid == 0 || current_breed_id == 0 ||
-//                current_age_month == 0 || current_age_year == 0) {
-// todo need to figure out how to identify on the screen which fields are required
-//            Missing data so  display an alert
-//            AlertDialog.Builder builder = new AlertDialog.Builder(this);
-//            builder.setMessage(R.string.fill_fields)
-//                    .setTitle(R.string.fill_fields);
-//            builder.setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
-//                public void onClick(DialogInterface dialog, int idx) {
-//                    // User clicked OK button
-//                }
-//            });
-//            AlertDialog dialog = builder.create();
-//            dialog.show();
-//        } else {
-
-        val animalyear = selectedAgeYears
-        val animalmonth = selectedAgeMonths
-        val calendar = Calendar.getInstance()
-        calendar.time = today
-
-        calendar.add(Calendar.YEAR, -animalyear)
-        calendar.add(Calendar.MONTH, -animalmonth)
-        calendar.time
-        Log.i("add animal", " test birth date is " + calendar.time)
-        val sdf = SimpleDateFormat("yyyy-MM-")
-        val currentBirthDate = sdf.format(calendar.time) + "01"
-        Log.i("add animal", " test birth date is $currentBirthDate")
-
-
-//            Log.i("sex default is  ", " is " + animaltrakker_defaults.get(18));
-//            default_sex = String.valueOf(animaltrakker_defaults.get(18));
-        myTime = Utilities.TimeIs()
-        val created = "$myToday $myTime"
-        val modified = "$myToday $myTime"
-        val currentSexId = selectedSex!!.id
-        Log.i("add animal ", "the sex is $currentSexId")
-        var cmd = String.format(
-            "INSERT INTO animal_table " +
-                    "(animal_name, id_sexid, birth_date, birth_time, id_birthtypeid, birth_weight, birth_weight_id_unitsid, " +
-                    "birth_order, rear_type, weaned_date, death_date, id_deathreasonid, sire_id, dam_id," +
-                    "foster_dam_id, surrogate_dam_id, hand_reared, id_managementgroupid, alert, created, modified) values " +
-                    "('%s', '%s', '%s', '%s', '%s', %s, %s, %s, '%s','%s', %s, %s, %s, %s, %s, %s, %s, '%s', '%s', '%s', '%s')",
-            animalName,
-            currentSexId,
-            currentBirthDate,
-            birthTime,
-            idBirthTypeId,
-            birthWeight,
-            birthWeightIdUnitsId,
-            birthOrder,
-            rearType,
-            weanedDate,
-            deathDate,
-            idDeathReasonId,
-            sireId,
-            damId,
-            fosterDamId,
-            surrogateDamId,
-            handReared,
-            idManagementGroupId,
-            alert,
-            created,
-            modified
-        )
-        Log.i("update db ", "cmd is $cmd")
-        dbh.exec(cmd)
-        Log.i("update db ", "after insert ")
-        //	We need to get the id_animalid of this animal for use in the id, ownership and location records
-        cmd = String.format("select last_insert_rowid()")
-        dbh.exec(cmd)
-        dbh.moveToFirstRecord()
-        val thisAnimalId = dbh.getInt(0)
-        Log.i("update db ", "the id_animalid is $thisAnimalId")
-
-        //  Now go add a id record for the tag we got
-        cmd = String.format(
-            "INSERT INTO animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid" +
-                    ", id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number" +
-                    ", id_scrapieflockid, official_id, id_idremovereasonid, created, modified)" +
-                    " values (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', %s, '%s', '%s', '%s')",
-            thisAnimalId,
-            firstTagTypeId,
-            firstTagColorId,
-            firstTagColorId,
-            firstTagLocationId,
-            myToday,
-            myTime,
-            "",
-            "",
-            firstTagNumber,
-            "",
-            firstTagOfficialId,
-            "",
-            created,
-            modified
-        )
-        Log.i("update db ", "cmd is $cmd")
-        dbh.exec(cmd)
-        Log.i("update db ", " after insert EID tag info ")
-        if (secondTagNumber == null) {
-            Log.i("update db ", "no second tag entered ")
-        } else {
-            Log.i("update db ", "second tag is $secondTagNumber")
-            cmd = String.format(
-                "INSERT INTO animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid" +
-                        ", id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number" +
-                        ", id_scrapieflockid, official_id, id_idremovereasonid, created, modified )" +
-                        " values (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', %s, '%s', '%s', '%s')",
-                thisAnimalId,
-                secondTagTypeId,
-                secondTagColorId,
-                secondTagColorId,
-                secondTagLocationId,
-                myToday,
-                myTime,
-                "",
-                "",
-                secondTagNumber,
-                "",
-                secondTagOfficialId,
-                "",
-                created,
-                modified
-            )
-            Log.i("update db ", "cmd is $cmd")
-            dbh.exec(cmd)
-            Log.i("update db ", " after insert second tag info ")
+    private fun handleUpdateDatabaseEvent(event: UpdateDatabaseEvent) {
+        when (event) {
+            is UpdateDatabaseEvent.Success -> {
+                //TODO: Discuss what, if anything else, to show here.
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_add_animal_success, event.animalName),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            is UpdateDatabaseEvent.Error -> {
+                //TODO: Discuss what, if anything else, to show here.
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_add_animal_failure, event.animalName),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
-        //
-        if (thirdTagNumber == null) {
-            Log.i("update db ", "no third tag entered ")
-        } else {
-            Log.i("update db ", "third tag is $thirdTagNumber")
-            cmd = String.format(
-                "INSERT INTO animal_id_info_table (id_animalid, id_idtypeid, id_male_id_idcolorid" +
-                        ", id_female_id_idcolorid, id_idlocationid, id_date_on, id_time_on, id_date_off, id_time_off, id_number" +
-                        ", id_scrapieflockid, official_id, id_idremovereasonid, created, modified )" +
-                        " values (%s, %s, %s, %s, %s, '%s', '%s', '%s', '%s', '%s', '%s', %s, '%s', '%s', '%s')",
-                thisAnimalId,
-                thirdTagTypeId,
-                thirdTagColorId,
-                thirdTagColorId,
-                thirdTagLocationId,
-                myToday,
-                myTime,
-                "",
-                "",
-                thirdTagNumber,
-                "",
-                thirdTagOfficialId,
-                "",
-                created,
-                modified
-            )
-            Log.i("update db ", "cmd is $cmd")
-            dbh.exec(cmd)
-            Log.i("update db ", " after insert third tag info ")
-        }
-        //  todo This makes the assumptions that on a new animal the selected owner is the breeder
-        //  TODO This is in a table -> and that the reason for transfer is Natural Addition
-        cmd = String.format(
-            "INSERT INTO animal_ownership_history_table (id_animalid, transfer_date, from_id_contactid" +
-                    ", to_id_contactid, from_id_companyid, to_id_companyid, id_transferreasonid, sell_price, sell_price_id_unitsid, created, modified) " +
-                    " values ( %s, '%s', %s, %s, %s, %s, %s, %s, %s, '%s', '%s') ",
-            thisAnimalId,
-            currentBirthDate,
-            0,
-            ownerIdContactId,
-            0,
-            0,
-            4,
-            0.0f,
-            8,
-            created,
-            modified
-        )
-        Log.i("update db ", "cmd is $cmd")
-        dbh.exec(cmd)
-        Log.i("update db ", " after insert ownership history ")
-        cmd = String.format(
-            "INSERT INTO animal_location_history_table (id_animalid, movement_date, from_id_premiseid" +
-                    ", to_id_premiseid, created, modified) " +
-                    " values ( %s, '%s', '%s', %s, '%s', '%s') ",
-            thisAnimalId,
-            currentBirthDate,
-            0,
-            ownerIdPremiseId,
-            created,
-            modified
-        )
-        Log.i("update db ", "cmd is $cmd")
-        dbh.exec(cmd)
-        Log.i("update db ", " after insert location history ")
-        //  TODO (Post-Wool-Growers) this is currently a single breed. Structure in database in place to handle breed percentages but not implemented yet
-        cmd = String.format(
-            "INSERT INTO animal_breed_table (id_animalid, id_breedid, breed_percentage, created, modified) " +
-                    " values ( %s, %s, %s, '%s','%s') ",
-            thisAnimalId,
-            currentBreedId,
-            100.0f,
-            created,
-            modified
-        )
-        Log.i("update db ", "cmd is $cmd")
-        dbh.exec(cmd)
-        Log.i("update db ", " after insert breed ")
-        //        }
-//        clearBtn(v);
+    }
+
+    private fun showIncompleteAnimalEntryError() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_incomplete_animal_entry)
+            .setMessage(R.string.dialog_message_incomplete_animal_entry)
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
     }
 
     private fun showIdEntryIsRequiredError() {
@@ -809,13 +432,69 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun showIdNumberFormatError(idEntry: IdEntry) {
+        //TODO: Flush out the error message based on specific ID type and its required formatting.
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_id_number_format_error_generic)
+            .setMessage(
+                getString(
+                    R.string.dialog_message_id_number_format_error_generic,
+                    idEntry.number,
+                    idEntry.type.name
+                )
+            )
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
+    private fun showIdCombinationError(error: IdsValidationError) {
+        when (error) {
+            IdsValidationError.NameIdsNotSupported -> showNameIdsNotSupportedError()
+            is ExceededIdLimitForIdType -> showIdLimitForIdTypeError(error)
+            is RequiredOfficialIdsNotMet -> showRequiredOfficialIdsNotMetError(error)
+            is ExceededEIDOfficialIdLimits -> showExceededEIDOfficialLimitsError(error)
+        }
+    }
+
+    private fun showNameIdsNotSupportedError() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_name_id_type_not_supported)
+            .setMessage(R.string.dialog_message_name_id_type_not_supported)
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
+    private fun showIdLimitForIdTypeError(error: ExceededIdLimitForIdType) {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.dialog_title_id_limit_exceeded_for_type, error.idType.name))
+            .setMessage(getString(R.string.dialog_message_id_limit_exceeded_for_type, error.limit, error.idType.name))
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
+    private fun showRequiredOfficialIdsNotMetError(error: RequiredOfficialIdsNotMet) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_required_official_id_number_not_met)
+            .setMessage(getString(R.string.dialog_message_required_official_id_number_not_met, error.requiredOfficialIds))
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
+    private fun showExceededEIDOfficialLimitsError(error: ExceededEIDOfficialIdLimits) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_invalid_number_electronic_ids)
+            .setMessage(getString(R.string.dialog_message_invalid_number_electronic_ids, error.officialIdLimit, error.unofficialIdLimit))
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
     //  user clicked 'Scan' button
     private fun scanEid() {
-        // Here is where I need to get a tag scanned and put the data into the variable LastEID
-        //clearBtn(v);
-        // TODO: verify that EID is always going to be selection 1 might change based on display order
-        selectedIdType1 = idTypeRepo.queryForIdType(IdType.ID_TYPE_ID_EID)
-        idType1Presenter.displaySelectedItem(selectedIdType1)
         if (mService != null) {
             try {
                 //Start eidService sending tags
@@ -844,7 +523,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         eidReaderStatePresenter.updateReaderState(eidReaderState)
     }
 
-    private fun CheckIfServiceIsRunning() {
+    private fun checkIfServiceIsRunning() {
         //If the service is running when the activity starts, we want to automatically bind to it.
         Log.i("SimpleAdd", "At eid isRunning?.")
         if (EIDReaderService.isRunning()) {
@@ -927,7 +606,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 EIDReaderService.MSG_NEW_EID_FOUND -> {
                     val scannedEID = bundle.getString("info1")
                     if (scannedEID != null) {
-                        gotEID(scannedEID)
+                        onEIDScanned(scannedEID)
                     }
                     //We have a good whole EID number
                 }
@@ -967,10 +646,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val DEFAULT_ID_TYPE_1 = IdType.ID_TYPE_ID_EID
-        private const val DEFAULT_ID_TYPE_2 = IdType.ID_TYPE_ID_FARM
-        private const val DEFAULT_ID_TYPE_3 = IdType.ID_TYPE_ID_PAINT
-
         private const val REQUEST_SELECT_ID_TYPE_1 = "REQUEST_SELECT_TAG_TYPE_1"
         private const val REQUEST_SELECT_ID_TYPE_2 = "REQUEST_SELECT_TAG_TYPE_2"
         private const val REQUEST_SELECT_ID_TYPE_3 = "REQUEST_SELECT_TAG_TYPE_3"
@@ -980,5 +655,44 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         private const val REQUEST_SELECT_ID_COLOR_1 = "REQUEST_SELECT_ID_COLOR_1"
         private const val REQUEST_SELECT_ID_COLOR_2 = "REQUEST_SELECT_ID_COLOR_2"
         private const val REQUEST_SELECT_ID_COLOR_3 = "REQUEST_SELECT_ID_COLOR_3"
+    }
+}
+
+private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
+
+    private val appContext = context.applicationContext
+
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        when(modelClass) {
+            SimpleAddAnimalViewModel::class.java -> {
+                val dbh = DatabaseHandler.create(appContext)
+                val activeDefSettings = ActiveDefaultSettings(
+                    PreferenceManager.getDefaultSharedPreferences(appContext)
+                )
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(dbh)
+                @Suppress("UNCHECKED_CAST")
+                return SimpleAddAnimalViewModel(
+                    databaseHandler = dbh,
+                    loadActiveDefaultSettings = LoadActiveDefaultSettings(
+                        activeDefaultSettings = activeDefSettings,
+                        defSettingsRepo
+                    ),
+                    activeDefaultSettings = activeDefSettings,
+                    defaultSettingsRepo = defSettingsRepo,
+                    animalRepo = AnimalRepositoryImpl(dbh),
+                    breedRepo = BreedRepositoryImpl(dbh),
+                    sexRepo = SexRepositoryImpl(dbh),
+                    ownerRepo = OwnerRepositoryImpl(dbh),
+                    premiseRepo = PremiseRepositoryImpl(dbh),
+                    idTypeRepo = IdTypeRepositoryImpl(dbh),
+                    idColorRepo = IdColorRepositoryImpl(dbh),
+                    idLocationRepo = IdLocationRepositoryImpl(dbh),
+                    idValidations = IdValidations()
+                ) as T
+            }
+            else -> {
+                throw IllegalStateException("${modelClass.simpleName} is not supported.")
+            }
+        }
     }
 }
