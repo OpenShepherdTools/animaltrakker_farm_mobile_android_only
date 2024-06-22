@@ -1,9 +1,26 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
 object Sql {
+
+    /**
+     * Use this as opposed to NULL, even for integral
+     * columns that do not have a value or are otherwise nullish.
+     * Keeps the codebase in sync with web and desktop database
+     * manipulations.
+     */
+    const val NULLISH = ""
 
     const val ESCAPE_CHAR = '\\'
     const val ESCAPE_CLAUSE = "ESCAPE '$ESCAPE_CHAR'"
+
+    val FORMAT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    val FORMAT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
+    val FORMAT_DATETIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
     /**
      * Escapes SQLite LIKE wildcard characters and
@@ -23,5 +40,29 @@ object Sql {
             "%",
             "$ESCAPE_CHAR%"
         )
+    }
+
+    fun booleanValue(value: Boolean): Int {
+        return if (value) 1 else 0
+    }
+
+    fun formatDate(date: LocalDate): String {
+        return date.format(FORMAT_DATE)
+    }
+
+    fun formatDate(dateTime: LocalDateTime): String {
+        return dateTime.format(FORMAT_DATE)
+    }
+
+    fun formatTime(time: LocalTime): String {
+        return time.format(FORMAT_TIME)
+    }
+
+    fun formatTime(dateTime: LocalDateTime): String {
+        return dateTime.format(FORMAT_TIME)
+    }
+
+    fun formatDateTime(dateTime: LocalDateTime): String {
+        return dateTime.format(FORMAT_DATETIME)
     }
 }
