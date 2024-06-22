@@ -9,4 +9,8 @@ data class IdLocation(
     override val name: String,
     override val abbreviation: String,
     val order: Int
-) : Parcelable, HasIdentity<Int>, HasName, HasAbbreviation
+) : Parcelable, HasIdentity<Int>, HasName, HasAbbreviation {
+    companion object {
+        const val ID_LOCATION_ID_UNKNOWN = 6
+    }
+}
