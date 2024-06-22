@@ -38,6 +38,9 @@ android {
         }
         debug {
             debuggable true
+            kotlinOptions {
+                freeCompilerArgs = ["-Xdebug"]
+            }
         }
     }
     compileOptions {
