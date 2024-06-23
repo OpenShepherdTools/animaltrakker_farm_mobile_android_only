@@ -18,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
+import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
@@ -28,6 +29,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
@@ -81,6 +83,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     sexStandard
                 )
             )?.use { it.readAllItems(::animalBasicInfoFrom) } ?: emptyList()
+        }
+    }
+
+    override suspend fun queryEIDExistence(eidNumber: String): Boolean {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_EXISTENCE_OF_EID,
+                arrayOf(eidNumber)
+            )?.use { cursor ->
+                cursor.moveToFirst() && cursor.getBoolean(COLUMN_NAME_EID_EXISTS)
+            } ?: false
         }
     }
 
@@ -276,6 +289,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
     }
 
     companion object {
+
+        private const val COLUMN_NAME_EID_EXISTS = "eid_exists"
+
+        private const val SQL_QUERY_EXISTENCE_OF_EID =
+            """SELECT EXISTS (
+                SELECT 1 FROM ${AnimalIdInfoTable.NAME}
+                WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdType.ID_TYPE_ID_EID}
+                    AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
+                ) AS $COLUMN_NAME_EID_EXISTS"""
 
         private const val SQL_QUERY_ANIMAL_BASIC_INFO =
             """SELECT ${AnimalTable.NAME}.${AnimalTable.Columns.ID},

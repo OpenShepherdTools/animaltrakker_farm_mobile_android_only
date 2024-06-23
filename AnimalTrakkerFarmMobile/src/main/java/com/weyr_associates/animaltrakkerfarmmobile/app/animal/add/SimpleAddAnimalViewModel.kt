@@ -519,6 +519,16 @@ class SimpleAddAnimalViewModel(
                 idEntry3?.let { add(it) }
             }
 
+            //Check to see if any EID entries duplicate EIDs amongst themselves
+            //or against any existing EIDs in the database.
+
+            val idEntryDuplicateEIDCheck = idValidations.checkEIDsNotDuplicated(idEntries)
+
+            if (idEntryDuplicateEIDCheck is Result.Failure) {
+                postEvent(InvalidIdCombination(idEntryDuplicateEIDCheck.error))
+                return
+            }
+
             //Check to see if the combination of IDs violates the rules for which
             //and how many of each ID type can be on an animal at the same time.
 

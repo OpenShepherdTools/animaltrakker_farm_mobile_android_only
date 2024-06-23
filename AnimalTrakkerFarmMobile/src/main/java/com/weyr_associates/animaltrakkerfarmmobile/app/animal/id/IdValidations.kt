@@ -1,8 +1,11 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 
-class IdValidations {
+import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
+
+class IdValidations(animalRepository: AnimalRepository) {
     val checkIdInputCompleteness = CheckIdInputCompleteness()
     val checkIdEntryIsOfficial = CheckIdEntryIsOfficial()
     val checkIdNumberFormat = CheckIdNumberFormat()
+    val checkEIDsNotDuplicated = CheckEIDsNotDuplicated(animalRepository)
     val checkIdCombinationValidity = CheckIdCombinationValidity()
 }

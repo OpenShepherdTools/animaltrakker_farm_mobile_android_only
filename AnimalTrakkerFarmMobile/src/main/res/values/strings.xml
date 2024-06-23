@@ -296,6 +296,8 @@
     <string name="dialog_message_required_official_id_number_not_met">"An animal is required to have %d or more offical IDs. "</string>
     <string name="dialog_title_invalid_number_electronic_ids">Invalid Number of EIDs</string>
     <string name="dialog_message_invalid_number_electronic_ids">An animal may only have %d official and %d unofficial electronic IDs.</string>
+    <string name="dialog_title_duplicating_eids">Duplicate EIDs</string>
+    <string name="dialog_message_duplicating_eids">EIDs must be unique in the system. The following EIDs would create duplicates:\n\n%s</string>
 
     <string name="toast_add_animal_success">Animal \"%s\" was successfully added</string>
     <string name="toast_add_animal_failure">An error occurred while saving animal \"%s\"</string>
@@ -304,6 +306,5 @@
     <string name="text_no_animals_found">No animals found</string>
     <string name="text_no_ids_found">No IDs found.</string>
     <string name="text_not_applicable">N/A</string>
-
 
 </resources>

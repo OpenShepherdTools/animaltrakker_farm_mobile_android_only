@@ -31,6 +31,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.InputEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.UpdateDatabaseEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.DuplicationOfEIDs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdValidations
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError
@@ -454,6 +455,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             is ExceededIdLimitForIdType -> showIdLimitForIdTypeError(error)
             is RequiredOfficialIdsNotMet -> showRequiredOfficialIdsNotMetError(error)
             is ExceededEIDOfficialIdLimits -> showExceededEIDOfficialLimitsError(error)
+            is DuplicationOfEIDs -> showDuplicatingEIDError(error)
         }
     }
 
@@ -488,6 +490,16 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.dialog_title_invalid_number_electronic_ids)
             .setMessage(getString(R.string.dialog_message_invalid_number_electronic_ids, error.officialIdLimit, error.unofficialIdLimit))
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
+    private fun showDuplicatingEIDError(error: DuplicationOfEIDs) {
+        val duplicateEIDsFormatted = error.duplicates.joinToString("\n") { it.number }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_duplicating_eids)
+            .setMessage(getString(R.string.dialog_message_duplicating_eids, duplicateEIDsFormatted))
             .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
             .create()
             .show()
@@ -670,6 +682,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )
                 val defSettingsRepo = DefaultSettingsRepositoryImpl(dbh)
+                val animalRepo = AnimalRepositoryImpl(dbh)
                 @Suppress("UNCHECKED_CAST")
                 return SimpleAddAnimalViewModel(
                     databaseHandler = dbh,
@@ -679,7 +692,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     ),
                     activeDefaultSettings = activeDefSettings,
                     defaultSettingsRepo = defSettingsRepo,
-                    animalRepo = AnimalRepositoryImpl(dbh),
+                    animalRepo = animalRepo,
                     breedRepo = BreedRepositoryImpl(dbh),
                     sexRepo = SexRepositoryImpl(dbh),
                     ownerRepo = OwnerRepositoryImpl(dbh),
@@ -687,7 +700,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     idTypeRepo = IdTypeRepositoryImpl(dbh),
                     idColorRepo = IdColorRepositoryImpl(dbh),
                     idLocationRepo = IdLocationRepositoryImpl(dbh),
-                    idValidations = IdValidations()
+                    idValidations = IdValidations(animalRepo)
                 ) as T
             }
             else -> {
