@@ -92,7 +92,7 @@ class SelectAnimalActivity : AppCompatActivity() {
             setTitle(R.string.title_select_animal)
             setDisplayHomeAsUpEnabled(true)
         }
-        idTypeSelectionPresenter = idTypeSelectionPresenter(
+        idTypeSelectionPresenter = idTypeSelectionForSearchPresenter(
             button = binding.spinnerIdType,
             onItemSelected = { idType ->
                 viewModel.updateSearchIdType(idType)
