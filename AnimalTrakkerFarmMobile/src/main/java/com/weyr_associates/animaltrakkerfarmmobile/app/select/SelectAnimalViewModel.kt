@@ -34,8 +34,11 @@ class SelectAnimalViewModel(
 ) : ViewModel() {
 
     companion object {
+
+        private val ID_TYPE_DEFAULT = IdType.ID_TYPE_ID_NAME
+
         private val ID_TYPE_PLACEHOLDER = IdType(
-            id = IdType.ID_TYPE_ID_EID,
+            id = ID_TYPE_DEFAULT,
             name = "",
             abbreviation = "",
             order = 0
@@ -121,7 +124,7 @@ class SelectAnimalViewModel(
         }
         //TODO: Remove explicit dispatcher here once underlying repositories use suspend and are made main safe.
         val defaultIdTypeAsync = viewModelScope.async(Dispatchers.IO) {
-            idTypesRepository.queryForIdType(IdType.ID_TYPE_ID_EID)
+            idTypesRepository.queryForIdType(ID_TYPE_DEFAULT)
         }
         val defaults = awaitAll(defaultSettingsAsync, defaultIdTypeAsync) { defaultSettings, defaultIdType ->
             Defaults(defaultSettings.speciesId, requireNotNull(defaultIdType))

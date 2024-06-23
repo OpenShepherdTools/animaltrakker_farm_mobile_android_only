@@ -27,5 +27,10 @@ data class Owner(
                 )
             }
         }
+        val isContact: Boolean
+            get() = this == CONTACT
+
+        val isCompany: Boolean
+            get() = this == COMPANY
     }
 }

@@ -1,0 +1,78 @@
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
+
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError.ExceededEIDOfficialIdLimits
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError.ExceededIdLimitForIdType
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError.RequiredOfficialIdsNotMet
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result.Failure
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result.Success
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+
+sealed interface IdsValidationError {
+
+    data object NameIdsNotSupported : IdsValidationError
+
+    data class RequiredOfficialIdsNotMet(
+        val requiredOfficialIds: Int
+    ) : IdsValidationError
+
+    data class ExceededIdLimitForIdType(
+        val idType: IdType,
+        val limit: Int
+    ) : IdsValidationError
+
+    data class ExceededEIDOfficialIdLimits(
+        val officialIdLimit: Int,
+        val unofficialIdLimit: Int
+    ) : IdsValidationError
+}
+
+class CheckIdCombinationValidity {
+
+    companion object {
+
+        const val LIMIT_EIDS = 2
+        const val LIMIT_EIDS_OFFICIAL = 1
+        const val LIMIT_EIDS_UNOFFICIAL = 1
+
+        const val LIMIT_FEDERAL_IDS = 1
+        const val LIMIT_TRICH_IDS = 1
+        const val LIMIT_NUES_IDS = 1
+        const val LIMIT_CARCASS_IDS = 1
+
+        const val REQUIRED_OFFICIAL_TAGS = 1
+    }
+
+    operator fun invoke(idEntries: List<IdEntry>): Result<Unit, IdsValidationError> {
+        if (idEntries.any { it.type.id == IdType.ID_TYPE_ID_NAME }) {
+            return Failure(IdsValidationError.NameIdsNotSupported)
+        }
+        if (idEntries.count { it.isOfficial } < REQUIRED_OFFICIAL_TAGS) {
+            return Failure(RequiredOfficialIdsNotMet(REQUIRED_OFFICIAL_TAGS))
+        }
+        if (LIMIT_FEDERAL_IDS < idEntries.count { it.type.id == IdType.ID_TYPE_ID_FED }) {
+            return Failure(ExceededIdLimitForIdType(idEntries.findIdType(IdType.ID_TYPE_ID_FED), LIMIT_FEDERAL_IDS))
+        }
+        if (LIMIT_TRICH_IDS < idEntries.count { it.type.id == IdType.ID_TYPE_ID_TRICH }) {
+            return Failure(ExceededIdLimitForIdType(idEntries.findIdType(IdType.ID_TYPE_ID_TRICH), LIMIT_TRICH_IDS))
+        }
+        if (LIMIT_NUES_IDS < idEntries.count { it.type.id == IdType.ID_TYPE_ID_NUES }) {
+            return Failure(ExceededIdLimitForIdType(idEntries.findIdType(IdType.ID_TYPE_ID_NUES), LIMIT_NUES_IDS))
+        }
+        if (LIMIT_CARCASS_IDS < idEntries.count { it.type.id == IdType.ID_TYPE_ID_CARCASS_TAG }) {
+            return Failure(ExceededIdLimitForIdType(idEntries.findIdType(IdType.ID_TYPE_ID_CARCASS_TAG), LIMIT_CARCASS_IDS))
+        }
+        if (LIMIT_EIDS < idEntries.count { it.type.id == IdType.ID_TYPE_ID_EID }) {
+            return Failure(ExceededIdLimitForIdType(idEntries.findIdType(IdType.ID_TYPE_ID_EID), LIMIT_EIDS))
+        }
+        if (LIMIT_EIDS_OFFICIAL < idEntries.count { it.type.id == IdType.ID_TYPE_ID_EID && it.isOfficial } ||
+            LIMIT_EIDS_UNOFFICIAL < idEntries.count { it.type.id == IdType.ID_TYPE_ID_EID && !it.isOfficial}) {
+            return Failure(ExceededEIDOfficialIdLimits(LIMIT_EIDS_OFFICIAL, LIMIT_EIDS_UNOFFICIAL))
+        }
+        return Success(Unit)
+    }
+
+    private fun List<IdEntry>.findIdType(idTypeId: Int): IdType {
+        return first { it.type.id == idTypeId }.type
+    }
+}

@@ -5,5 +5,5 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
 suspend fun <T> Flow<T>.observeOneTimeEvents(observer: suspend (T) -> Unit) {
-    withContext(Dispatchers.Main.immediate) {collect(observer) }
+    withContext(Dispatchers.Main.immediate) { collect(observer) }
 }

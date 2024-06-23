@@ -21,41 +21,41 @@ data class DefaultSettings(
     val speciesId: Int,
     val breedId: Int,
     val sexId: Int,
-    val eidTypeIdPrimary: Int,
-    val eidTypeIdSecondary: Int,
-    val eidTypeIdTertiary: Int,
-    val eidKeepMaleFemaleTagColorSame: Boolean,
-    val eidTagColorMale: Int,
-    val eidTagColorFemale: Int,
-    val eidTagLocation: Int,
-    val farmKeepMaleFemaleTagColorSame: Boolean,
-    val farmTagBasedOnEidTag: Boolean,
-    val farmTagNumberDigitsFromEid: Boolean,
-    val farmTagColorMale: Int,
-    val farmTagColorFemale: Int,
-    val farmTagLocation: Int,
-    val fedKeepMaleFemaleTagColorSame: Boolean,
-    val fedTagColorMale: Int,
-    val fedTagColorFemale: Int,
-    val fedTagLocation: Int,
-    val nuesMaleFemaleKeepTagColorSame: Boolean,
-    val nuesTagColorMale: Int,
-    val nuesTagColorFemale: Int,
-    val nuesTagLocation: Int,
-    val trichKeepMaleFemaleTagColorSame: Boolean,
-    val trichTagColorMale: Int,
-    val trichTagColorFemale: Int,
-    val trichTagLocation: Int,
-    val trichTagAutoIncrement: Boolean,
-    val trichNextTagNumber: Int,
-    val bangsTagKeepMaleFemaleTagColorSame: Boolean,
-    val bangsTagColorMale: Int,
-    val bangsTagColorFemale: Int,
-    val bangsTagLocation: Int,
-    val saleOrderKeepMaleFemaleTagColorSame: Boolean,
-    val saleOrderTagColorMale: Int,
-    val saleOrderTagColorFemale: Int,
-    val saleOrderTagLocation: Int,
+    val idTypeIdPrimary: Int,
+    val idTypeIdSecondary: Int,
+    val idTypeIdTertiary: Int,
+    val eidKeepMaleFemaleIdColorSame: Boolean,
+    val eidColorMale: Int,
+    val eidColorFemale: Int,
+    val eidIdLocation: Int,
+    val farmKeepMaleFemaleIdColorSame: Boolean,
+    val farmIdBasedOnEid: Boolean,
+    val farmIdNumberDigitsFromEid: Boolean,
+    val farmIdColorMale: Int,
+    val farmIdColorFemale: Int,
+    val farmIdLocation: Int,
+    val fedKeepMaleFemaleIdColorSame: Boolean,
+    val fedIdColorMale: Int,
+    val fedIdColorFemale: Int,
+    val fedIdLocation: Int,
+    val nuesMaleFemaleKeepIdColorSame: Boolean,
+    val nuesIdColorMale: Int,
+    val nuesIdColorFemale: Int,
+    val nuesIdLocation: Int,
+    val trichKeepMaleFemaleIdColorSame: Boolean,
+    val trichIdColorMale: Int,
+    val trichIdColorFemale: Int,
+    val trichIdLocation: Int,
+    val trichIdAutoIncrement: Boolean,
+    val trichNextIdNumber: Int,
+    val bangsIdKeepMaleFemaleIdColorSame: Boolean,
+    val bangsIdColorMale: Int,
+    val bangsIdColorFemale: Int,
+    val bangsIdLocation: Int,
+    val saleOrderKeepMaleFemaleIdColorSame: Boolean,
+    val saleOrderIdColorMale: Int,
+    val saleOrderIdColorFemale: Int,
+    val saleOrderIdLocation: Int,
     val usePaintMarks: Boolean,
     val paintMarkColor: Int,
     val paintMarkLocation: Int,
@@ -83,6 +83,65 @@ data class DefaultSettings(
     val userSystemSerialNumber: Int
 ) {
     companion object {
-        const val DEFAULT_SETTINGS_ID = 1
+        const val SETTINGS_ID_DEFAULT = 1
+        const val SPECIES_ID_DEFAULT = 1
+        const val ID_COLOR_ID_DEFAULT = 1 //YELLOW
+        const val ID_LOCATION_ID_DEFAULT = 1 //RIGHT EAR
     }
+
+    val ownerId: Int?
+        get() = when {
+            ownerContactId != 0 -> ownerContactId
+            ownerCompanyId != 0 -> ownerCompanyId
+            else -> null
+        }
+
+    val ownerType: Int?
+        get() = when {
+            ownerContactId != 0 -> Owner.Type.CONTACT.id
+            ownerCompanyId != 0 -> Owner.Type.COMPANY.id
+        else -> null
+    }
+
+    val breederId: Int?
+        get() = when {
+            breederContactId != 0 -> breederContactId
+            breederCompanyId != 0 -> breederCompanyId
+            else -> null
+        }
+
+    val breederType: Int?
+        get() = when {
+            breederContactId != 0 -> Breeder.Type.CONTACT.id
+            breederCompanyId != 0 -> Breeder.Type.COMPANY.id
+            else -> null
+        }
+
+    fun defaultIdColorFromIdType(idTypeId: Int): Int =
+        when (idTypeId) {
+            IdType.ID_TYPE_ID_FED -> fedIdColorMale
+            IdType.ID_TYPE_ID_EID -> eidColorMale
+            IdType.ID_TYPE_ID_PAINT -> paintMarkColor
+            IdType.ID_TYPE_ID_FARM -> farmIdColorMale
+            IdType.ID_TYPE_ID_TATTOO -> tattooColor
+            IdType.ID_TYPE_ID_TRICH -> trichIdColorMale
+            IdType.ID_TYPE_ID_NUES -> nuesIdColorMale
+            IdType.ID_TYPE_ID_SALE_ORDER -> saleOrderIdColorMale
+            IdType.ID_TYPE_ID_BANGS -> bangsIdColorMale
+            else -> ID_COLOR_ID_DEFAULT
+        }
+
+    fun defaultIdLocationFromIdType(idTypeId: Int): Int =
+        when (idTypeId) {
+            IdType.ID_TYPE_ID_FED -> fedIdLocation
+            IdType.ID_TYPE_ID_EID -> eidIdLocation
+            IdType.ID_TYPE_ID_PAINT -> paintMarkLocation
+            IdType.ID_TYPE_ID_FARM -> farmIdLocation
+            IdType.ID_TYPE_ID_TATTOO -> tattooLocation
+            IdType.ID_TYPE_ID_TRICH -> trichIdLocation
+            IdType.ID_TYPE_ID_NUES -> nuesIdLocation
+            IdType.ID_TYPE_ID_SALE_ORDER -> saleOrderIdLocation
+            IdType.ID_TYPE_ID_BANGS -> bangsIdLocation
+            else -> ID_LOCATION_ID_DEFAULT
+        }
 }

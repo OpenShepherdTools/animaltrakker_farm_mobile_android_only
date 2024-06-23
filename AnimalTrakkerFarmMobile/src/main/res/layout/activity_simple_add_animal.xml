@@ -249,7 +249,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="@dimen/layout_weight_id_number"
                         android:layout_gravity="center"
-                        android:inputType="number"/>
+                        android:inputType="text"/>
                 </LinearLayout>
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -283,7 +283,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="@dimen/layout_weight_id_number"
                         android:layout_gravity="center"
-                        android:inputType="number"/>
+                        android:inputType="text"/>
                 </LinearLayout>
             </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>

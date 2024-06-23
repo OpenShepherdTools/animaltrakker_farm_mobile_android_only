@@ -45,7 +45,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.Sdk;
 
 public class EIDReaderService extends Service {
 
-	private static final String TEST_EID = "840_003206262373";
+	private static final String TEST_EID = "940_100000286625";
 	//Thread nThread;
 	private SerialPort mSerialPort;
 	protected OutputStream mOutputStream;
