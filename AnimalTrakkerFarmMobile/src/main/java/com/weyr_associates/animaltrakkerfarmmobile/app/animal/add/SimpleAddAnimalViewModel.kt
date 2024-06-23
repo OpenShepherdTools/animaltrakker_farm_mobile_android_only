@@ -104,6 +104,7 @@ class SimpleAddAnimalViewModel(
     }
 
     private lateinit var eidIdType: IdType
+    private var defaultOwner: Owner? = null
 
     private var breederId = 0
     private var breederType = 0
@@ -387,8 +388,10 @@ class SimpleAddAnimalViewModel(
         eidIdType = requireNotNull(eidIdTypeDeferred.await())
 
         _selectedBreed.update { breedDeferred.await() }
-        _selectedOwner.update { ownerDeferred.await() }
         _selectedSex.update { sexDeferred.await() }
+        _selectedOwner.update {
+            ownerDeferred.await().also { defaultOwner = it }
+        }
 
         _selectedIdType1.update { idType1Deferred.await() }
         _selectedIdColor1.update { idColor1Deferred.await() }
@@ -539,10 +542,11 @@ class SimpleAddAnimalViewModel(
             val animalAgeMonths = selectedAgeMonths.value
             val animalBirthDate = todayDateTime.animalBirthDateFrom(animalAgeYears, animalAgeMonths)
 
-            //Look up the owner premise as the first physical or "both" premise for the owner.
-            val ownerPremiseId = premiseRepo.queryPhysicalPremiseForOwner(
-                selectedOwnerId, selectedOwnerTypeId
-            )?.id ?: Premise.ID_PREMISE_UNKNOWN
+            //Look up the owner premise as the first physical or "both" premise for the selected owner
+            //if it is not the default owner, otherwise use the default ownerPremiseId from active defaults.
+            val ownerPremiseId = ownerPremiseId.takeIf { it != 0 && selectedOwnerId == defaultOwner?.id }
+                ?: premiseRepo.queryPhysicalPremiseForOwner(selectedOwnerId, selectedOwnerTypeId)?.id
+                ?: Premise.ID_PREMISE_UNKNOWN
 
             //Setup a transaction and add the animal and its IDs
             val succeeded: Boolean = saveAnimalAndIdsToDatabase(
