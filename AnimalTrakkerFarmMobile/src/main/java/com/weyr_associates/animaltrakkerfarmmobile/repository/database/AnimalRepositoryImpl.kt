@@ -8,6 +8,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFlockPrefixTab
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalIdInfoTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLocationHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalOwnershipHistoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalRegistrationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
@@ -17,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
+import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
@@ -25,7 +27,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.putOrNullish
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
@@ -82,6 +86,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override suspend fun queryEIDExistence(eidNumber: String): Boolean {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_EXISTENCE_OF_EID,
+                arrayOf(eidNumber)
+            )?.use { cursor ->
+                cursor.moveToFirst() && cursor.getBoolean(COLUMN_NAME_EID_EXISTS)
+            } ?: false
+        }
+    }
+
     override suspend fun addAnimal(
         animalName: String,
         breedId: Int,
@@ -92,6 +107,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         ownerId: Int,
         ownerType: Owner.Type,
         ownerPremiseId: Int,
+        breederId: Int,
+        breederTypeId: Int,
         timeStampOn: LocalDateTime
     ): Long {
         return databaseHandler.writableDatabase.run {
@@ -196,6 +213,32 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalBreedTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
                 )
+                insertOrThrow(
+                    AnimalRegistrationTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalRegistrationTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalRegistrationTable.Columns.ANIMAL_NAME, animalName)
+                        put(AnimalRegistrationTable.Columns.REGISTRATION_NUMBER, Sql.NULLISH)
+                        put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, 700)
+                        put(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID, 0)
+                        put(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID, 0)
+                        put(AnimalRegistrationTable.Columns.REGISTRATION_DATE, Sql.NULLISH)
+                        put(AnimalRegistrationTable.Columns.REGISTRATION_DESCRIPTION, Sql.NULLISH)
+                        putOrNullish(
+                            AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID,
+                            breederId,
+                            shouldPutValue = breederTypeId == Breeder.Type.CONTACT.id
+                        )
+                        putOrNullish(
+                            AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID,
+                            breederId,
+                            shouldPutValue = breederTypeId == Breeder.Type.COMPANY.id
+                        )
+                        put(AnimalRegistrationTable.Columns.CREATED, createdAtDateTimeString)
+                        put(AnimalRegistrationTable.Columns.MODIFIED, createdAtDateTimeString)
+                    }
+                )
                 setTransactionSuccessful()
                 animalId
             } finally {
@@ -246,6 +289,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
     }
 
     companion object {
+
+        private const val COLUMN_NAME_EID_EXISTS = "eid_exists"
+
+        private const val SQL_QUERY_EXISTENCE_OF_EID =
+            """SELECT EXISTS (
+                SELECT 1 FROM ${AnimalIdInfoTable.NAME}
+                WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdType.ID_TYPE_ID_EID}
+                    AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
+                ) AS $COLUMN_NAME_EID_EXISTS"""
 
         private const val SQL_QUERY_ANIMAL_BASIC_INFO =
             """SELECT ${AnimalTable.NAME}.${AnimalTable.Columns.ID},

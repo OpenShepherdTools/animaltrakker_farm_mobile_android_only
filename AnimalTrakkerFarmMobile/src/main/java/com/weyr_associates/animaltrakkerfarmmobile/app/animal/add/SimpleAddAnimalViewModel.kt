@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.c
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.animalBirthDateFrom
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
@@ -97,6 +98,12 @@ class SimpleAddAnimalViewModel(
         data class Error(val animalName: String) : UpdateDatabaseEvent
     }
 
+    private enum class IdEntryField {
+        FIRST,
+        SECOND,
+        THIRD
+    }
+
     init {
         viewModelScope.launch {
             loadDefaults()
@@ -104,12 +111,15 @@ class SimpleAddAnimalViewModel(
     }
 
     private lateinit var eidIdType: IdType
+    private var defaultOwner: Owner? = null
 
     private var breederId = 0
-    private var breederType = 0
+    private var breederTypeId = 0
     private var birthTypeId = 0
     private var rearTypeId = 0
     private var ownerPremiseId = 0
+    private var shouldAutoIncrementTrichNumber = false
+    private var nextTrichNumber = 0
 
     private val _animalName = MutableStateFlow("")
     var animalName: String
@@ -229,6 +239,7 @@ class SimpleAddAnimalViewModel(
 
     fun selectIdType1(idType: IdType) {
         _selectedIdType1.update { idType }
+        checkAutoPopulateTrich(idType, IdEntryField.FIRST)
     }
 
     fun selectIdColor1(idColor: IdColor) {
@@ -242,8 +253,9 @@ class SimpleAddAnimalViewModel(
     fun selectIdType2(idType: IdType?) {
         _selectedIdType2.update { idType }
         if (idType == null) {
-            _selectedIdColor2.update { null }
-            _selectedIdLocation2.update { null }
+            clearIdEntryField(IdEntryField.SECOND)
+        } else {
+            checkAutoPopulateTrich(idType, IdEntryField.SECOND)
         }
     }
 
@@ -258,8 +270,9 @@ class SimpleAddAnimalViewModel(
     fun selectIdType3(idType: IdType?) {
         _selectedIdType3.update { idType }
         if (idType == null) {
-            _selectedIdColor3.update { null }
-            _selectedIdLocation3.update { null }
+            clearIdEntryField(IdEntryField.THIRD)
+        } else {
+            checkAutoPopulateTrich(idType, IdEntryField.THIRD)
         }
     }
 
@@ -301,10 +314,12 @@ class SimpleAddAnimalViewModel(
         val defaults = loadActiveDefaultSettings()
 
         breederId = defaults.breederId ?: 0
-        breederType = defaults.breederType ?: 0
+        breederTypeId = defaults.breederType ?: 0
         birthTypeId = defaults.birthTypeId
         rearTypeId = defaults.rearTypeId
         ownerPremiseId = defaults.ownerPremiseId
+        shouldAutoIncrementTrichNumber = defaults.trichIdAutoIncrement
+        nextTrichNumber = defaults.trichNextIdNumber
 
         val eidIdTypeDeferred = viewModelScope.async {
             idTypeRepo.queryForIdType(IdType.ID_TYPE_ID_EID)
@@ -387,20 +402,71 @@ class SimpleAddAnimalViewModel(
         eidIdType = requireNotNull(eidIdTypeDeferred.await())
 
         _selectedBreed.update { breedDeferred.await() }
-        _selectedOwner.update { ownerDeferred.await() }
         _selectedSex.update { sexDeferred.await() }
+        _selectedOwner.update {
+            ownerDeferred.await().also { defaultOwner = it }
+        }
 
-        _selectedIdType1.update { idType1Deferred.await() }
+        val idType1 = idType1Deferred.await()
+        _selectedIdType1.update { idType1 }
         _selectedIdColor1.update { idColor1Deferred.await() }
         _selectedIdLocation1.update { idLocation1Deferred.await() }
+        checkAutoPopulateTrich(idType1, IdEntryField.FIRST)
 
-        _selectedIdType2.update { idType2Deferred.await() }
+        val idType2 = idType2Deferred.await()
+        _selectedIdType2.update { idType2 }
         _selectedIdColor2.update { idColor2Deferred.await() }
         _selectedIdLocation2.update { idLocation2Deferred.await() }
+        checkAutoPopulateTrich(idType2, IdEntryField.SECOND)
 
-        _selectedIdType3.update { idType3Deferred.await() }
+        val idType3 = idType3Deferred.await()
+        _selectedIdType3.update { idType3 }
         _selectedIdColor3.update { idColor3Deferred.await() }
         _selectedIdLocation3.update { idLocation3Deferred.await() }
+        checkAutoPopulateTrich(idType3, IdEntryField.THIRD)
+    }
+
+    private fun clearIdEntryField(idEntryField: IdEntryField) {
+        when (idEntryField) {
+            IdEntryField.FIRST -> {
+                _selectedIdColor1.update { null }
+                _selectedIdLocation1.update { null }
+                idNumber1 = ""
+                postEvent(InputEvent.IdNumber1Changed)
+            }
+            IdEntryField.SECOND -> {
+                _selectedIdColor2.update { null }
+                _selectedIdLocation2.update { null }
+                idNumber2 = ""
+                postEvent(InputEvent.IdNumber2Changed)
+            }
+            IdEntryField.THIRD -> {
+                _selectedIdColor3.update { null }
+                _selectedIdLocation3.update { null }
+                idNumber3 = ""
+                postEvent(InputEvent.IdNumber3Changed)
+            }
+        }
+    }
+
+    private fun checkAutoPopulateTrich(idType: IdType?, idEntryField: IdEntryField) {
+        if (idType?.id == IdType.ID_TYPE_ID_TRICH && shouldAutoIncrementTrichNumber) {
+            val nextTrichNumberString = nextTrichNumber.toString()
+            when (idEntryField) {
+                IdEntryField.FIRST -> {
+                    idNumber1 = nextTrichNumberString
+                    postEvent(InputEvent.IdNumber1Changed)
+                }
+                IdEntryField.SECOND -> {
+                    idNumber2 = nextTrichNumberString
+                    postEvent(InputEvent.IdNumber2Changed)
+                }
+                IdEntryField.THIRD -> {
+                    idNumber3 = nextTrichNumberString
+                    postEvent(InputEvent.IdNumber3Changed)
+                }
+            }
+        }
     }
 
     private fun executeClearData() {
@@ -515,6 +581,16 @@ class SimpleAddAnimalViewModel(
                 idEntry3?.let { add(it) }
             }
 
+            //Check to see if any EID entries duplicate EIDs amongst themselves
+            //or against any existing EIDs in the database.
+
+            val idEntryDuplicateEIDCheck = idValidations.checkEIDsNotDuplicated(idEntries)
+
+            if (idEntryDuplicateEIDCheck is Result.Failure) {
+                postEvent(InvalidIdCombination(idEntryDuplicateEIDCheck.error))
+                return
+            }
+
             //Check to see if the combination of IDs violates the rules for which
             //and how many of each ID type can be on an animal at the same time.
 
@@ -539,10 +615,13 @@ class SimpleAddAnimalViewModel(
             val animalAgeMonths = selectedAgeMonths.value
             val animalBirthDate = todayDateTime.animalBirthDateFrom(animalAgeYears, animalAgeMonths)
 
-            //Look up the owner premise as the first physical or "both" premise for the owner.
-            val ownerPremiseId = premiseRepo.queryPhysicalPremiseForOwner(
-                selectedOwnerId, selectedOwnerTypeId
-            )?.id ?: Premise.ID_PREMISE_UNKNOWN
+            //Look up the owner premise as the first physical or "both" premise for the selected owner
+            //if it is not the default owner, otherwise use the default ownerPremiseId from active defaults.
+            val ownerPremiseId = ownerPremiseId.takeIf { it != 0 && selectedOwnerId == defaultOwner?.id }
+                ?: premiseRepo.queryPhysicalPremiseForOwner(selectedOwnerId, selectedOwnerTypeId)?.id
+                ?: Premise.ID_PREMISE_UNKNOWN
+
+            val birthTypeId = birthTypeId.takeIf { it != 0 } ?: BirthType.ID_UNKNOWN
 
             //Setup a transaction and add the animal and its IDs
             val succeeded: Boolean = saveAnimalAndIdsToDatabase(
@@ -555,6 +634,8 @@ class SimpleAddAnimalViewModel(
                 selectedOwnerId,
                 selectedOwnerTypeId,
                 ownerPremiseId,
+                breederId,
+                breederTypeId,
                 idEntries,
                 todayDateTime
             )
@@ -583,6 +664,8 @@ class SimpleAddAnimalViewModel(
         ownerId: Int,
         ownerType: Owner.Type,
         ownerPremiseId: Int,
+        breederId: Int,
+        breederTypeId: Int,
         idEntries: List<IdEntry>,
         timeStamp: LocalDateTime
     ): Boolean {
@@ -602,6 +685,8 @@ class SimpleAddAnimalViewModel(
                     ownerId,
                     ownerType,
                     ownerPremiseId,
+                    breederId,
+                    breederTypeId,
                     timeStamp
                 )
                 //Add its IDs
@@ -616,12 +701,14 @@ class SimpleAddAnimalViewModel(
                         timeStamp
                     )
                     //Update next trich number if any IDs require it
-                    if (idEntry.type.id == IdType.ID_TYPE_ID_TRICH) {
-                        val nextTrichNumber = idEntry.number.toInt() + 1
+                    if (idEntry.type.id == IdType.ID_TYPE_ID_TRICH &&
+                        shouldAutoIncrementTrichNumber) {
+                        val updatedTrichNumber = idEntry.number.toInt() + 1
                         defaultSettingsRepo.updateNextTrichIdNumber(
                             activeDefaultSettings.loadActiveDefaultSettingsId(),
-                            nextTrichNumber
+                            updatedTrichNumber
                         )
+                        nextTrichNumber = updatedTrichNumber
                     }
                 }
                 databaseHandler.writableDatabase.setTransactionSuccessful()

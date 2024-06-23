@@ -36,6 +36,8 @@ class CheckIdCombinationValidity {
         const val LIMIT_EIDS_UNOFFICIAL = 1
 
         const val LIMIT_FEDERAL_IDS = 1
+        const val LIMIT_CANADIAN_FEDERAL_IDS = 1
+        const val LIMIT_BANGS_IDS = 1
         const val LIMIT_TRICH_IDS = 1
         const val LIMIT_NUES_IDS = 1
         const val LIMIT_CARCASS_IDS = 1
@@ -52,6 +54,12 @@ class CheckIdCombinationValidity {
         }
         if (LIMIT_FEDERAL_IDS < idEntries.count { it.type.id == IdType.ID_TYPE_ID_FED }) {
             return Failure(ExceededIdLimitForIdType(idEntries.findIdType(IdType.ID_TYPE_ID_FED), LIMIT_FEDERAL_IDS))
+        }
+        if (LIMIT_CANADIAN_FEDERAL_IDS < idEntries.count { it.type.id == IdType.ID_TYPE_ID_FED_CANADIAN }) {
+            return Failure(ExceededIdLimitForIdType(idEntries.findIdType(IdType.ID_TYPE_ID_FED_CANADIAN), LIMIT_CANADIAN_FEDERAL_IDS))
+        }
+        if (LIMIT_BANGS_IDS < idEntries.count { it.type.id == IdType.ID_TYPE_ID_BANGS }) {
+            return Failure(ExceededIdLimitForIdType(idEntries.findIdType(IdType.ID_TYPE_ID_BANGS), LIMIT_BANGS_IDS))
         }
         if (LIMIT_TRICH_IDS < idEntries.count { it.type.id == IdType.ID_TYPE_ID_TRICH }) {
             return Failure(ExceededIdLimitForIdType(idEntries.findIdType(IdType.ID_TYPE_ID_TRICH), LIMIT_TRICH_IDS))
