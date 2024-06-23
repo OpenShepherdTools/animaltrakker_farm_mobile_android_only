@@ -30,6 +30,8 @@ interface AnimalRepository {
         ownerId: Int,
         ownerType: Owner.Type,
         ownerPremiseId: Int,
+        breederId: Int,
+        breederTypeId: Int,
         timeStampOn: LocalDateTime
     ): Long
 

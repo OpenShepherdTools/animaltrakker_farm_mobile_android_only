@@ -108,7 +108,7 @@ class SimpleAddAnimalViewModel(
     private var defaultOwner: Owner? = null
 
     private var breederId = 0
-    private var breederType = 0
+    private var breederTypeId = 0
     private var birthTypeId = 0
     private var rearTypeId = 0
     private var ownerPremiseId = 0
@@ -303,7 +303,7 @@ class SimpleAddAnimalViewModel(
         val defaults = loadActiveDefaultSettings()
 
         breederId = defaults.breederId ?: 0
-        breederType = defaults.breederType ?: 0
+        breederTypeId = defaults.breederType ?: 0
         birthTypeId = defaults.birthTypeId
         rearTypeId = defaults.rearTypeId
         ownerPremiseId = defaults.ownerPremiseId
@@ -562,6 +562,8 @@ class SimpleAddAnimalViewModel(
                 selectedOwnerId,
                 selectedOwnerTypeId,
                 ownerPremiseId,
+                breederId,
+                breederTypeId,
                 idEntries,
                 todayDateTime
             )
@@ -590,6 +592,8 @@ class SimpleAddAnimalViewModel(
         ownerId: Int,
         ownerType: Owner.Type,
         ownerPremiseId: Int,
+        breederId: Int,
+        breederTypeId: Int,
         idEntries: List<IdEntry>,
         timeStamp: LocalDateTime
     ): Boolean {
@@ -609,6 +613,8 @@ class SimpleAddAnimalViewModel(
                     ownerId,
                     ownerType,
                     ownerPremiseId,
+                    breederId,
+                    breederTypeId,
                     timeStamp
                 )
                 //Add its IDs

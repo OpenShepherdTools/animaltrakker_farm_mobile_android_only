@@ -8,6 +8,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFlockPrefixTab
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalIdInfoTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLocationHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalOwnershipHistoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalRegistrationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
@@ -25,6 +26,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.putOrNullish
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
@@ -92,6 +94,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         ownerId: Int,
         ownerType: Owner.Type,
         ownerPremiseId: Int,
+        breederId: Int,
+        breederTypeId: Int,
         timeStampOn: LocalDateTime
     ): Long {
         return databaseHandler.writableDatabase.run {
@@ -194,6 +198,32 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalBreedTable.Columns.BREED_PERCENTAGE, 100)
                         put(AnimalBreedTable.Columns.CREATED, createdAtDateTimeString)
                         put(AnimalBreedTable.Columns.MODIFIED, createdAtDateTimeString)
+                    }
+                )
+                insertOrThrow(
+                    AnimalRegistrationTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalRegistrationTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalRegistrationTable.Columns.ANIMAL_NAME, animalName)
+                        put(AnimalRegistrationTable.Columns.REGISTRATION_NUMBER, Sql.NULLISH)
+                        put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, 700)
+                        put(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID, 0)
+                        put(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID, 0)
+                        put(AnimalRegistrationTable.Columns.REGISTRATION_DATE, Sql.NULLISH)
+                        put(AnimalRegistrationTable.Columns.REGISTRATION_DESCRIPTION, Sql.NULLISH)
+                        putOrNullish(
+                            AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID,
+                            breederId,
+                            shouldPutValue = breederTypeId == Breeder.Type.CONTACT.id
+                        )
+                        putOrNullish(
+                            AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID,
+                            breederId,
+                            shouldPutValue = breederTypeId == Breeder.Type.COMPANY.id
+                        )
+                        put(AnimalRegistrationTable.Columns.CREATED, createdAtDateTimeString)
+                        put(AnimalRegistrationTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
                 )
                 setTransactionSuccessful()
