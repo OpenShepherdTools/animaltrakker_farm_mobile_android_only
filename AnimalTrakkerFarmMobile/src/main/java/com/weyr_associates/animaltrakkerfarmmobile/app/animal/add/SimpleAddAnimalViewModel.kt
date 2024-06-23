@@ -407,17 +407,23 @@ class SimpleAddAnimalViewModel(
             ownerDeferred.await().also { defaultOwner = it }
         }
 
-        _selectedIdType1.update { idType1Deferred.await() }
+        val idType1 = idType1Deferred.await()
+        _selectedIdType1.update { idType1 }
         _selectedIdColor1.update { idColor1Deferred.await() }
         _selectedIdLocation1.update { idLocation1Deferred.await() }
+        checkAutoPopulateTrich(idType1, IdEntryField.FIRST)
 
-        _selectedIdType2.update { idType2Deferred.await() }
+        val idType2 = idType2Deferred.await()
+        _selectedIdType2.update { idType2 }
         _selectedIdColor2.update { idColor2Deferred.await() }
         _selectedIdLocation2.update { idLocation2Deferred.await() }
+        checkAutoPopulateTrich(idType2, IdEntryField.SECOND)
 
-        _selectedIdType3.update { idType3Deferred.await() }
+        val idType3 = idType3Deferred.await()
+        _selectedIdType3.update { idType3 }
         _selectedIdColor3.update { idColor3Deferred.await() }
         _selectedIdLocation3.update { idLocation3Deferred.await() }
+        checkAutoPopulateTrich(idType3, IdEntryField.THIRD)
     }
 
     private fun clearIdEntryField(idEntryField: IdEntryField) {
