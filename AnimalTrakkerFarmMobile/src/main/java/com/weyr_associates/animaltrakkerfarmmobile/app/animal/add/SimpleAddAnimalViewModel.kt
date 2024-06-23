@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.c
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.animalBirthDateFrom
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
@@ -547,6 +548,8 @@ class SimpleAddAnimalViewModel(
             val ownerPremiseId = ownerPremiseId.takeIf { it != 0 && selectedOwnerId == defaultOwner?.id }
                 ?: premiseRepo.queryPhysicalPremiseForOwner(selectedOwnerId, selectedOwnerTypeId)?.id
                 ?: Premise.ID_PREMISE_UNKNOWN
+
+            val birthTypeId = birthTypeId.takeIf { it != 0 } ?: BirthType.ID_UNKNOWN
 
             //Setup a transaction and add the animal and its IDs
             val succeeded: Boolean = saveAnimalAndIdsToDatabase(
