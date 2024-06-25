@@ -307,4 +307,20 @@
     <string name="text_no_ids_found">No IDs found.</string>
     <string name="text_not_applicable">N/A</string>
 
+    <string name="text_no_animal_loaded_scan_or_lookup">No animal loaded.\nScan an EID or lookup an animal.</string>
+    <string name="text_no_animal_found_for_animal_id">The specified animal was not found.</string>
+    <string name="text_no_animal_found_for_scanned_eid">No animal found for EID: %s</string>
+
+    <string name="dialog_title_incomplete_tissue_sample_entry">Missing Information</string>
+    <string name="dialog_message_incomplete_tissue_sample_entry">Laboratory, Sample Type, Test Type, and Sample Container are all required to submit a tissue sample.</string>
+    <string name="dialog_title_add_animal_from_unknown_eid">Add Animal?</string>
+    <string name="dialog_message_add_animal_from_unknown_eid">Are you sure you would like to add a new animal with EID: %s?</string>
+    <string name="dialog_title_eid_required_to_print_label">Missing EID</string>
+    <string name="dialog_message_eid_required_to_print_label">An EID is required to print a label.</string>
+    <string name="dialog_title_animal_species_mismatch_prompt">Animal Species Mismatch</string>
+    <string name="dialog_message_animal_species_mismatch_prompt">The application is currently configured to work with the \"%s\" species, but the current animal is of the \"%s\" species.\n\nWould you like to continue anyway?</string>
+
+    <string name="toast_add_tissue_test_success">Tissue sample and test request successfully added</string>
+    <string name="toast_add_tissue_test_error">An error occurred while attempting to add the tissue sample and test</string>
+
 </resources>

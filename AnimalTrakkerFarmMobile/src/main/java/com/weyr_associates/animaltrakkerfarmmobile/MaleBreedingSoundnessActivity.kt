@@ -27,7 +27,7 @@ import android.widget.TableRow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.LegacyAddAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
@@ -1414,7 +1414,7 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
             .setMessage(R.string.add_bull)
             .setTitle(R.string.add_bull)
             .setPositiveButton(R.string.yes_label) { _, _ -> // User clicked yes button
-                val intent = Intent(this@MaleBreedingSoundnessActivity, AddAnimal::class.java)
+                val intent = Intent(this@MaleBreedingSoundnessActivity, LegacyAddAnimalActivity::class.java)
                     .putExtra("tagtype", IdType.ID_TYPE_ID_EID)
                     .putExtra("tagnumber", eid)
                 this@MaleBreedingSoundnessActivity.startActivity(intent)

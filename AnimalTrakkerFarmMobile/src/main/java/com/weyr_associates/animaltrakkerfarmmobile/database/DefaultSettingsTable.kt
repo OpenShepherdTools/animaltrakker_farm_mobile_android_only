@@ -159,7 +159,7 @@ object DefaultSettingsTable {
             tattooLocation = getInt(Columns.TATTOO_LOCATION),
             freezeBrandLocation = getInt(Columns.FREEZE_BRAND_LOCATION),
             removeReasonId = getInt(Columns.REMOVE_REASON_ID),
-            tissueSampleTypeEid = getInt(Columns.TISSUE_SAMPLE_TYPE_ID),
+            tissueSampleTypeId = getInt(Columns.TISSUE_SAMPLE_TYPE_ID),
             tissueTestId = getInt(Columns.TISSUE_TEST_ID),
             tissueSampleContainerTypeId = getInt(Columns.TISSUE_CONTAINER_TYPE_ID),
             birthTypeId = getInt(Columns.BIRTH_TYPE),

@@ -22,6 +22,8 @@ object Sql {
     val FORMAT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
     val FORMAT_DATETIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
+    val DEFAULT_TIME = LocalTime.of(0, 0, 0)
+
     /**
      * Escapes SQLite LIKE wildcard characters and
      * the escape character itself.

@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.add
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
@@ -55,6 +56,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class SimpleAddAnimalViewModel(
+    private val savedStateHandle: SavedStateHandle,
     private val databaseHandler: DatabaseHandler,
     private val activeDefaultSettings: ActiveDefaultSettings,
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
@@ -69,6 +71,10 @@ class SimpleAddAnimalViewModel(
     private val idLocationRepo: IdLocationRepository,
     private val idValidations: IdValidations
 ) : ViewModel() {
+
+    companion object {
+
+    }
 
     sealed interface Event
 
@@ -94,7 +100,7 @@ class SimpleAddAnimalViewModel(
     }
 
     sealed interface UpdateDatabaseEvent : Event {
-        data class Success(val animalName: String) : UpdateDatabaseEvent
+        data class Success(val animalName: String, val animalId: Long) : UpdateDatabaseEvent
         data class Error(val animalName: String) : UpdateDatabaseEvent
     }
 
@@ -102,12 +108,6 @@ class SimpleAddAnimalViewModel(
         FIRST,
         SECOND,
         THIRD
-    }
-
-    init {
-        viewModelScope.launch {
-            loadDefaults()
-        }
     }
 
     private lateinit var eidIdType: IdType
@@ -216,6 +216,13 @@ class SimpleAddAnimalViewModel(
 
     private val _eventChannel = Channel<Event>()
     val events = _eventChannel.receiveAsFlow()
+
+    init {
+        idNumber1 = savedStateHandle[AddAnimal.EXTRA_PRIMARY_ID_NUMBER] ?: ""
+        viewModelScope.launch {
+            loadDefaults()
+        }
+    }
 
     fun selectBreed(breed: Breed) {
         _selectedBreed.update { breed }
@@ -342,7 +349,10 @@ class SimpleAddAnimalViewModel(
         }
 
         val idType1Deferred = viewModelScope.async {
-            idTypeRepo.queryForIdType(defaults.idTypeIdPrimary)
+            idTypeRepo.queryForIdType(
+                savedStateHandle[AddAnimal.EXTRA_PRIMARY_ID_TYPE_ID]
+                    ?: defaults.idTypeIdPrimary
+            )
         }
         val idColor1Deferred = viewModelScope.async {
             idColorRepo.queryIdColor(
@@ -624,7 +634,7 @@ class SimpleAddAnimalViewModel(
             val birthTypeId = birthTypeId.takeIf { it != 0 } ?: BirthType.ID_UNKNOWN
 
             //Setup a transaction and add the animal and its IDs
-            val succeeded: Boolean = saveAnimalAndIdsToDatabase(
+            val animalId: Long = saveAnimalAndIdsToDatabase(
                 animalName,
                 selectedBreedId,
                 selectedSexId,
@@ -640,8 +650,10 @@ class SimpleAddAnimalViewModel(
                 todayDateTime
             )
 
+            val succeeded = animalId != -1L
+
             postEvent(
-                if (succeeded) UpdateDatabaseEvent.Success(animalName)
+                if (succeeded) UpdateDatabaseEvent.Success(animalName, animalId)
                 else UpdateDatabaseEvent.Error(animalName)
             )
 
@@ -668,7 +680,7 @@ class SimpleAddAnimalViewModel(
         breederTypeId: Int,
         idEntries: List<IdEntry>,
         timeStamp: LocalDateTime
-    ): Boolean {
+    ): Long {
         //Run the whole transaction from dispatch to IO thread to prevent
         // layered transactions from blocking each other.
         return withContext(Dispatchers.IO) {
@@ -712,9 +724,9 @@ class SimpleAddAnimalViewModel(
                     }
                 }
                 databaseHandler.writableDatabase.setTransactionSuccessful()
-                true
+                animalId
             } catch (ex: Exception) {
-                false
+                -1
             } finally {
                 databaseHandler.writableDatabase.endTransaction()
             }

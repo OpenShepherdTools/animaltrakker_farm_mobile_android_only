@@ -33,13 +33,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySelectAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalBasicInfoBinding
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalBasicInfoIdBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
@@ -217,41 +218,11 @@ private class ViewHolder(
     private val onItemClicked: (AnimalBasicInfo) -> Unit
 ) : RecyclerView.ViewHolder(binding.root) {
 
-    private val idInfoViewCache = mutableListOf<ItemAnimalBasicInfoIdBinding>()
+    private val animalBasicInfoPresenter = AnimalBasicInfoPresenter(binding.animalBasicInfo)
 
     fun bind(item: AnimalBasicInfo) {
         binding.root.setOnClickListener { onItemClicked.invoke(item) }
-        binding.textAnimalName.text = item.name
-        binding.textOwnerName.text = item.ownerName ?: getNotApplicableString()
-        binding.textFlockName.text = item.flockPrefix ?: getNotApplicableString()
-        bindAnimalIdViews(item)
-    }
-
-    private fun getNotApplicableString(): String {
-        return itemView.context.getString(R.string.text_not_applicable)
-    }
-
-    private fun bindAnimalIdViews(item: AnimalBasicInfo) {
-        binding.textNoIdsFound.isVisible = item.ids.isEmpty()
-        while (idInfoViewCache.size < item.ids.size) {
-            idInfoViewCache.add(
-                ItemAnimalBasicInfoIdBinding.inflate(
-                    LayoutInflater.from(binding.containerAnimalIds.context),
-                    binding.containerAnimalIds,
-                    true
-                )
-            )
-        }
-        idInfoViewCache.forEachIndexed { index, idViewBinding ->
-            val idInfo = index.takeIf { it < item.ids.size }?.let { item.ids[index] }
-            with(idViewBinding) {
-                textIdNumber.text = idInfo?.number ?: ""
-                textIdTypeName.text = idInfo?.typeName ?: ""
-                textIdColorAbbreviation.text = idInfo?.colorAbbreviation ?: ""
-                textIdLocationAbbreviation.text = idInfo?.locationAbbreviation ?: ""
-                root.isGone = idInfo == null
-            }
-        }
+        animalBasicInfoPresenter.animalBasicInfo = item
     }
 }
 

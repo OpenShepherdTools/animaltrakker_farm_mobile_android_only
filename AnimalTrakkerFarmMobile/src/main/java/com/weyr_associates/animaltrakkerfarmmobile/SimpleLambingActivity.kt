@@ -26,7 +26,7 @@ import android.widget.TableRow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.LegacyAddAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
@@ -1408,7 +1408,7 @@ $trait07_data Adopted Lambs """
     fun addAnimal(v: View?) {
         Log.i("addAnimal", " at the beginning")
         var i: Intent? = null
-        i = Intent(this@SimpleLambingActivity, AddAnimal::class.java)
+        i = Intent(this@SimpleLambingActivity, LegacyAddAnimalActivity::class.java)
         i.putExtra("tagtype", current_tag_type_id)
         i.putExtra("tagnumber", current_tag_number)
         this@SimpleLambingActivity.startActivity(i)

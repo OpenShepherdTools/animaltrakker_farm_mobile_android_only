@@ -72,7 +72,7 @@ public class StartMenu extends AppCompatActivity {
 	 * bar code file.
 	 */
 	@Deprecated
-	static File tempFileForBarcodePrinting(Context context) {
+	public static File tempFileForBarcodePrinting(Context context) {
 		return EncodeActivity.tempFileForBarcodePrinting(context);
 	}
 
