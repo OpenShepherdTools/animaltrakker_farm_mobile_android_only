@@ -5,5 +5,7 @@ data class AnimalBasicInfo(
     override val name: String,
     val flockPrefix: String?,
     val ownerName: String?,
-    val ids: List<IdBasicInfo> = emptyList()
+    val ids: List<IdBasicInfo> = emptyList(),
+    val speciesId: Int,
+    val speciesCommonName: String
 ) : HasIdentity<Int>, HasName

@@ -63,7 +63,7 @@ data class DefaultSettings(
     val tattooLocation: Int,
     val freezeBrandLocation: Int,
     val removeReasonId: Int,
-    val tissueSampleTypeEid: Int,
+    val tissueSampleTypeId: Int,
     val tissueTestId: Int,
     val tissueSampleContainerTypeId: Int,
     val birthTypeId: Int,

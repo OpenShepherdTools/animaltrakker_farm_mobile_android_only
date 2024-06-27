@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.add
 
+import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -20,8 +21,10 @@ import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
@@ -79,6 +82,31 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class SimpleAddAnimalActivity : AppCompatActivity() {
+
+    companion object {
+        fun newIntent(context: Context) = Intent(context, SimpleAddAnimalActivity::class.java)
+
+        fun startToAddAndSelect(activity: Activity, primaryIdType: Int, primaryIdNumber: String, requestCode: Int) {
+            activity.startActivityForResult(
+                Intent(activity, SimpleAddAnimalActivity::class.java).apply {
+                    action = AddAnimal.ACTION_ADD_AND_SELECT
+                    putExtra(AddAnimal.EXTRA_PRIMARY_ID_TYPE_ID, primaryIdType)
+                    putExtra(AddAnimal.EXTRA_PRIMARY_ID_NUMBER, primaryIdNumber)
+                },
+                requestCode
+            )
+        }
+
+        private const val REQUEST_SELECT_ID_TYPE_1 = "REQUEST_SELECT_TAG_TYPE_1"
+        private const val REQUEST_SELECT_ID_TYPE_2 = "REQUEST_SELECT_TAG_TYPE_2"
+        private const val REQUEST_SELECT_ID_TYPE_3 = "REQUEST_SELECT_TAG_TYPE_3"
+        private const val REQUEST_SELECT_ID_LOCATION_1 = "REQUEST_SELECT_ID_LOCATION_1"
+        private const val REQUEST_SELECT_ID_LOCATION_2 = "REQUEST_SELECT_ID_LOCATION_2"
+        private const val REQUEST_SELECT_ID_LOCATION_3 = "REQUEST_SELECT_ID_LOCATION_3"
+        private const val REQUEST_SELECT_ID_COLOR_1 = "REQUEST_SELECT_ID_COLOR_1"
+        private const val REQUEST_SELECT_ID_COLOR_2 = "REQUEST_SELECT_ID_COLOR_2"
+        private const val REQUEST_SELECT_ID_COLOR_3 = "REQUEST_SELECT_ID_COLOR_3"
+    }
 
     private val viewModel: SimpleAddAnimalViewModel
         by viewModels<SimpleAddAnimalViewModel> {
@@ -183,15 +211,22 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         binding.inputAnimalName.addTextChangedListener {
             viewModel.animalName = it.toString()
         }
+        binding.inputAnimalName.setText(viewModel.animalName)
+
         binding.firstNewTagNumber.addTextChangedListener {
             viewModel.idNumber1 = it.toString()
         }
+        binding.firstNewTagNumber.setText(viewModel.idNumber1)
+
         binding.secondNewTagNumber.addTextChangedListener {
             viewModel.idNumber2 = it.toString()
         }
+        binding.secondNewTagNumber.setText(viewModel.idNumber2)
+
         binding.thirdNewTagNumber.addTextChangedListener {
             viewModel.idNumber3 = it.toString()
         }
+        binding.thirdNewTagNumber.setText(viewModel.idNumber3)
     }
 
     private fun setupBreedAndSexSpinner() {
@@ -388,12 +423,21 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     private fun handleUpdateDatabaseEvent(event: UpdateDatabaseEvent) {
         when (event) {
             is UpdateDatabaseEvent.Success -> {
-                //TODO: Discuss what, if anything else, to show here.
-                Toast.makeText(
-                    this,
-                    getString(R.string.toast_add_animal_success, event.animalName),
-                    Toast.LENGTH_SHORT
-                ).show()
+                if (intent?.action == AddAnimal.ACTION_ADD_AND_SELECT) {
+                    //TODO: Pass this animal id as a long and not an int once IDs are sorted out as longs.
+                    setResult(RESULT_OK, Intent().apply {
+                        putExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, event.animalId.toInt())
+                        putExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_NAME, event.animalName)
+                    })
+                    finish()
+                } else {
+                    //TODO: Discuss what, if anything else, to show here.
+                    Toast.makeText(
+                        this,
+                        getString(R.string.toast_add_animal_success, event.animalName),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
             is UpdateDatabaseEvent.Error -> {
                 //TODO: Discuss what, if anything else, to show here.
@@ -656,25 +700,13 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             mService = null
         }
     }
-
-    companion object {
-        private const val REQUEST_SELECT_ID_TYPE_1 = "REQUEST_SELECT_TAG_TYPE_1"
-        private const val REQUEST_SELECT_ID_TYPE_2 = "REQUEST_SELECT_TAG_TYPE_2"
-        private const val REQUEST_SELECT_ID_TYPE_3 = "REQUEST_SELECT_TAG_TYPE_3"
-        private const val REQUEST_SELECT_ID_LOCATION_1 = "REQUEST_SELECT_ID_LOCATION_1"
-        private const val REQUEST_SELECT_ID_LOCATION_2 = "REQUEST_SELECT_ID_LOCATION_2"
-        private const val REQUEST_SELECT_ID_LOCATION_3 = "REQUEST_SELECT_ID_LOCATION_3"
-        private const val REQUEST_SELECT_ID_COLOR_1 = "REQUEST_SELECT_ID_COLOR_1"
-        private const val REQUEST_SELECT_ID_COLOR_2 = "REQUEST_SELECT_ID_COLOR_2"
-        private const val REQUEST_SELECT_ID_COLOR_3 = "REQUEST_SELECT_ID_COLOR_3"
-    }
 }
 
 private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
 
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         when(modelClass) {
             SimpleAddAnimalViewModel::class.java -> {
                 val dbh = DatabaseHandler.create(appContext)
@@ -685,6 +717,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                 val animalRepo = AnimalRepositoryImpl(dbh)
                 @Suppress("UNCHECKED_CAST")
                 return SimpleAddAnimalViewModel(
+                    savedStateHandle = extras.createSavedStateHandle(),
                     databaseHandler = dbh,
                     loadActiveDefaultSettings = LoadActiveDefaultSettings(
                         activeDefaultSettings = activeDefSettings,
@@ -700,7 +733,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     idTypeRepo = IdTypeRepositoryImpl(dbh),
                     idColorRepo = IdColorRepositoryImpl(dbh),
                     idLocationRepo = IdLocationRepositoryImpl(dbh),
-                    idValidations = IdValidations(animalRepo)
+                    idValidations = IdValidations(animalRepo),
                 ) as T
             }
             else -> {

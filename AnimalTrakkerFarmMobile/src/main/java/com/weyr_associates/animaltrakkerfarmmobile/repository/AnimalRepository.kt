@@ -3,8 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.repository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -21,6 +19,10 @@ interface AnimalRepository {
         speciesId: Int,
         sexStandard: SexStandard? = null
     ): List<AnimalBasicInfo>
+
+    suspend fun queryAnimalByAnimalId(animalId: Int): AnimalBasicInfo?
+
+    suspend fun queryAnimalByEID(eidNumber: String): AnimalBasicInfo?
 
     suspend fun queryEIDExistence(eidNumber: String): Boolean
 
@@ -46,6 +48,17 @@ interface AnimalRepository {
         idLocationId: Int,
         idNumber: String,
         isOfficial: Boolean,
+        timeStampOn: LocalDateTime
+    ): Long
+
+    suspend fun addTissueTestForAnimal(
+        animalId: Int,
+        tissueSampleTypeId: Int,
+        tissueSampleContainerTypeId: Int,
+        tissueSampleContainerId: String,
+        tissueSampleContainerExpDate: String,
+        tissueTestId: Int,
+        laboratoryCompanyId: Int,
         timeStampOn: LocalDateTime
     ): Long
 }

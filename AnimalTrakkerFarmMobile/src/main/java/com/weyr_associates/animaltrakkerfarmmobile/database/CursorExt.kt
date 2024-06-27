@@ -3,6 +3,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
 import android.database.Cursor
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 
 /**
  * Treats underlying integer values as booleans.
@@ -87,6 +90,20 @@ fun Cursor.getOptFloat(columnName: String): Float? =
  */
 fun Cursor.getString(columnName: String): String =
     getString(getColumnIndexOrThrow(columnName))
+
+fun Cursor.getLocalDate(columnName: String): LocalDate {
+    return LocalDate.parse(getString(columnName), Sql.FORMAT_DATE)
+}
+
+fun Cursor.getLocalTime(columnName: String): LocalTime {
+    return if (isNull(columnName)) Sql.DEFAULT_TIME
+    else getString(columnName).takeIf { it.isNotEmpty() }
+        ?.let { LocalTime.parse(it, Sql.FORMAT_TIME) } ?: Sql.DEFAULT_TIME
+}
+
+fun Cursor.getLocalDateTime(columnName: String): LocalDateTime {
+    return LocalDateTime.parse(getString(columnName), Sql.FORMAT_DATETIME)
+}
 
 /**
  * Retrieves a string value from the [Cursor] based on column name.

@@ -30,7 +30,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-public class AddAnimal extends AppCompatActivity {
+public class LegacyAddAnimalActivity extends AppCompatActivity {
     private DatabaseHandler dbh;
     String     	cmd;
     public Button btn;

@@ -17,14 +17,18 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.IdColorTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.SpeciesTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
+import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalDate
+import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalTime
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.putOrNullish
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
@@ -94,6 +98,28 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             )?.use { cursor ->
                 cursor.moveToFirst() && cursor.getBoolean(COLUMN_NAME_EID_EXISTS)
             } ?: false
+        }
+    }
+
+    override suspend fun queryAnimalByAnimalId(animalId: Int): AnimalBasicInfo? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readFirstItem(::animalBasicInfoFrom)
+            }
+        }
+    }
+
+    override suspend fun queryAnimalByEID(eidNumber: String): AnimalBasicInfo? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID,
+                arrayOf(eidNumber)
+            )?.use { cursor ->
+                cursor.readFirstItem(::animalBasicInfoFrom)
+            }
         }
     }
 
@@ -257,7 +283,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         timeStampOn: LocalDateTime
     ): Long {
         return databaseHandler.writableDatabase.run {
-            val createdAtDateTimeString = Sql.formatDateTime(LocalDateTime.now())
+            val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
             insertOrThrow(
                 AnimalIdInfoTable.NAME,
                 null,
@@ -279,6 +305,57 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     put(AnimalIdInfoTable.Columns.MODIFIED, createdAtDateTimeString)
                 }
             )
+        }
+    }
+
+    override suspend fun addTissueTestForAnimal(
+        animalId: Int,
+        tissueSampleTypeId: Int,
+        tissueSampleContainerTypeId: Int,
+        tissueSampleContainerId: String,
+        tissueSampleContainerExpDate: String,
+        tissueTestId: Int,
+        laboratoryCompanyId: Int,
+        timeStampOn: LocalDateTime
+    ): Long {
+        return databaseHandler.writableDatabase.run {
+            val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
+            beginTransaction()
+            try {
+                val tissueSampleTakenId = insertOrThrow(
+                    AnimalTissueSampleTakenTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalTissueSampleTakenTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalTissueSampleTakenTable.Columns.SAMPLE_TYPE_ID, tissueSampleTypeId)
+                        put(AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE, Sql.formatDate(timeStampOn))
+                        put(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME, Sql.formatTime(timeStampOn))
+                        put(AnimalTissueSampleTakenTable.Columns.CONTAINER_TYPE_ID, tissueSampleContainerTypeId)
+                        put(AnimalTissueSampleTakenTable.Columns.CONTAINER_ID, tissueSampleContainerId)
+                        put(AnimalTissueSampleTakenTable.Columns.CONTAINER_EXP_DATE, tissueSampleContainerExpDate)
+                        put(AnimalTissueSampleTakenTable.Columns.CREATED, createdAtDateTimeString)
+                        put(AnimalTissueSampleTakenTable.Columns.MODIFIED, createdAtDateTimeString)
+                    }
+                )
+                insertOrThrow(
+                    AnimalTissueTestRequestTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalTissueTestRequestTable.Columns.SAMPLE_TAKEN_ID, tissueSampleTakenId)
+                        put(AnimalTissueTestRequestTable.Columns.TEST_ID, tissueTestId)
+                        put(AnimalTissueTestRequestTable.Columns.LABORATORY_COMPANY_ID, laboratoryCompanyId)
+                        put(AnimalTissueTestRequestTable.Columns.LABORATORY_ACCESSION_ID, Sql.NULLISH)
+                        put(AnimalTissueTestRequestTable.Columns.TEST_RESULTS, Sql.NULLISH)
+                        put(AnimalTissueTestRequestTable.Columns.TEST_RESULTS_DATE, Sql.NULLISH)
+                        put(AnimalTissueTestRequestTable.Columns.TEST_RESULTS_TIME, Sql.NULLISH)
+                        put(AnimalTissueTestRequestTable.Columns.ANIMAL_EXTERNAL_FILE_ID, -1)
+                        put(AnimalTissueTestRequestTable.Columns.CREATED, createdAtDateTimeString)
+                        put(AnimalTissueTestRequestTable.Columns.MODIFIED, createdAtDateTimeString)
+                    }
+                ).also { setTransactionSuccessful() }
+            } finally {
+                endTransaction()
+            }
         }
     }
 
@@ -307,9 +384,18 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 				    ${CompanyTable.NAME}.${CompanyTable.Columns.NAME},
 				    ${ContactTable.Columns.FULL_NAME_PROJECTION} as ${ContactTable.Columns.FULL_NAME_ALIAS},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID},
+                    ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID},
 				    ${IdTypeTable.NAME}.${IdTypeTable.Columns.NAME},
+                    ${IdColorTable.NAME}.${IdColorTable.Columns.ID},
+                    ${IdColorTable.NAME}.${IdColorTable.Columns.NAME},
                     ${IdColorTable.NAME}.${IdColorTable.Columns.ABBREVIATION},
-                    ${IdLocationTable.NAME}.${IdLocationTable.Columns.ABBREVIATION}
+                    ${IdLocationTable.NAME}.${IdLocationTable.Columns.ID},
+                    ${IdLocationTable.NAME}.${IdLocationTable.Columns.NAME},
+                    ${IdLocationTable.NAME}.${IdLocationTable.Columns.ABBREVIATION},
+                    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_ON},
+                    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.TIME_ON},
+                    ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID},
+                    ${SpeciesTable.NAME}.${SpeciesTable.Columns.COMMON_NAME}
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN ${AnimalIdInfoTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ANIMAL_ID}
@@ -333,8 +419,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ON animal_ownership_table.${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} = ${ContactTable.NAME}.${ContactTable.Columns.ID}
                 INNER JOIN ${SexTable.NAME} 
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.SEX_ID} = ${SexTable.NAME}.${SexTable.Columns.ID}
-                WHERE ${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ?1
-                AND (
+                INNER JOIN ${SpeciesTable.NAME}
+                    ON ${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID}
+                WHERE (
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
                     OR ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} = ''
                 )"""
@@ -344,6 +431,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalTable.NAME}.${AnimalTable.Columns.NAME} ASC,
                 ${AnimalTable.NAME}.${AnimalTable.Columns.ID} ASC,
                 ${IdTypeTable.NAME}.${IdTypeTable.Columns.NAME} ASC"""
+
+        private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES =
+            """AND ${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ?1"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE =
             """AND ${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
@@ -356,12 +446,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
+                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
                 $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE
-                $ORDER_BY_FOR_ANIMAL_BASIC_INFO
-                """
+                $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
+                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
                 $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE
                 AND ${SexTable.Columns.STANDARD_ABBREVIATION} = ?4
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
@@ -371,15 +462,36 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 LIKE '%' || ?2 || '%' ${Sql.ESCAPE_CLAUSE}"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME =
-            """$SQL_QUERY_ANIMAL_BASIC_INFO 
+            """$SQL_QUERY_ANIMAL_BASIC_INFO
+                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
                 $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
+                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
                 $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME
                 AND ${SexTable.Columns.STANDARD_ABBREVIATION} = ?3
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
+
+        private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID =
+            """AND ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
+
+        private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID =
+            """$SQL_QUERY_ANIMAL_BASIC_INFO
+                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID"""
+
+        private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID =
+            """AND ${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
+                    SELECT ${AnimalIdInfoTable.Columns.ANIMAL_ID}
+                    FROM ${AnimalIdInfoTable.NAME}
+                    WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdType.ID_TYPE_ID_EID}
+                    AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
+                )"""
+
+        private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID =
+            """$SQL_QUERY_ANIMAL_BASIC_INFO
+                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID"""
 
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
             val animalBasicInfo = AnimalBasicInfo(
@@ -394,7 +506,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         cursor.getString(ContactTable.Columns.FULL_NAME_ALIAS)
                     }
                     else -> null
-                }
+                },
+                speciesId = cursor.getInt(SpeciesTable.Columns.ID),
+                speciesCommonName = cursor.getString(SpeciesTable.Columns.COMMON_NAME)
             )
             val ids = mutableListOf<IdBasicInfo>().also {
                 if (hasIdBasicInfoIn(cursor)) {
@@ -429,9 +543,16 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             return IdBasicInfo(
                 id = cursor.getInt(AnimalIdInfoTable.Columns.ID),
                 number = cursor.getString(AnimalIdInfoTable.Columns.NUMBER),
+                typeId = cursor.getInt(IdTypeTable.Columns.ID),
                 typeName = cursor.getString(IdTypeTable.Columns.NAME),
+                colorId = cursor.getInt(IdColorTable.Columns.ID),
+                colorName = cursor.getString(IdColorTable.Columns.NAME),
                 colorAbbreviation = cursor.getString(IdColorTable.Columns.ABBREVIATION),
-                locationAbbreviation = cursor.getString(IdLocationTable.Columns.ABBREVIATION)
+                locationId = cursor.getInt(IdLocationTable.Columns.ID),
+                locationName = cursor.getString(IdLocationTable.Columns.NAME),
+                locationAbbreviation = cursor.getString(IdLocationTable.Columns.ABBREVIATION),
+                dateOn = cursor.getLocalDate(AnimalIdInfoTable.Columns.DATE_ON),
+                timeOn = cursor.getLocalTime(AnimalIdInfoTable.Columns.TIME_ON)
             )
         }
     }
