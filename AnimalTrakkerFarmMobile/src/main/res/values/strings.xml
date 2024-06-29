@@ -322,5 +322,21 @@
 
     <string name="toast_add_tissue_test_success">Tissue sample and test request successfully added</string>
     <string name="toast_add_tissue_test_error">An error occurred while attempting to add the tissue sample and test</string>
+    <string name="dialog_title_database_backup_complete">Database Back Complete</string>
+    <string name="dialog_message_database_backup_complete">Your database has been successfully backed up to the AnimalTrakker Documents folder.</string>
+    <string name="dialog_title_database_backup_no_database_found">No Database Found</string>
+    <string name="dialog_message_database_backup_no_database_found">It appears you do not have a database and we cannot perform a backup until one is loaded.</string>
+    <string name="dialog_title_database_backup_write_failed">Database Backup Failed</string>
+    <string name="dialog_message_database_backup_write_failed">We were unable to create a backup of your database.  A file system error has occurred.</string>
+    <string name="dialog_title_loading_database">Loading Database</string>
+    <string name="dialog_message_loading_database">Loading the selected database.</string>
+    <string name="dialog_title_saving_database">Saving Database</string>
+    <string name="dialog_message_saving_database">Saving a backup copy of your database.</string>
+    <string name="dialog_title_database_load_write_failed">Database Load Failed</string>
+    <string name="dialog_message_database_load_write_failed">A file system error occurred while loading your database.</string>
+    <string name="dialog_title_database_load_query_check_failed">Database Check Failed</string>
+    <string name="dialog_message_database_load_query_check_failed">We were unable to read the database after it was loaded.</string>
+    <string name="dialog_title_database_load_succeeded">Database Load Succeeded</string>
+    <string name="dialog_message_database_load_succeeded">Your database was successfully loaded. The database currently has %d animal(s).</string>
 
 </resources>

@@ -28,4 +28,9 @@ object AnimalTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    object Sql {
+        const val QUERY_COUNT_ALL_ANIMALS =
+            """SELECT COUNT(*) FROM ${AnimalTable.NAME}"""
+    }
 }

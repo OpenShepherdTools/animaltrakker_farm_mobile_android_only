@@ -4,8 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import androidx.appcompat.app.AlertDialog
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.LoadAnimalList
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseManagementActivity
 
 fun Activity.checkDatabaseIsPresentThen(onPresent: () -> Unit) {
     if (DatabaseHandler.isDatabasePresent(this)) {
@@ -15,7 +15,7 @@ fun Activity.checkDatabaseIsPresentThen(onPresent: () -> Unit) {
             .setTitle(R.string.dialog_title_install_database)
             .setMessage(R.string.dialog_message_install_database)
             .setPositiveButton(R.string.yes_label) { _, _ ->
-                this.startActivity(Intent(this, LoadAnimalList::class.java))
+                this.startActivity(Intent(this, DatabaseManagementActivity::class.java))
             }
             .setNegativeButton(R.string.no_label) { _, _ -> }
                 .create().show()
