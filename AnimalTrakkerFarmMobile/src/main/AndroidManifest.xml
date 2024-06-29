@@ -154,7 +154,6 @@
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateHidden" >
         </activity>
-
         <activity
             android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity"
             android:configChanges="orientation"
@@ -162,23 +161,23 @@
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize" >
         </activity>
-
         <activity android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_tissue_sample"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize"/>
-
+        <activity android:name=".app.storage.DatabaseManagementActivity"
+            android:label="@string/title_activity_get_data"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"/>
         <activity
             android:name="com.weyr_associates.animaltrakkerfarmmobile.preferences.EditPreferencesActivity"
             android:label="@string/app_name_settings" >
         </activity>
-
         <activity
             android:name="com.weyr_associates.animaltrakkerfarmmobile.AboutActivity"
             android:label="@string/app_name_about" >
         </activity>
-
         <activity
             android:name=".app.select.SelectAnimalActivity"
             android:theme="@style/Theme.AnimalTrakkerMobile.Modal"
@@ -191,7 +190,6 @@
                 <action android:name="com.weyr_associates.animaltrakkerfarmmobile.eidService" />
             </intent-filter>
         </service>
-
         <service
             android:name="com.weyr_associates.animaltrakkerfarmmobile.scaleService"
             android:exported="true" >

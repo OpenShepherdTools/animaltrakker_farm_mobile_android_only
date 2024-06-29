@@ -8,6 +8,10 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
 
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.Sql;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -86,6 +90,19 @@ public class DatabaseHandler extends SQLiteOpenHelper {
 	public static String getDatabaseName(Context context) {
 		//TODO: move this string out of resources to a constant.
 		return context.getString(R.string.real_database_file);
+	}
+
+	public long queryUserVersion() {
+		try (Cursor cursor = getReadableDatabase().rawQuery(Sql.QUERY_SQLITE_USER_VERSION, new String[]{})) {
+			return (cursor.moveToFirst()) ? cursor.getLong(0) : -1;
+		}
+	}
+
+	public int querySerialNumber(long activeDefaultsId) {
+		try (Cursor cursor = getReadableDatabase().rawQuery(
+				Sql.QUERY_ATRKKR_SERIAL_NUMBER, new String[] { String.valueOf(activeDefaultsId) })) {
+			return (cursor.moveToFirst()) ? Cursors.getInt(cursor, DefaultSettingsTable.Columns.USER_SYSTEM_SERIAL_NUMBER) : 0;
+		}
 	}
 
     /**

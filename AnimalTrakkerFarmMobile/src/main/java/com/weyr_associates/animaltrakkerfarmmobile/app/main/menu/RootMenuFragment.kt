@@ -9,6 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.LegacyAddAnima
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.ScanAndPrintActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseManagementActivity
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuRootBinding
 
 class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
@@ -44,7 +45,7 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
                 findNavController().navigate(R.id.nav_dst_menu_setup)
             }
             btnManageDatabase.setOnClickListener {
-                findNavController().navigate(R.id.nav_dst_menu_manage_database)
+                startActivity(Intent(requireActivity(), DatabaseManagementActivity::class.java))
             }
             btnQuitApp.setOnClickListener {
                 requireActivity().finishAffinity()

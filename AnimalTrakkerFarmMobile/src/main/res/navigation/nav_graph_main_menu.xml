@@ -35,8 +35,4 @@
         android:id="@+id/nav_dst_menu_setup"
         android:name="com.weyr_associates.animaltrakkerfarmmobile.app.main.menu.SetupMenuFragment"
         android:label="@string/menu_option_text_setup"/>
-    <fragment
-        android:id="@+id/nav_dst_menu_manage_database"
-        android:name="com.weyr_associates.animaltrakkerfarmmobile.app.main.menu.ManageDatabaseMenuFragment"
-        android:label="@string/menu_option_text_manage_database"/>
 </navigation>
