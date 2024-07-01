@@ -392,10 +392,10 @@ class TissueSampleActivity : AppCompatActivity() {
 
     private fun handleEvent(event: TissueSampleViewModel.Event) {
         when (event) {
-            InputEvent.ContainerExpDateChanged -> {
+            InputEvent.ContainerIdChanged -> {
                 binding.sampleContainerId.setText(viewModel.containerId)
             }
-            InputEvent.ContainerIdChanged -> {
+            InputEvent.ContainerExpDateChanged -> {
                 binding.sampleExpDate.setText(viewModel.containerExpDate)
             }
             IncompleteDataEntry -> {

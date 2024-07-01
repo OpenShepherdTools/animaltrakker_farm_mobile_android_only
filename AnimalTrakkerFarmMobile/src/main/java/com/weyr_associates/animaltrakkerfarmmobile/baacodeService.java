@@ -33,6 +33,7 @@ import java.util.UUID;
 
 public class baacodeService extends Service {
 	//Thread nThread;
+	private static final String TEST_BAA = "<Test BAA Code>";
 
 	private BluetoothAdapter mBluetoothAdapter = null;
 	private BTConnectThread mBTConnectThread;
@@ -122,7 +123,10 @@ public class baacodeService extends Service {
 				break;
 			case MSG_SEND_ME_TAGS:
 				sendTagsOK = true; // Client requested Tags
-//				Log.i("baacodeService", "sendTagsOK.");
+				if (BuildConfig.BAACODE_SERVICE_AUTO_POST_TEST_BAA_ON_SCAN) {
+					LastBAA = TEST_BAA;
+					sendNewBaacodeMessageToUI();
+				}
 				break;
 			case MSG_NO_TAGS_PLEASE:
 				sendTagsOK = false; // Client requested No Tags
