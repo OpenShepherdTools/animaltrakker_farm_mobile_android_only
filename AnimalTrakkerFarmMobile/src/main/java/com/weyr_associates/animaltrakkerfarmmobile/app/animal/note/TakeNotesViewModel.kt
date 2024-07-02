@@ -106,7 +106,7 @@ class TakeNotesViewModel(
     private suspend fun executeSaveData() {
         try {
             animalRepo.addNotesToAnimal(
-                requireNotNull(savedStateHandle.get(TakeNotes.EXTRA_ANIMAL_ID)),
+                requireNotNull(savedStateHandle[TakeNotes.EXTRA_ANIMAL_ID]),
                 customNoteText.trim(),
                 notes.value.ids.toList(),
                 LocalDateTime.now()
