@@ -41,6 +41,13 @@ interface AnimalRepository {
         timeStampOn: LocalDateTime
     ): Long
 
+    suspend fun addNotesToAnimal(
+        animalId: Int,
+        customNote: String?,
+        predefinedNoteIds: List<Int>,
+        timeStamp: LocalDateTime
+    )
+
     suspend fun addIdToAnimal(
         animalId: Long,
         idTypeId: Int,

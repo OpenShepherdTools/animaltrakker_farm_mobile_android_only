@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalBreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFlockPrefixTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalIdInfoTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLocationHistoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalOwnershipHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalRegistrationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
@@ -267,6 +268,53 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 )
                 setTransactionSuccessful()
                 animalId
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override suspend fun addNotesToAnimal(
+        animalId: Int,
+        customNote: String?,
+        predefinedNoteIds: List<Int>,
+        timeStamp: LocalDateTime
+    ) {
+        return databaseHandler.writableDatabase.run {
+            val createdAtDateTimeString = Sql.formatDateTime(timeStamp)
+            beginTransaction()
+            try {
+                predefinedNoteIds.forEach { predefinedNoteId ->
+                    insertOrThrow(
+                        AnimalNoteTable.NAME,
+                        null,
+                        ContentValues().apply {
+                            put(AnimalNoteTable.Columns.ANIMAL_ID, animalId)
+                            put(AnimalNoteTable.Columns.NOTE_TEXT, Sql.NULLISH)
+                            put(AnimalNoteTable.Columns.PREDEFINED_NOTE_ID, predefinedNoteId)
+                            put(AnimalNoteTable.Columns.NOTE_DATE, Sql.formatDate(timeStamp))
+                            put(AnimalNoteTable.Columns.NOTE_TIME, Sql.formatTime(timeStamp))
+                            put(AnimalNoteTable.Columns.CREATED, createdAtDateTimeString)
+                            put(AnimalNoteTable.Columns.MODIFIED, createdAtDateTimeString)
+                        }
+                    )
+                }
+                if (customNote != null) {
+                    insertOrThrow(
+                        AnimalNoteTable.NAME,
+                        null,
+                        ContentValues().apply {
+                            put(AnimalNoteTable.Columns.ANIMAL_ID, animalId)
+                            put(AnimalNoteTable.Columns.NOTE_TEXT, customNote)
+                            put(AnimalNoteTable.Columns.PREDEFINED_NOTE_ID, Sql.NULLISH)
+                            put(AnimalNoteTable.Columns.NOTE_DATE, Sql.formatDate(timeStamp))
+                            put(AnimalNoteTable.Columns.NOTE_TIME, Sql.formatTime(timeStamp))
+                            put(AnimalNoteTable.Columns.CREATED, createdAtDateTimeString)
+                            put(AnimalNoteTable.Columns.MODIFIED, createdAtDateTimeString)
+                        }
+                    )
+                }
+                setTransactionSuccessful()
             } finally {
                 endTransaction()
             }

@@ -48,6 +48,7 @@
     <string name="title_activity_simple_birth" translatable="false">Simple Births</string>
     <string name="title_activity_counter" translatable="false">Scan, Count and Log</string>
     <string name="title_activity_simple_add_animal" translatable="false">Simple Add Animal</string>
+    <string name="title_activity_take_notes">Take Notes</string>
 
     <!-- Main Menu Options -->
 
@@ -293,7 +294,7 @@
     <string name="dialog_title_id_limit_exceeded_for_type">Too many %s IDs</string>
     <string name="dialog_message_id_limit_exceeded_for_type">An animal may only have %d of ID type %s.</string>
     <string name="dialog_title_required_official_id_number_not_met">Missing Official IDs</string>
-    <string name="dialog_message_required_official_id_number_not_met">"An animal is required to have %d or more offical IDs. "</string>
+    <string name="dialog_message_required_official_id_number_not_met">"An animal is required to have %d or more official IDs. "</string>
     <string name="dialog_title_invalid_number_electronic_ids">Invalid Number of EIDs</string>
     <string name="dialog_message_invalid_number_electronic_ids">An animal may only have %d official and %d unofficial electronic IDs.</string>
     <string name="dialog_title_duplicating_eids">Duplicate EIDs</string>
@@ -338,5 +339,13 @@
     <string name="dialog_message_database_load_query_check_failed">We were unable to read the database after it was loaded.</string>
     <string name="dialog_title_database_load_succeeded">Database Load Succeeded</string>
     <string name="dialog_message_database_load_succeeded">Your database was successfully loaded. The database currently has %d animal(s).</string>
+
+    <string name="title_select_predefined_note">Select a Note</string>
+    <string name="label_note_text">Note</string>
+    <string name="button_add">Add</string>
+    <string name="dialog_title_notes_added">Notes Added</string>
+    <string name="dialog_message_notes_added">Your notes were successfully saved to the database.</string>
+    <string name="dialog_title_add_notes_failed">Add Notes Failed</string>
+    <string name="dialog_message_add_notes_failed">An error occurred while saving your notes to the database.</string>
 
 </resources>

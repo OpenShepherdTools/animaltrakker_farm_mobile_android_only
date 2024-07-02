@@ -39,6 +39,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.UpdateDatabaseEvent
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -213,6 +214,7 @@ class TissueSampleActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.animalInfoState.collectLatest { animalInfoState ->
+                    updateTopBarAnimalActions(animalInfoState)
                     updateAnimalInfoDisplay(animalInfoState)
                 }
             }
@@ -325,6 +327,28 @@ class TissueSampleActivity : AppCompatActivity() {
         } else {
             startService(Intent(this, baacodeService::class.java))
             doBindbaacodeService()
+        }
+    }
+
+    private fun updateTopBarAnimalActions(animalInfoState: TissueSampleViewModel.AnimalInfoState) {
+        with(binding.buttonPanelTop.takeNoteButton) {
+            when (animalInfoState) {
+                is TissueSampleViewModel.AnimalInfoState.AnimalInfoLoaded -> {
+                    isEnabled = true
+                    setOnClickListener {
+                        startActivity(
+                            TakeNotesActivity.newIntent(
+                                this@TissueSampleActivity,
+                                animalInfoState.animalBasicInfo.id
+                            )
+                        )
+                    }
+                }
+                else -> {
+                    isEnabled = false
+                    setOnClickListener(null)
+                }
+            }
         }
     }
 
