@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 
 class DatabaseManagementViewModel(
     private val databaseManager: DatabaseManager
@@ -35,7 +36,9 @@ class DatabaseManagementViewModel(
             val numberOfAnimals: Long
         ) : Event
 
-        data object DatabaseBackupSucceeded : Event
+        data class DatabaseBackupSucceeded(
+            val backupFileName: String
+        ) : Event
 
         data class DatabaseLoadFailed(
             val error: DatabaseLoadError
@@ -83,7 +86,7 @@ class DatabaseManagementViewModel(
                 val result = deferredResult.await()
                 eventsChannel.send(
                     when (result) {
-                        is Result.Success -> Event.DatabaseBackupSucceeded
+                        is Result.Success -> Event.DatabaseBackupSucceeded(result.data.name)
                         is Result.Failure -> Event.DatabaseBackupFailed(result.error)
                     }
                 )

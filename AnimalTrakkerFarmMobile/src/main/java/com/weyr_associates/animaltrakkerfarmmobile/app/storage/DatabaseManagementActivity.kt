@@ -148,8 +148,8 @@ class DatabaseManagementActivity : AppCompatActivity() {
             is Event.DatabaseLoadFailed -> {
                 showDatabaseLoadFailed(event.error)
             }
-            Event.DatabaseBackupSucceeded -> {
-                showDatabaseBackupSuccess()
+            is Event.DatabaseBackupSucceeded -> {
+                showDatabaseBackupSuccess(event.backupFileName)
             }
             is Event.DatabaseBackupFailed -> {
                 showDatabaseBackupError(event.error)
@@ -187,10 +187,10 @@ class DatabaseManagementActivity : AppCompatActivity() {
         }
     }
 
-    private fun showDatabaseBackupSuccess() {
+    private fun showDatabaseBackupSuccess(backupFileName: String) {
         AlertDialog.Builder(this)
             .setTitle(R.string.dialog_title_database_backup_complete)
-            .setMessage(R.string.dialog_message_database_backup_complete)
+            .setMessage(getString(R.string.dialog_message_database_backup_complete, backupFileName))
             .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
             .create()
             .show()
