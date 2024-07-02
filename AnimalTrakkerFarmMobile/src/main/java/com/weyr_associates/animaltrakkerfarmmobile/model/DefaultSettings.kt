@@ -89,6 +89,20 @@ data class DefaultSettings(
         const val ID_LOCATION_ID_DEFAULT = 1 //RIGHT EAR
     }
 
+    val userId: Int?
+        get() = when {
+            ownerContactId != 0 -> ownerContactId
+            ownerCompanyId != 0 -> ownerCompanyId
+            else -> null
+        }
+
+    val userType: UserType?
+        get() = when {
+            ownerContactId != 0 -> UserType.CONTACT
+            ownerCompanyId != 0 -> UserType.COMPANY
+            else -> null
+        }
+
     val ownerId: Int?
         get() = when {
             ownerContactId != 0 -> ownerContactId
