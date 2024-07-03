@@ -299,7 +299,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         }
                     )
                 }
-                if (customNote != null) {
+                if (!customNote.isNullOrBlank()) {
                     insertOrThrow(
                         AnimalNoteTable.NAME,
                         null,

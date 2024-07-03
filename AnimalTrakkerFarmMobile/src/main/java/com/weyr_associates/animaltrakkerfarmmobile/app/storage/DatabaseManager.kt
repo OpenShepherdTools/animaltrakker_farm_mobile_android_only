@@ -90,7 +90,7 @@ class DatabaseManager(context: Context) {
         }
     }
 
-    suspend fun backupDatabaseToDocuments(): Result<Unit, DatabaseBackupError> {
+    suspend fun backupDatabaseToDocuments(): Result<File, DatabaseBackupError> {
         return withContext(Dispatchers.IO) {
             if (!databaseFile.exists()) {
                 return@withContext Result.Failure(SourceDatabaseFileNotFound)
@@ -99,7 +99,7 @@ class DatabaseManager(context: Context) {
                 .childAt(getDatabaseBackupFileName())
             try {
                 databaseFile.copyTo(dstFile, overwrite = true)
-                return@withContext Result.Success(Unit)
+                return@withContext Result.Success(dstFile)
             } catch(ex: Exception) {
                 return@withContext Result.Failure(
                     when (ex) {

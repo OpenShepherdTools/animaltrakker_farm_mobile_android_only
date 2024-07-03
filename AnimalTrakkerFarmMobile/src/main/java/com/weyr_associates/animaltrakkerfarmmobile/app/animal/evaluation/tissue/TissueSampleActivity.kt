@@ -109,6 +109,7 @@ class TissueSampleActivity : AppCompatActivity() {
 
     private val bluetoothWatcher = BluetoothWatcher(this)
     private lateinit var eidReaderStatePresenter: EIDReaderStatePresenter
+    private lateinit var baaCodeReaderStatePresenter: EIDReaderStatePresenter
 
     //    ***    Service connections & disconnections one for each eidService baacodeService and scaleService
     private val mConnection: ServiceConnection = EidReaderServiceConnection()
@@ -127,7 +128,6 @@ class TissueSampleActivity : AppCompatActivity() {
             eidReaderStatePresenter = EIDReaderStatePresenter(
                 this@TissueSampleActivity, imageScannerStatus
             )
-
             scanEIDButton.setOnClickListener { onScanEID() }
             lookupAnimalButton.setOnClickListener { onLookupAnimal() }
             clearDataButton.setOnClickListener { viewModel.clearData() }
@@ -136,6 +136,10 @@ class TissueSampleActivity : AppCompatActivity() {
             binding.buttonPanelTop.takeNoteButton.isEnabled = false
             binding.buttonPanelTop.showAlertButton.isEnabled = false
         }
+
+        baaCodeReaderStatePresenter = EIDReaderStatePresenter(
+            this@TissueSampleActivity, binding.imageBaacodeReaderStatus
+        )
 
         animalBasicInfoPresenter.binding = binding.animalBasicInfo
 
@@ -723,6 +727,14 @@ class TissueSampleActivity : AppCompatActivity() {
                     //TODO: Add format validation here.
                     if (eid != null) {
                         onEIDScanned(eid)
+                    }
+                }
+
+                baacodeService.MSG_UPDATE_STATUS -> {
+                    val data = msg.data
+                    val state = data.getString("stat1")
+                    if (state != null) {
+                        baaCodeReaderStatePresenter.updateReaderState(state)
                     }
                 }
 
