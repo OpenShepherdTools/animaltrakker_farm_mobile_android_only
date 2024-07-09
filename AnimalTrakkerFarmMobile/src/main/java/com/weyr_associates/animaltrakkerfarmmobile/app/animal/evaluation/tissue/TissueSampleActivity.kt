@@ -40,6 +40,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.UpdateDatabaseEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForInitialLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -361,31 +364,28 @@ class TissueSampleActivity : AppCompatActivity() {
             TissueSampleViewModel.AnimalInfoState.Initial -> {
                 animalBasicInfoPresenter.animalBasicInfo = null
                 binding.animalBasicInfo.root.isInvisible = true
-                binding.containerNoAnimal.isVisible = true
-                binding.btnAddAnimal.isGone = true
-                binding.textNoAnimal.setText(R.string.text_no_animal_loaded_scan_or_lookup)
+                binding.containerNoAnimal.root.isVisible = true
+                binding.containerNoAnimal.setupForInitialLookup()
             }
             is TissueSampleViewModel.AnimalInfoState.AnimalInfoLoaded -> {
                 binding.animalBasicInfo.root.isVisible = true
-                binding.containerNoAnimal.isGone = true
+                binding.containerNoAnimal.root.isGone = true
                 animalBasicInfoPresenter.animalBasicInfo = animalInfoState.animalBasicInfo
             }
             is TissueSampleViewModel.AnimalInfoState.AnimalInfoNotFound -> {
                 animalBasicInfoPresenter.animalBasicInfo = null
                 binding.animalBasicInfo.root.isInvisible = true
-                binding.containerNoAnimal.isVisible = true
+                binding.containerNoAnimal.root.isVisible = true
                 when (val lookup = animalInfoState.lookup) {
                     is TissueSampleViewModel.Lookup.ByAnimalId -> {
-                        binding.textNoAnimal.text = getString(R.string.text_no_animal_found_for_animal_id)
-                        binding.btnAddAnimal.isGone = true
-                        binding.btnAddAnimal.setOnClickListener(null)
+                        binding.containerNoAnimal.setupForAnimalNotFound()
                     }
                     is TissueSampleViewModel.Lookup.ByScannedEID -> {
-                        binding.textNoAnimal.text = getString(R.string.text_no_animal_found_for_scanned_eid, lookup.scannedEID)
-                        binding.btnAddAnimal.isVisible = true
-                        binding.btnAddAnimal.setOnClickListener {
-                            promptToAddAnimalWithEID(lookup.scannedEID)
-                        }
+                        binding.containerNoAnimal.setupForAnimalWithEIDNotFound(
+                            this@TissueSampleActivity,
+                            lookup.scannedEID,
+                            REQUEST_CODE_ADD_AND_SELECT_ANIMAL
+                        )
                     }
                 }
             }
@@ -479,22 +479,6 @@ class TissueSampleActivity : AppCompatActivity() {
             )
             .setPositiveButton(R.string.yes_label) { _, _ -> /*NO-OP*/ }
             .setNegativeButton(R.string.no_label) { _, _ -> viewModel.resetAnimalInfo() }
-            .create()
-            .show()
-    }
-
-    private fun promptToAddAnimalWithEID(eidNumber: String) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_title_add_animal_from_unknown_eid)
-            .setMessage(getString(R.string.dialog_message_add_animal_from_unknown_eid, eidNumber))
-            .setPositiveButton(R.string.yes_label) { _, _ ->
-                SimpleAddAnimalActivity.startToAddAndSelect(
-                    this,
-                    IdType.ID_TYPE_ID_EID,
-                    eidNumber,
-                    REQUEST_CODE_ADD_AND_SELECT_ANIMAL)
-            }
-            .setNegativeButton(R.string.no_label) { _, _ -> /*NO-OP*/ }
             .create()
             .show()
     }

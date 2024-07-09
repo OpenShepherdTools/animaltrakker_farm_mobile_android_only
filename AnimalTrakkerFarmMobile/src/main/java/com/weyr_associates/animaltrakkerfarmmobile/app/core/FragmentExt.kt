@@ -6,6 +6,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.R
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
+fun Fragment.hideKeyboard() {
+    requireActivity().hideKeyboard()
+}
+
 fun Fragment.checkDatabaseIsPresentThen(onPresent: () -> Unit) {
     requireActivity().checkDatabaseIsPresentThen(onPresent)
 }

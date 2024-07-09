@@ -208,25 +208,33 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 
     private fun setupInputFields() {
-        binding.inputAnimalName.addTextChangedListener {
-            viewModel.animalName = it.toString()
+        with(binding.inputAnimalName) {
+            setText(viewModel.animalName)
+            addTextChangedListener {
+                viewModel.animalName = it.toString()
+            }
         }
-        binding.inputAnimalName.setText(viewModel.animalName)
 
-        binding.firstNewTagNumber.addTextChangedListener {
-            viewModel.idNumber1 = it.toString()
+        with(binding.inputAnimalId1.inputIdNumber) {
+            setText(viewModel.idNumber1)
+            addTextChangedListener {
+                viewModel.idNumber1 = it.toString()
+            }
         }
-        binding.firstNewTagNumber.setText(viewModel.idNumber1)
 
-        binding.secondNewTagNumber.addTextChangedListener {
-            viewModel.idNumber2 = it.toString()
+        with(binding.inputAnimalId2.inputIdNumber) {
+            setText(viewModel.idNumber2)
+            addTextChangedListener {
+                viewModel.idNumber2 = it.toString()
+            }
         }
-        binding.secondNewTagNumber.setText(viewModel.idNumber2)
 
-        binding.thirdNewTagNumber.addTextChangedListener {
-            viewModel.idNumber3 = it.toString()
+        with(binding.inputAnimalId3.inputIdNumber) {
+            setText(viewModel.idNumber3)
+            addTextChangedListener {
+                viewModel.idNumber3 = it.toString()
+            }
         }
-        binding.thirdNewTagNumber.setText(viewModel.idNumber3)
     }
 
     private fun setupBreedAndSexSpinner() {
@@ -292,19 +300,19 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
     private fun setupIdTypeSpinners() {
         idType1Presenter = idTypeSelectionPresenter(
-            button = binding.firstTagTypeSpinner,
+            button = binding.inputAnimalId1.spinnerIdType,
             requestKey = REQUEST_SELECT_ID_TYPE_1
         ) { idType -> viewModel.selectIdType1(idType) }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType1)
         }
         idType2Presenter = optionalIdTypeSelectionPresenter(
-            button = binding.secondTagTypeSpinner,
+            button = binding.inputAnimalId2.spinnerIdType,
             requestKey = REQUEST_SELECT_ID_TYPE_2
         ) { idType -> viewModel.selectIdType2(idType) }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType2)
         }
         idType3Presenter = optionalIdTypeSelectionPresenter(
-            button = binding.thirdTagTypeSpinner,
+            button = binding.inputAnimalId3.spinnerIdType,
             requestKey = REQUEST_SELECT_ID_TYPE_3
         ) { idType -> viewModel.selectIdType3(idType) }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType3)
@@ -313,21 +321,21 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
     private fun setupTagLocationSpinners() {
         idLocation1Presenter = idLocationSelectionPresenter(
-            button = binding.firstTagLocationSpinner,
+            button = binding.inputAnimalId1.spinnerIdLocation,
             requestKey = REQUEST_SELECT_ID_LOCATION_1,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
         ) { idLocation -> viewModel.selectIdLocation1(idLocation) }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdLocation1)
         }
         idLocation2Presenter = optionalIdLocationSelectionPresenter(
-            button = binding.secondTagLocationSpinner,
+            button = binding.inputAnimalId2.spinnerIdLocation,
             requestKey = REQUEST_SELECT_ID_LOCATION_2,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
         ) { idLocation -> viewModel.selectIdLocation2(idLocation) }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdLocation2)
         }
         idLocation3Presenter = optionalIdLocationSelectionPresenter(
-            button = binding.thirdTagLocationSpinner,
+            button = binding.inputAnimalId3.spinnerIdLocation,
             requestKey = REQUEST_SELECT_ID_LOCATION_3,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
         ) { idLocation -> viewModel.selectIdLocation3(idLocation) }.also {
@@ -337,21 +345,21 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
     private fun setupTagColorSpinners() {
         idColor1Presenter = idColorSelectionPresenter(
-            button = binding.firstTagColorSpinner,
+            button = binding.inputAnimalId1.spinnerIdColor,
             requestKey = REQUEST_SELECT_ID_COLOR_1,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
         ) { idColor -> viewModel.selectIdColor1(idColor) }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdColor1)
         }
         idColor2Presenter = optionalIdColorSelectionPresenter(
-            button = binding.secondTagColorSpinner,
+            button = binding.inputAnimalId2.spinnerIdColor,
             requestKey = REQUEST_SELECT_ID_COLOR_2,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
         ) { idColor -> viewModel.selectIdColor2(idColor) }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdColor2)
         }
         idColor3Presenter = optionalIdColorSelectionPresenter(
-            button = binding.thirdTagColorSpinner,
+            button = binding.inputAnimalId3.spinnerIdColor,
             requestKey = REQUEST_SELECT_ID_COLOR_3,
             itemDisplayTextProvider = AbbreviationDisplayTextProvider
         ) { idColor -> viewModel.selectIdColor3(idColor) }.also {
@@ -389,13 +397,13 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 binding.inputAnimalName.setText(viewModel.animalName)
             }
             InputEvent.IdNumber1Changed -> {
-                binding.firstNewTagNumber.setText(viewModel.idNumber1)
+                binding.inputAnimalId1.inputIdNumber.setText(viewModel.idNumber1)
             }
             InputEvent.IdNumber2Changed -> {
-                binding.secondNewTagNumber.setText(viewModel.idNumber2)
+                binding.inputAnimalId2.inputIdNumber.setText(viewModel.idNumber2)
             }
             InputEvent.IdNumber3Changed -> {
-                binding.thirdNewTagNumber.setText(viewModel.idNumber3)
+                binding.inputAnimalId3.inputIdNumber.setText(viewModel.idNumber3)
             }
         }
     }

@@ -25,7 +25,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"/>
-            <FrameLayout
+            <include layout="@layout/view_lookup_animal_none"
                 android:id="@+id/container_no_animal"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
@@ -33,31 +33,7 @@
                 app:layout_constraintTop_toTopOf="@id/animal_basic_info"
                 app:layout_constraintEnd_toEndOf="@id/animal_basic_info"
                 app:layout_constraintBottom_toBottomOf="@id/animal_basic_info"
-                tools:visibility="gone">
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="@dimen/activity_margin"
-                    android:layout_gravity="center"
-                    android:orientation="vertical">
-                    <TextView
-                        style="?atrkkrBasicInfoTextStyle"
-                        android:id="@+id/text_no_animal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:gravity="center"
-                        tools:text="No Animal Found"/>
-                    <Button
-                        style="?atrkkrActionButtonStyle"
-                        android:id="@+id/btn_add_animal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/interior_spacing_margin"
-                        android:layout_gravity="center"
-                        android:text="@string/add_animal_btn"/>
-                </LinearLayout>
-            </FrameLayout>
+                tools:visibility="gone"/>
             <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
                 style="?atrkkrDividerStyleVertical"
                 android:id="@+id/divider_animal_info_bottom"

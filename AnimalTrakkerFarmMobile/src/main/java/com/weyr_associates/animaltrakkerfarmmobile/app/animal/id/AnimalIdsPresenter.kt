@@ -43,8 +43,8 @@ class AnimalIdsPresenter(binding: ViewAnimalIdsBinding? = null) {
             with(idViewBinding) {
                 textIdNumber.text = idInfo?.number ?: ""
                 textIdTypeName.text = idInfo?.typeName ?: ""
-                textIdColorAbbreviation.text = idInfo?.colorAbbreviation ?: ""
-                textIdLocationAbbreviation.text = idInfo?.locationAbbreviation ?: ""
+                textIdColorName.text = idInfo?.colorAbbreviation ?: ""
+                textIdLocationName.text = idInfo?.locationAbbreviation ?: ""
                 root.isGone = idInfo == null
             }
         }
