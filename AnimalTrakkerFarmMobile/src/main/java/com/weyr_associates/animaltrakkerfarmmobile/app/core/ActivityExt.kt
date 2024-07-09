@@ -2,10 +2,17 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.core
 
 import android.app.Activity
 import android.content.Intent
+import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AlertDialog
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseManagementActivity
+
+fun Activity.hideKeyboard() {
+    getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(
+        window.decorView.rootView.windowToken, 0
+    )
+}
 
 fun Activity.checkDatabaseIsPresentThen(onPresent: () -> Unit) {
     if (DatabaseHandler.isDatabasePresent(this)) {

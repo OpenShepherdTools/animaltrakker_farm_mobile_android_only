@@ -34,6 +34,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
@@ -356,6 +357,48 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override suspend fun updateIdOnAnimal(
+        id: Int,
+        typeId: Int,
+        colorId: Int,
+        locationId: Int,
+        number: String,
+        timeStamp: LocalDateTime
+    ): Boolean {
+        return 0 < databaseHandler.writableDatabase.update(
+            AnimalIdInfoTable.NAME,
+            ContentValues().apply {
+                put(AnimalIdInfoTable.Columns.ID_TYPE_ID, typeId)
+                put(AnimalIdInfoTable.Columns.MALE_ID_COLOR_ID, colorId)
+                put(AnimalIdInfoTable.Columns.FEMALE_ID_COLOR_ID, colorId)
+                put(AnimalIdInfoTable.Columns.ID_LOCATION_ID, locationId)
+                put(AnimalIdInfoTable.Columns.NUMBER, number)
+                put(AnimalIdInfoTable.Columns.REMOVE_REASON_ID, IdRemoveReason.ID_CORRECT_TAG_DATA)
+                put(AnimalIdInfoTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
+            },
+            "${AnimalIdInfoTable.Columns.ID} = ?",
+            arrayOf(id.toString())
+        )
+    }
+
+    override suspend fun removeIdFromAnimal(
+        id: Int,
+        removeReasonId: Int,
+        timeStamp: LocalDateTime
+    ): Boolean {
+        return 0 < databaseHandler.writableDatabase.update(
+            AnimalIdInfoTable.NAME,
+            ContentValues().apply {
+                put(AnimalIdInfoTable.Columns.REMOVE_REASON_ID, removeReasonId)
+                put(AnimalIdInfoTable.Columns.DATE_OFF, Sql.formatDate(timeStamp))
+                put(AnimalIdInfoTable.Columns.TIME_OFF, Sql.formatTime(timeStamp))
+                put(AnimalIdInfoTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
+            },
+            "${AnimalIdInfoTable.Columns.ID} = ?",
+            arrayOf(id.toString())
+        )
+    }
+
     override suspend fun addTissueTestForAnimal(
         animalId: Int,
         tissueSampleTypeId: Int,
@@ -434,6 +477,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID},
                     ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID},
 				    ${IdTypeTable.NAME}.${IdTypeTable.Columns.NAME},
+                    ${IdTypeTable.NAME}.${IdTypeTable.Columns.ABBREVIATION},
                     ${IdColorTable.NAME}.${IdColorTable.Columns.ID},
                     ${IdColorTable.NAME}.${IdColorTable.Columns.NAME},
                     ${IdColorTable.NAME}.${IdColorTable.Columns.ABBREVIATION},
@@ -445,7 +489,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID},
                     ${SpeciesTable.NAME}.${SpeciesTable.Columns.COMMON_NAME}
                 FROM ${AnimalTable.NAME}
-                LEFT OUTER JOIN ${AnimalIdInfoTable.NAME}
+                LEFT OUTER JOIN (
+                    SELECT * FROM ${AnimalIdInfoTable.NAME}
+                    WHERE (
+                        ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
+                        OR ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} = ''
+                    )
+                ) AS ${AnimalIdInfoTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ANIMAL_ID}
                 LEFT OUTER JOIN ${IdColorTable.NAME} 
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.MALE_ID_COLOR_ID} = ${IdColorTable.NAME}.${IdColorTable.Columns.ID}
@@ -468,11 +518,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 INNER JOIN ${SexTable.NAME} 
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.SEX_ID} = ${SexTable.NAME}.${SexTable.Columns.ID}
                 INNER JOIN ${SpeciesTable.NAME}
-                    ON ${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID}
-                WHERE (
-                    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
-                    OR ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} = ''
-                )"""
+                    ON ${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID}"""
 
         private const val ORDER_BY_FOR_ANIMAL_BASIC_INFO =
             """ORDER BY
@@ -481,10 +527,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${IdTypeTable.NAME}.${IdTypeTable.Columns.NAME} ASC"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES =
-            """AND ${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ?1"""
+            """${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ?1"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE =
-            """AND ${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
+            """${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
                     SELECT ${AnimalIdInfoTable.Columns.ANIMAL_ID}
                     FROM ${AnimalIdInfoTable.NAME}
                     WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ?2
@@ -494,43 +540,43 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
-                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE
-                $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
+                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
+                AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE
+                AND $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
-                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE
+                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
+                AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE
                 AND ${SexTable.Columns.STANDARD_ABBREVIATION} = ?4
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME =
-            """AND ${AnimalTable.Columns.NAME}
+            """${AnimalTable.Columns.NAME}
                 LIKE '%' || ?2 || '%' ${Sql.ESCAPE_CLAUSE}"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
-                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME
+                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
+                AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
-                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME
+                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
+                AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME
                 AND ${SexTable.Columns.STANDARD_ABBREVIATION} = ?3
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID =
-            """AND ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
+            """${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 
         private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID"""
+                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID =
-            """AND ${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
+            """${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
                     SELECT ${AnimalIdInfoTable.Columns.ANIMAL_ID}
                     FROM ${AnimalIdInfoTable.NAME}
                     WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdType.ID_TYPE_ID_EID}
@@ -539,7 +585,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID"""
+                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID"""
 
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
             val animalBasicInfo = AnimalBasicInfo(
@@ -593,6 +639,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 number = cursor.getString(AnimalIdInfoTable.Columns.NUMBER),
                 typeId = cursor.getInt(IdTypeTable.Columns.ID),
                 typeName = cursor.getString(IdTypeTable.Columns.NAME),
+                typeAbbreviation = cursor.getString(IdTypeTable.Columns.ABBREVIATION),
                 colorId = cursor.getInt(IdColorTable.Columns.ID),
                 colorName = cursor.getString(IdColorTable.Columns.NAME),
                 colorAbbreviation = cursor.getString(IdColorTable.Columns.ABBREVIATION),

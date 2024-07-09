@@ -178,6 +178,9 @@ abstract class SelectItemDialogFragment<T : Any>(
                         ResultType.PARCELABLE -> putParcelable(resultKey, item as Parcelable)
                     }
                 }
+                requireArguments().getBundle(SelectItem.EXTRA_ASSOCIATED_DATA)?.let { associatedData ->
+                    putBundle(SelectItem.EXTRA_ASSOCIATED_DATA, associatedData)
+                }
             }
         )
         dismiss()

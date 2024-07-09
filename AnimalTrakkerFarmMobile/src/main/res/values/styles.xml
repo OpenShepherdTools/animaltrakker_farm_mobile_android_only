@@ -72,7 +72,7 @@
         <item name="android:typeface">monospace</item>
     </style>
     <style name="Widget.AnimalTrakker.BasicInfoTextStyle" parent="Widget.AppCompat.TextView">
-        <item name="android:gravity">start|bottom</item>
+        <item name="android:gravity">start|top</item>
         <item name="android:textSize">20sp</item>
         <item name="android:textColor">@color/black</item>
         <item name="android:ellipsize">end</item>

@@ -85,8 +85,8 @@ data class DefaultSettings(
     companion object {
         const val SETTINGS_ID_DEFAULT = 1
         const val SPECIES_ID_DEFAULT = 1
-        const val ID_COLOR_ID_DEFAULT = 1 //YELLOW
-        const val ID_LOCATION_ID_DEFAULT = 1 //RIGHT EAR
+        const val ID_COLOR_ID_DEFAULT = IdColor.ID_COLOR_ID_NOT_APPLICABLE //YELLOW
+        const val ID_LOCATION_ID_DEFAULT = IdLocation.ID_LOCATION_ID_UNKNOWN
     }
 
     val userId: Int?

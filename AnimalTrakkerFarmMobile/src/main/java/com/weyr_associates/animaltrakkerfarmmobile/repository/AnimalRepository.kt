@@ -58,6 +58,21 @@ interface AnimalRepository {
         timeStampOn: LocalDateTime
     ): Long
 
+    suspend fun updateIdOnAnimal(
+        id: Int,
+        typeId: Int,
+        colorId: Int,
+        locationId: Int,
+        number: String,
+        timeStamp: LocalDateTime
+    ): Boolean
+
+    suspend fun removeIdFromAnimal(
+        id: Int,
+        removeReasonId: Int,
+        timeStamp: LocalDateTime
+    ): Boolean
+
     suspend fun addTissueTestForAnimal(
         animalId: Int,
         tissueSampleTypeId: Int,

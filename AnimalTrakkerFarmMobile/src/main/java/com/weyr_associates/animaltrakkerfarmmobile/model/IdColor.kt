@@ -12,5 +12,6 @@ data class IdColor(
 ) : Parcelable, HasIdentity<Int>, HasName, HasAbbreviation {
     companion object {
         const val ID_COLOR_ID_UNKNOWN = 14
+        const val ID_COLOR_ID_NOT_APPLICABLE = 15
     }
 }
