@@ -25,6 +25,7 @@ interface AnimalRepository {
     suspend fun queryAnimalByEID(eidNumber: String): AnimalBasicInfo?
 
     suspend fun queryEIDExistence(eidNumber: String): Boolean
+    suspend fun queryEIDExistenceForUpdate(idToUpdate: Int, eidNumber: String): Boolean
 
     suspend fun addAnimal(
         animalName: String,

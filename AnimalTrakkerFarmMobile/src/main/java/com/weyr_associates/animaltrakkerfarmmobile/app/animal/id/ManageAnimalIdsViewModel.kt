@@ -3,6 +3,9 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.AnimalInfoState.AnimalInfoLoaded
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.InvalidIdCombination
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.InvalidIdNumberFormat
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
@@ -14,7 +17,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -25,7 +30,8 @@ import java.time.LocalDateTime
 
 class ManageAnimalIdsViewModel(
     private val animalRepo: AnimalRepository,
-    private val idValidations: IdValidations
+    private val idValidations: IdValidations,
+    private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : ViewModel() {
 
     sealed interface Event
@@ -35,6 +41,19 @@ class ManageAnimalIdsViewModel(
     data object IdNumberChanged : Event
     data object IdAdditionFailed : Event
     data object IdRemovalFailed : Event
+
+    sealed interface ValidationError : Event {
+        data object IdEntryRequired : ValidationError
+        data object PartialIdEntry : ValidationError
+
+        data class InvalidIdNumberFormat(
+            val idEntry: IdEntry
+        ) : ValidationError
+
+        data class InvalidIdCombination(
+            val error: IdsValidationError
+        ) : ValidationError
+    }
 
     sealed interface Lookup {
         data class ByAnimalId(val animalId: Int) : Lookup
@@ -120,6 +139,19 @@ class ManageAnimalIdsViewModel(
     private val _eventChannel = Channel<Event>()
     val events = _eventChannel.receiveAsFlow()
 
+    init {
+        viewModelScope.launch {
+            autoUpdateTrichId.configureFromSettings()
+        }
+        viewModelScope.launch {
+            selectedIdType.collectLatest { idType ->
+                if (idType != null && autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
+                    idNumber = autoUpdateTrichId.nextTrichNumber.toString()
+                    _eventChannel.send(IdNumberChanged)
+                }
+            }
+        }
+    }
     fun selectIdType(idType: IdType) {
         _selectedIdType.update { idType }
     }
@@ -214,7 +246,34 @@ class ManageAnimalIdsViewModel(
             color = selectedIdColor.value,
             location = selectedIdLocation.value
         )
-        val idEntry = idInput.toEntry()
+
+        var idEntry = idInput.toEntry()
+
+        val formatCheck = idValidations.checkIdNumberFormat(idEntry)
+
+        if (formatCheck is Result.Failure) {
+            _eventChannel.send(InvalidIdNumberFormat(formatCheck.error.idEntry))
+            return
+        }
+
+        idEntry = idEntry.copy(isOfficial = idValidations.checkIdEntryIsOfficial(idEntry))
+
+        val idEntryDuplicateEIDCheck = idValidations.checkEIDsNotDuplicated
+            .withAdditionOf(idEntry)
+
+        if (idEntryDuplicateEIDCheck is Result.Failure) {
+            _eventChannel.send(InvalidIdCombination(idEntryDuplicateEIDCheck.error))
+            return
+        }
+
+        val idEntryComboCheck = idValidations.checkIdCombinationValidity
+            .whenAddingIdToAnimal(idEntry, animalInfo.ids.map { it.asIdEntry() })
+
+        if (idEntryComboCheck is Result.Failure) {
+            _eventChannel.send(InvalidIdCombination(idEntryComboCheck.error))
+            return
+        }
+
         val resultingId = animalRepo.addIdToAnimal(
             animalInfo.id.toLong(),
             idEntry.type.id,
@@ -225,6 +284,7 @@ class ManageAnimalIdsViewModel(
             LocalDateTime.now()
         )
         if (resultingId != -1L) {
+            autoUpdateTrichId.autoIncrementIfRequired(idEntry)
             onLookupAnimalChannel.send(Lookup.ByAnimalId(animalInfo.id))
             clearData()
         } else {

@@ -26,6 +26,7 @@ object IdRemoveReasonTable {
     object Sql {
         const val QUERY_ALL_ID_REMOVE_REASONS =
             """SELECT * FROM ${IdRemoveReasonTable.NAME}
+                WHERE ${Columns.ID} != ${IdRemoveReason.ID_CORRECT_TAG_DATA}
                 ORDER BY ${Columns.ORDER}"""
     }
 }

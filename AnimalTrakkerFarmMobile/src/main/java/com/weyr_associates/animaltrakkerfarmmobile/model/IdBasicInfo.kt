@@ -21,6 +21,7 @@ data class IdBasicInfo(
     val locationId: Int,
     val locationName: String,
     val locationAbbreviation: String,
+    val isOfficial: Boolean,
     val dateOn: LocalDate,
     val timeOn: LocalTime
 ) : Parcelable, HasIdentity<Int> {
@@ -33,6 +34,18 @@ data class IdBasicInfo(
         override fun areContentsTheSame(oldItem: IdBasicInfo, newItem: IdBasicInfo): Boolean {
             return oldItem == newItem
         }
+    }
+
+    fun extractIdType(): IdType {
+        return IdType(id = typeId, name = typeName, abbreviation = typeAbbreviation, order = 0)
+    }
+
+    fun extractIdColor(): IdColor {
+        return IdColor(id = colorId, name = colorName, abbreviation = colorAbbreviation, order = 0)
+    }
+
+    fun extractIdLocation(): IdLocation {
+        return IdLocation(id = locationId, name = locationName, abbreviation = locationAbbreviation, order = 0)
     }
 
     @IgnoredOnParcel

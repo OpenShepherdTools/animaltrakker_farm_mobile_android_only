@@ -103,6 +103,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override suspend fun queryEIDExistenceForUpdate(idToUpdate: Int, eidNumber: String): Boolean {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID,
+                arrayOf(eidNumber, idToUpdate.toString())
+            )?.use { cursor ->
+                cursor.moveToFirst() && cursor.getBoolean(COLUMN_NAME_EID_EXISTS)
+            } ?: false
+        }
+    }
+
     override suspend fun queryAnimalByAnimalId(animalId: Int): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
@@ -467,6 +478,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
                 ) AS $COLUMN_NAME_EID_EXISTS"""
 
+        private const val SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID =
+            """SELECT EXISTS (
+                SELECT 1 FROM ${AnimalIdInfoTable.NAME}
+                WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdType.ID_TYPE_ID_EID}
+                    AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
+                    AND ${AnimalIdInfoTable.Columns.ID} != ?
+                ) AS $COLUMN_NAME_EID_EXISTS"""
+
         private const val SQL_QUERY_ANIMAL_BASIC_INFO =
             """SELECT ${AnimalTable.NAME}.${AnimalTable.Columns.ID},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.NAME},
@@ -484,6 +503,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${IdLocationTable.NAME}.${IdLocationTable.Columns.ID},
                     ${IdLocationTable.NAME}.${IdLocationTable.Columns.NAME},
                     ${IdLocationTable.NAME}.${IdLocationTable.Columns.ABBREVIATION},
+                    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.IS_OFFICIAL_ID},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_ON},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.TIME_ON},
                     ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID},
@@ -573,7 +593,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID"""
+                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID
+                $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID =
             """${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
@@ -585,7 +606,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID"""
+                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID
+                $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
             val animalBasicInfo = AnimalBasicInfo(
@@ -646,6 +668,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 locationId = cursor.getInt(IdLocationTable.Columns.ID),
                 locationName = cursor.getString(IdLocationTable.Columns.NAME),
                 locationAbbreviation = cursor.getString(IdLocationTable.Columns.ABBREVIATION),
+                isOfficial = cursor.getBoolean(AnimalIdInfoTable.Columns.IS_OFFICIAL_ID),
                 dateOn = cursor.getLocalDate(AnimalIdInfoTable.Columns.DATE_ON),
                 timeOn = cursor.getLocalTime(AnimalIdInfoTable.Columns.TIME_ON)
             )
