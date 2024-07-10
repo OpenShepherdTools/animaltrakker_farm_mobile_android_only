@@ -594,7 +594,8 @@ class SimpleAddAnimalViewModel(
             //Check to see if any EID entries duplicate EIDs amongst themselves
             //or against any existing EIDs in the database.
 
-            val idEntryDuplicateEIDCheck = idValidations.checkEIDsNotDuplicated(idEntries)
+            val idEntryDuplicateEIDCheck = idValidations.checkEIDsNotDuplicated
+                .withAdditionOf(idEntries)
 
             if (idEntryDuplicateEIDCheck is Result.Failure) {
                 postEvent(InvalidIdCombination(idEntryDuplicateEIDCheck.error))
@@ -604,7 +605,8 @@ class SimpleAddAnimalViewModel(
             //Check to see if the combination of IDs violates the rules for which
             //and how many of each ID type can be on an animal at the same time.
 
-            val idEntryComboCheck = idValidations.checkIdCombinationValidity(idEntries)
+            val idEntryComboCheck = idValidations.checkIdCombinationValidity
+                .whenAddingAnimal(idEntries)
 
             if (idEntryComboCheck is Result.Failure) {
                 postEvent(InvalidIdCombination(idEntryComboCheck.error))

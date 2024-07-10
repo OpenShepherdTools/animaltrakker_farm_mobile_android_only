@@ -215,6 +215,18 @@ class EditAnimalIdActivity : AppCompatActivity() {
                     .create()
                     .show()
             }
+            EditAnimalIdViewModel.ValidationError.IdEntryRequired -> {
+                IdValidationErrorDialog.showIdEntryIsRequiredError(this)
+            }
+            EditAnimalIdViewModel.ValidationError.PartialIdEntry -> {
+                IdValidationErrorDialog.showPartialIdEntryError(this)
+            }
+            is EditAnimalIdViewModel.ValidationError.InvalidIdNumberFormat -> {
+                IdValidationErrorDialog.showIdNumberFormatError(this, event.idEntry)
+            }
+            is EditAnimalIdViewModel.ValidationError.InvalidIdCombination -> {
+                IdValidationErrorDialog.showIdCombinationError(this, event.error)
+            }
         }
     }
 
@@ -373,7 +385,8 @@ private class EditAnimalIdViewModelFactory(context: Context) : ViewModelProvider
                 @Suppress("UNCHECKED_CAST")
                 EditAnimalIdViewModel(
                     extras.createSavedStateHandle(),
-                    animalRepository
+                    animalRepository,
+                    IdValidations(animalRepository)
                 ) as T
             }
             else -> {

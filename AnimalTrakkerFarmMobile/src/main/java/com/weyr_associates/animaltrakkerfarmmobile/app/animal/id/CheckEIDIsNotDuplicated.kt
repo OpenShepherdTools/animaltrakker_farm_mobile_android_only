@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
@@ -7,7 +8,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
 data class DuplicationOfEIDs(val duplicates: List<IdEntry>) : IdsValidationError
 
 class CheckEIDsNotDuplicated(private val animalRepository: AnimalRepository) {
-    suspend operator fun invoke(idEntries: List<IdEntry>): Result<Unit, DuplicationOfEIDs> {
+
+    suspend fun withAdditionOf(idEntry: IdEntry): Result<Unit, DuplicationOfEIDs> {
+        return if (!animalRepository.queryEIDExistence(idEntry.number))
+            Result.Success(Unit) else Result.Failure(DuplicationOfEIDs(listOf(idEntry)))
+    }
+
+    suspend fun withAdditionOf(idEntries: List<IdEntry>): Result<Unit, DuplicationOfEIDs> {
         val eidEntries = idEntries.filter { it.type.id == IdType.ID_TYPE_ID_EID }
         if (eidEntries.isEmpty()) {
             return Result.Success(Unit)
@@ -22,6 +29,11 @@ class CheckEIDsNotDuplicated(private val animalRepository: AnimalRepository) {
             localEIDNumbers.add(it.number)
         }
         return if (duplicatingEntries.isEmpty()) Result.Success(Unit)
-            else Result.Failure(DuplicationOfEIDs(duplicatingEntries))
+        else Result.Failure(DuplicationOfEIDs(duplicatingEntries))
+    }
+
+    suspend fun withUpdateOf(idEntry: IdEntry): Result<Unit, DuplicationOfEIDs> {
+        return if (!animalRepository.queryEIDExistenceForUpdate(idEntry.id, idEntry.number))
+            Result.Success(Unit) else Result.Failure(DuplicationOfEIDs(listOf(idEntry)))
     }
 }

@@ -36,6 +36,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.DuplicationOfEIDs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdValidationErrorDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdValidations
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError.ExceededEIDOfficialIdLimits
@@ -414,16 +415,16 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 showIncompleteAnimalEntryError()
             }
             ValidationError.IdEntryRequired -> {
-                showIdEntryIsRequiredError()
+                IdValidationErrorDialog.showIdEntryIsRequiredError(this)
             }
             ValidationError.PartialIdEntry -> {
-                showPartialIdEntryError()
+                IdValidationErrorDialog.showPartialIdEntryError(this)
             }
             is ValidationError.InvalidIdNumberFormat -> {
-                showIdNumberFormatError(validationError.idEntry)
+                IdValidationErrorDialog.showIdNumberFormatError(this, validationError.idEntry)
             }
             is ValidationError.InvalidIdCombination -> {
-                showIdCombinationError(validationError.error)
+                IdValidationErrorDialog.showIdCombinationError(this, validationError.error)
             }
         }
     }
@@ -462,96 +463,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.dialog_title_incomplete_animal_entry)
             .setMessage(R.string.dialog_message_incomplete_animal_entry)
-            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
-            .create()
-            .show()
-    }
-
-    private fun showIdEntryIsRequiredError() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_title_id_entry_required_error)
-            .setMessage(R.string.dialog_message_id_entry_entry_required_error)
-            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
-            .create()
-            .show()
-    }
-
-    private fun showPartialIdEntryError() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_title_partial_tag_entry_error)
-            .setMessage(R.string.dialog_message_partial_tag_entry_error)
-            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
-            .create()
-            .show()
-    }
-
-    private fun showIdNumberFormatError(idEntry: IdEntry) {
-        //TODO: Flush out the error message based on specific ID type and its required formatting.
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_title_id_number_format_error_generic)
-            .setMessage(
-                getString(
-                    R.string.dialog_message_id_number_format_error_generic,
-                    idEntry.number,
-                    idEntry.type.name
-                )
-            )
-            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
-            .create()
-            .show()
-    }
-
-    private fun showIdCombinationError(error: IdsValidationError) {
-        when (error) {
-            IdsValidationError.NameIdsNotSupported -> showNameIdsNotSupportedError()
-            is ExceededIdLimitForIdType -> showIdLimitForIdTypeError(error)
-            is RequiredOfficialIdsNotMet -> showRequiredOfficialIdsNotMetError(error)
-            is ExceededEIDOfficialIdLimits -> showExceededEIDOfficialLimitsError(error)
-            is DuplicationOfEIDs -> showDuplicatingEIDError(error)
-        }
-    }
-
-    private fun showNameIdsNotSupportedError() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_title_name_id_type_not_supported)
-            .setMessage(R.string.dialog_message_name_id_type_not_supported)
-            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
-            .create()
-            .show()
-    }
-
-    private fun showIdLimitForIdTypeError(error: ExceededIdLimitForIdType) {
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.dialog_title_id_limit_exceeded_for_type, error.idType.name))
-            .setMessage(getString(R.string.dialog_message_id_limit_exceeded_for_type, error.limit, error.idType.name))
-            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
-            .create()
-            .show()
-    }
-
-    private fun showRequiredOfficialIdsNotMetError(error: RequiredOfficialIdsNotMet) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_title_required_official_id_number_not_met)
-            .setMessage(getString(R.string.dialog_message_required_official_id_number_not_met, error.requiredOfficialIds))
-            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
-            .create()
-            .show()
-    }
-
-    private fun showExceededEIDOfficialLimitsError(error: ExceededEIDOfficialIdLimits) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_title_invalid_number_electronic_ids)
-            .setMessage(getString(R.string.dialog_message_invalid_number_electronic_ids, error.officialIdLimit, error.unofficialIdLimit))
-            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
-            .create()
-            .show()
-    }
-
-    private fun showDuplicatingEIDError(error: DuplicationOfEIDs) {
-        val duplicateEIDsFormatted = error.duplicates.joinToString("\n") { it.number }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_title_duplicating_eids)
-            .setMessage(getString(R.string.dialog_message_duplicating_eids, duplicateEIDsFormatted))
             .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
             .create()
             .show()

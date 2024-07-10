@@ -3,6 +3,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
@@ -21,7 +23,8 @@ import java.time.LocalDateTime
 
 class EditAnimalIdViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val animalRepository: AnimalRepository
+    private val animalRepository: AnimalRepository,
+    private val idValidations: IdValidations
 ) : ViewModel() {
 
     sealed interface Event
@@ -30,8 +33,25 @@ class EditAnimalIdViewModel(
     data object IdUpdateSucceeded : Event
     data object IdUpdateFailed : Event
 
+    sealed interface ValidationError : Event {
+        data object IdEntryRequired : ValidationError
+        data object PartialIdEntry : ValidationError
+
+        data class InvalidIdNumberFormat(
+            val idEntry: IdEntry
+        ) : ValidationError
+
+        data class InvalidIdCombination(
+            val error: IdsValidationError
+        ) : ValidationError
+    }
+
     val originalId: IdBasicInfo by lazy {
         requireNotNull(savedStateHandle.get<IdBasicInfo>(EditAnimalId.EXTRA_ANIMAL_ID_TO_EDIT))
+    }
+
+    val animalInfo: AnimalBasicInfo by lazy {
+        requireNotNull(savedStateHandle.get<AnimalBasicInfo>(EditAnimalId.EXTRA_ANIMAL_INFO))
     }
 
     private val _idNumber = MutableStateFlow("")
@@ -117,7 +137,46 @@ class EditAnimalIdViewModel(
             color = selectedIdColor.value,
             location = selectedIdLocation.value
         )
-        val idEntry = idInput.toEntry()
+
+        var idEntry = idInput.toEntry()
+
+        val formatCheck = idValidations.checkIdNumberFormat(idEntry)
+
+        if (formatCheck is Result.Failure) {
+            _eventsChannel.send(
+                ValidationError.InvalidIdNumberFormat(
+                    formatCheck.error.idEntry
+                )
+            )
+            return
+        }
+
+        idEntry = idEntry.copy(isOfficial = idValidations.checkIdEntryIsOfficial(idEntry))
+
+        val idEntryDuplicateEIDCheck = idValidations.checkEIDsNotDuplicated
+            .withAdditionOf(idEntry)
+
+        if (idEntryDuplicateEIDCheck is Result.Failure) {
+            _eventsChannel.send(
+                ValidationError.InvalidIdCombination(
+                    idEntryDuplicateEIDCheck.error
+                )
+            )
+            return
+        }
+
+        val idEntryComboCheck = idValidations.checkIdCombinationValidity
+            .whenUpdatingIdOnAnimal(idEntry, animalInfo.ids.map { it.asIdEntry() })
+
+        if (idEntryComboCheck is Result.Failure) {
+            _eventsChannel.send(
+                ValidationError.InvalidIdCombination(
+                    idEntryComboCheck.error
+                )
+            )
+            return
+        }
+
         val success = animalRepository.updateIdOnAnimal(
             id = originalId.id,
             typeId = idEntry.type.id,

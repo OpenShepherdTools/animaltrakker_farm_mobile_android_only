@@ -434,6 +434,18 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             ManageAnimalIdsViewModel.IdRemovalFailed -> {
                 showIdRemovalFailed()
             }
+            ManageAnimalIdsViewModel.ValidationError.IdEntryRequired -> {
+                IdValidationErrorDialog.showIdEntryIsRequiredError(this)
+            }
+            ManageAnimalIdsViewModel.ValidationError.PartialIdEntry -> {
+                IdValidationErrorDialog.showPartialIdEntryError(this)
+            }
+            is ManageAnimalIdsViewModel.ValidationError.InvalidIdNumberFormat -> {
+                IdValidationErrorDialog.showIdNumberFormatError(this, event.idEntry)
+            }
+            is ManageAnimalIdsViewModel.ValidationError.InvalidIdCombination -> {
+                IdValidationErrorDialog.showIdCombinationError(this, event.error)
+            }
         }
     }
 

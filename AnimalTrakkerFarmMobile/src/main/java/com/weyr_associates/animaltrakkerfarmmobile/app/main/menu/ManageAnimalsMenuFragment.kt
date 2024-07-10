@@ -31,8 +31,6 @@ class ManageAnimalsMenuFragment : Fragment(R.layout.fragment_menu_manage_animals
                 }
             }
             listOf(
-                btnUpdateAnimalId,
-                btnUpdateAnimalId,
                 btnAnimalDeaths,
                 btnUpdateAnimalDetails
             ).forEach { it.deactivate() }

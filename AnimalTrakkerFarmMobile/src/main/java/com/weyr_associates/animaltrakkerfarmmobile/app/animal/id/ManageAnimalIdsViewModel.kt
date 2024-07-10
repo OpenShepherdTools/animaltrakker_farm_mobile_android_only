@@ -3,6 +3,9 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.AnimalInfoState.AnimalInfoLoaded
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.InvalidIdCombination
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.InvalidIdNumberFormat
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
@@ -35,6 +38,19 @@ class ManageAnimalIdsViewModel(
     data object IdNumberChanged : Event
     data object IdAdditionFailed : Event
     data object IdRemovalFailed : Event
+
+    sealed interface ValidationError : Event {
+        data object IdEntryRequired : ValidationError
+        data object PartialIdEntry : ValidationError
+
+        data class InvalidIdNumberFormat(
+            val idEntry: IdEntry
+        ) : ValidationError
+
+        data class InvalidIdCombination(
+            val error: IdsValidationError
+        ) : ValidationError
+    }
 
     sealed interface Lookup {
         data class ByAnimalId(val animalId: Int) : Lookup
@@ -214,7 +230,34 @@ class ManageAnimalIdsViewModel(
             color = selectedIdColor.value,
             location = selectedIdLocation.value
         )
-        val idEntry = idInput.toEntry()
+
+        var idEntry = idInput.toEntry()
+
+        val formatCheck = idValidations.checkIdNumberFormat(idEntry)
+
+        if (formatCheck is Result.Failure) {
+            _eventChannel.send(InvalidIdNumberFormat(formatCheck.error.idEntry))
+            return
+        }
+
+        idEntry = idEntry.copy(isOfficial = idValidations.checkIdEntryIsOfficial(idEntry))
+
+        val idEntryDuplicateEIDCheck = idValidations.checkEIDsNotDuplicated
+            .withAdditionOf(idEntry)
+
+        if (idEntryDuplicateEIDCheck is Result.Failure) {
+            _eventChannel.send(InvalidIdCombination(idEntryDuplicateEIDCheck.error))
+            return
+        }
+
+        val idEntryComboCheck = idValidations.checkIdCombinationValidity
+            .whenAddingIdToAnimal(idEntry, animalInfo.ids.map { it.asIdEntry() })
+
+        if (idEntryComboCheck is Result.Failure) {
+            _eventChannel.send(InvalidIdCombination(idEntryComboCheck.error))
+            return
+        }
+
         val resultingId = animalRepo.addIdToAnimal(
             animalInfo.id.toLong(),
             idEntry.type.id,
