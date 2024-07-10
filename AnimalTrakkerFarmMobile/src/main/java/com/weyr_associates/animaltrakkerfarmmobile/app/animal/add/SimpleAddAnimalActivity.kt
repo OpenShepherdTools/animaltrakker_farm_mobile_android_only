@@ -34,6 +34,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.InputEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.UpdateDatabaseEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AutoIncrementNextTrichIdFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.DuplicationOfEIDs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdValidationErrorDialog
@@ -633,17 +634,16 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )
                 val defSettingsRepo = DefaultSettingsRepositoryImpl(dbh)
+                val loadActiveDefaultSettings = LoadActiveDefaultSettings(
+                    activeDefaultSettings = activeDefSettings,
+                    defSettingsRepo
+                )
                 val animalRepo = AnimalRepositoryImpl(dbh)
                 @Suppress("UNCHECKED_CAST")
                 return SimpleAddAnimalViewModel(
                     savedStateHandle = extras.createSavedStateHandle(),
                     databaseHandler = dbh,
-                    loadActiveDefaultSettings = LoadActiveDefaultSettings(
-                        activeDefaultSettings = activeDefSettings,
-                        defSettingsRepo
-                    ),
-                    activeDefaultSettings = activeDefSettings,
-                    defaultSettingsRepo = defSettingsRepo,
+                    loadActiveDefaultSettings = loadActiveDefaultSettings,
                     animalRepo = animalRepo,
                     breedRepo = BreedRepositoryImpl(dbh),
                     sexRepo = SexRepositoryImpl(dbh),
@@ -653,6 +653,10 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     idColorRepo = IdColorRepositoryImpl(dbh),
                     idLocationRepo = IdLocationRepositoryImpl(dbh),
                     idValidations = IdValidations(animalRepo),
+                    autoUpdateTrichId = AutoIncrementNextTrichIdFeature(
+                        loadActiveDefaultSettings = loadActiveDefaultSettings,
+                        defaultSettingsRepository = defSettingsRepo
+                    )
                 ) as T
             }
             else -> {

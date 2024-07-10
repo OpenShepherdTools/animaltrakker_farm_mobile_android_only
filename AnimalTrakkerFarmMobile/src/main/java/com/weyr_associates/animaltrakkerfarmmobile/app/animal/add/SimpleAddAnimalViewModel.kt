@@ -9,6 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.InvalidIdCombination
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.InvalidIdNumberFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.PartialIdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AutoIncrementNextTrichIdFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdInput
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdInputCompleteness.COMPLETE
@@ -18,7 +19,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationEr
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine8
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.animalBirthDateFrom
-import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
@@ -31,7 +31,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.BreedRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.DefaultSettingsRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.IdColorRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.IdLocationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.IdTypeRepository
@@ -58,9 +57,7 @@ import java.time.LocalDateTime
 class SimpleAddAnimalViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val databaseHandler: DatabaseHandler,
-    private val activeDefaultSettings: ActiveDefaultSettings,
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
-    private val defaultSettingsRepo: DefaultSettingsRepository,
     private val animalRepo: AnimalRepository,
     private val breedRepo: BreedRepository,
     private val sexRepo: SexRepository,
@@ -69,7 +66,8 @@ class SimpleAddAnimalViewModel(
     private val idTypeRepo: IdTypeRepository,
     private val idColorRepo: IdColorRepository,
     private val idLocationRepo: IdLocationRepository,
-    private val idValidations: IdValidations
+    private val idValidations: IdValidations,
+    private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : ViewModel() {
 
     companion object {
@@ -118,8 +116,6 @@ class SimpleAddAnimalViewModel(
     private var birthTypeId = 0
     private var rearTypeId = 0
     private var ownerPremiseId = 0
-    private var shouldAutoIncrementTrichNumber = false
-    private var nextTrichNumber = 0
 
     private val _animalName = MutableStateFlow("")
     var animalName: String
@@ -325,8 +321,8 @@ class SimpleAddAnimalViewModel(
         birthTypeId = defaults.birthTypeId
         rearTypeId = defaults.rearTypeId
         ownerPremiseId = defaults.ownerPremiseId
-        shouldAutoIncrementTrichNumber = defaults.trichIdAutoIncrement
-        nextTrichNumber = defaults.trichNextIdNumber
+
+        autoUpdateTrichId.configureFromSettings(defaults)
 
         val eidIdTypeDeferred = viewModelScope.async {
             idTypeRepo.queryForIdType(IdType.ID_TYPE_ID_EID)
@@ -460,8 +456,9 @@ class SimpleAddAnimalViewModel(
     }
 
     private fun checkAutoPopulateTrich(idType: IdType?, idEntryField: IdEntryField) {
-        if (idType?.id == IdType.ID_TYPE_ID_TRICH && shouldAutoIncrementTrichNumber) {
-            val nextTrichNumberString = nextTrichNumber.toString()
+        if (idType == null) return
+        if (autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
+            val nextTrichNumberString = autoUpdateTrichId.nextTrichNumber.toString()
             when (idEntryField) {
                 IdEntryField.FIRST -> {
                     idNumber1 = nextTrichNumberString
@@ -715,15 +712,7 @@ class SimpleAddAnimalViewModel(
                         timeStamp
                     )
                     //Update next trich number if any IDs require it
-                    if (idEntry.type.id == IdType.ID_TYPE_ID_TRICH &&
-                        shouldAutoIncrementTrichNumber) {
-                        val updatedTrichNumber = idEntry.number.toInt() + 1
-                        defaultSettingsRepo.updateNextTrichIdNumber(
-                            activeDefaultSettings.loadActiveDefaultSettingsId(),
-                            updatedTrichNumber
-                        )
-                        nextTrichNumber = updatedTrichNumber
-                    }
+                    autoUpdateTrichId.autoIncrementIfRequired(idEntry)
                 }
                 databaseHandler.writableDatabase.setTransactionSuccessful()
                 animalId

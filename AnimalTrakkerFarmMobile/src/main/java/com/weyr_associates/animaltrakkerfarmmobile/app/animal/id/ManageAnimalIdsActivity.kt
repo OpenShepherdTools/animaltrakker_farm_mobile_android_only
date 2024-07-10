@@ -26,6 +26,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -57,6 +58,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdRemoveReas
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.baacodeService
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityManageAnimalIdsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalIdEditableBinding
@@ -69,6 +72,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DefaultSettingsRepositoryImpl
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -605,11 +609,23 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
         return when (modelClass) {
             ManageAnimalIdsViewModel::class.java -> {
                 val databaseHandler = DatabaseHandler.create(appContext)
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                val activeDefaultSettings = ActiveDefaultSettings(
+                    PreferenceManager.getDefaultSharedPreferences(appContext)
+                )
+                val loadActiveDefaultSettings = LoadActiveDefaultSettings(
+                    activeDefaultSettings = activeDefaultSettings,
+                    defaultSettingsRepo = defSettingsRepo
+                )
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 ManageAnimalIdsViewModel(
                     animalRepo = animalRepo,
-                    idValidations = IdValidations(animalRepo)
+                    idValidations = IdValidations(animalRepo),
+                    autoUpdateTrichId = AutoIncrementNextTrichIdFeature(
+                        loadActiveDefaultSettings = loadActiveDefaultSettings,
+                        defaultSettingsRepository = defSettingsRepo
+                    )
                 ) as T
             }
             else -> {

@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -28,7 +30,8 @@ import java.time.LocalDateTime
 
 class ManageAnimalIdsViewModel(
     private val animalRepo: AnimalRepository,
-    private val idValidations: IdValidations
+    private val idValidations: IdValidations,
+    private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : ViewModel() {
 
     sealed interface Event
@@ -136,6 +139,19 @@ class ManageAnimalIdsViewModel(
     private val _eventChannel = Channel<Event>()
     val events = _eventChannel.receiveAsFlow()
 
+    init {
+        viewModelScope.launch {
+            autoUpdateTrichId.configureFromSettings()
+        }
+        viewModelScope.launch {
+            selectedIdType.collectLatest { idType ->
+                if (idType != null && autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
+                    idNumber = autoUpdateTrichId.nextTrichNumber.toString()
+                    _eventChannel.send(IdNumberChanged)
+                }
+            }
+        }
+    }
     fun selectIdType(idType: IdType) {
         _selectedIdType.update { idType }
     }
@@ -268,6 +284,7 @@ class ManageAnimalIdsViewModel(
             LocalDateTime.now()
         )
         if (resultingId != -1L) {
+            autoUpdateTrichId.autoIncrementIfRequired(idEntry)
             onLookupAnimalChannel.send(Lookup.ByAnimalId(animalInfo.id))
             clearData()
         } else {
