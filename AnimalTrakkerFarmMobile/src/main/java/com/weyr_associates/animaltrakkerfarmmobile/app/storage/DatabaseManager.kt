@@ -57,14 +57,15 @@ class DatabaseManager(context: Context) {
 
     private val appContext = context.applicationContext
 
-    private val databaseFile: File get() = File(DIR_PATH_ROOT)
-        .childAt(DIR_NAME_DATABASES)
-        .childAt(FILE_NAME_ATRKKR_DATABASE)
+    private val databasesFolder: File get() = File(DIR_PATH_ROOT).childAt(DIR_NAME_DATABASES)
+
+    private val databaseFile: File get() = databasesFolder.childAt(FILE_NAME_ATRKKR_DATABASE)
 
     suspend fun loadDatabaseFromUri(uri: Uri): Result<Long, DatabaseLoadError> {
         return withContext(Dispatchers.IO) {
             try {
                 appContext.contentResolver.openInputStream(uri)?.use { inputStream ->
+                    databasesFolder.mkdirs()
                     databaseFile.outputStream().use { outputStream ->
                         inputStream.copyTo(outputStream)
                     }
