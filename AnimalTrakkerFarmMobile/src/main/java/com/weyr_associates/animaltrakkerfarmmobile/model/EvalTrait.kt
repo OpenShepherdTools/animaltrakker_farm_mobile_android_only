@@ -8,6 +8,11 @@ sealed interface EvalTrait {
     val isEmpty: Boolean
     val isOptional: Boolean
     val isDeferred: Boolean
+
+    companion object {
+        const val UNIT_TRAIT_ID_SCROTAL_CIRCUMFERENCE = 15
+        const val UNIT_TRAIT_ID_BODY_CONDITION_SCORE = 51
+    }
 }
 
 data class BasicEvalTrait(
@@ -60,7 +65,7 @@ data class CustomEvalTrait(
     override val typeId: Int,
     override val isOptional: Boolean,
     override val isDeferred: Boolean,
-    val options: List<Option>,
+    val options: List<EvalTraitOption>,
     override val isEmpty: Boolean = false,
     override val order: Int = Int.MAX_VALUE
 ) : EvalTrait {
@@ -75,11 +80,4 @@ data class CustomEvalTrait(
             options = emptyList()
         )
     }
-
-    data class Option(
-        val id: Int,
-        val traitId: Int,
-        val name: String,
-        val order: Int = Int.MAX_VALUE
-    )
 }

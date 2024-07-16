@@ -53,6 +53,7 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
 
             //TODO: Enable these menu options as they become available.
             listOf(
+                btnBirthing,
                 btnAnimalCare,
                 btnAnimalMovements,
                 btnAnimalHistory,

@@ -25,6 +25,7 @@ interface AnimalRepository {
     suspend fun queryAnimalByEID(eidNumber: String): AnimalBasicInfo?
 
     suspend fun queryEIDExistence(eidNumber: String): Boolean
+
     suspend fun queryEIDExistenceForUpdate(idToUpdate: Int, eidNumber: String): Boolean
 
     suspend fun addAnimal(
@@ -73,6 +74,57 @@ interface AnimalRepository {
         removeReasonId: Int,
         timeStamp: LocalDateTime
     ): Boolean
+
+    suspend fun addEvaluationForAnimal(
+        animalId: Int,
+        ageInDays: Long,
+        timeStamp: LocalDateTime,
+        trait01Id: Int,
+        trait01Score: Int,
+        trait02Id: Int,
+        trait02Score: Int,
+        trait03Id: Int,
+        trait03Score: Int,
+        trait04Id: Int,
+        trait04Score: Int,
+        trait05Id: Int,
+        trait05Score: Int,
+        trait06Id: Int,
+        trait06Score: Int,
+        trait07Id: Int,
+        trait07Score: Int,
+        trait08Id: Int,
+        trait08Score: Int,
+        trait09Id: Int,
+        trait09Score: Int,
+        trait10Id: Int,
+        trait10Score: Int,
+        trait11Id: Int,
+        trait11Score: Float,
+        trait11UnitsId: Int,
+        trait12Id: Int,
+        trait12Score: Float,
+        trait12UnitsId: Int,
+        trait13Id: Int,
+        trait13Score: Float,
+        trait13UnitsId: Int,
+        trait14Id: Int,
+        trait14Score: Float,
+        trait14UnitsId: Int,
+        trait15Id: Int,
+        trait15Score: Float,
+        trait15UnitsId: Int,
+        trait16Id: Int,
+        trait16OptionId: Int,
+        trait17Id: Int,
+        trait17OptionId: Int,
+        trait18Id: Int,
+        trait18OptionId: Int,
+        trait19Id: Int,
+        trait19OptionId: Int,
+        trait20Id: Int,
+        trait20OptionId: Int
+    ): Long
 
     suspend fun addTissueTestForAnimal(
         animalId: Int,

@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
@@ -46,6 +47,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 
 class TissueSampleViewModel(
+    private val savedStateHandle: SavedStateHandle,
     private val databaseHandler: DatabaseHandler,
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
     private val speciesRepo: SpeciesRepository,
@@ -134,7 +136,13 @@ class TissueSampleViewModel(
             }
             else -> AnimalInfoState.Initial
         }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, AnimalInfoState.Initial)
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Lazily,
+        savedStateHandle.get<AnimalBasicInfo>(TissueSample.EXTRA_ANIMAL_BASIC_INFO)?.let {
+            AnimalInfoLoaded(it, null)
+        } ?: AnimalInfoState.Initial
+    )
 
     private val _selectedLaboratory = MutableStateFlow<Laboratory?>(null)
     val selectedLaboratory = _selectedLaboratory.asStateFlow()
@@ -184,13 +192,16 @@ class TissueSampleViewModel(
             animalInfoState.filter { it is AnimalInfoLoaded }
                 .map { it.requireAs<AnimalInfoLoaded>().animalBasicInfo }
                 .collectLatest {
-                    if (it.speciesId != defaultSpecies.id) {
-                        postEvent(
-                            AnimalSpeciesMismatch(
-                                defaultSpeciesName = defaultSpecies.commonName,
-                                it.speciesCommonName
+                    //TODO: Find a better way to gate this check.
+                    if (!savedStateHandle.contains(TissueSample.EXTRA_ANIMAL_BASIC_INFO)) {
+                        if (it.speciesId != defaultSpecies.id) {
+                            postEvent(
+                                AnimalSpeciesMismatch(
+                                    defaultSpeciesName = defaultSpecies.commonName,
+                                    it.speciesCommonName
+                                )
                             )
-                        )
+                        }
                     }
                 }
         }
@@ -267,7 +278,9 @@ class TissueSampleViewModel(
             speciesRepo.querySpeciesById(defaults.speciesId)
         }
         val laboratoryDeferred = viewModelScope.async {
-            laboratoryRepository.queryLaboratoryByCompanyId(defaults.labCompanyId)
+            laboratoryRepository.queryLaboratoryByCompanyId(
+                savedStateHandle[TissueSample.EXTRA_DEFAULT_LAB_COMPANY_ID] ?: defaults.labCompanyId
+            )
         }
         val tissueSampleTypeDeferred = viewModelScope.async {
             tissueSampleTypeRepository.queryTissueSampleTypeById(defaults.tissueSampleTypeId)
@@ -348,6 +361,16 @@ class TissueSampleViewModel(
     }
 
     private fun executePrintLabel() {
+
+        val extraPrintLabelData = savedStateHandle.get<PrintLabelData>(
+            TissueSample.EXTRA_PRINT_LABEL_DATA
+        )
+
+        if (extraPrintLabelData != null) {
+            postEvent(PrintLabelRequestedEvent(extraPrintLabelData))
+            return
+        }
+
         val animalLoadedState = animalInfoState.value
             .takeAs<AnimalInfoLoaded>() ?: return
 
@@ -355,8 +378,8 @@ class TissueSampleViewModel(
         val animalBasicInfo = animalLoadedState.animalBasicInfo
 
         val result = scannedEid?.let {
-            extractPrintLabelData(it, secondaryIdTypeId, animalBasicInfo.ids)
-        } ?: extractPrintLabelData(secondaryIdTypeId, animalBasicInfo.ids)
+            extractPrintLabelData.forStandardLabel(it, secondaryIdTypeId, animalBasicInfo.ids)
+        } ?: extractPrintLabelData.forStandardLabel(secondaryIdTypeId, animalBasicInfo.ids)
 
         postEvent(
             when (result) {

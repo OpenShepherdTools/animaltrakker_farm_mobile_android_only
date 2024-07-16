@@ -50,6 +50,7 @@
     <string name="title_activity_simple_add_animal" translatable="false">Simple Add Animal</string>
     <string name="title_activity_take_notes">Take Notes</string>
     <string name="title_activity_manage_animal_ids">Manage Animal IDs</string>
+    <string name="title_activity_opt_ag_ram_bse">Optimal Ag Ram BSE</string>
 
     <!-- Main Menu Options -->
 
@@ -371,5 +372,11 @@
     <string name="text_current_id">Current ID</string>
     <string name="dialog_title_animal_id_update_failed">Edit ID Failed</string>
     <string name="dialog_message_animal_id_update_failed">We were unable to update the animal id.</string>
+    <string name="button_take_samples">Take Samples</string>
+    <string name="select_title_trait_option">Select Trait Value</string>
+    <string name="toast_evaluation_saved">Your evaluation was successfully saved to the database!</string>
+    <string name="toast_evaluation_save_error">An error occurred while attempting to save your evaluation.</string>
+    <string name="dialog_title_opt_ag_ram_bse_species_sex_mismatch">Not a Ram</string>
+    <string name="dialog_message_opt_ag_ram_bse_species_sex_mismatch">The current animal is either the wrong species (%s) or sex (%s).\n\nRams are required for this evaluation.</string>
 
 </resources>

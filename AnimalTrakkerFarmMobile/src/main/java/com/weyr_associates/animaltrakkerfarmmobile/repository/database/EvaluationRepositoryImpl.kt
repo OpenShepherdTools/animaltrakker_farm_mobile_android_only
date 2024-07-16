@@ -13,6 +13,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
 import com.weyr_associates.animaltrakkerfarmmobile.model.BasicEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.CustomEvalTrait
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitsEvalTrait
@@ -479,13 +480,13 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
             )
 
             val originalPosition = this.position
-            val collectedOptions = mutableListOf<CustomEvalTrait.Option>()
+            val collectedOptions = mutableListOf<EvalTraitOption>()
 
             do {
                 val optionIdColumnName = FMT_TRAIT_XX_OPTION_ID.format(traitId)
                 if (!isNull(optionIdColumnName)) {
                     collectedOptions.add(
-                        CustomEvalTrait.Option(
+                        EvalTraitOption(
                             id = getInt(optionIdColumnName),
                             traitId = getInt(FMT_TRAIT_XX_ID.format(traitId)),
                             name = getString(FMT_TRAIT_XX_OPTION_NAME.format(traitId)),

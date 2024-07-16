@@ -23,8 +23,10 @@ import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
@@ -32,7 +34,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.StartMenu
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.AnimalSpeciesMismatch
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.IncompleteDataEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.InputEvent
@@ -48,6 +49,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabel
+import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
@@ -57,11 +59,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueSampleTypeSe
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueTestSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
 import com.weyr_associates.animaltrakkerfarmmobile.baacodeService
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityTissueSampleBinding
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
@@ -79,6 +82,21 @@ import kotlinx.coroutines.launch
 class TissueSampleActivity : AppCompatActivity() {
 
     companion object {
+
+        fun newIntent(
+            context: Context,
+            animalBasicInfo: AnimalBasicInfo,
+            titleAddition: String? = null,
+            defaultLabCompanyId: Int? = null,
+            printLabelData: PrintLabelData? = null
+        ) = Intent(context, TissueSampleActivity::class.java).apply {
+                action = TissueSample.ACTION_TAKE_TISSUE_SAMPLE_FOR_ANIMAL
+                putExtra(TissueSample.EXTRA_ANIMAL_BASIC_INFO, animalBasicInfo)
+                titleAddition?.let { putExtra(TissueSample.EXTRA_TITLE_ADDITION, it) }
+                defaultLabCompanyId?.let { putExtra(TissueSample.EXTRA_DEFAULT_LAB_COMPANY_ID, it) }
+                printLabelData?.let { putExtra(TissueSample.EXTRA_PRINT_LABEL_DATA, it) }
+            }
+
         private const val REQUEST_CODE_LOOKUP_ANIMAL = 200
         private const val REQUEST_CODE_ADD_AND_SELECT_ANIMAL = 201
         private const val REQUEST_CODE_PRINT_LABEL = 999
@@ -122,11 +140,26 @@ class TissueSampleActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent.hasExtra(TissueSample.EXTRA_TITLE_ADDITION)) {
+            val titleString = getString(R.string.title_activity_tissue_sample)
+            val titleAddition = intent.getStringExtra(TissueSample.EXTRA_TITLE_ADDITION)
+            title = "$titleString - $titleAddition"
+        }
         setContentView(binding.root)
         loadPreferences()
 
         with(binding.buttonPanelTop) {
-            show(TopButtonBar.UI_ALL or TopButtonBar.UI_ACTION_UPDATE_DATABASE)
+
+            if (intent.action == TissueSample.ACTION_TAKE_TISSUE_SAMPLE_FOR_ANIMAL) {
+                show(
+                    TopButtonBar.UI_SHOW_ALERT or
+                            TopButtonBar.UI_TAKE_NOTE or
+                            TopButtonBar.UI_CLEAR_DATA or
+                            TopButtonBar.UI_ACTION_UPDATE_DATABASE
+                )
+            } else {
+                show(TopButtonBar.UI_ALL or TopButtonBar.UI_ACTION_UPDATE_DATABASE)
+            }
 
             eidReaderStatePresenter = EIDReaderStatePresenter(
                 this@TissueSampleActivity, imageScannerStatus
@@ -756,32 +789,36 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
 
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         return when (modelClass) {
             TissueSampleViewModel::class.java -> {
                 val databaseHandler = DatabaseHandler.create(appContext)
                 val sharedPreferences = androidx.preference.PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefSettings = ActiveDefaultSettings(sharedPreferences)
                 val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                val loadActiveDefaults = LoadActiveDefaultSettings(
+                    activeDefaultSettings = activeDefSettings,
+                    defSettingsRepo
+                )
+                val loadDefaultIdTypeIds = LoadDefaultIdTypeIds(loadActiveDefaults)
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 TissueSampleViewModel(
+                    extras.createSavedStateHandle(),
                     databaseHandler,
-                    loadActiveDefaultSettings = LoadActiveDefaultSettings(
-                        activeDefaultSettings = activeDefSettings,
-                        defSettingsRepo
-                    ),
+                    loadActiveDefaultSettings = loadActiveDefaults,
                     animalRepo = animalRepo,
                     speciesRepo = speciesRepo,
                     laboratoryRepository = LaboratoryRepositoryImpl(databaseHandler),
                     tissueSampleTypeRepository = TissueSampleTypeRepositoryImpl(databaseHandler),
                     tissueTestRepository = TissueTestRepositoryImpl(databaseHandler),
                     tissueSampleContainerTypeRepository = TissueSampleContainerTypeRepositoryImpl(databaseHandler),
-                    extractPrintLabelData = ExtractPrintLabelData(sharedPreferences)
+                    extractPrintLabelData = ExtractPrintLabelData(sharedPreferences, loadDefaultIdTypeIds)
                 ) as T
             }
             else -> throw IllegalStateException("${modelClass.simpleName} is not supported.")
         }
+
     }
 }

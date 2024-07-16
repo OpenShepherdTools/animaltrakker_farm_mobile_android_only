@@ -1,9 +1,5 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
-//1-10 Scored 1-5
-//11-15 Numeric + Units
-//16-20 Customs
-
 data class SavedEvaluation(
     val id: Int,
     val name: String,

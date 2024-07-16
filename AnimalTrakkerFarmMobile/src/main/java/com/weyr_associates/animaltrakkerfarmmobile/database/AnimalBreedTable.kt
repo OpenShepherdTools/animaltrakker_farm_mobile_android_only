@@ -12,4 +12,11 @@ object AnimalBreedTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    object Sql {
+        const val QUERY_ANIMAL_BREEDS_BY_MAX_PERCENTAGE =
+            """SELECT
+                ${Columns.ANIMAL_ID},
+                ${Columns.BREED_ID}"""
+    }
 }
