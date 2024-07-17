@@ -36,6 +36,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoHeaderPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.AnimalInfoState.AnimalInfoLoaded
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
@@ -131,8 +132,6 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             scanEIDButton.setOnClickListener { onScanEID() }
             lookupAnimalButton.setOnClickListener { onLookupAnimal() }
             clearDataButton.setOnClickListener { viewModel.clearData() }
-
-            showAlertButton.isEnabled = false
         }
 
         animalInfoHeaderPresenter.binding = binding.animalInfoHeader
@@ -355,22 +354,47 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: ManageAnimalIdsViewModel.AnimalInfoState) {
-        with(binding.buttonPanelTop.takeNoteButton) {
-            when (animalInfoState) {
-                is AnimalInfoLoaded -> {
-                    isEnabled = true
-                    setOnClickListener {
-                        startActivity(
-                            TakeNotesActivity.newIntent(
-                                this@ManageAnimalIdsActivity,
-                                animalInfoState.animalBasicInfo.id
+        when (animalInfoState) {
+            is AnimalInfoLoaded -> {
+                with(binding.buttonPanelTop) {
+                    with(takeNoteButton) {
+                        isEnabled = true
+                        setOnClickListener {
+                            startActivity(
+                                TakeNotesActivity.newIntent(
+                                    this@ManageAnimalIdsActivity,
+                                    animalInfoState.animalBasicInfo.id
+                                )
                             )
-                        )
+                        }
+                    }
+                    with(showAlertButton) {
+                        val alertText = animalInfoState.animalBasicInfo.alert
+                        when {
+                            alertText.isNullOrBlank() -> {
+                                isEnabled = false
+                                setOnClickListener(null)
+                            }
+                            else -> {
+                                isEnabled = true
+                                setOnClickListener {
+                                    AnimalDialogs.showAnimalAlert(this@ManageAnimalIdsActivity, alertText)
+                                }
+                            }
+                        }
                     }
                 }
-                else -> {
-                    isEnabled = false
-                    setOnClickListener(null)
+            }
+            else -> {
+                with(binding.buttonPanelTop) {
+                    with(takeNoteButton) {
+                        isEnabled = false
+                        setOnClickListener(null)
+                    }
+                    with(showAlertButton) {
+                        isEnabled = false
+                        setOnClickListener(null)
+                    }
                 }
             }
         }
@@ -449,6 +473,9 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             }
             is ManageAnimalIdsViewModel.ValidationError.InvalidIdCombination -> {
                 IdValidationErrorDialog.showIdCombinationError(this, event.error)
+            }
+            is ManageAnimalIdsViewModel.AnimalAlert -> {
+                AnimalDialogs.showAnimalAlert(this, event.alertText)
             }
         }
     }

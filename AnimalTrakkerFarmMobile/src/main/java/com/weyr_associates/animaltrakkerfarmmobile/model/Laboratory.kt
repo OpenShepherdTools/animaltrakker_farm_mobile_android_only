@@ -10,4 +10,8 @@ data class Laboratory(
     override val name: String,
     val licenseNumber: String,
     val order: Int
-) : Parcelable, HasIdentity<Int>, HasName
+) : Parcelable, HasIdentity<Int>, HasName {
+    companion object {
+        const val LAB_COMPANY_ID_OPTIMAL_LIVESTOCK = 660
+    }
+}

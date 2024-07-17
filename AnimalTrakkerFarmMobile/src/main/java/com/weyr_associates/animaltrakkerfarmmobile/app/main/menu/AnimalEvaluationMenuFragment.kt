@@ -6,6 +6,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import com.weyr_associates.animaltrakkerfarmmobile.MaleBreedingSoundnessActivity
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.optimalag.OptAgRamBreedingSoundnessActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuAnimalEvaluationBinding
@@ -24,10 +25,14 @@ class AnimalEvaluationMenuFragment : Fragment(R.layout.fragment_menu_animal_eval
                     startActivity(Intent(requireActivity(), TissueSampleActivity::class.java))
                 }
             }
+            btnOptimalAgRamBse.setOnClickListener {
+                checkDatabaseIsPresentThen {
+                    startActivity(Intent(requireActivity(), OptAgRamBreedingSoundnessActivity::class.java))
+                }
+            }
             listOf(
-                btnOptimalAgRamBse,
+                btnMaleBreedingSoundness,
                 btnOptimalAgEweUltrasound,
-                //btnTakeTissueSample,
                 btnEvaluateAnimal,
                 btnSelectEvaluation,
                 btnCreateEvaluation

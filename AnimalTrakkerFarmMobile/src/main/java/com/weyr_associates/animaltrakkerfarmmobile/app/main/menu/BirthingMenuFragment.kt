@@ -19,6 +19,7 @@ class BirthingMenuFragment : Fragment(R.layout.fragment_menu_birthing) {
                 }
             }
             listOf(
+                btnSimpleLambing,
                 btnDetailedLambing,
                 btnSimpleBirths,
                 btnAddFemaleBirthingHistory

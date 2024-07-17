@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_midpoint_horizontal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.5"/>
+    <TextView
+        style="?atrkkrBasicInfoTextStyle"
+        android:id="@+id/text_eval_trait_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/activity_horizontal_margin"
+        android:layout_marginEnd="@dimen/interior_spacing_margin_half"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/guideline_midpoint_horizontal"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="Eval Trait Name"/>
+    <EditText
+        style="?atrkkrInputFieldStyle"
+        android:id="@+id/input_eval_trait_value"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/interior_spacing_margin_half"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        android:gravity="end"
+        android:autofillHints="notApplicable"
+        android:inputType="numberDecimal"
+        app:layout_constraintStart_toEndOf="@id/guideline_midpoint_horizontal"
+        app:layout_constraintEnd_toStartOf="@id/text_eval_trait_units"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="Trait Value"/>
+    <TextView
+        style="?atrkkrInputLabelStyle"
+        android:id="@+id/text_eval_trait_units"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/interior_spacing_margin_half"
+        android:layout_marginEnd="@dimen/activity_horizontal_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        app:layout_constraintVertical_bias="0.7"
+        app:layout_constraintStart_toEndOf="@id/input_eval_trait_value"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/input_eval_trait_value"
+        app:layout_constraintBottom_toBottomOf="@id/input_eval_trait_value"
+        tools:text="units"/>
+</androidx.constraintlayout.widget.ConstraintLayout>
