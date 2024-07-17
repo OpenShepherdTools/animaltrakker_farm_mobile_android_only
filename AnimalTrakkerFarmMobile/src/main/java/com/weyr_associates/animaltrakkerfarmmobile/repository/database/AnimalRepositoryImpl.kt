@@ -699,7 +699,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             """$SQL_QUERY_ANIMAL_BASIC_INFO
                 WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
                 AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE
-                AND $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
+                $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
