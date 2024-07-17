@@ -258,12 +258,14 @@ final class QRCodeEncoder {
 
 //  draw the sheepname which will be the Trich info in BullSoundness and other data in AnimalTrakker
 //  for quotes around the name you will need to add that in the calling app's code
-    paint.setTextSize(20);
-    Path p1 = new Path();
-    p1.moveTo(width - 310,  80);
-    p1.lineTo(width,  80);
+    if (sheepName != null) {
+      paint.setTextSize(20);
+      Path p1 = new Path();
+      p1.moveTo(width - 310, 80);
+      p1.lineTo(width, 80);
 
-    canvas.drawTextOnPath(sheepName, p1, 0, 0, paint);
+      canvas.drawTextOnPath(sheepName, p1, 0, 0, paint);
+    }
 
 //  draw the numeric EID under the barcode
     paint.setTextSize(18);

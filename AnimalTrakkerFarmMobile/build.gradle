@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'kotlin-parcelize'
 }
 
 android {
@@ -25,6 +26,10 @@ android {
         versionCode 10
 //  Changed the versionName to be major.minor.build instead of versionName "0.1.9RC17-MMddhhss"
         versionName "${getVersionCode(0)}"
+
+        buildConfigField "Boolean", "SHOW_INACTIVE_MENU_OPTIONS_AS_ENABLED", "false"
+        buildConfigField "Boolean", "EID_READER_SERVICE_AUTO_POST_TEST_EID_ON_SCAN", "false"
+        buildConfigField "Boolean", "BAACODE_SERVICE_AUTO_POST_TEST_BAA_ON_SCAN", "false"
     }
 
     buildTypes {
@@ -34,6 +39,9 @@ android {
         }
         debug {
             debuggable true
+            kotlinOptions {
+                freeCompilerArgs = ["-Xdebug"]
+            }
         }
     }
     compileOptions {

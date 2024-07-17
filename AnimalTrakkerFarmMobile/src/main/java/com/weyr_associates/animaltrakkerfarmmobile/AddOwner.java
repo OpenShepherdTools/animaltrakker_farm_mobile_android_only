@@ -1,9 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.database.Cursor;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -15,8 +12,15 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
+import com.weyr_associates.animaltrakkerfarmmobile.database.StatesTable;
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.AddOwnerBinding;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 
 public class AddOwner extends AppCompatActivity {
@@ -52,13 +56,16 @@ public class AddOwner extends AppCompatActivity {
 
     public Cursor cursor, stateCursor, countryCursor, contactCursor;
     public Object crsr, statecrsr, countrycrsr, contactcrsr;
-    public List<Integer> animaltrakker_defaults;
+    public Map<String,Integer> animaltrakker_defaults;
 
     ArrayAdapter<String> dataAdapter;
 
+    private AddOwnerBinding binding;
+
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.add_owner);
+        binding = AddOwnerBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         String dbname = getString(R.string.real_database_file);
         Log.i("mobile", "dbname is " + dbname);
         String cmd;
@@ -66,19 +73,9 @@ public class AddOwner extends AppCompatActivity {
         TextView TV;
         dbh = new DatabaseHandler(this, dbname);
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = new ArrayList<Integer>();
-        cmd = "SELECT * FROM animaltrakker_default_settings_table";
-        crsr = dbh.exec(cmd);
-        cursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
-        for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-            for (int i = 0; i < 80; i++) {
-                animaltrakker_defaults.add(cursor.getInt(i));
-                Log.i("add animal", "defaults " + cursor.getString(i));
-            }
-        }
+        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
         //  Fill the state spinner
-        physical_state_spinner = (Spinner) findViewById(R.id.physical_state_spinner);
+        physical_state_spinner = binding.physicalStateSpinner;
         physical_state = new ArrayList<String>();
         physical_state_id_order = new ArrayList<String>();
         physical_state_display_order = new ArrayList<String>();
@@ -92,33 +89,37 @@ public class AddOwner extends AppCompatActivity {
         physical_state.add("Select a State");
         physical_state_display_order.add("state_display_order");
         for (stateCursor.moveToFirst(); !stateCursor.isAfterLast(); stateCursor.moveToNext()) {
-            physical_state_id_order.add(stateCursor.getString(0));
-            physical_state.add(stateCursor.getString(1));
-            physical_state_display_order.add(stateCursor.getString(4));
+            physical_state_id_order.add(Cursors.getString(stateCursor, StatesTable.Columns.ID));
+            physical_state.add(Cursors.getString(stateCursor, StatesTable.Columns.NAME));
+            physical_state_display_order.add(Cursors.getString(stateCursor, StatesTable.Columns.ORDER));
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, physical_state);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         physical_state_spinner.setAdapter(dataAdapter);
 
-        Log.i("state default is  ", " is " + animaltrakker_defaults.get(13));
-        physical_state_spinner.setSelection(animaltrakker_defaults.get(13)); //Hard code for Colorado is 6
+        int defaultStateId = animaltrakker_defaults.get(DefaultSettingsTable.Columns.STATE_ID);
+        physical_state_spinner.setSelection(defaultStateId); //Hard code for Colorado is 6
+        Log.i("state default is  ", " is " + defaultStateId);
 
         // Creating adapter for spinner
-        mailing_state_spinner = (Spinner) findViewById(R.id.mailing_state_spinner);
+        mailing_state_spinner = binding.mailingStateSpinner;
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, physical_state);
         dataAdapter.setDropDownViewResource(R.layout.large_spinner_item);
         mailing_state_spinner.setAdapter(dataAdapter);
 
-        mailing_state_spinner.setSelection(animaltrakker_defaults.get(13)); //Hard code for Colorado is 6
+        mailing_state_spinner.setSelection(defaultStateId); //Hard code for Colorado is 6
 // todo add fields for county and fill from defaults. (requires a database schema update first)
         //  Set update database button green
-        btn = (Button) findViewById( R.id.update_database_btn );
+        binding.buttonPanelTop.show(TopButtonBar.UI_ACTION_UPDATE_DATABASE);
+        btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(true);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+        btn.setOnClickListener(view -> updateDatabase());
 
+        binding.buttonPanelTop.show(TopButtonBar.UI_ACTION_UPDATE_DATABASE);
     }
-    public void updateDatabase( View v ) {
+
+    private void updateDatabase() {
         //todo add the county fields for both physical and mailing addresses requires a new database schema
         // todo this is hard coded for Delta County Colorado as the initial setting but needs to be defaults.
 
@@ -162,64 +163,63 @@ public class AddOwner extends AppCompatActivity {
         premise_altitude = "";
         altitude_units = 17;
 
-        // Disable Update Database button and make it red to prevent getting 2 records at one time
-        btn = (Button) findViewById(R.id.update_database_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        // Disable Update Database button to prevent getting 2 records at one time
+        btn = binding.buttonPanelTop.getMainActionButton();
         btn.setEnabled(false);
 // todo this needs a total re-work with the new V5 database schema
         //  Start getting all the data into what we need to insert into the contacts database
-        TV = (TextView) findViewById(R.id.first_name_text);
+        TV = binding.firstNameText;
         contact_first_name = TV.getText().toString();
 //        if(contact_first_name.isEmpty() || contact_first_name.length() == 0 ||  contact_first_name == null) {
         if( contact_first_name == null) {
             contact_first_name = "";
             Log.i("in iff ", "test for nulls ");
         }
-        TV = (TextView) findViewById(R.id.middle_name_text);
+        TV = binding.middleNameText;
         contact_middle_name = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.last_name_text);
+        TV = binding.lastNameText;
         contact_last_name = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.farm_name_text);
+        TV = binding.farmNameText;
         contact_company = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.premise_id_text);
+        TV = binding.premiseIdText;
         contact_premise_id = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.farm_prefix_text);
+        TV = binding.farmPrefixText;
         contact_farm_prefix = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.physical_address1);
+        TV = binding.physicalAddress1;
         contact_physical_address1 = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.physical_address2);
+        TV = binding.physicalAddress2;
         contact_physical_address2 = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.physical_city_text);
+        TV = binding.physicalCityText;
         contact_physical_city = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.mailing_city_text);
+        TV = binding.mailingCityText;
         contact_mailing_city = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.mailing_address1);
+        TV = binding.mailingAddress1;
         contact_mailing_address1 = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.mailing_address2);
+        TV = binding.mailingAddress2;
         contact_mailing_address2 = TV.getText().toString();
-        physical_state_spinner = (Spinner) findViewById(R.id.physical_state_spinner);
+        physical_state_spinner = binding.physicalStateSpinner;
         contact_physical_state = physical_state_spinner.getSelectedItemPosition();
         cmd = String.format("SELECT id_countryid FROM state_table where id_stateid = '%s' ",contact_physical_state) ;
         statecrsr = dbh.exec(cmd);
         stateCursor = (Cursor) statecrsr;
         stateCursor.moveToFirst();
-        contact_physical_country = dbh.getInt(0);
-        mailing_state_spinner = (Spinner) findViewById(R.id.mailing_state_spinner);
+        contact_physical_country = dbh.getInt(StatesTable.Columns.COUNTRY_ID);
+        mailing_state_spinner = binding.mailingStateSpinner;
         contact_mailing_state = mailing_state_spinner.getSelectedItemPosition();
         cmd = String.format("SELECT id_countryid FROM state_table where id_stateid = '%s' ",contact_mailing_state) ;
         statecrsr = dbh.exec(cmd);
         stateCursor = (Cursor) statecrsr;
         stateCursor.moveToFirst();
-        contact_mailing_country = dbh.getInt(0);
-        TV = (TextView) findViewById(R.id.physical_zipcode);
+        contact_mailing_country = dbh.getInt(StatesTable.Columns.COUNTRY_ID);
+        TV = binding.physicalZipcode;
         contact_physical_postcode = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.mailing_zipcode);
+        TV = binding.mailingZipcode;
         contact_mailing_postcode = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.main_phone_text);
+        TV = binding.mainPhoneText;
         contact_main_phone = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.cell_phone_text);
+        TV = binding.cellPhoneText;
         contact_cell_phone = TV.getText().toString();
-        TV = (TextView) findViewById(R.id.email_text);
+        TV = binding.emailText;
         contact_email = TV.getText().toString();
 
         //  Got all the data now go update the database
@@ -258,56 +258,39 @@ public class AddOwner extends AppCompatActivity {
     public void onMailingSame (View v){
         // todo add the county field and set as per the mailing same as physical requires new database schema
         TextView TV;
-        mailingsame = (CheckBox) findViewById(R.id.checkBoxAddressSame);
+        mailingsame = binding.checkBoxAddressSame;
 
-        TV = (TextView) findViewById(R.id.physical_address1);
+        TV = binding.physicalAddress1;
         contact_physical_address1 = TV.getText().toString();
         contact_mailing_address1 = contact_physical_address1;
-        TV = (TextView) findViewById(R.id.mailing_address1);
+        TV = binding.mailingAddress1;
         TV.setText(contact_mailing_address1);
 
-        TV = (TextView) findViewById(R.id.physical_address2);
+        TV = binding.physicalAddress2;
         contact_physical_address2 = TV.getText().toString();
         contact_mailing_address2 = contact_physical_address2;
-        TV = (TextView) findViewById(R.id.mailing_address2);
+        TV = binding.mailingAddress2;
         TV.setText(contact_mailing_address2);
 
-        TV = (TextView) findViewById(R.id.physical_city_text);
+        TV = binding.physicalCityText;
         contact_physical_city = TV.getText().toString();
         contact_mailing_city = contact_physical_city;
-        TV = (TextView) findViewById(R.id.mailing_city_text);
+        TV = binding.mailingCityText;
         TV.setText(contact_mailing_city);
 
-        mailing_state_spinner = (Spinner) findViewById(R.id.mailing_state_spinner);
+        mailing_state_spinner = binding.mailingStateSpinner;
         mailing_state_spinner.setSelection(physical_state_spinner.getSelectedItemPosition());
 
-        TV = (TextView) findViewById(R.id.physical_zipcode);
+        TV = binding.physicalZipcode;
         contact_physical_postcode = TV.getText().toString();
         contact_mailing_postcode = contact_physical_postcode;
-        TV = (TextView) findViewById(R.id.mailing_zipcode);
+        TV = binding.mailingZipcode;
         TV.setText(contact_mailing_postcode);
     }
 
-    public void showAlert(View v) {
-        // Display alerts here
-        AlertDialog.Builder builder = new AlertDialog.Builder( this );
-        builder.setMessage( "This is not yet implemented." )
-//        builder.setMessage( alert_text )
-                .setTitle( R.string.alert_warning );
-        builder.setPositiveButton( R.string.ok, new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface dialog, int idx) {
-                // User clicked OK button
-            }
-        });
-        AlertDialog dialog = builder.create();
-        dialog.show();
-    }
     @Override
     public void onDestroy(){
         super.onDestroy();
         dbh.close();
     }
-
 }
-
-

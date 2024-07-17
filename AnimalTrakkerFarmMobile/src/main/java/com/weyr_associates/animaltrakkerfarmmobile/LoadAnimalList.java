@@ -2,39 +2,33 @@ package com.weyr_associates.animaltrakkerfarmmobile;
 
 import static android.content.Intent.ACTION_OPEN_DOCUMENT;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
-import java.io.FileWriter;
-import java.io.ObjectOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
-
-import android.app.AlertDialog;
-import android.content.ContentResolver;
-import android.content.DialogInterface;
-import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.provider.DocumentsContract;
-import android.util.Log;
-import android.app.Activity;
-import android.content.Intent;
-import android.content.res.Resources;
-import android.database.Cursor;
-import android.os.Bundle;
-import android.os.Environment;
-import android.view.View;
-import android.widget.TextView;
-import android.content.pm.PackageInfo;
-
-import androidx.appcompat.app.AppCompatActivity;
+import java.util.Map;
 
 
 public class LoadAnimalList extends AppCompatActivity {
@@ -172,7 +166,7 @@ public class LoadAnimalList extends AppCompatActivity {
 
     public void backupRealDB( View v ) throws IOException{
         DatabaseHandler dbh;
-        List<Integer> animaltrakker_defaults;
+        Map<String,Integer> animaltrakker_defaults;
         String cmd;
         Cursor cursor;
         Object crsr;
@@ -216,19 +210,9 @@ public class LoadAnimalList extends AppCompatActivity {
 
         dbh = new DatabaseHandler(this, dbfile);
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = new ArrayList<Integer>() ;
-        cmd = "SELECT * FROM animaltrakker_default_settings_table";
-        crsr = dbh.exec(cmd);
-        cursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
-        for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-            for (int i = 0; i < 80; i++){
-                animaltrakker_defaults.add(cursor.getInt(i));
-                Log.i("AddDefault", "defaults " + cursor.getString(i));
-            }
-        }
+        animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
         //todo Fix this to not be hard coded to the location in the defaults table
-        String user_system_serial_number = String.valueOf(animaltrakker_defaults.get(77));
+        String user_system_serial_number = String.valueOf(animaltrakker_defaults.get(DefaultSettingsTable.Columns.USER_SYSTEM_SERIAL_NUMBER));
         Log.i("AddDefault", "serial Num " + user_system_serial_number);
         //todo Change this to store the DB BU in the downloads directory
         // Changed the order of the serial number and date for easier sorting by the users

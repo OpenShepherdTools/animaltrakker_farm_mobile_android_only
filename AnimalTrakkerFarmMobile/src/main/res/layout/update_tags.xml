@@ -3,6 +3,10 @@
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
+        android:id="@+id/button_panel_top"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
     <GridLayout
         android:id="@+id/taggrid"
         android:layout_width="match_parent"
@@ -58,6 +62,7 @@
             android:text="@string/tag_type_abbrev_lbl" />
 
         <Button
+            style="?atrkkrActionButtonStyle"
             android:id="@+id/remove_tags_btn"
             android:layout_width="100dp"
             android:layout_height="60dp"
@@ -205,24 +210,15 @@
             android:layout_alignParentLeft="true" />
 
     </GridLayout>
-
+    
     <Button
-        android:id="@+id/scan_eid_btn"
-        android:layout_width="100dp"
-        android:layout_height="60dp"
-        android:layout_marginLeft = "10dp"
-        android:layout_gravity="left|top"
-        android:text="@string/scan_eid_btn"
-        android:onClick="scanEid"
-        android:textSize="14dp" />
-
-    <Button
+        style="?atrkkrActionButtonStyle"
         android:id="@+id/add_tag_btn"
         android:layout_width="100dp"
         android:layout_height="60dp"
         android:layout_marginLeft = "10dp"
         android:layout_gravity="left|top"
-        android:text="@string/add_tag_btn"
+        android:text="@string/add_id_btn"
         android:onClick="addTag"
         android:textSize="14dp" />
 

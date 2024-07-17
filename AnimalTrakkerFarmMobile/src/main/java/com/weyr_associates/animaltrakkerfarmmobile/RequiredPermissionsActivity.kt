@@ -128,8 +128,8 @@ class RequiredPermissionsActivity : AppCompatActivity() {
             )
             imageTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(this@RequiredPermissionsActivity,
-                    if (fulfilled) R.color.success_green
-                    else R.color.error_red)
+                    if (fulfilled) R.color.status_ok
+                    else R.color.status_error)
             )
         }
     }

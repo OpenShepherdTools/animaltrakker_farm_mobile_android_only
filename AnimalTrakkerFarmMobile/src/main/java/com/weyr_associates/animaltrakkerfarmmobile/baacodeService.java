@@ -33,6 +33,7 @@ import java.util.UUID;
 
 public class baacodeService extends Service {
 	//Thread nThread;
+	private static final String TEST_BAA = "<Test BAA Code>";
 
 	private BluetoothAdapter mBluetoothAdapter = null;
 	private BTConnectThread mBTConnectThread;
@@ -42,7 +43,12 @@ public class baacodeService extends Service {
     public static final int STATE_LISTEN = 1;     // now listening for incoming connections
     public static final int STATE_CONNECTING = 2; // now initiating an outgoing connection
     public static final int STATE_CONNECTED = 3;  // now connected to a remote device
-    private Boolean BTShouldAutoSwitch = false;
+	public static final String STATE_STRING_NONE = "None";
+	public static final String STATE_STRING_LISTEN = "Listen";
+	public static final String STATE_STRING_CONNECTING = "Connecting";
+	public static final String STATE_STRING_CONNECTED = "Connected";
+	public static final String STATE_STRING_SCANNING = "Scanning";
+	private Boolean BTShouldAutoSwitch = false;
 	private Boolean BTwasDisabled = false;
 
 	static boolean isBaaRunning = false;
@@ -122,7 +128,10 @@ public class baacodeService extends Service {
 				break;
 			case MSG_SEND_ME_TAGS:
 				sendTagsOK = true; // Client requested Tags
-//				Log.i("baacodeService", "sendTagsOK.");
+				if (BuildConfig.BAACODE_SERVICE_AUTO_POST_TEST_BAA_ON_SCAN) {
+					LastBAA = TEST_BAA;
+					sendNewBaacodeMessageToUI();
+				}
 				break;
 			case MSG_NO_TAGS_PLEASE:
 				sendTagsOK = false; // Client requested No Tags
@@ -207,7 +216,23 @@ public class baacodeService extends Service {
 	private void sendStatusMessageToUI() {
 		// Build bundle
 		String Stat;
-			Stat = "Scanning";
+
+		switch (mBTState) {
+			case STATE_NONE:
+				Stat = STATE_STRING_NONE;
+				break;
+			case STATE_LISTEN:
+				Stat = STATE_STRING_LISTEN;
+				break;
+			case STATE_CONNECTED:
+				Stat = STATE_STRING_CONNECTED;
+				break;
+			case STATE_CONNECTING:
+				Stat = STATE_STRING_CONNECTING;
+				break;
+			default:
+				Stat = STATE_STRING_SCANNING;
+		}
 
 		Bundle b = new Bundle();
 		b.putString("stat1", Stat);

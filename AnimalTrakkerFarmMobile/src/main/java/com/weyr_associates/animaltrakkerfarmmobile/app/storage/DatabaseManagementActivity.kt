@@ -1,0 +1,234 @@
+package com.weyr_associates.animaltrakkerfarmmobile.app.storage
+
+import android.app.AlertDialog
+import android.app.ProgressDialog
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.net.Uri
+import android.os.Bundle
+import android.provider.DocumentsContract
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseManagementViewModel.Event
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseManagementViewModel.State.Idle
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseManagementViewModel.State.Working
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseManagementViewModel.State.Working.LoadingDatabase
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseManagementViewModel.State.Working.SavingDatabase
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityDatabaseManagementBinding
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+class DatabaseManagementActivity : AppCompatActivity() {
+
+    companion object {
+        private const val PREFS_NAME_DATABASE_MANAGEMENT = "DATABASE_MANAGEMENT"
+        private const val PREFS_KEY_LAST_SELECTED_DATABASE_URI = "LAST_SELECTED_DATABASE_URI"
+        private const val REQUEST_CODE_OPEN_DATABASE_FILE = 1
+    }
+
+    private val binding by lazy {
+        ActivityDatabaseManagementBinding.inflate(layoutInflater)
+    }
+
+    private val viewModel: DatabaseManagementViewModel by viewModels { ViewModelFactory(this) }
+
+    private val sharedPreferences: SharedPreferences by lazy {
+        getSharedPreferences(PREFS_NAME_DATABASE_MANAGEMENT, Context.MODE_PRIVATE)
+    }
+
+    private val progressDialog: ProgressDialog by lazy {
+        ProgressDialog(this).apply {
+            setCancelable(false)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(binding.root)
+        DatabaseManager.getInstance(this)
+        binding.btnSelectDatabase.setOnClickListener {
+            selectDatabase()
+        }
+        binding.btnBackupDbToDocuments.setOnClickListener {
+            viewModel.saveDatabaseToDocuments()
+        }
+        binding.btnBackupDbToUsbDrive.setOnClickListener {
+            viewModel.saveDatabaseToUSB()
+        }
+        //TODO: Re-enable once this feature is complete.
+        binding.btnBackupDbToUsbDrive.isEnabled = false
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collectLatest { state ->
+                    updateDisplayForState(state)
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.events.observeOneTimeEvents { handleEvent(it) }
+            }
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (REQUEST_CODE_OPEN_DATABASE_FILE == requestCode) {
+            if (resultCode == RESULT_OK) {
+                val inUri: Uri? = data?.data
+                if (inUri != null) {
+                    saveSelectedDatabaseUri(inUri)
+                    viewModel.loadDatabaseFrom(inUri)
+                }
+            }
+        } else {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    private fun updateDisplayForState(state: DatabaseManagementViewModel.State) {
+        when (state) {
+            Idle -> progressDialog.dismiss()
+            is Working -> {
+                when (state) {
+                    LoadingDatabase -> {
+                        progressDialog.setTitle(R.string.dialog_title_loading_database)
+                        progressDialog.setMessage(getString(R.string.dialog_message_loading_database))
+                    }
+                    SavingDatabase -> {
+                        progressDialog.setTitle(R.string.dialog_title_saving_database)
+                        progressDialog.setMessage(getString(R.string.dialog_message_saving_database))
+                    }
+                }
+                progressDialog.show()
+            }
+        }
+    }
+
+    private fun selectDatabase() {
+        val lastSelectedDatabaseUri = loadLastSelectedDatabaseUri()
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(
+                Intent.EXTRA_MIME_TYPES,
+                arrayOf("application/vnd.sqlite3", "application/octet-stream")
+            )
+            if (lastSelectedDatabaseUri != null) {
+                putExtra(DocumentsContract.EXTRA_INITIAL_URI, lastSelectedDatabaseUri)
+            }
+        }
+        startActivityForResult(intent, REQUEST_CODE_OPEN_DATABASE_FILE)
+    }
+
+    private fun loadLastSelectedDatabaseUri(): Uri? {
+        return sharedPreferences.getString(PREFS_KEY_LAST_SELECTED_DATABASE_URI, null)
+            ?.let { Uri.parse(it) }
+    }
+
+    private fun saveSelectedDatabaseUri(uri: Uri) {
+        sharedPreferences.edit {
+            putString(PREFS_KEY_LAST_SELECTED_DATABASE_URI, uri.toString())
+        }
+    }
+
+    private fun handleEvent(event: Event) {
+        when (event) {
+            is Event.DatabaseLoadSucceeded -> {
+                showDatabaseLoadSucceeded(event.numberOfAnimals)
+            }
+            is Event.DatabaseLoadFailed -> {
+                showDatabaseLoadFailed(event.error)
+            }
+            is Event.DatabaseBackupSucceeded -> {
+                showDatabaseBackupSuccess(event.backupFileName)
+            }
+            is Event.DatabaseBackupFailed -> {
+                showDatabaseBackupError(event.error)
+            }
+        }
+    }
+
+    private fun showDatabaseLoadSucceeded(numberOfAnimals: Long) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_database_load_succeeded)
+            .setMessage(getString(R.string.dialog_message_database_load_succeeded, numberOfAnimals))
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
+    private fun showDatabaseLoadFailed(error: DatabaseLoadError) {
+        when (error) {
+            DatabaseLoadError.UnableToWriteLoadedDatabaseFile -> {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.dialog_title_database_load_write_failed)
+                    .setMessage(R.string.dialog_message_database_load_write_failed)
+                    .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+                    .create()
+                    .show()
+            }
+            DatabaseLoadError.LoadedDatabaseFailedQueryCheck -> {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.dialog_title_database_load_query_check_failed)
+                    .setMessage(R.string.dialog_message_database_load_query_check_failed)
+                    .setPositiveButton(R.string.ok) { _ , _ -> /*NO-OP*/ }
+                    .create()
+                    .show()
+            }
+        }
+    }
+
+    private fun showDatabaseBackupSuccess(backupFileName: String) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_database_backup_complete)
+            .setMessage(getString(R.string.dialog_message_database_backup_complete, backupFileName))
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
+    private fun showDatabaseBackupError(error: DatabaseBackupError) {
+        when (error) {
+            DatabaseBackupError.SourceDatabaseFileNotFound -> {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.dialog_title_database_backup_no_database_found)
+                    .setMessage(R.string.dialog_message_database_backup_no_database_found)
+                    .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+                    .create()
+                    .show()
+            }
+            DatabaseBackupError.UnableToWriteBackupDatabaseFile -> {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.dialog_title_database_backup_write_failed)
+                    .setMessage(R.string.dialog_message_database_backup_write_failed)
+                    .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+                    .create()
+                    .show()
+            }
+        }
+    }
+}
+
+private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
+
+    private val appContext = context.applicationContext
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        when (modelClass) {
+            DatabaseManagementViewModel::class.java -> {
+                val databaseManager = DatabaseManager.getInstance(appContext)
+                @Suppress("UNCHECKED_CAST")
+                return DatabaseManagementViewModel(databaseManager) as T
+            }
+            else -> throw IllegalStateException("Cannot create view model of type ${modelClass.simpleName}")
+        }
+    }
+}

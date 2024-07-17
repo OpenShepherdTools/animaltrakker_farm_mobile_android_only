@@ -1,19 +1,13 @@
 package com.weyr_associates.animaltrakkerfarmmobile;
 
-import java.util.ArrayList;
-import java.util.List;
-import android.app.ListActivity;
-import android.content.Context;
-import android.util.SparseBooleanArray;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.app.AlertDialog;
+import android.app.ListActivity;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.database.Cursor;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -21,15 +15,25 @@ import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
 import android.util.Log;
+import android.util.SparseBooleanArray;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
 import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
-import android.widget.TableLayout;
 import android.widget.TextView;
 
-import com.weyr_associates.animaltrakkerfarmmobile.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar;
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.database.Cursors;
+import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable;
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.UpdateTagsBinding;
+import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import kotlin.Unit;
 
@@ -66,7 +70,6 @@ public class UpdateTags extends ListActivity {
     ListView test_tag_list;
     public String tag_type_label, tag_color_label, tag_location_label, new_tag_number, tag_country_code, tag_remove_reason ;
     public SimpleCursorAdapter myadapter;
-    public List<Integer> animaltrakker_defaults;
 
     /////////////////////////////////////////////////////
     Messenger mService = null;
@@ -78,33 +81,35 @@ public class UpdateTags extends ListActivity {
 
     private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
+    private UpdateTagsBinding binding;
+
     class IncomingHandler extends Handler {
         @Override
         public void handleMessage(Message msg) {
             switch (msg.what) {
-                case eidService.MSG_UPDATE_STATUS:
+                case EIDReaderService.MSG_UPDATE_STATUS:
                     Bundle b1 = msg.getData();
                     break;
-                case eidService.MSG_NEW_EID_FOUND:
+                case EIDReaderService.MSG_NEW_EID_FOUND:
                     Bundle b2 = msg.getData();
                     LastEID = (b2.getString("info1"));
                     //We have a good whole EID number
                     Log.i ("in handler case" , "got eid of " + LastEID);
                     gotEID ();
                     break;
-                case eidService.MSG_UPDATE_LOG_APPEND:
+                case EIDReaderService.MSG_UPDATE_LOG_APPEND:
                     //Bundle b3 = msg.getData();
                     //Log.i("UpdateTags", "Add to Log.");
 
                     break;
-                case eidService.MSG_UPDATE_LOG_FULL:
+                case EIDReaderService.MSG_UPDATE_LOG_FULL:
                     //Log.i("UpdateTags", "Log Full.");
 
                     break;
-                case eidService.MSG_THREAD_SUICIDE:
+                case EIDReaderService.MSG_THREAD_SUICIDE:
                     Log.i("UpdateTags", "Service informed Activity of Suicide.");
                     doUnbindService();
-                    stopService(new Intent(UpdateTags.this, eidService.class));
+                    stopService(new Intent(UpdateTags.this, EIDReaderService.class));
 
                     break;
                 default:
@@ -119,7 +124,7 @@ public class UpdateTags extends ListActivity {
             Log.i("UpdateTags", "At Service.");
             try {
                 //Register client with service
-                Message msg = Message.obtain(null, eidService.MSG_REGISTER_CLIENT);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 
@@ -144,11 +149,11 @@ public class UpdateTags extends ListActivity {
     private void CheckIfServiceIsRunning() {
         //If the service is running when the activity starts, we want to automatically bind to it.
         Log.i("UpdateTags", "At eid isRunning?.");
-        if (eidService.isRunning()) {
+        if (EIDReaderService.isRunning()) {
             doBindService();
         } else {
             Log.i("UpdateTags", "is not, start it");
-            startService(new Intent(UpdateTags.this, eidService.class));
+            startService(new Intent(UpdateTags.this, EIDReaderService.class));
             doBindService();
         }
     }
@@ -158,19 +163,19 @@ public class UpdateTags extends ListActivity {
         // class name because there is no reason to be able to let other
         // applications replace our component.
 //		Log.i("UpdateTags", "At doBind1.");
-        bindService(new Intent(this, eidService.class), mConnection, Context.BIND_AUTO_CREATE);
+        bindService(new Intent(this, EIDReaderService.class), mConnection, Context.BIND_AUTO_CREATE);
 //		Log.i("UpdateTags", "At doBind2.");
         mIsBound = true;
         if (mService != null) {
 //			Log.i("UpdateTags", "At doBind3.");
             try {
                 //Request status update
-                Message msg = Message.obtain(null, eidService.MSG_UPDATE_STATUS, 0, 0);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 //				Log.i("BullTest", "At doBind4.");
                 //Request full log from service.
-                msg = Message.obtain(null, eidService.MSG_UPDATE_LOG_FULL, 0, 0);
+                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
                 mService.send(msg);
             } catch (RemoteException e) {
             }
@@ -182,7 +187,7 @@ public class UpdateTags extends ListActivity {
         if (mService != null) {
             try {
                 //Stop eidService from sending tags
-                Message msg = Message.obtain(null, eidService.MSG_NO_TAGS_PLEASE);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 
@@ -194,7 +199,7 @@ public class UpdateTags extends ListActivity {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
             if (mService != null) {
                 try {
-                    Message msg = Message.obtain(null, eidService.MSG_UNREGISTER_CLIENT);
+                    Message msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT);
                     msg.replyTo = mMessenger;
                     mService.send(msg);
                 } catch (RemoteException e) {
@@ -207,18 +212,15 @@ public class UpdateTags extends ListActivity {
         }
     }
     //  user clicked 'Scan' button
-    public void scanEid( View v){
+    private void scanEid( View v){
         // Here is where I need to get a tag scanned and put the data into the variable LastEID
 //        tag_type_spinner.setSelection(1);
         if (mService != null) {
             try {
                 //Start eidService sending tags
-                Message msg = Message.obtain(null, eidService.MSG_SEND_ME_TAGS);
+                Message msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
-                //	make the scan eid button green
-                Button btn = (Button) findViewById( R.id.scan_eid_btn );
-                btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
             }
@@ -226,23 +228,20 @@ public class UpdateTags extends ListActivity {
     }
     public void gotEID( ) {
         View v = null;
-        //	make the scan eid button red
-        btn = (Button) findViewById( R.id.scan_eid_btn );
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFCC0000));
 
         Log.i("goteid", "before go to add new tag" );
         addTag(v );
         Log.i("goteid", "after add new tag" );
         // 	Display the EID number
-        TextView TV = (TextView) findViewById (R.id.new_tag_number);
+        TextView TV = (TextView) binding.newTagNumber;
         TV.setText( LastEID );
         Log.i("in gotEID ", "with LastEID of " + LastEID);
 
         // Put the EID Tag data into the add tag section of the screen
-        tag_type_spinner = (Spinner) findViewById(R.id.tag_type_spinner);
-        tag_color_spinner = (Spinner) findViewById(R.id.tag_color_spinner);
-        tag_location_spinner = (Spinner) findViewById(R.id.tag_location_spinner);
-        TV = (TextView) findViewById( R.id.new_tag_number );
+        tag_type_spinner = binding.tagTypeSpinner;
+        tag_color_spinner = binding.tagColorSpinner;
+        tag_location_spinner = binding.tagLocationSpinner;
+        TV = binding.newTagNumber;
         TV.setText( LastEID );
         tag_type_spinner.setSelection(1);
 //	  	Log.i("updateTag", "Tag type is " + tag_type_label);
@@ -264,8 +263,9 @@ public class UpdateTags extends ListActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        binding = UpdateTagsBinding.inflate(getLayoutInflater());
         CheckIfServiceIsRunning();
-        setContentView(R.layout.update_tags);
+        setContentView(binding.getRoot());
         Log.i("update tags", " after set content view");
         View v = null;
         String dbfile = getString(R.string.real_database_file);
@@ -281,21 +281,10 @@ public class UpdateTags extends ListActivity {
             Log.i("update tags ", " EID tag is " + LastEID);
         }
         // Get the defaults and fill the defaults list for use later.
-        animaltrakker_defaults = new ArrayList<Integer>() ;
-        cmd = "SELECT * FROM animaltrakker_default_settings_table";
-        crsr = dbh.exec(cmd);
-        cursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
-        for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-            for (int i = 0; i < 80; i++){
-                animaltrakker_defaults.add(cursor.getInt(i));
-                Log.i("AddDefault", "defaults " + cursor.getString(i));
-            }
-        }
         // Fill the Tag Type Spinner
         // todo figure out how to attach an event so that when this is changed the color and location
         //  are changed to the defaults for that tag type
-        tag_type_spinner = (Spinner) findViewById(R.id.tag_type_spinner);
+        tag_type_spinner = binding.tagTypeSpinner;
         tag_types = new ArrayList<String>();
         tag_types_id_order = new ArrayList<String>();
         tag_types_display_order = new ArrayList<String>();
@@ -312,12 +301,15 @@ public class UpdateTags extends ListActivity {
         Log.i("fill tag spinner", "added first option ");
         // looping through all rows and adding to list
         for (tagCursor.moveToFirst(); !tagCursor.isAfterLast(); tagCursor.moveToNext()) {
-            tag_types_id_order.add(tagCursor.getString(0));
-            Log.i("UpdateTags", "tag_types_id_order " + tagCursor.getString(0));
-            tag_types.add(tagCursor.getString(1));
-            Log.i("UpdateTags", "tag_type" + tagCursor.getString(1));
-            tag_types_display_order.add(tagCursor.getString(3));
-            Log.i("UpdateTags", "tag_types_display_order " + tagCursor.getString(3));
+            String tagId = Cursors.getString(tagCursor, IdTypeTable.Columns.ID);
+            tag_types_id_order.add(tagId);
+            Log.i("UpdateTags", "tag_types_id_order " + tagId);
+            String tagName = Cursors.getString(tagCursor, IdTypeTable.Columns.NAME);
+            tag_types.add(tagName);
+            Log.i("UpdateTags", "tag_type" + tagName);
+            String tagDisplayOrder = Cursors.getString(tagCursor, IdTypeTable.Columns.ORDER);
+            tag_types_display_order.add(tagDisplayOrder);
+            Log.i("UpdateTags", "tag_types_display_order " + tagDisplayOrder);
         }
         // Creating adapter for spinner
         dataAdapter = new ArrayAdapter<String>(this, R.layout.large_spinner_item, tag_types);
@@ -332,7 +324,7 @@ public class UpdateTags extends ListActivity {
         tag_type_spinner.setSelection(0);
 
         // Fill the Tag Location Spinner
-        tag_location_spinner = (Spinner) findViewById(R.id.tag_location_spinner);
+        tag_location_spinner = binding.tagLocationSpinner;
         tag_locations = new ArrayList<String>();
         tag_location_id_order = new ArrayList<String>();
         tag_location_display_order = new ArrayList<String>();
@@ -365,7 +357,7 @@ public class UpdateTags extends ListActivity {
         tag_location_spinner.setSelection(0);
 
         // Fill the Tag Color Spinner
-        tag_color_spinner = (Spinner) findViewById(R.id.tag_color_spinner);
+        tag_color_spinner = binding.tagColorSpinner;
         tag_colors = new ArrayList<String>();
         tag_color_id_order = new ArrayList<String>();
         tag_color_display_order = new ArrayList<String>();
@@ -398,7 +390,7 @@ public class UpdateTags extends ListActivity {
         tag_color_spinner.setSelection(0);
 
         // Fill the Tag Remove Reason Spinner
-        tag_remove_reason_spinner = (Spinner) findViewById(R.id.tag_remove_reason_spinner);
+        tag_remove_reason_spinner = binding.tagRemoveReasonSpinner;
         tag_remove_reasons = new ArrayList<String>();
         tag_remove_reasons_id_order = new ArrayList<String>();
         tag_remove_reasons_display_order = new ArrayList<String>();
@@ -430,19 +422,16 @@ public class UpdateTags extends ListActivity {
         tag_remove_reason_spinner.setSelection(0);
 
         //	make the scan eid button red
-        btn = (Button) findViewById(R.id.scan_eid_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
-
-        //  Make the add tag button Green
-        btn = (Button) findViewById(R.id.add_tag_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+        btn = binding.buttonPanelTop.getScanEIDButton();
+        btn.setOnClickListener(this::scanEid);
 
         //	make the remove tags button red and disabled
-        btn = (Button) findViewById(R.id.remove_tags_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+        btn = binding.removeTagsBtn;
         btn.setEnabled(false);
 
         formatTagRecord(v);
+
+        binding.buttonPanelTop.show(TopButtonBar.UI_SCAN_EID);
 
         bluetoothWatcher.setOnActivationChanged(enabled -> {
             onBluetoothActivationChanged();
@@ -490,7 +479,7 @@ public class UpdateTags extends ListActivity {
         Log.i("formatAnimalRecord", " before formatting results");
 
         newtagCursor.moveToFirst();
-        test_tag_list = findViewById(android.R.id.list);
+        test_tag_list = binding.list;
         if (num_tags > 0) {
             ArrayAdapter<String> adapter = (new ArrayAdapter<String>(this, R.layout.update_tag_list_entry, tag_list));
             test_tag_list.setAdapter(adapter);
@@ -500,8 +489,7 @@ public class UpdateTags extends ListActivity {
                     View v = test_tag_list.getChildAt(position);
 //                    Log.i("in click", "I am inside onItemClick and position is:" + String.valueOf(position));
                     //	make the remove tags button green and enabled
-                    btn = (Button) findViewById(R.id.remove_tags_btn);
-                    btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+                    btn = binding.removeTagsBtn;
                     btn.setEnabled(true);
                 }
             });
@@ -537,16 +525,10 @@ public class UpdateTags extends ListActivity {
     }
 
     // user clicked 'clear' button
-    public void clearBtn (View v )
-    {
-        TextView TV;
-        TableLayout tl;
-
-        TV = (TextView) findViewById(R.id.inputText);
-        TV.setText("");
-        tag_type_spinner = (Spinner) findViewById(R.id.tag_type_spinner);
-        tag_color_spinner = (Spinner) findViewById(R.id.tag_color_spinner);
-        tag_location_spinner = (Spinner) findViewById(R.id.tag_location_spinner);
+    public void clearBtn (View v) {
+        tag_type_spinner = binding.tagTypeSpinner;
+        tag_color_spinner = binding.tagColorSpinner;
+        tag_location_spinner = binding.tagLocationSpinner;
         tag_type_spinner.setSelection(0);
         tag_color_spinner.setSelection(0);
         tag_location_spinner.setSelection(0);
@@ -570,9 +552,9 @@ public class UpdateTags extends ListActivity {
         tagok = false;
 //        official_id = 0;
         // Get the data from the add tag section of the screen
-        tag_type_spinner = (Spinner) findViewById(R.id.tag_type_spinner);
-        tag_color_spinner = (Spinner) findViewById(R.id.tag_color_spinner);
-        tag_location_spinner = (Spinner) findViewById(R.id.tag_location_spinner);
+        tag_type_spinner = binding.tagTypeSpinner;
+        tag_color_spinner = binding.tagTypeSpinner;
+        tag_location_spinner = binding.tagLocationSpinner;
 
         tag_type_label = tag_type_spinner.getSelectedItem().toString();
         Log.i("addTag", "Tag type is " + tag_type_label);
@@ -580,7 +562,7 @@ public class UpdateTags extends ListActivity {
         Log.i("addTag", "Tag color is " + tag_color_label);
         tag_location_label = tag_location_spinner.getSelectedItem().toString();
         Log.i("addTag", "Tag location is " + tag_location_label);
-        TV = (TextView) findViewById(R.id.new_tag_number);
+        TV = binding.newTagNumber;
         new_tag_number = TV.getText().toString();
         Log.i("before if ", "new tag number " + new_tag_number);
         created = mytoday + " " + mytime;
@@ -602,12 +584,12 @@ public class UpdateTags extends ListActivity {
             dialog.show();
         } else {
             Log.i("before ", "getting tag type looking for " + tag_type_label);
-            cmd = String.format("select id_type_table.id_idtypeid from id_type_table " +
+            cmd = String.format("select id_idtypeid from id_type_table " +
                     "where id_type_name='%s'", tag_type_label);
             crsr = dbh.exec(cmd);
             cursor = (Cursor) crsr;
             dbh.moveToFirstRecord();
-            new_tag_type = dbh.getInt(0);
+            new_tag_type = dbh.getInt(IdTypeTable.Columns.ID);
             Log.i("after ", "getting tag type" + String.valueOf(new_tag_type));
 
             Log.i("before ", "getting tag color looking for " + tag_color_label);
@@ -758,6 +740,9 @@ public class UpdateTags extends ListActivity {
                         if (tag_country_code.equals("554")) { // New Zealand code
                             official_id = 1;
                         }
+                        if (tag_country_code.equals("756")) { // Switzerland code
+                            official_id = 1;
+                        }
                         cmd = String.format(" update animal_id_info_table set official_id = '%s' where id_animalidinfoid = %d ", official_id, last_id_entered);
                         Log.i("update tag to ", "db cmd is " + cmd);
                         dbh.exec(cmd);
@@ -786,10 +771,9 @@ public class UpdateTags extends ListActivity {
 //
         }
         //  Set the Add Tag button to green and enabled now
-        btn = (Button) findViewById(R.id.add_tag_btn);
-        btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+        btn = binding.addTagBtn;
         btn.setEnabled(true);
-        TV = (TextView) findViewById(R.id.new_tag_number);
+        TV = binding.newTagNumber;
         TV.setText("");
         // todo set these according to the defaults
         tag_type_spinner.setSelection(0);
@@ -805,7 +789,7 @@ public class UpdateTags extends ListActivity {
         Object crsr;
         boolean temp_value;
         int this_tag_id, temp_size, temp_location;
-        tag_remove_reason_spinner = (Spinner) findViewById(R.id.tag_remove_reason_spinner);
+        tag_remove_reason_spinner = binding.tagRemoveReasonSpinner;
         tag_remove_reason = tag_remove_reason_spinner.getSelectedItem().toString();
         if (tag_remove_reason == "Enter a Remove Reason") {
             //	Need to require a value for tag remove reason here
@@ -818,23 +802,18 @@ public class UpdateTags extends ListActivity {
                     // User clicked OK button
                     // make update database button normal and enabled so we can try again
 //                    btn = (Button) findViewById(R.id.update_database_btn);
-//                    btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFF000000));
 //                    btn.setEnabled(true);
 //                    return;
                 }
             });
             AlertDialog dialog = builder.create();
             dialog.show();
-            btn = (Button) findViewById(R.id.remove_tags_btn);
-//            Make remove tags button red
-            btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
+            btn = binding.removeTagsBtn;
             btn.setEnabled(true);
 //            //	make the look up animal button green
 //            btn = (Button) findViewById( R.id.look_up_animal_btn );
-//            btn.getBackground().setColorFilter(new LightingColorFilter(0x0000FF00, 0xFF9CFF99));
             //	make the scan eid button red
 //            btn = (Button) findViewById(R.id.scan_eid_btn);
-//            btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
 //            //	Disable the Next Record and Prev. Record buttons until we have multiple records
 //            btn = (Button) findViewById(R.id.next_rec_btn);
 //            btn.setEnabled(false);
@@ -854,7 +833,7 @@ public class UpdateTags extends ListActivity {
                     dbh.exec(cmd);
                     Log.i("add tag ", "after update into animal_id_info_table");
                     //Get the remove reason id here
-                    tag_remove_reason_spinner = (Spinner) findViewById(R.id.tag_remove_reason_spinner);
+                    tag_remove_reason_spinner = binding.tagRemoveReasonSpinner;
                     // Get the tag remove reason here
                     tag_remove_reason_id = tag_remove_reason_spinner.getSelectedItemPosition();
                     cmd = String.format("update animal_id_info_table set id_idremovereasonid = %s where id_animalidinfoid = %s ", tag_remove_reason_id, this_tag_id);
@@ -863,9 +842,7 @@ public class UpdateTags extends ListActivity {
                     // tag_remove_reason_spinner = (Spinner) findViewById(R.id.tag_remove_reason_spinner);
                     // tag_remove_reason_spinner.setSelection(0);
                 }
-                //	make the remove tags button red and disabled
-                btn = (Button) findViewById(R.id.remove_tags_btn);
-                btn.getBackground().setColorFilter(new LightingColorFilter(0xFF000000, 0xFFFF919C));
+                btn = binding.removeTagsBtn;
                 btn.setEnabled(false);
             }
             formatTagRecord(v);
