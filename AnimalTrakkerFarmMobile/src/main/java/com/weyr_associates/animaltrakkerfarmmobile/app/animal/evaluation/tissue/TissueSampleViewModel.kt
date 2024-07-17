@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.AnimalInfoState.AnimalInfoLoaded
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine6
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -67,6 +69,10 @@ class TissueSampleViewModel(
     }
 
     data object IncompleteDataEntry : Event
+
+    data class AnimalAlert(
+        val alertText: String
+    ) : Event
 
     data class AnimalSpeciesMismatch(
         val defaultSpeciesName: String,
@@ -135,6 +141,14 @@ class TissueSampleViewModel(
                     ?: AnimalInfoState.AnimalInfoNotFound(lookup)
             }
             else -> AnimalInfoState.Initial
+        }
+    }.onEach {
+        if (!savedStateHandle.contains(TissueSample.EXTRA_ANIMAL_BASIC_INFO)) {
+            it.takeAs<AnimalInfoLoaded>()?.animalBasicInfo?.alert?.let { alertText ->
+                if (alertText.isNotBlank()) {
+                    _eventChannel.send(AnimalAlert(alertText))
+                }
+            }
         }
     }.stateIn(
         viewModelScope,

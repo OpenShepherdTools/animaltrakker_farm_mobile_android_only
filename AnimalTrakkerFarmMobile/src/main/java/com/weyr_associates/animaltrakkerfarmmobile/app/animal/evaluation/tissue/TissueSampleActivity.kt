@@ -33,6 +33,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.StartMenu
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.AnimalSpeciesMismatch
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.IncompleteDataEntry
@@ -40,6 +41,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.UpdateDatabaseEvent
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
@@ -371,22 +373,47 @@ class TissueSampleActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: TissueSampleViewModel.AnimalInfoState) {
-        with(binding.buttonPanelTop.takeNoteButton) {
-            when (animalInfoState) {
-                is TissueSampleViewModel.AnimalInfoState.AnimalInfoLoaded -> {
-                    isEnabled = true
-                    setOnClickListener {
-                        startActivity(
-                            TakeNotesActivity.newIntent(
-                                this@TissueSampleActivity,
-                                animalInfoState.animalBasicInfo.id
+        when (animalInfoState) {
+            is TissueSampleViewModel.AnimalInfoState.AnimalInfoLoaded -> {
+                with(binding.buttonPanelTop) {
+                    with(takeNoteButton) {
+                        isEnabled = true
+                        setOnClickListener {
+                            startActivity(
+                                TakeNotesActivity.newIntent(
+                                    this@TissueSampleActivity,
+                                    animalInfoState.animalBasicInfo.id
+                                )
                             )
-                        )
+                        }
+                    }
+                    with(showAlertButton) {
+                        val alertText = animalInfoState.animalBasicInfo.alert
+                        when {
+                            alertText.isNullOrBlank() -> {
+                                isEnabled = false
+                                setOnClickListener(null)
+                            }
+                            else -> {
+                                isEnabled = true
+                                setOnClickListener {
+                                    AnimalDialogs.showAnimalAlert(this@TissueSampleActivity, alertText)
+                                }
+                            }
+                        }
                     }
                 }
-                else -> {
-                    isEnabled = false
-                    setOnClickListener(null)
+            }
+            else -> {
+                with(binding.buttonPanelTop) {
+                    with(takeNoteButton) {
+                        isEnabled = false
+                        setOnClickListener(null)
+                    }
+                    with(showAlertButton) {
+                        isEnabled = false
+                        setOnClickListener(null)
+                    }
                 }
             }
         }
@@ -487,6 +514,9 @@ class TissueSampleActivity : AppCompatActivity() {
                     R.string.toast_add_tissue_test_error,
                     Toast.LENGTH_SHORT
                 ).show()
+            }
+            is TissueSampleViewModel.AnimalAlert -> {
+                AnimalDialogs.showAnimalAlert(this, event.alertText)
             }
         }
     }

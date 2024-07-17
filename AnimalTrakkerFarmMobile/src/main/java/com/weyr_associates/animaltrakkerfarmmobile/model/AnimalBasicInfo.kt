@@ -9,6 +9,7 @@ import java.time.temporal.ChronoUnit
 data class AnimalBasicInfo(
     override val id: Int,
     override val name: String,
+    val alert: String?,
     val flockPrefix: String?,
     val ownerName: String?,
     val ids: List<IdBasicInfo> = emptyList(),

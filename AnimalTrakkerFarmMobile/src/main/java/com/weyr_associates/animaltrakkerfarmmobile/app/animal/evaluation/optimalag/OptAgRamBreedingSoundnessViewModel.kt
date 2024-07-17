@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
@@ -44,6 +46,10 @@ class OptAgRamBreedingSoundnessViewModel(
 ) : ViewModel() {
 
     sealed interface Event
+
+    data class AnimalAlert(
+        val alertText: String
+    ) : Event
 
     data object UpdateDatabaseSuccess : Event
     data object UpdateDatabaseError : Event
@@ -100,6 +106,11 @@ class OptAgRamBreedingSoundnessViewModel(
             else -> AnimalInfoState.Initial
         }
     }.onEach {
+        it.takeAs<AnimalInfoState.AnimalInfoLoaded>()?.animalBasicInfo?.alert?.let { alertText ->
+            if (alertText.isNotBlank()) {
+                _eventChannel.send(AnimalAlert(alertText))
+            }
+        }
         evaluationManager.clearEvaluation()
         _tissueSamplesInfo.update { null }
     }.stateIn(viewModelScope, SharingStarted.Lazily, AnimalInfoState.Initial)

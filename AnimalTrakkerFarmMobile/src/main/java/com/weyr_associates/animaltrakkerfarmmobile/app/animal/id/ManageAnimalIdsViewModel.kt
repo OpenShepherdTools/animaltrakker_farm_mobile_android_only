@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -35,6 +36,10 @@ class ManageAnimalIdsViewModel(
 ) : ViewModel() {
 
     sealed interface Event
+
+    data class AnimalAlert(
+        val alertText: String
+    ) : Event
 
     data class PromptForEIDUsage(val eidNumber: String) : Event
 
@@ -111,6 +116,10 @@ class ManageAnimalIdsViewModel(
                 } ?: AnimalInfoState.AnimalInfoNotFound(lookup)
             }
             else -> AnimalInfoState.Initial
+        }
+    }.onEach {
+        it.takeAs<AnimalInfoLoaded>()?.animalBasicInfo?.alert?.let { alertText ->
+            if (alertText.isNotBlank()) { _eventChannel.send(AnimalAlert(alertText)) }
         }
     }.stateIn(viewModelScope, SharingStarted.Lazily, AnimalInfoState.Initial)
 

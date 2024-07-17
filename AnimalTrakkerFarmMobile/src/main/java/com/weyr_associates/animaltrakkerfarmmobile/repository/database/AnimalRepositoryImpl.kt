@@ -605,6 +605,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         private const val SQL_QUERY_ANIMAL_BASIC_INFO =
             """SELECT ${AnimalTable.NAME}.${AnimalTable.Columns.ID},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.NAME},
+                    ${AnimalTable.NAME}.${AnimalTable.Columns.ALERT},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE},
 				    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.NUMBER}, 
     				${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.PREFIX},
@@ -749,6 +750,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             val animalBasicInfo = AnimalBasicInfo(
                 id = cursor.getInt(AnimalTable.Columns.ID),
                 name = cursor.getString(AnimalTable.Columns.NAME),
+                alert = cursor.getOptString(AnimalTable.Columns.ALERT),
                 flockPrefix = cursor.getOptString(FlockPrefixTable.Columns.PREFIX),
                 ownerName = when {
                     !cursor.isNull(CompanyTable.Columns.NAME) -> {

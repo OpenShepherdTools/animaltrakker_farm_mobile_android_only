@@ -29,6 +29,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity
@@ -259,22 +260,47 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: OptAgRamBreedingSoundnessViewModel.AnimalInfoState) {
-        with(binding.buttonPanelTop.takeNoteButton) {
-            when (animalInfoState) {
-                is OptAgRamBreedingSoundnessViewModel.AnimalInfoState.AnimalInfoLoaded -> {
-                    isEnabled = true
-                    setOnClickListener {
-                        startActivity(
-                            TakeNotesActivity.newIntent(
-                                this@OptAgRamBreedingSoundnessActivity,
-                                animalInfoState.animalBasicInfo.id
+        when (animalInfoState) {
+            is OptAgRamBreedingSoundnessViewModel.AnimalInfoState.AnimalInfoLoaded -> {
+                with(binding.buttonPanelTop) {
+                    with(takeNoteButton) {
+                        isEnabled = true
+                        setOnClickListener {
+                            startActivity(
+                                TakeNotesActivity.newIntent(
+                                    this@OptAgRamBreedingSoundnessActivity,
+                                    animalInfoState.animalBasicInfo.id
+                                )
                             )
-                        )
+                        }
+                    }
+                    with(showAlertButton) {
+                        val alertText = animalInfoState.animalBasicInfo.alert
+                        when {
+                            alertText.isNullOrBlank() -> {
+                                isEnabled = false
+                                setOnClickListener(null)
+                            }
+                            else -> {
+                                isEnabled = true
+                                setOnClickListener {
+                                    AnimalDialogs.showAnimalAlert(this@OptAgRamBreedingSoundnessActivity, alertText)
+                                }
+                            }
+                        }
                     }
                 }
-                else -> {
-                    isEnabled = false
-                    setOnClickListener(null)
+            }
+            else -> {
+                with(binding.buttonPanelTop) {
+                    with(takeNoteButton) {
+                        isEnabled = false
+                        setOnClickListener(null)
+                    }
+                    with(showAlertButton) {
+                        isEnabled = false
+                        setOnClickListener(null)
+                    }
                 }
             }
         }
@@ -347,6 +373,9 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
                     R.string.toast_evaluation_save_error,
                     Toast.LENGTH_LONG
                 ).show()
+            }
+            is OptAgRamBreedingSoundnessViewModel.AnimalAlert -> {
+                AnimalDialogs.showAnimalAlert(this, event.alertText)
             }
         }
     }
