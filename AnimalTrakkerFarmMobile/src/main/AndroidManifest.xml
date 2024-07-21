@@ -202,25 +202,16 @@
             android:windowSoftInputMode="adjustResize"/>
         <service
             android:name=".eid.EIDReaderService"
-            android:exported="true" >
-            <intent-filter>
-                <action android:name="com.weyr_associates.animaltrakkerfarmmobile.eidService" />
-            </intent-filter>
+            android:exported="false" >
         </service>
         <service
             android:name=".scaleService"
-            android:exported="true" >
-            <intent-filter>
-                <action android:name="com.weyr_associates.animaltrakkerfarmmobile.scaleService" />
-            </intent-filter>
+            android:exported="false" >
         </service>
 
         <service
             android:name=".baacodeService"
-            android:exported="true" >
-            <intent-filter>
-                <action android:name="com.weyr_associates.animaltrakkerfarmmobile.baacodeService" />
-            </intent-filter>
+            android:exported="false" >
         </service>
     </application>
     <queries>
