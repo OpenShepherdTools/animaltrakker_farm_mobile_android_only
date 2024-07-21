@@ -17,8 +17,9 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.weyr_associates.animaltrakkerfarmmobile'
+        applicationId 'com.weyr_associates.animaltrakkermobile'
         minSdkVersion 30
+
         targetSdkVersion 34
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -34,7 +35,7 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled true
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {

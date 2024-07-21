@@ -46,10 +46,6 @@ class DatabaseManager(context: Context) {
         private var INSTANCE: DatabaseManager? = null
         private val INSTANCE_LOCK = Any()
 
-        //TODO: This path needs to change as technically we are not supposed to write here anymore.
-        //Should move to /data/data/com.weyr_associates.animaltrakkerfarmmobile/files using Context.filesDir.
-        private const val DIR_PATH_ROOT = "/data/data/com.weyr_associates.animaltrakkerfarmmobile"
-
         private const val DIR_NAME_DATABASES = "databases"
         private const val FILE_NAME_ATRKKR_DATABASE = "animaltrakker_db.sqlite"
         private val BACKUP_TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")
@@ -57,15 +53,12 @@ class DatabaseManager(context: Context) {
 
     private val appContext = context.applicationContext
 
-    private val databasesFolder: File get() = File(DIR_PATH_ROOT).childAt(DIR_NAME_DATABASES)
-
-    private val databaseFile: File get() = databasesFolder.childAt(FILE_NAME_ATRKKR_DATABASE)
+    private val databaseFile: File get() = appContext.getDatabasePath(FILE_NAME_ATRKKR_DATABASE)
 
     suspend fun loadDatabaseFromUri(uri: Uri): Result<Long, DatabaseLoadError> {
         return withContext(Dispatchers.IO) {
             try {
                 appContext.contentResolver.openInputStream(uri)?.use { inputStream ->
-                    databasesFolder.mkdirs()
                     databaseFile.outputStream().use { outputStream ->
                         inputStream.copyTo(outputStream)
                     }

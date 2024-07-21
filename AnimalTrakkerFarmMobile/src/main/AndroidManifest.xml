@@ -69,56 +69,56 @@
             android:label="Required Permissions"
             android:screenOrientation="sensorPortrait"/>
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.SetDefaults"
+            android:name=".SetDefaults"
             android:configChanges="orientation"
             android:label="@string/title_activity_setup"
             android:screenOrientation="sensorPortrait">
         </activity>
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.LoadAnimalList"
+            android:name=".LoadAnimalList"
             android:configChanges="orientation"
             android:label="@string/title_activity_get_data"
             android:screenOrientation="sensorPortrait" >
         </activity>
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.FileList"
+            android:name=".FileList"
             android:configChanges="orientation"
             android:label="@string/title_activity_load_animal_list"
             android:screenOrientation="sensorPortrait" >
         </activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.MaleBreedingSoundnessActivity"
+            android:name=".MaleBreedingSoundnessActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_breeding_soundness"
             android:screenOrientation="sensorPortrait" >
         </activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.AddOwner"
+            android:name=".AddOwner"
             android:configChanges="orientation"
             android:label="@string/title_activity_add_owner"
             android:screenOrientation="sensorPortrait" >
         </activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.LegacyAddAnimalActivity"
+            android:name=".app.animal.add.LegacyAddAnimalActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_add_animal"
             android:screenOrientation="sensorPortrait" >
         </activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.SimpleLambingActivity"
+            android:name=".SimpleLambingActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_simple_birth"
             android:screenOrientation="sensorPortrait" >
         </activity>
 
 		<activity
+            android:name=".StartMenu"
 			android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|fontScale"
 			android:exported = "true"
-			android:name="com.weyr_associates.animaltrakkerfarmmobile.StartMenu"
             android:screenOrientation="sensorPortrait">
 			<intent-filter>
 				<action android:name="android.intent.action.SEND"/>
@@ -132,7 +132,7 @@
 		</activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.UpdateTags"
+            android:name=".UpdateTags"
             android:configChanges="orientation"
             android:label="@string/title_activity_update_tags"
             android:screenOrientation="sensorPortrait"
@@ -140,7 +140,7 @@
         </activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.ScanAndPrintActivity"
+            android:name=".ScanAndPrintActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_scan_and_print"
             android:screenOrientation="sensorPortrait"
@@ -148,20 +148,20 @@
         </activity>
 
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.Counter"
+            android:name=".Counter"
             android:configChanges="orientation"
             android:label="@string/title_activity_counter"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateHidden" >
         </activity>
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity"
+            android:name=".app.animal.add.SimpleAddAnimalActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_simple_add_animal"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize" >
         </activity>
-        <activity android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity"
+        <activity android:name=".app.animal.evaluation.tissue.TissueSampleActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_tissue_sample"
             android:screenOrientation="sensorPortrait"
@@ -188,11 +188,11 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"/>
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.preferences.EditPreferencesActivity"
+            android:name=".preferences.EditPreferencesActivity"
             android:label="@string/app_name_settings" >
         </activity>
         <activity
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.AboutActivity"
+            android:name=".AboutActivity"
             android:label="@string/app_name_about" >
         </activity>
         <activity
@@ -201,26 +201,17 @@
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="adjustResize"/>
         <service
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService"
-            android:exported="true" >
-            <intent-filter>
-                <action android:name="com.weyr_associates.animaltrakkerfarmmobile.eidService" />
-            </intent-filter>
+            android:name=".eid.EIDReaderService"
+            android:exported="false" >
         </service>
         <service
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.scaleService"
-            android:exported="true" >
-            <intent-filter>
-                <action android:name="com.weyr_associates.animaltrakkerfarmmobile.scaleService" />
-            </intent-filter>
+            android:name=".scaleService"
+            android:exported="false" >
         </service>
 
         <service
-            android:name="com.weyr_associates.animaltrakkerfarmmobile.baacodeService"
-            android:exported="true" >
-            <intent-filter>
-                <action android:name="com.weyr_associates.animaltrakkerfarmmobile.baacodeService" />
-            </intent-filter>
+            android:name=".baacodeService"
+            android:exported="false" >
         </service>
     </application>
     <queries>
