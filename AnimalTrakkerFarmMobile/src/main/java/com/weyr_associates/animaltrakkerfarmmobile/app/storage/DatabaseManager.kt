@@ -55,6 +55,10 @@ class DatabaseManager(context: Context) {
 
     private val databaseFile: File get() = appContext.getDatabasePath(FILE_NAME_ATRKKR_DATABASE)
 
+    fun isDatabasePresent(): Boolean {
+        return DatabaseHandler.isDatabasePresent(appContext)
+    }
+
     suspend fun loadDatabaseFromUri(uri: Uri): Result<Long, DatabaseLoadError> {
         return withContext(Dispatchers.IO) {
             try {

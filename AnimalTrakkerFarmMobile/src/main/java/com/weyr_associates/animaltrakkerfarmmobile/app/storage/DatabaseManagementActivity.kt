@@ -1,6 +1,5 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.storage
 
-import android.app.AlertDialog
 import android.app.ProgressDialog
 import android.content.Context
 import android.content.Intent
@@ -9,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
@@ -154,6 +154,9 @@ class DatabaseManagementActivity : AppCompatActivity() {
             is Event.DatabaseBackupFailed -> {
                 showDatabaseBackupError(event.error)
             }
+            Event.NoDatabaseToBackup -> {
+                showNoDatabaseToBackupMessage()
+            }
         }
     }
 
@@ -185,6 +188,15 @@ class DatabaseManagementActivity : AppCompatActivity() {
                     .show()
             }
         }
+    }
+
+    private fun showNoDatabaseToBackupMessage() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_database_backup_no_database_found)
+            .setMessage(R.string.dialog_message_database_backup_no_database_found)
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
     }
 
     private fun showDatabaseBackupSuccess(backupFileName: String) {
