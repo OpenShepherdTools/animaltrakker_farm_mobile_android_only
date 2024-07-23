@@ -1,16 +1,21 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.model
+package com.weyr_associates.animaltrakkerfarmmobile.model
 
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Period
 
-fun LocalDate.extractAnimalAge(): Pair<Int, Int> {
+data class AnimalAge(
+    val yearsOfAge: Int,
+    val monthsOfAge: Int
+)
+
+fun LocalDate.extractAnimalAge(): AnimalAge {
     return Period.between(this, LocalDate.now()).let { periodBetween ->
-        Pair(periodBetween.years, periodBetween.months)
+        AnimalAge(periodBetween.years, periodBetween.months)
     }
 }
 
-fun LocalDateTime.extractAnimalAge(): Pair<Int,Int> {
+fun LocalDateTime.extractAnimalAge(): AnimalAge {
     return this.toLocalDate().extractAnimalAge()
 }
 

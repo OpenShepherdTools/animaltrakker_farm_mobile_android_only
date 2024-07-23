@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal
 
 import android.content.Context
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.formattedForDisplay
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoHeaderBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 
@@ -29,6 +30,9 @@ class AnimalBasicInfoHeaderPresenter(binding: ViewAnimalBasicInfoHeaderBinding? 
         binding.textFlockName.text = animalBasicInfo?.let {
             it.flockPrefix ?: getNotApplicableString(context)
         } ?: ""
+        binding.textBreedName.text = animalBasicInfo?.breedName ?: ""
+        binding.textAnimalAge.text = animalBasicInfo?.animalAge
+            ?.formattedForDisplay(context) ?: ""
     }
 
     private fun getNotApplicableString(context: Context): String {
