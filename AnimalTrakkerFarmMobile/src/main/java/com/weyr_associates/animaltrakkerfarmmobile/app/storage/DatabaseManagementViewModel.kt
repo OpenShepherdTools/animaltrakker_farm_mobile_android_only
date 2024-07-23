@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.File
 
 class DatabaseManagementViewModel(
     private val databaseManager: DatabaseManager
@@ -32,10 +31,10 @@ class DatabaseManagementViewModel(
     }
 
     sealed interface Event {
+        data object NoDatabaseToBackup : Event
         data class DatabaseLoadSucceeded(
             val numberOfAnimals: Long
         ) : Event
-
         data class DatabaseBackupSucceeded(
             val backupFileName: String
         ) : Event
@@ -77,6 +76,10 @@ class DatabaseManagementViewModel(
     fun saveDatabaseToDocuments() {
         if (state.value == State.Idle) {
             viewModelScope.launch {
+                if (!databaseManager.isDatabasePresent()) {
+                    eventsChannel.send(Event.NoDatabaseToBackup)
+                    return@launch
+                }
                 _state.update { State.Working.SavingDatabase }
                 val deferredNoFlash = async { delay(DELAY_MILLIS_PREVENT_UI_FLASH) }
                 val deferredResult = async {
