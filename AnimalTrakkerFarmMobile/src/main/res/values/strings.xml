@@ -378,5 +378,9 @@
     <string name="toast_evaluation_save_error">An error occurred while attempting to save your evaluation.</string>
     <string name="dialog_title_opt_ag_ram_bse_species_sex_mismatch">Not a Ram</string>
     <string name="dialog_message_opt_ag_ram_bse_species_sex_mismatch">The current animal is either the wrong species (%s) or sex (%s).\n\nRams are required for this evaluation.</string>
+    <string name="animal_age_lbl">Age</string>
+    <string name="name_lbl">Name</string>
+    <string name="breed_lbl">Breed</string>
+    <string name="text_animal_age_format">%dY %dM</string>
 
 </resources>

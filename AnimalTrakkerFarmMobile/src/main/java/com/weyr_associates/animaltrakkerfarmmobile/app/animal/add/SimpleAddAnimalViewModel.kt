@@ -18,7 +18,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdValidations
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine8
-import com.weyr_associates.animaltrakkerfarmmobile.app.model.animalBirthDateFrom
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
@@ -29,6 +28,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
+import com.weyr_associates.animaltrakkerfarmmobile.model.animalBirthDateFrom
 import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.BreedRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.IdColorRepository

@@ -26,6 +26,10 @@ data class AnimalBasicInfo(
     val birthDate: LocalDate
 ) : Parcelable, HasIdentity<Int>, HasName {
 
+    val animalAge: AnimalAge by lazy {
+        birthDate.extractAnimalAge()
+    }
+
     fun ageInDays(): Long {
         return ChronoUnit.DAYS.between(birthDate, LocalDate.now())
     }
