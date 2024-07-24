@@ -602,6 +602,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     AND ${AnimalIdInfoTable.Columns.ID} != ?
                 ) AS $COLUMN_NAME_EID_EXISTS"""
 
+        /**
+         * Uses of this base query for animal basic info MUST
+         * include [QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS]
+         * in their WHERE clause to filter out animal_table
+         * records that do not represent real animal data but
+         * exists as marker objects/entities.  These marker
+         * "animals" do not adhere to the data contract
+         * for animal data.
+         */
         private const val SQL_QUERY_ANIMAL_BASIC_INFO =
             """SELECT ${AnimalTable.NAME}.${AnimalTable.Columns.ID},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.NAME},
@@ -683,6 +692,16 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalTable.NAME}.${AnimalTable.Columns.ID} ASC,
                 ${IdTypeTable.NAME}.${IdTypeTable.Columns.NAME} ASC"""
 
+        /**
+         * This qualifier is required for all animal basic info queries to
+         * filter about animal_table entries that do not adhere to the normal
+         * data contract for real animals (animal entries used to track unknown
+         * sires, dams, or other marker "objects" in genealogy trees, etc).
+         */
+        private const val QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS =
+            """${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE} IS NOT NULL AND
+               ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE} != ''"""
+
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES =
             """${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ?1"""
 
@@ -697,13 +716,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
+                WHERE $QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS 
+                AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
                 AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
+                WHERE $QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS 
+                AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
                 AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE
                 AND ${SexTable.Columns.STANDARD_ABBREVIATION} = ?4
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
@@ -714,13 +735,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
+                WHERE $QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS
+                AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
                 AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
+                WHERE $QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS
+                AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES
                 AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME
                 AND ${SexTable.Columns.STANDARD_ABBREVIATION} = ?3
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
@@ -730,7 +753,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID
+                WHERE $QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS
+                AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID =
@@ -743,7 +767,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID =
             """$SQL_QUERY_ANIMAL_BASIC_INFO
-                WHERE $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID
+                WHERE $QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS
+                AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
 
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
