@@ -27,5 +27,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/menu_option_text_select_database"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_load_seed_database"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_load_seed_database"/>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

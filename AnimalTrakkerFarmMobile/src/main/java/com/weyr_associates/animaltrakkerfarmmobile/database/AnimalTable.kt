@@ -31,6 +31,8 @@ object AnimalTable {
 
     object Sql {
         const val QUERY_COUNT_ALL_ANIMALS =
-            """SELECT COUNT(*) FROM ${AnimalTable.NAME}"""
+            """SELECT COUNT(*) FROM ${AnimalTable.NAME}
+               WHERE ${Columns.BIRTH_DATE} IS NOT NULL
+               AND ${Columns.BIRTH_DATE} != ''"""
     }
 }

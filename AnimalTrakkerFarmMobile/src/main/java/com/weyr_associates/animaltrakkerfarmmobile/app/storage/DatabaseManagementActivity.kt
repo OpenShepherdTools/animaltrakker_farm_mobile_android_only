@@ -11,11 +11,13 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
+import androidx.core.view.isGone
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseManagementViewModel.Event
@@ -63,6 +65,10 @@ class DatabaseManagementActivity : AppCompatActivity() {
         }
         binding.btnBackupDbToUsbDrive.setOnClickListener {
             viewModel.saveDatabaseToUSB()
+        }
+        with(binding.btnLoadSeedDatabase) {
+            setOnClickListener { confirmLoadSeedDatabase() }
+            isGone = !BuildConfig.DEBUG
         }
         //TODO: Re-enable once this feature is complete.
         binding.btnBackupDbToUsbDrive.isEnabled = false
@@ -129,6 +135,16 @@ class DatabaseManagementActivity : AppCompatActivity() {
         startActivityForResult(intent, REQUEST_CODE_OPEN_DATABASE_FILE)
     }
 
+    private fun confirmLoadSeedDatabase() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_confirm_load_seed_database)
+            .setMessage(R.string.dialog_message_confirm_load_seed_database)
+            .setPositiveButton(R.string.yes_label) { _, _ -> viewModel.loadSeedDatabase() }
+            .setNegativeButton(R.string.no_label) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
     private fun loadLastSelectedDatabaseUri(): Uri? {
         return sharedPreferences.getString(PREFS_KEY_LAST_SELECTED_DATABASE_URI, null)
             ?.let { Uri.parse(it) }
@@ -171,10 +187,11 @@ class DatabaseManagementActivity : AppCompatActivity() {
 
     private fun showDatabaseLoadFailed(error: DatabaseLoadError) {
         when (error) {
+            DatabaseLoadError.UnableToReadFromDatabaseSourceFile,
             DatabaseLoadError.UnableToWriteLoadedDatabaseFile -> {
                 AlertDialog.Builder(this)
-                    .setTitle(R.string.dialog_title_database_load_write_failed)
-                    .setMessage(R.string.dialog_message_database_load_write_failed)
+                    .setTitle(R.string.dialog_title_database_load_failed)
+                    .setMessage(R.string.dialog_message_database_load_failed)
                     .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
                     .create()
                     .show()

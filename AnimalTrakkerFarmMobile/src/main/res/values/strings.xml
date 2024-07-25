@@ -99,6 +99,7 @@
     <string name="menu_option_text_backup_db_to_storage">Backup Database to Documents</string>
     <string name="menu_option_text_backup_db_to_usb">Backup Database to USB Thumb Drive</string>
     <string name="menu_option_text_select_database">Select New Database</string>
+    <string name="menu_option_text_load_seed_database">Load Seed Database</string>
 
     <string name="btn_set_defaults" translatable="false">Select Saved Defaults</string>
     <string name="btn_show_alert" translatable="false">Alert</string>
@@ -336,8 +337,8 @@
     <string name="dialog_message_loading_database">Loading the selected database.</string>
     <string name="dialog_title_saving_database">Saving Database</string>
     <string name="dialog_message_saving_database">Saving a backup copy of your database.</string>
-    <string name="dialog_title_database_load_write_failed">Database Load Failed</string>
-    <string name="dialog_message_database_load_write_failed">A file system error occurred while loading your database.</string>
+    <string name="dialog_title_database_load_failed">Database Load Failed</string>
+    <string name="dialog_message_database_load_failed">A file system error occurred while loading your database.</string>
     <string name="dialog_title_database_load_query_check_failed">Database Check Failed</string>
     <string name="dialog_message_database_load_query_check_failed">We were unable to read the database after it was loaded.</string>
     <string name="dialog_title_database_load_succeeded">Database Load Succeeded</string>
@@ -382,5 +383,7 @@
     <string name="name_lbl">Name</string>
     <string name="breed_lbl">Breed</string>
     <string name="text_animal_age_format">%dY %dM</string>
+    <string name="dialog_title_confirm_load_seed_database">Load Seed Database?</string>
+    <string name="dialog_message_confirm_load_seed_database">This action will replace the current working database with the default empty AnimalTrakker database.\n\nAre you sure?</string>
 
 </resources>
