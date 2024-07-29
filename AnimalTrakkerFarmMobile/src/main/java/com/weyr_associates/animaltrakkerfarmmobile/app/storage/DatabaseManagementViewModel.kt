@@ -54,23 +54,12 @@ class DatabaseManagementViewModel(
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
 
+    fun loadSeedDatabase() {
+        loadDatabase { databaseManager.loadSeedDatabase() }
+    }
+
     fun loadDatabaseFrom(uri: Uri) {
-        if (state.value == State.Idle) {
-            viewModelScope.launch {
-                _state.update { State.Working.LoadingDatabase }
-                val deferredNoFlash = async { delay(DELAY_MILLIS_PREVENT_UI_FLASH) }
-                val deferredResult = async { databaseManager.loadDatabaseFromUri(uri) }
-                awaitAll(deferredNoFlash, deferredResult)
-                val result = deferredResult.await()
-                eventsChannel.send(
-                    when (result) {
-                        is Result.Success -> Event.DatabaseLoadSucceeded(result.data)
-                        is Result.Failure -> Event.DatabaseLoadFailed(result.error)
-                    }
-                )
-                _state.update { State.Idle }
-            }
-        }
+        loadDatabase { databaseManager.loadDatabaseFromUri(uri) }
     }
 
     fun saveDatabaseToDocuments() {
@@ -100,5 +89,24 @@ class DatabaseManagementViewModel(
 
     fun saveDatabaseToUSB() {
         /*NO-OP - Will be implemented in future work*/
+    }
+
+    private fun loadDatabase(databaseLoader: suspend () -> Result<Long,DatabaseLoadError>) {
+        if (state.value == State.Idle) {
+            viewModelScope.launch {
+                _state.update { State.Working.LoadingDatabase }
+                val deferredNoFlash = async { delay(DELAY_MILLIS_PREVENT_UI_FLASH) }
+                val deferredResult = async { databaseLoader.invoke() }
+                awaitAll(deferredNoFlash, deferredResult)
+                val result = deferredResult.await()
+                eventsChannel.send(
+                    when (result) {
+                        is Result.Success -> Event.DatabaseLoadSucceeded(result.data)
+                        is Result.Failure -> Event.DatabaseLoadFailed(result.error)
+                    }
+                )
+                _state.update { State.Idle }
+            }
+        }
     }
 }

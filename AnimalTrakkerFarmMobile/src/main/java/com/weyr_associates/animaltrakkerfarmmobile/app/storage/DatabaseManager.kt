@@ -10,15 +10,18 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseBackupError.SourceDatabaseFileNotFound
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseBackupError.UnableToWriteBackupDatabaseFile
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseLoadError.LoadedDatabaseFailedQueryCheck
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseLoadError.UnableToReadFromDatabaseSourceFile
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseLoadError.UnableToWriteLoadedDatabaseFile
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.InputStream
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 sealed interface DatabaseLoadError {
+    data object UnableToReadFromDatabaseSourceFile : DatabaseLoadError
     data object UnableToWriteLoadedDatabaseFile : DatabaseLoadError
     data object LoadedDatabaseFailedQueryCheck : DatabaseLoadError
 }
@@ -46,44 +49,46 @@ class DatabaseManager(context: Context) {
         private var INSTANCE: DatabaseManager? = null
         private val INSTANCE_LOCK = Any()
 
-        private const val DIR_NAME_DATABASES = "databases"
-        private const val FILE_NAME_ATRKKR_DATABASE = "animaltrakker_db.sqlite"
+        private const val FILE_NAME_ATRKKR_SEED_DATABASE = "Starter_ATV5_Database.sqlite"
+
+        private const val FILE_NAME_ATRKKR_WORKING_DATABASE = "animaltrakker_db.sqlite"
+        private const val FILE_NAME_ATRKKR_WORKING_DATABASE_JOURNAL = "$FILE_NAME_ATRKKR_WORKING_DATABASE-journal"
+
         private val BACKUP_TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")
     }
 
     private val appContext = context.applicationContext
 
-    private val databaseFile: File get() = appContext.getDatabasePath(FILE_NAME_ATRKKR_DATABASE)
+    private val databaseFile: File get() = appContext.getDatabasePath(FILE_NAME_ATRKKR_WORKING_DATABASE)
 
     fun isDatabasePresent(): Boolean {
         return DatabaseHandler.isDatabasePresent(appContext)
+    }
+
+    fun isDatabaseFilePresent(): Boolean {
+        return databaseFile.exists()
+    }
+
+    suspend fun loadSeedDatabase(): Result<Long, DatabaseLoadError> {
+        return withContext(Dispatchers.IO) {
+            try {
+                appContext.assets.open(FILE_NAME_ATRKKR_SEED_DATABASE).use { inputStream ->
+                    loadDatabaseFromInputStream(inputStream)
+                }
+            } catch(ex: Exception) {
+                Result.Failure(UnableToReadFromDatabaseSourceFile)
+            }
+        }
     }
 
     suspend fun loadDatabaseFromUri(uri: Uri): Result<Long, DatabaseLoadError> {
         return withContext(Dispatchers.IO) {
             try {
                 appContext.contentResolver.openInputStream(uri)?.use { inputStream ->
-                    databaseFile.outputStream().use { outputStream ->
-                        inputStream.copyTo(outputStream)
-                    }
-                }
+                    loadDatabaseFromInputStream(inputStream)
+                } ?: Result.Failure(UnableToReadFromDatabaseSourceFile)
             } catch (ex: Exception) {
-                return@withContext Result.Failure(UnableToWriteLoadedDatabaseFile)
-            }
-            try {
-                DatabaseHandler.create(appContext).use { databaseHandler ->
-                    databaseHandler.readableDatabase.rawQuery(
-                        AnimalTable.Sql.QUERY_COUNT_ALL_ANIMALS,
-                        emptyArray()
-                    ).use { cursor ->
-                        if (!cursor.moveToFirst()) {
-                            return@withContext Result.Failure(LoadedDatabaseFailedQueryCheck)
-                        }
-                        return@withContext Result.Success(cursor.getLong(0))
-                    }
-                }
-            } catch (ex: Exception) {
-                return@withContext Result.Failure(LoadedDatabaseFailedQueryCheck)
+                return@withContext Result.Failure(UnableToReadFromDatabaseSourceFile)
             }
         }
     }
@@ -106,6 +111,31 @@ class DatabaseManager(context: Context) {
                     }
                 )
             }
+        }
+    }
+
+    private fun loadDatabaseFromInputStream(inputStream: InputStream): Result<Long, DatabaseLoadError> {
+        try {
+            databaseFile.outputStream().use { outputStream ->
+                inputStream.copyTo(outputStream)
+            }
+        } catch (ex: Exception) {
+            return Result.Failure(UnableToWriteLoadedDatabaseFile)
+        }
+        try {
+            DatabaseHandler.create(appContext).use { databaseHandler ->
+                databaseHandler.readableDatabase.rawQuery(
+                    AnimalTable.Sql.QUERY_COUNT_ALL_ANIMALS,
+                    emptyArray()
+                ).use { cursor ->
+                    if (!cursor.moveToFirst()) {
+                        return Result.Failure(LoadedDatabaseFailedQueryCheck)
+                    }
+                    return Result.Success(cursor.getLong(0))
+                }
+            }
+        } catch (ex: Exception) {
+            return Result.Failure(LoadedDatabaseFailedQueryCheck)
         }
     }
 
