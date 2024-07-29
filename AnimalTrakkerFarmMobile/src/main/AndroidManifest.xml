@@ -132,14 +132,6 @@
 		</activity>
 
         <activity
-            android:name=".UpdateTags"
-            android:configChanges="orientation"
-            android:label="@string/title_activity_update_tags"
-            android:screenOrientation="sensorPortrait"
-            android:windowSoftInputMode="stateHidden" >
-        </activity>
-
-        <activity
             android:name=".ScanAndPrintActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_scan_and_print"
@@ -201,16 +193,16 @@
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="adjustResize"/>
         <service
-            android:name=".eid.EIDReaderService"
+            android:name=".app.device.eid.EIDReaderService"
             android:exported="false" >
         </service>
         <service
-            android:name=".scaleService"
+            android:name=".app.device.scale.ScaleDeviceService"
             android:exported="false" >
         </service>
 
         <service
-            android:name=".baacodeService"
+            android:name=".app.device.baacode.BaacodeReaderService"
             android:exported="false" >
         </service>
     </application>

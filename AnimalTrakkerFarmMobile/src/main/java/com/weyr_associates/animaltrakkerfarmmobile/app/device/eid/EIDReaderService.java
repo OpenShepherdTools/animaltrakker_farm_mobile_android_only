@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.eid;
+package com.weyr_associates.animaltrakkerfarmmobile.app.device.eid;
 
 import android.app.Service;
 import android.bluetooth.BluetoothAdapter;
@@ -41,6 +41,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.AppDirectories;
 import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig;
 import com.weyr_associates.animaltrakkerfarmmobile.R;
 import com.weyr_associates.animaltrakkerfarmmobile.Sdk;
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState;
 
 
 public class EIDReaderService extends Service {
@@ -61,12 +62,6 @@ public class EIDReaderService extends Service {
 	public static final int STATE_LISTEN = 1;     // now listening for incoming connections
 	public static final int STATE_CONNECTING = 2; // now initiating an outgoing connection
 	public static final int STATE_CONNECTED = 3;  // now connected to a remote device
-
-	public static final String STATE_STRING_NONE = "None";
-	public static final String STATE_STRING_LISTEN = "Listen";
-	public static final String STATE_STRING_CONNECTING = "Connecting";
-	public static final String STATE_STRING_CONNECTED = "Connected";
-	public static final String STATE_STRING_SCANNING = "Scanning";
 
 	private static final int WINDOW_SIZE = 4;  // Size of the sliding window
 	private final LinkedList<String> window = new LinkedList<>();
@@ -318,19 +313,19 @@ public class EIDReaderService extends Service {
 
 		switch (mBTState) {
 			case STATE_NONE:
-				Stat = STATE_STRING_NONE;
+				Stat = DeviceConnectionState.NONE.getStateString();
 				break;
 			case STATE_LISTEN:
-				Stat = STATE_STRING_LISTEN;
+				Stat = DeviceConnectionState.LISTENING.getStateString();
 				break;
 			case STATE_CONNECTED:
-				Stat = STATE_STRING_CONNECTED;
+				Stat = DeviceConnectionState.CONNECTED.getStateString();
 				break;
 			case STATE_CONNECTING:
-				Stat = STATE_STRING_CONNECTING;
+				Stat = DeviceConnectionState.CONNECTING.getStateString();
 				break;
 			default:
-				Stat = STATE_STRING_SCANNING;
+				Stat = DeviceConnectionState.SCANNING.getStateString();
 		}
 
 		Bundle b = new Bundle();

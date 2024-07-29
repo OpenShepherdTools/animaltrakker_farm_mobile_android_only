@@ -4,13 +4,15 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.Button
-import android.widget.ImageView
 import androidx.annotation.LongDef
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewTopButtonBarBinding
-
 
 class TopButtonBar @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -50,15 +52,25 @@ class TopButtonBar @JvmOverloads constructor(
         annotation class TopButtonBarUI
     }
 
-    private val binding: ViewTopButtonBarBinding
+    private val binding: ViewTopButtonBarBinding by lazy {
+        ViewTopButtonBarBinding.bind(this)
+    }
+
+    private val deviceConnectionStatePresenter: DeviceConnectionStatePresenter by lazy {
+        DeviceConnectionStatePresenter(context, binding.imageScannerStatus)
+    }
 
     init {
         LayoutInflater.from(context).inflate(R.layout.view_top_button_bar, this, true)
-        binding = ViewTopButtonBarBinding.bind(this)
     }
 
-    val imageScannerStatus: ImageView
-        get() = binding.imageScannerStatus
+    var showScanningEID: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                updateScanEIDButtonDisplay()
+            }
+        }
 
     val scanEIDButton: Button
         get() = binding.btnScanEid
@@ -107,5 +119,15 @@ class TopButtonBar @JvmOverloads constructor(
                 }
             }
         }
+    }
+
+    fun updateEIDReaderConnectionState(deviceConnectionState: DeviceConnectionState) {
+        deviceConnectionStatePresenter.connectionState = deviceConnectionState
+    }
+
+    private fun updateScanEIDButtonDisplay() {
+        binding.btnScanEid.text = if (showScanningEID) ""
+            else context.getString(R.string.btn_scan_eid)
+        binding.progressSpinnerScanning.isGone = !showScanningEID
     }
 }

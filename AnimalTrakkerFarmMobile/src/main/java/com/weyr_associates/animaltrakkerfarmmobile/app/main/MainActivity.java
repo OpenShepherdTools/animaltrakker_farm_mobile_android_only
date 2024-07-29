@@ -37,10 +37,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.AboutActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher;
 import com.weyr_associates.animaltrakkerfarmmobile.R;
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions;
-import com.weyr_associates.animaltrakkerfarmmobile.baacodeService;
-import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.baacode.BaacodeReaderService;
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderService;
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceService;
 import com.weyr_associates.animaltrakkerfarmmobile.preferences.EditPreferencesActivity;
-import com.weyr_associates.animaltrakkerfarmmobile.scaleService;
 
 import kotlin.Unit;
 
@@ -142,8 +142,8 @@ public class MainActivity extends AppCompatActivity {
             doUnbindScaleService();
             doUnbindBaaService();
             stopService(new Intent(MainActivity.this, EIDReaderService.class));
-            stopService(new Intent(MainActivity.this, scaleService.class));
-            stopService(new Intent(MainActivity.this, baacodeService.class));
+            stopService(new Intent(MainActivity.this, ScaleDeviceService.class));
+            stopService(new Intent(MainActivity.this, BaacodeReaderService.class));
         } catch (Throwable t) {
             Log.e("MainActivity", "Failed to unbind from the service(s)", t);
         }
@@ -268,10 +268,10 @@ public class MainActivity extends AppCompatActivity {
         if (EIDReaderService.isRunning()) {
             doBindService();
         }
-        if (scaleService.isScaleRunning()) {
+        if (ScaleDeviceService.isScaleRunning()) {
             doBindScaleService();
         }
-        if (baacodeService.isBaaRunning()) {
+        if (BaacodeReaderService.isBaaRunning()) {
             doBindBaaService();
         }
     }
@@ -303,19 +303,19 @@ public class MainActivity extends AppCompatActivity {
         // Establish a connection with the service.  We use an explicit
         // class name because there is no reason to be able to let other
         // applications replace our component.
-        bindService(new Intent(this, scaleService.class), mConnection, Context.BIND_AUTO_CREATE);
+        bindService(new Intent(this, ScaleDeviceService.class), mConnection, Context.BIND_AUTO_CREATE);
 
         mIsScaleBound = true;
         Log.i("Activity","Binding Scale Service");
         if (mScaleService != null) {
             try {
                 //Request status update
-                Message msg = Message.obtain(null, scaleService.MSG_UPDATE_STATUS, 0, 0);
+                Message msg = Message.obtain(null, ScaleDeviceService.MSG_UPDATE_STATUS, 0, 0);
                 msg.replyTo = mMessenger;
                 mScaleService.send(msg);
 
                 //Request full log from service.
-                msg = Message.obtain(null, scaleService.MSG_UPDATE_LOG_FULL, 0, 0);
+                msg = Message.obtain(null, ScaleDeviceService.MSG_UPDATE_LOG_FULL, 0, 0);
                 mScaleService.send(msg);
             } catch (RemoteException e) {}
         }
@@ -325,18 +325,18 @@ public class MainActivity extends AppCompatActivity {
         // Establish a connection with the service.  We use an explicit
         // class name because there is no reason to be able to let other
         // applications replace our component.
-        bindService(new Intent(this, baacodeService.class), mConnection, Context.BIND_AUTO_CREATE);
+        bindService(new Intent(this, BaacodeReaderService.class), mConnection, Context.BIND_AUTO_CREATE);
 
         mIsBAABound = true;
         if (mBaaCodeService != null) {
             try {
                 //Request status update
-                Message msg = Message.obtain(null, baacodeService.MSG_UPDATE_STATUS, 0, 0);
+                Message msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_STATUS, 0, 0);
                 msg.replyTo = mMessenger;
                 mBaaCodeService.send(msg);
 
                 //Request full log from service.
-                msg = Message.obtain(null, baacodeService.MSG_UPDATE_LOG_FULL, 0, 0);
+                msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
                 mBaaCodeService.send(msg);
             } catch (RemoteException e) {}
         }
@@ -377,7 +377,7 @@ public class MainActivity extends AppCompatActivity {
         if (mScaleService != null) {
             try {
                 //Stop scale Service from sending tags
-                Message msg = Message.obtain(null,  scaleService.MSG_NO_TAGS_PLEASE);
+                Message msg = Message.obtain(null,  ScaleDeviceService.MSG_NO_TAGS_PLEASE);
                 msg.replyTo = mMessenger;
                 mScaleService.send(msg);
             } catch (RemoteException e) {
@@ -388,7 +388,7 @@ public class MainActivity extends AppCompatActivity {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
             if (mService != null) {
                 try {
-                    Message msg = Message.obtain(null, scaleService.MSG_UNREGISTER_CLIENT);
+                    Message msg = Message.obtain(null, ScaleDeviceService.MSG_UNREGISTER_CLIENT);
                     msg.replyTo = mMessenger;
                     mScaleService.send(msg);
                 } catch (RemoteException e) {
@@ -406,7 +406,7 @@ public class MainActivity extends AppCompatActivity {
         if (mBaaCodeService != null) {
             try {
                 //Stop baa Service from sending tags
-                Message msg = Message.obtain(null, baacodeService.MSG_NO_TAGS_PLEASE);
+                Message msg = Message.obtain(null, BaacodeReaderService.MSG_NO_TAGS_PLEASE);
                 msg.replyTo = mMessenger;
                 mBaaCodeService.send(msg);
             } catch (RemoteException e) {
@@ -417,7 +417,7 @@ public class MainActivity extends AppCompatActivity {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
             if (mService != null) {
                 try {
-                    Message msg = Message.obtain(null, baacodeService.MSG_UNREGISTER_CLIENT);
+                    Message msg = Message.obtain(null, BaacodeReaderService.MSG_UNREGISTER_CLIENT);
                     msg.replyTo = mMessenger;
                     mService.send(msg);
                 } catch (RemoteException e) {
@@ -474,20 +474,20 @@ public class MainActivity extends AppCompatActivity {
                 mService.send(msg);
 
                 //Register client with service
-                msg = Message.obtain(null, baacodeService.MSG_REGISTER_CLIENT);
+                msg = Message.obtain(null, BaacodeReaderService.MSG_REGISTER_CLIENT);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 
                 //Request a status update.
-                msg = Message.obtain(null, baacodeService.MSG_UPDATE_STATUS, 0, 0);
+                msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_STATUS, 0, 0);
                 mService.send(msg);
 
                 //Request full log from service.
-                msg = Message.obtain(null, baacodeService.MSG_UPDATE_LOG_FULL, 0, 0);
+                msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
                 mService.send(msg);
 
                 //Register client with service
-                msg = Message.obtain(null, scaleService.MSG_REGISTER_CLIENT);
+                msg = Message.obtain(null, ScaleDeviceService.MSG_REGISTER_CLIENT);
                 msg.replyTo = mMessenger;
                 mService.send(msg);
 

@@ -20,12 +20,10 @@ import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
@@ -41,14 +39,18 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.UpdateDatabaseEvent
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForInitialLookup
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.baacode.BaacodeReaderService
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabel
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
@@ -62,10 +64,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueTestSelectio
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
-import com.weyr_associates.animaltrakkerfarmmobile.baacodeService
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityTissueSampleBinding
-import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
-import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
@@ -78,8 +77,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.repository.database.SpeciesRe
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.TissueSampleContainerTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.TissueSampleTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.TissueTestRepositoryImpl
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 class TissueSampleActivity : AppCompatActivity() {
 
@@ -107,8 +104,6 @@ class TissueSampleActivity : AppCompatActivity() {
     private var autoPrint = false
     private var readyToPrint = false
 
-    private var mService: Messenger? = null
-    private var mIsBound: Boolean = false
     private var mIsBAABound: Boolean = false
     private var mBaaCodeService: Messenger? = null
 
@@ -131,11 +126,9 @@ class TissueSampleActivity : AppCompatActivity() {
     private lateinit var sampleTestSpinnerPresenter: ItemSelectionPresenter<TissueTest>
 
     private val bluetoothWatcher = BluetoothWatcher(this)
-    private lateinit var eidReaderStatePresenter: EIDReaderStatePresenter
-    private lateinit var baaCodeReaderStatePresenter: EIDReaderStatePresenter
 
-    //    ***    Service connections & disconnections one for each eidService baacodeService and scaleService
-    private val mConnection: ServiceConnection = EidReaderServiceConnection()
+    private lateinit var eidReaderConnection: EIDReaderConnection
+    private lateinit var baaCodeReaderStatePresenter: DeviceConnectionStatePresenter
 
     //  baacode service connection & disconnection
     private val mbaacodeConnection: ServiceConnection = BaacodeServiceConnection()
@@ -163,9 +156,6 @@ class TissueSampleActivity : AppCompatActivity() {
                 show(TopButtonBar.UI_ALL or TopButtonBar.UI_ACTION_UPDATE_DATABASE)
             }
 
-            eidReaderStatePresenter = EIDReaderStatePresenter(
-                this@TissueSampleActivity, imageScannerStatus
-            )
             scanEIDButton.setOnClickListener { onScanEID() }
             lookupAnimalButton.setOnClickListener { onLookupAnimal() }
             clearDataButton.setOnClickListener { viewModel.clearData() }
@@ -175,7 +165,7 @@ class TissueSampleActivity : AppCompatActivity() {
             binding.buttonPanelTop.showAlertButton.isEnabled = false
         }
 
-        baaCodeReaderStatePresenter = EIDReaderStatePresenter(
+        baaCodeReaderStatePresenter = DeviceConnectionStatePresenter(
             this@TissueSampleActivity, binding.imageBaacodeReaderStatus
         )
 
@@ -213,53 +203,27 @@ class TissueSampleActivity : AppCompatActivity() {
             it.bindToFlow(this, lifecycleScope, viewModel.selectTissueContainerType)
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.canClearData.collectLatest { canClear ->
-                    binding.buttonPanelTop.clearDataButton.isEnabled = canClear
-                }
-            }
+        collectLatestOnStart(viewModel.canClearData) { canClear ->
+            binding.buttonPanelTop.clearDataButton.isEnabled = canClear
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.canSaveToDatabase.collectLatest { canSave ->
-                    binding.buttonPanelTop.mainActionButton.isEnabled = canSave
-                }
-            }
+        collectLatestOnStart(viewModel.canSaveToDatabase) { canSave ->
+            binding.buttonPanelTop.mainActionButton.isEnabled = canSave
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.canScanTSU.collectLatest { canScan ->
-                    binding.btnScanSampleContainer.isEnabled = canScan
-                }
-            }
+        collectLatestOnStart(viewModel.canScanTSU) { canScan ->
+            binding.btnScanSampleContainer.isEnabled = canScan
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.canPrintLabel.collectLatest { canPrint ->
-                    binding.printLabelBtn.isEnabled = canPrint
-                }
-            }
+        collectLatestOnStart(viewModel.canPrintLabel) { canPrint ->
+            binding.printLabelBtn.isEnabled = canPrint
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.events.observeOneTimeEvents {
-                    handleEvent(it)
-                }
-            }
-        }
+        observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.animalInfoState.collectLatest { animalInfoState ->
-                    updateTopBarAnimalActions(animalInfoState)
-                    updateAnimalInfoDisplay(animalInfoState)
-                }
-            }
+        collectLatestOnStart(viewModel.animalInfoState) { animalInfoState ->
+            updateTopBarAnimalActions(animalInfoState)
+            updateAnimalInfoDisplay(animalInfoState)
         }
 
         binding.sampleContainerId.addTextChangedListener { viewModel.containerId = it.toString() }
@@ -269,6 +233,17 @@ class TissueSampleActivity : AppCompatActivity() {
 
         binding.btnScanSampleContainer.setOnClickListener { scanTSU() }
         binding.printLabelBtn.setOnClickListener { viewModel.printLabel() }
+
+        eidReaderConnection = EIDReaderConnection(this, lifecycle)
+            .also { lifecycle.addObserver(it) }
+
+        collectLatestOnStart(eidReaderConnection.deviceConnectionState) { connectionState ->
+            binding.buttonPanelTop.updateEIDReaderConnectionState(connectionState)
+        }
+        collectLatestOnStart(eidReaderConnection.isScanningForEID) { isScanning ->
+            binding.buttonPanelTop.showScanningEID = isScanning
+        }
+        observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned, ::onEIDScanned)
 
         bluetoothWatcher.onActivationChanged = {
             onBluetoothActivationChanged()
@@ -287,7 +262,6 @@ class TissueSampleActivity : AppCompatActivity() {
     public override fun onPause() {
         super.onPause()
         Log.i("Breeding", " OnPause")
-        doUnbindService()
         doUnbindbaacodeService()
         bluetoothWatcher.stopWatching()
     }
@@ -319,16 +293,7 @@ class TissueSampleActivity : AppCompatActivity() {
     }
 
     private fun onScanEID() {
-        mService?.let { service ->
-            try {
-                //Start eidService sending tags
-                val msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
+        eidReaderConnection.toggleScanningEID()
     }
 
     private fun onLookupAnimal() {
@@ -352,22 +317,11 @@ class TissueSampleActivity : AppCompatActivity() {
 
     //  Really should be check if services are running...
     //  Start the service if it is not already running and bind to it
-    //  Should be one each for eid, scale and baacode
     private fun checkIfServiceIsRunning() {
-        //If the service is running when the activity starts, we want to automatically bind to it.
-        Log.i("Breeding", "At eid isRunning?.")
-        if (EIDReaderService.isRunning()) {
-//			Log.i("Breeding", " eidService is running");
-            doBindService()
-        } else {
-//			Log.i("Breeding", " eidService is not running, start it");
-            startService(Intent(this, EIDReaderService::class.java))
-            doBindService()
-        }
-        if (baacodeService.isBaaRunning()) {
+        if (BaacodeReaderService.isBaaRunning()) {
             doBindbaacodeService()
         } else {
-            startService(Intent(this, baacodeService::class.java))
+            startService(Intent(this, BaacodeReaderService::class.java))
             doBindbaacodeService()
         }
     }
@@ -559,7 +513,7 @@ class TissueSampleActivity : AppCompatActivity() {
         mBaaCodeService?.let { service ->
             try {
                 //Start baaCodeService sending tags
-                val msg = Message.obtain(null, baacodeService.MSG_SEND_ME_TAGS)
+                val msg = Message.obtain(null, BaacodeReaderService.MSG_SEND_ME_TAGS)
                 msg.replyTo = mMessenger
                 service.send(msg)
             } catch (e: RemoteException) {
@@ -577,84 +531,24 @@ class TissueSampleActivity : AppCompatActivity() {
         viewModel.onBaaCodeScanned(baaCode)
     }
 
-    //  Bind services, should be one set of bind & unbind methods for eid, scale and baacode
-    //  First is the eid service bind
-    private fun doBindService() {
-        // Establish a connection with the service.  We use an explicit
-        // class name because there is no reason to be able to let other
-        // applications replace our component.
-//		Log.i("Breeding", "At doBind1.");
-        bindService(Intent(this, EIDReaderService::class.java), mConnection, BIND_AUTO_CREATE)
-        //		Log.i("Breeding", "At doBind2.");
-        mIsBound = true
-        val service = mService
-        if (service != null) {
-//			Log.i("Breeding", "At doBind3.");
-            try {
-                //Request status update
-                var msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0)
-                msg.replyTo = mMessenger
-                service.send(msg)
-                //				Log.i("Breeding", "At doBind4.");
-                //Request full log from service.
-                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0)
-                service.send(msg)
-            } catch (e: RemoteException) {
-                //NO-OP
-            }
-        }
-        //		Log.i("Breeding", "At doBind5.");
-    }
-
-    //     Next the unbind eid servides
-    private fun doUnbindService() {
-//		Log.i("Breeding", "At DoUnbindservice");
-        val service = mService
-        if (service != null) {
-            try {
-                //Stop eidService from sending tags
-                val msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-        if (mIsBound) {
-            // If we have received the service, and hence registered with it, then now is the time to unregister.
-            if (service != null) {
-                try {
-                    val msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT)
-                    msg.replyTo = mMessenger
-                    service.send(msg)
-                } catch (e: RemoteException) {
-                    // There is nothing special we need to do if the service has crashed.
-                }
-            }
-            // Detach our existing connection.
-            unbindService(mConnection)
-            mIsBound = false
-        }
-    }
-
     //  Finally the baacode bind
     private fun doBindbaacodeService() {
         // Establish a connection with the service.  We use an explicit
         // class name because there is no reason to be able to let other
         // applications replace our component.
         Log.i("Breeding", "At baacode bind1.")
-        bindService(Intent(this, baacodeService::class.java), mbaacodeConnection, BIND_AUTO_CREATE)
+        bindService(Intent(this, BaacodeReaderService::class.java), mbaacodeConnection, BIND_AUTO_CREATE)
         mIsBAABound = true
         val service = mBaaCodeService
         if (service != null) {
             try {
                 //Request status update
-                var msg = Message.obtain(null, baacodeService.MSG_UPDATE_STATUS, 0, 0)
+                var msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_STATUS, 0, 0)
                 msg.replyTo = mMessenger
                 service.send(msg)
                 //			Log.i("Breeding", "At baacode bind2.");
                 //Request full log from service.
-                msg = Message.obtain(null, baacodeService.MSG_UPDATE_LOG_FULL, 0, 0)
+                msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_LOG_FULL, 0, 0)
                 service.send(msg)
             } catch (e: RemoteException) {
 //			Log.i("Breeding", "message exception bind");
@@ -669,7 +563,7 @@ class TissueSampleActivity : AppCompatActivity() {
         if (service != null) {
             try {
                 //Stop baacodeService from sending tags
-                val msg = Message.obtain(null, baacodeService.MSG_NO_TAGS_PLEASE)
+                val msg = Message.obtain(null, BaacodeReaderService.MSG_NO_TAGS_PLEASE)
                 msg.replyTo = mMessenger
                 Log.i("Breeding", "At baacode unbind.")
                 service.send(msg)
@@ -681,7 +575,7 @@ class TissueSampleActivity : AppCompatActivity() {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
             if (service != null) {
                 try {
-                    val msg = Message.obtain(null, baacodeService.MSG_UNREGISTER_CLIENT)
+                    val msg = Message.obtain(null, BaacodeReaderService.MSG_UNREGISTER_CLIENT)
                     msg.replyTo = mMessenger
                     service.send(msg)
                 } catch (e: RemoteException) {
@@ -694,34 +588,13 @@ class TissueSampleActivity : AppCompatActivity() {
         }
     }
 
-    inner class EidReaderServiceConnection : ServiceConnection {
-        override fun onServiceConnected(className: ComponentName, binder: IBinder) {
-            val service = Messenger(binder).also { mService = it }
-            try {
-                //Register client with service
-                val msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-
-        //  *** This is the eid service disconnection
-        override fun onServiceDisconnected(className: ComponentName) {
-            // This is called when the connection with the service has been unexpectedly disconnected - process crashed.
-            Log.i("Breeding", "At eid Service Disconnected.")
-            mService = null
-        }
-    }
-
     private inner class BaacodeServiceConnection : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, binder: IBinder) {
             val service = Messenger(binder).also { mBaaCodeService = it }
             Log.i("Breeding", "At baacodeService.")
             try {
                 //Register client with service
-                val msg = Message.obtain(null, baacodeService.MSG_REGISTER_CLIENT)
+                val msg = Message.obtain(null, BaacodeReaderService.MSG_REGISTER_CLIENT)
                 msg.replyTo = mMessenger
                 service.send(msg)
             } catch (e: RemoteException) {
@@ -730,7 +603,7 @@ class TissueSampleActivity : AppCompatActivity() {
             }
             //Update status
             try {
-                val msg = Message.obtain(null, baacodeService.MSG_UPDATE_STATUS, 0, 0)
+                val msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_STATUS, 0, 0)
                 msg.replyTo = mMessenger
                 service.send(msg)
             } catch (e: RemoteException) {
@@ -740,7 +613,7 @@ class TissueSampleActivity : AppCompatActivity() {
             //Request full log from service.
             try {
                 //Update status
-                val msg = Message.obtain(null, baacodeService.MSG_UPDATE_LOG_FULL, 0, 0)
+                val msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_LOG_FULL, 0, 0)
                 msg.replyTo = mMessenger
                 service.send(msg)
             } catch (e: RemoteException) {
@@ -759,33 +632,16 @@ class TissueSampleActivity : AppCompatActivity() {
     internal inner class IncomingHandler : Handler() {
         override fun handleMessage(msg: Message) {
             when (msg.what) {
-                EIDReaderService.MSG_UPDATE_STATUS -> {
-                    val b1 = msg.data
-                    val state = b1.getString("stat")
-                    if (state != null) {
-                        eidReaderStatePresenter.updateReaderState(state)
-                    }
-                }
-
-                EIDReaderService.MSG_NEW_EID_FOUND -> {
-                    val bundle = msg.data
-                    val eid = bundle.getString("info1")
-                    // We have a good whole EID number
-                    //TODO: Add format validation here.
-                    if (eid != null) {
-                        onEIDScanned(eid)
-                    }
-                }
-
-                baacodeService.MSG_UPDATE_STATUS -> {
+                BaacodeReaderService.MSG_UPDATE_STATUS -> {
                     val data = msg.data
                     val state = data.getString("stat1")
-                    if (state != null) {
-                        baaCodeReaderStatePresenter.updateReaderState(state)
+                    state?.let { stateString ->
+                        baaCodeReaderStatePresenter.connectionState =
+                            DeviceConnectionState.fromStateString(stateString)
                     }
                 }
 
-                baacodeService.MSG_NEW_Baacode_FOUND -> {
+                BaacodeReaderService.MSG_NEW_Baacode_FOUND -> {
                     val b4 = msg.data
                     val baaCode = b4.getString("info1")
                     if (baaCode != null) {
@@ -793,20 +649,9 @@ class TissueSampleActivity : AppCompatActivity() {
                     }
                 }
 
-                EIDReaderService.MSG_UPDATE_LOG_APPEND -> {}
-                baacodeService.MSG_UPDATE_LOG_APPEND -> {
-                    val b5 = msg.data
-                }
-
-                EIDReaderService.MSG_UPDATE_LOG_FULL -> {}
-                EIDReaderService.MSG_THREAD_SUICIDE -> {
-                    doUnbindService()
-                    stopService(Intent(this@TissueSampleActivity, EIDReaderService::class.java))
-                }
-
-                baacodeService.MSG_THREAD_SUICIDE -> {
+                BaacodeReaderService.MSG_THREAD_SUICIDE -> {
                     doUnbindbaacodeService()
-                    stopService(Intent(this@TissueSampleActivity, baacodeService::class.java))
+                    stopService(Intent(this@TissueSampleActivity, BaacodeReaderService::class.java))
                 }
 
                 else -> super.handleMessage(msg)
