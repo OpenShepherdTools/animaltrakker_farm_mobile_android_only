@@ -17,7 +17,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.weyr_associates.animaltrakkermobile'
+        applicationId 'com.weyr_associates.animaltrakkerfarmmobile'
         minSdkVersion 30
 
         targetSdkVersion 34
