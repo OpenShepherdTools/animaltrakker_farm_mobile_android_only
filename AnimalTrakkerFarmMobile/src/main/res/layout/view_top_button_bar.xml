@@ -31,6 +31,18 @@
         android:layout_marginHorizontal="@dimen/interior_spacing_margin"
         android:layout_marginVertical="@dimen/activity_vertical_margin"
         android:text="@string/btn_scan_eid"/>
+    <ProgressBar
+        android:id="@+id/progress_spinner_scanning"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:padding="24dp"
+        android:translationZ="16dp"
+        android:indeterminateTint="?colorControlNormal"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="@id/btn_scan_eid"
+        app:layout_constraintEnd_toEndOf="@id/btn_scan_eid"
+        app:layout_constraintTop_toTopOf="@id/btn_scan_eid"
+        app:layout_constraintBottom_toBottomOf="@id/btn_scan_eid"/>
     <Button
         style="?atrkkrTopButtonStyle"
         android:id="@+id/btn_look_up_animal"

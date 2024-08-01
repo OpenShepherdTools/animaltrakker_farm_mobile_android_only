@@ -17,11 +17,12 @@ import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState;
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable;
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.RaceReaderBinding;
-import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService;
-import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter;
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderService;
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter;
 
 import java.util.Map;
 
@@ -44,7 +45,7 @@ public class Counter extends AppCompatActivity {
     private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
 
     private RaceReaderBinding binding;
-    private EIDReaderStatePresenter eidReaderStatePresenter;
+    private DeviceConnectionStatePresenter eidReaderConnectionStatePresenter;
 
     class IncomingHandler extends Handler {
         @Override
@@ -52,10 +53,11 @@ public class Counter extends AppCompatActivity {
             switch (msg.what) {
                 case EIDReaderService.MSG_UPDATE_STATUS:
                     Bundle b1 = msg.getData();
-                    String State;
-                    State = (b1.getString("stat"));
-                    if (State != null) {
-                        eidReaderStatePresenter.updateReaderState(State);
+                    String state;
+                    state = (b1.getString("stat"));
+                    if (state != null) {
+                        eidReaderConnectionStatePresenter.setConnectionState(
+                                DeviceConnectionState.fromStateString(state));
                     }
                     break;
                 case EIDReaderService.MSG_NEW_EID_FOUND:
@@ -116,7 +118,6 @@ public class Counter extends AppCompatActivity {
             startService(new Intent(Counter.this, EIDReaderService.class));
             doBindService();
         }
-
     }
 
     void doBindService() {
@@ -210,7 +211,7 @@ public class Counter extends AppCompatActivity {
         btn.setOnClickListener(this::stopCounter);
         btn.setEnabled(false);
 
-        eidReaderStatePresenter = new EIDReaderStatePresenter(this, binding.imageScannerStatus);
+        eidReaderConnectionStatePresenter = new DeviceConnectionStatePresenter(this, binding.imageScannerStatus);
 
         bluetoothWatcher.setOnActivationChanged(enabled -> {
             onBluetoothActivationChanged();

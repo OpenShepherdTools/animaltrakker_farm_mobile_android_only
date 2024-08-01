@@ -1,16 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile
 
 import android.app.AlertDialog
-import android.content.ComponentName
 import android.content.Intent
-import android.content.ServiceConnection
 import android.database.Cursor
 import android.os.Bundle
-import android.os.Handler
-import android.os.IBinder
-import android.os.Message
-import android.os.Messenger
-import android.os.RemoteException
 import android.preference.PreferenceManager
 import android.util.Log
 import android.view.View
@@ -27,13 +20,14 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.LegacyAddAnimalActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity.Companion.newIntent
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleLambingBinding
-import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
-import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import java.util.Calendar
@@ -173,15 +167,6 @@ class SimpleLambingActivity : AppCompatActivity() {
     private var note_text: String? = null
     private var today: Date? = null
 
-    private var mService: Messenger? = null
-    private var mScaleService: Messenger? = null
-    private var mBaaCodeService: Messenger? = null
-    private var mIsBound: Boolean = false
-    private var mIsScaleBound: Boolean = false
-    private var mIsBAABound: Boolean = false
-
-    private val mMessenger: Messenger = Messenger(IncomingHandler())
-
     // variable to hold the string
     private var LastEID: String? = null
     private var LastBAA: String? = null
@@ -192,65 +177,7 @@ class SimpleLambingActivity : AppCompatActivity() {
     private val bluetoothWatcher = BluetoothWatcher(this)
 
     private lateinit var binding: ActivitySimpleLambingBinding
-
-    private lateinit var eidReaderStatePresenter: EIDReaderStatePresenter
-
-    internal inner class IncomingHandler : Handler() {
-        override fun handleMessage(msg: Message) {
-            when (msg.what) {
-                EIDReaderService.MSG_UPDATE_STATUS -> {
-                    val b1 = msg.data
-                    val State = b1.getString("stat")
-                    if (State != null) {
-                        eidReaderStatePresenter.updateReaderState(State)
-                    }
-                }
-
-                EIDReaderService.MSG_NEW_EID_FOUND -> {
-                    val b2 = msg.data
-                    LastEID = (b2.getString("info1"))
-                    //				    We have a good whole EID number
-                    onEIDScanned(null)
-                }
-
-                baacodeService.MSG_NEW_Baacode_FOUND -> {
-                    val b4 = msg.data
-                    LastBAA = (b4.getString("info1"))
-                    Log.i("SimpleBirth", "Got BaaCode.")
-                    //				    We have a good baacode
-                    gotBAA(null)
-                }
-
-                EIDReaderService.MSG_UPDATE_LOG_APPEND -> {}
-                baacodeService.MSG_UPDATE_LOG_APPEND -> {
-                    Log.i("SimpleBirth", "Baacode data received")
-                    val b5 = msg.data
-                    Log.i("SimpleBirth", "BaaCode logappend.")
-                }
-
-                EIDReaderService.MSG_UPDATE_LOG_FULL -> {}
-                EIDReaderService.MSG_THREAD_SUICIDE -> {
-                    //				    Log.i("SimpleBirth", "Service informed Activity of Suicide.");
-                    doUnbindService()
-                    stopService(Intent(this@SimpleLambingActivity, EIDReaderService::class.java))
-                }
-
-                baacodeService.MSG_THREAD_SUICIDE -> {
-                    //				    Log.i("SimpleBirth", "Service informed Activity of Suicide.");
-                    doUnbindbaacodeService()
-                    stopService(Intent(this@SimpleLambingActivity, baacodeService::class.java))
-                }
-
-                scaleService.MSG_THREAD_SUICIDE -> {
-                    //				Log.i("SimpleBirth", "Service informed Activity of Suicide.");
-                    doUnbindScaleService()
-                    stopService(Intent(this@SimpleLambingActivity, scaleService::class.java))
-                }
-
-                else -> super.handleMessage(msg)
-            }
-        }
-    }
+    private lateinit var eidReaderConnection: EIDReaderConnection
 
     private fun LoadPreferences(NotifyOfChanges: Boolean) {
         //todo decide whether the deal with this deprecated structure
@@ -267,290 +194,10 @@ class SimpleLambingActivity : AppCompatActivity() {
         }
     }
 
-    //    ***    Service connections & disconnections one for each eidService baacodeService and scaleService
-    var mConnection: ServiceConnection = object : ServiceConnection {
-        override fun onServiceConnected(className: ComponentName, binder: IBinder) {
-            val service = Messenger(binder).also { mService = it }
-            //			Log.i("SimpleBirth", "At Service.");
-            try {
-                //Register client with service
-                val msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-
-        //  *** This is the eid service disconnection
-        override fun onServiceDisconnected(className: ComponentName) {
-            // This is called when the connection with the service has been unexpectedly disconnected - process crashed.
-            Log.i("SimpleBirth", "At eid Service Disconnected.")
-            mService = null
-        }
-    }
-
-    //    ***    Now the scale service connection
-    var mScaleConnection: ServiceConnection = object : ServiceConnection {
-        override fun onServiceConnected(className: ComponentName, binder: IBinder) {
-            val service = Messenger(binder).also { mScaleService = it }
-            try {
-                //Register client with service
-                val msg = Message.obtain(null, scaleService.MSG_REGISTER_CLIENT)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-
-        //    ***    Then the scale service disconnection
-        override fun onServiceDisconnected(className: ComponentName) {
-            // This is called when the connection with the service has been unexpectedly disconnected - process crashed.
-            Log.i("SimpleBirth", "At scaleService Disconnected.")
-            mScaleService = null
-        }
-    }
-
-    //  baacode service connection & disconnection
-    var mbaacodeConnection: ServiceConnection = object : ServiceConnection {
-        override fun onServiceConnected(className: ComponentName, binder: IBinder) {
-            val service = Messenger(binder).also { mBaaCodeService = it }
-            Log.i("SimpleBirth", "At baacodeService.")
-            try {
-                //Register client with service
-                val msg = Message.obtain(null, baacodeService.MSG_REGISTER_CLIENT)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                Log.i("SimpleBirth", "At baacodeService exception.")
-                // In this case the service has crashed before we could even do anything with it
-            }
-            //Update status
-            try {
-                val msg = Message.obtain(null, baacodeService.MSG_UPDATE_STATUS, 0, 0)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                Log.i("SimpleBirth", "At baacodeService update status crash.")
-                // In this case the service has crashed before we could even do anything with it
-            }
-            //Request full log from service.
-            try {
-                //Update status
-                val msg = Message.obtain(null, baacodeService.MSG_UPDATE_LOG_FULL, 0, 0)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                Log.i("SimpleBirth", "At baacodeService update log full crash.")
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-
-        //    ***    And last the baacode service disconnection
-        override fun onServiceDisconnected(className: ComponentName) {
-            // This is called when the connection with the service has been unexpectedly disconnected - process crashed.
-            mBaaCodeService = null
-        }
-    }
-
-    //  Really should be check if services are running...
-    //  Start the service if it is not already running and bind to it
-    //  Should be one each for eid, scale and baacode
-    private fun CheckIfServiceIsRunning() {
-        //If the service is running when the activity starts, we want to automatically bind to it.
-        Log.i("SimpleBirth", "At eid isRunning?.")
-        if (EIDReaderService.isRunning()) {
-//			Log.i("SimpleBirth", " eidService is running");
-            doBindService()
-        } else {
-//			Log.i("SimpleBirth", " eidService is not running, start it");
-            startService(Intent(this@SimpleLambingActivity, EIDReaderService::class.java))
-            doBindService()
-        }
-        if (scaleService.isScaleRunning()) {
-//			Log.i("SimpleBirth", " check if scaleService is running");
-            doBindScaleService()
-        } else {
-//			Log.i("SimpleBirth", " scaleService is not running, start it");
-            startService(Intent(this@SimpleLambingActivity, scaleService::class.java))
-            doBindScaleService()
-        }
-        if (baacodeService.isBaaRunning()) {
-            //  Log.i("SimpleBirth", " check if baacodeService service is running");
-            doBindbaacodeService()
-        } else {
-            Log.i("SimpleBirth", " baacodeService is not running, start it")
-            startService(Intent(this@SimpleLambingActivity, baacodeService::class.java))
-            Log.i("SimpleBirth", "At baacodeService service started")
-            doBindbaacodeService()
-            Log.i("SimpleBirth", "At baacodeService service bound")
-        }
-    }
-
-    //  Bind services, should be one set of bind & unbind methods for eid, scale and baacode
-    //  First is the eid service bind
-    fun doBindService() {
-        // Establish a connection with the service.  We use an explicit
-        // class name because there is no reason to be able to let other
-        // applications replace our component.
-//		Log.i("SimpleBirth", "At doBind1.");
-        bindService(Intent(this, EIDReaderService::class.java), mConnection, BIND_AUTO_CREATE)
-        //		Log.i("SimpleBirth", "At doBind2.");
-        mIsBound = true
-        mService?.let { service ->
-//			Log.i("SimpleBirth", "At doBind3.");
-            try {
-                //Request status update
-                var msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0)
-                msg.replyTo = mMessenger
-                service.send(msg)
-                //				Log.i("SimpleBirth", "At doBind4.");
-                //Request full log from service.
-                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0)
-                service.send(msg)
-            } catch (e: RemoteException) {
-                //NO-OP
-            }
-        }
-        //		Log.i("SimpleBirth", "At doBind5.");
-    }
-
-    //     Next the unbind eid servides
-    fun doUnbindService() {
-//		Log.i("SimpleBirth", "At DoUnbindservice");
-        mService?.let { service ->
-            try {
-                //Stop eidService from sending tags
-                val msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-        if (mIsBound) {
-            // If we have received the service, and hence registered with it, then now is the time to unregister.
-            mService?.let { service ->
-                try {
-                    val msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT)
-                    msg.replyTo = mMessenger
-                    service.send(msg)
-                } catch (e: RemoteException) {
-                    // There is nothing special we need to do if the service has crashed.
-                }
-            }
-            // Detach our existing connection.
-            unbindService(mConnection)
-            mIsBound = false
-        }
-    }
-
-    //      Now for the scale service bind
-    fun doBindScaleService() {
-        // Establish a connection with the service.  We use an explicit
-        // class name because there is no reason to be able to let other
-        // applications replace our component.
-//		Log.i("SimpleBirth", "At doBind1.");
-        bindService(Intent(this, scaleService::class.java), mScaleConnection, BIND_AUTO_CREATE)
-        //		Log.i("SimpleBirth", "At doBind2.");
-        mIsScaleBound = true
-    }
-
-    //      And unbind
-    fun doUnbindScaleService() {
-//		Log.i("SimpleBirth", "At DoUnbindscaleservice");
-        mScaleService?.let { service ->
-            try {
-                //Stop eidService from sending tags
-                val msg = Message.obtain(null, scaleService.MSG_NO_TAGS_PLEASE)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-        if (mIsScaleBound) {
-            // If we have received the service, and hence registered with it, then now is the time to unregister.
-            mScaleService?.let { service ->
-                try {
-                    val msg = Message.obtain(null, scaleService.MSG_UNREGISTER_CLIENT)
-                    msg.replyTo = mMessenger
-                    service.send(msg)
-                } catch (e: RemoteException) {
-                    // There is nothing special we need to do if the service has crashed.
-                }
-            }
-            // Detach our existing connection.
-            unbindService(mScaleConnection)
-            mIsScaleBound = false
-        }
-    }
-
-    //  Finally the baacode bind
-    fun doBindbaacodeService() {
-        // Establish a connection with the service.  We use an explicit
-        // class name because there is no reason to be able to let other
-        // applications replace our component.
-        Log.i("SimpleBirth", "At baacode bind1.")
-        bindService(Intent(this, baacodeService::class.java), mbaacodeConnection, BIND_AUTO_CREATE)
-        mIsBAABound = true
-        mBaaCodeService?.let { service ->
-            try {
-                //Request status update
-                var msg = Message.obtain(null, baacodeService.MSG_UPDATE_STATUS, 0, 0)
-                msg.replyTo = mMessenger
-                service.send(msg)
-                //			Log.i("SimpleBirth", "At baacode bind2.");
-                //Request full log from service.
-                msg = Message.obtain(null, baacodeService.MSG_UPDATE_LOG_FULL, 0, 0)
-                service.send(msg)
-            } catch (e: RemoteException) {
-//			Log.i("SimpleBirth", "message exception bind");
-            }
-        }
-    }
-
-    /// baacode unbind
-    fun doUnbindbaacodeService() {
-        Log.i("SimpleBirth", "At baacodeUnbindservice")
-        mBaaCodeService?.let { service ->
-            try {
-                //Stop baacodeService from sending tags
-                val msg = Message.obtain(null, baacodeService.MSG_NO_TAGS_PLEASE)
-                msg.replyTo = mMessenger
-                Log.i("SimpleBirth", "At baacode unbind.")
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-        if (mIsBAABound) {
-            // If we have received the service, and hence registered with it, then now is the time to unregister.
-            mBaaCodeService?.let { service ->
-                try {
-                    val msg = Message.obtain(null, baacodeService.MSG_UNREGISTER_CLIENT)
-                    msg.replyTo = mMessenger
-                    service.send(msg)
-                } catch (e: RemoteException) {
-                    // There is nothing special we need to do if the service has crashed.
-                }
-            }
-            // Detach our existing connection.
-            unbindService(mbaacodeConnection)
-            mIsBAABound = false
-        }
-    }
-
     // use EID reader to look up an animal
     fun onEIDScanned(v: View?) {
         Log.i("in gotEID ", "with LastEID of $LastEID")
         lookForAnimal(null)
-    }
-
-    // use BaaCode reader
-    fun gotBAA(v: View?) {
-        Log.i("in gotBAA ", "with LastBAA of $LastBAA")
     }
 
     public override fun onCreate(savedInstanceState: Bundle?) {
@@ -833,30 +480,33 @@ class SimpleLambingActivity : AppCompatActivity() {
 
         listView = binding.list
 
-        eidReaderStatePresenter = EIDReaderStatePresenter(
-            this,
-            binding.buttonPanelTop.imageScannerStatus
-        )
-
-        bluetoothWatcher.onActivationChanged = { enabled: Boolean? ->
+        bluetoothWatcher.onActivationChanged = { _ ->
             onBluetoothActivationChanged()
-            Unit
+        }
+
+        eidReaderConnection = EIDReaderConnection(this, lifecycle)
+            .also { lifecycle.addObserver(it) }
+
+        collectLatestOnStart(eidReaderConnection.deviceConnectionState) { connectionState ->
+            binding.buttonPanelTop.updateEIDReaderConnectionState(connectionState)
+        }
+        collectLatestOnStart(eidReaderConnection.isScanningForEID) { isScanning ->
+            binding.buttonPanelTop.showScanningEID = isScanning
+        }
+        observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned) {
+            LastEID = it
+            onEIDScanned(null)
         }
     }
 
     //  user clicked 'Scan' button
     private fun scanEid(v: View) {
-        // Here is where I need to get a tag scanned and put the data into the variable LastEID
-        clearBtn(v)
-        mService?.let { service ->
-            try {
-                //Start eidService sending tags
-                val msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
+        if (eidReaderConnection.isScanningForEID.value) {
+            eidReaderConnection.cancelEIDScan()
+        } else {
+            // Here is where I need to get a tag scanned and put the data into the variable LastEID
+            clearBtn(v)
+            eidReaderConnection.scanEID()
         }
     }
 
@@ -1383,21 +1033,14 @@ $trait07_data Adopted Lambs """
     public override fun onResume() {
         super.onResume()
         Log.i("SimpleBirth", " OnResume")
-        if (checkRequiredPermissions()) {
-            CheckIfServiceIsRunning()
-            Log.i("SimpleBirth", " OnResume after Check if service is running")
-            // Re-draw the screen when we come back from the update tags activity
-            //TODO: look up animal by EID here if required, removing lookup animal click dispatch
-        }
+        checkRequiredPermissions()
+        //TODO: look up animal by EID here if required, removing lookup animal click dispatch
         bluetoothWatcher.startWatching()
     }
 
     public override fun onPause() {
         super.onPause()
         Log.i("SimpleBirth", " OnPause")
-        doUnbindService()
-        doUnbindbaacodeService()
-        doUnbindScaleService()
         bluetoothWatcher.stopWatching()
     }
 

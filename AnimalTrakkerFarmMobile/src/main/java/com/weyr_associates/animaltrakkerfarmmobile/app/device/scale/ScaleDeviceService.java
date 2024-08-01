@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile;
+package com.weyr_associates.animaltrakkerfarmmobile.app.device.scale;
 
 import android.app.Service;
 import android.bluetooth.BluetoothAdapter;
@@ -7,33 +7,29 @@ import android.bluetooth.BluetoothSocket;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
 import android.preference.PreferenceManager;
-import android.util.Log;
 import android.widget.Toast;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.FileWriter;
+import com.weyr_associates.animaltrakkerfarmmobile.R;
+import com.weyr_associates.animaltrakkerfarmmobile.Sdk;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
-import java.security.Security;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
 
-public class baacodeService extends Service {
+public class ScaleDeviceService extends Service {
 	//Thread nThread;
-	private static final String TEST_BAA = "<Test BAA Code>";
 
 	private BluetoothAdapter mBluetoothAdapter = null;
 	private BTConnectThread mBTConnectThread;
@@ -43,15 +39,10 @@ public class baacodeService extends Service {
     public static final int STATE_LISTEN = 1;     // now listening for incoming connections
     public static final int STATE_CONNECTING = 2; // now initiating an outgoing connection
     public static final int STATE_CONNECTED = 3;  // now connected to a remote device
-	public static final String STATE_STRING_NONE = "None";
-	public static final String STATE_STRING_LISTEN = "Listen";
-	public static final String STATE_STRING_CONNECTING = "Connecting";
-	public static final String STATE_STRING_CONNECTED = "Connected";
-	public static final String STATE_STRING_SCANNING = "Scanning";
-	private Boolean BTShouldAutoSwitch = false;
+    private Boolean BTShouldAutoSwitch = false;
 	private Boolean BTwasDisabled = false;
 
-	static boolean isBaaRunning = false;
+	static boolean isScaleRunning = false;
 	static boolean sendTagsOK = false;
 	private Timer timer = new Timer();
 	private String logmsgs = "";
@@ -59,25 +50,24 @@ public class baacodeService extends Service {
 
 	ArrayList<Messenger> mClients = new ArrayList<Messenger>(); // Keeps track of all current registered clients.
 	int mValue = 0; // Holds last value set by a client.
-	public static final int MSG_THREAD_SUICIDE = 998;
-	public static final int MSG_REGISTER_CLIENT = 21;
-	public static final int MSG_UNREGISTER_CLIENT = 22;
-	public static final int MSG_UPDATE_STATUS = 23;
-	public static final int MSG_NEW_EID_FOUND = 24;
-	public static final int MSG_UPDATE_LOG_APPEND = 25;
-	public static final int MSG_UPDATE_LOG_FULL = 26;
-	public static final int MSG_TOGGLE_LOG_TYPE = 27;
-	public static final int MSG_RELOAD_PREFERENCES = 28;
-	public static final int MSG_SEND_ME_TAGS = 29;
-	public static final int MSG_NO_TAGS_PLEASE = 30;
-	public static final int MSG_NEW_Baacode_FOUND = 31;
-	public static final int MSG_TIMER_TICK = 102;
-	public static final int MSG_BT_LOG_MESSAGE = 1300;
-	public static final int MSG_BT_GOT_DATA = 1301;
-	public static final int MSG_BT_FINISHED = 1399;
+	public static final int MSG_THREAD_SUICIDE = 999;
+	public static final int MSG_REGISTER_CLIENT = 11;
+	public static final int MSG_UNREGISTER_CLIENT = 12;
+	public static final int MSG_UPDATE_STATUS = 13;
+	public static final int MSG_NEW_SCALE_FOUND = 14;
+	public static final int MSG_UPDATE_LOG_APPEND = 15;
+	public static final int MSG_UPDATE_LOG_FULL = 16;
+	public static final int MSG_TOGGLE_LOG_TYPE = 17;
+	public static final int MSG_RELOAD_PREFERENCES = 18;
+	public static final int MSG_SEND_ME_TAGS = 19;
+	public static final int MSG_NO_TAGS_PLEASE = 20;
+	public static final int MSG_TIMER_TICK = 1001;
+	public static final int MSG_BT_LOG_MESSAGE = 1200;
+	public static final int MSG_BT_GOT_DATA = 1201;
+	public static final int MSG_BT_FINISHED = 1299;
 	
-	// to pass the last baa stuff for passing to do sheep task
-	public final static String LASTBAA = "com.weyr_associates.lambtracker.LASTBAA";
+	// to pass the last eid stuff for passing to do sheep task
+	public final static String LASTEID = "com.weyr_associates.lambtracker.LASTEID";
 	
 	//Target we publish for clients to send messages to IncomingHandler.
 	final Messenger mMessenger = new Messenger(new IncomingHandler()); 
@@ -85,10 +75,10 @@ public class baacodeService extends Service {
 	private String MACAddress = "00:00:00:00:00:00";
 	private Boolean UseHTCConnectionWorkaround = false;
 	private byte[] BinaryDataToSave = new byte[4096];
-	private String BAADataToSave = "";
+	private String EIDDataToSave = "";
 	private int BinaryDataToSaveIndex = 0;
-	private String BAA = "";
-	private String LastBAA = "yyy";
+	private String EID = "";
+	private String LastEID = "zzz";
 	private boolean completeline;
 	
 	private int TicksSinceLastStatusSent = 0;
@@ -102,20 +92,23 @@ public class baacodeService extends Service {
 		public void handleMessage(Message msg) {
 			switch (msg.what) {
 			case MSG_REGISTER_CLIENT:
+//				Log.i("scaleService", "client register.");
 				mClients.add(msg.replyTo);
 				break;
 			case MSG_UNREGISTER_CLIENT:
 				mClients.remove(msg.replyTo);
 				break;
 			case MSG_UPDATE_STATUS:
+//				Log.i("scaleService", "update status.");
 				sendStatusMessageToUI(); // Client requested a status update
 				break;
 			case MSG_RELOAD_PREFERENCES:
 				LoadPreferences(true); // Client requested that the service reload the shared preferences
 				break;
 			case MSG_UPDATE_LOG_FULL:
+//				Log.i("scaleService", "update full log.");
 				sendAllLogMessagesToUI(); // Client requested all of the log messages.
-				if (!isBaaRunning) {
+				if (!isScaleRunning) {
 					InformActivityOfThreadSuicide();
 				}
 				break;
@@ -128,35 +121,32 @@ public class baacodeService extends Service {
 				break;
 			case MSG_SEND_ME_TAGS:
 				sendTagsOK = true; // Client requested Tags
-				if (BuildConfig.BAACODE_SERVICE_AUTO_POST_TEST_BAA_ON_SCAN) {
-					LastBAA = TEST_BAA;
-					sendNewBaacodeMessageToUI();
-				}
+//				Log.i("scaleService", "sendTagsOK.");
 				break;
 			case MSG_NO_TAGS_PLEASE:
 				sendTagsOK = false; // Client requested No Tags
-//				Log.i("baacodeService", "No Tags.");
+//				Log.i("scaleService", "No Tags.");
 				break;
 			default:
 				super.handleMessage(msg);
 			}
-//			Log.i("baaService", "after case statement re messages");
+//			Log.i("scaleService", "after case statement re messages");
 		}
 	}
 	private void InformActivityOfThreadSuicide() {
 		for (int i = mClients.size() - 1; i >= 0; i--) {
 			try {
 				mClients.get(i).send(Message.obtain(null, MSG_THREAD_SUICIDE, 0, 0));
-				Log.i("baaService", "Service informed Activity of Suicide. +");
+//				Log.i("scaleService", "Service informed Activity of Suicide. +");
 			} catch (RemoteException e) {
 				// The client is dead. Remove it from the list; we are going
 				// through the list from back to front so this is safe to do
 				// inside the loop.
 				mClients.remove(i);
-				 Log.i("baaService", "Service informed Activity of Suicide. -");
+//				 Log.i("scaleService", "Service informed Activity of Suicide. -");
 			}
 		}
-		Log.i("baaService", "Service informed Activity of Suicide.");
+//		Log.i("scaleService", "Service informed Activity of Suicide.");
 	}
 	private void LogMessage(String m) {
 		// Check if log is too long, shorten if necessary.
@@ -190,7 +180,7 @@ public class baacodeService extends Service {
 
 	private void sendAllLogMessagesToUI() {
 		Bundle b = new Bundle();
-			b.putString("logfull2", logmsgs);
+			b.putString("logfull1", logmsgs);
 		
 		for (int i = mClients.size() - 1; i >= 0; i--) {
 			try {
@@ -210,33 +200,17 @@ public class baacodeService extends Service {
 
 		if (DisplayMsgType != MsgType) { //Type changed. Need to re-send everything
 			DisplayMsgType = MsgType;
-			sendAllLogMessagesToUI();
+//			sendAllLogMessagesToUI();
 		}
 	}
 	private void sendStatusMessageToUI() {
 		// Build bundle
 		String Stat;
-
-		switch (mBTState) {
-			case STATE_NONE:
-				Stat = STATE_STRING_NONE;
-				break;
-			case STATE_LISTEN:
-				Stat = STATE_STRING_LISTEN;
-				break;
-			case STATE_CONNECTED:
-				Stat = STATE_STRING_CONNECTED;
-				break;
-			case STATE_CONNECTING:
-				Stat = STATE_STRING_CONNECTING;
-				break;
-			default:
-				Stat = STATE_STRING_SCANNING;
-		}
+			Stat = "Scanning";
 
 		Bundle b = new Bundle();
-		b.putString("stat1", Stat);
-		b.putString("info1", LastBAA);
+		b.putString("stat", Stat);
+		b.putString("info1", LastEID);
 		b.putString("info2", TheTimeIs());
 		
 		for (int i = mClients.size() - 1; i >= 0; i--) {
@@ -253,20 +227,20 @@ public class baacodeService extends Service {
 		}
 		TicksSinceLastStatusSent = 0; // Reset to zero
 	}
-	private void sendNewBaacodeMessageToUI() {
+	private void sendNewSCALEMessageToUI() {
 		// Build bundle
 		String Stat;
-			Stat = "Scanning";
+			Stat = "Listening";
 
 		Bundle b = new Bundle();
 		b.putString("stat", Stat);
-		b.putString("info1", LastBAA);
+		b.putString("info1", LastEID);
 		b.putString("info2", TheTimeIs());
 		
 	if ( sendTagsOK == true) {	
 		for (int i = mClients.size() - 1; i >= 0; i--) {
 			try {
-				Message msg = Message.obtain(null, MSG_NEW_Baacode_FOUND);
+				Message msg = Message.obtain(null, MSG_NEW_SCALE_FOUND);
 				msg.setData(b);
 				mClients.get(i).send(msg);
 			} catch (RemoteException e) {
@@ -277,21 +251,21 @@ public class baacodeService extends Service {
 			}
 		}
 		sendTagsOK = false;
-//		Log.i("baaService", "No Tags1.");
+//		Log.i("scaleService", "No Tags1.");
 		}
 	}
 	@Override
 	public void onCreate() {
 		super.onCreate();
-		//Log.i("baaService", "Service Started.");
+		//Log.i("scaleService", "Service Started.");
 //		logmsgs = TheDateTimeIs() + "Service Started";
 
-		isBaaRunning = true;
+		isScaleRunning = true;
 		LoadPreferences(false);
-///		Notification lNotification = new Notification(R.drawable.reader,getText(R.string.service_started), System.currentTimeMillis());
+///		Notification jNotification = new Notification(R.drawable.scale,getText(R.string.scale_service_started), System.currentTimeMillis());
 ///		PendingIntent contentIntent = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), 0);
-///		lNotification.setLatestEventInfo(this, getText(R.string.service_label), getText(R.string.service_started), contentIntent);
-///		startForeground(5213585, lNotification);
+///		jNotification.setLatestEventInfo(this, getText(R.string.scale_service_label), getText(R.string.scale_service_started), contentIntent);
+///		startForeground(5213583, jNotification);
 		
 		mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
 		
@@ -300,7 +274,7 @@ public class baacodeService extends Service {
 	}
 	@Override
 	public int onStartCommand(Intent intent, int flags, int startId) {
-//		Log.i("baaService", "Received start id " + startId + ": " + intent);
+//		Log.i("scaleService", "Received start id " + startId + ": " + intent);
 		return START_STICKY; // run until explicitly stopped.
 	}
 	private void LoadPreferences(Boolean NotifyOfChanges) {
@@ -310,10 +284,10 @@ public class baacodeService extends Service {
 			BTShouldAutoSwitch = preferences.getBoolean("autoswitchbluetooth", false);
 			UseHTCConnectionWorkaround = preferences.getBoolean("htcconnectworkaround", false);
 						
-			String newMACAddress = preferences.getString("bluetooth2_mac", "00:00:00:00:00:00");
+			String newMACAddress = preferences.getString("bluetooth1_mac", "00:00:00:00:00:00");
 			if (newMACAddress != MACAddress) {
 				if (!MACAddress.equals("00:00:00:00:00:00")) {
-					LogMessage("BT: Target Device Changed. You will need to Disconnet/Reconnect.");
+//					LogMessage("BT: Target Device Changed. You will need to Disconnet/Reconnect.");
 				}
 				MACAddress = newMACAddress;
 				BTstop();
@@ -331,8 +305,8 @@ public class baacodeService extends Service {
 		}
 	}
 	
-	public static boolean isBaaRunning(){
-		return isBaaRunning;
+	public static boolean isScaleRunning(){
+		return isScaleRunning;
 	}
 	
 	private String TheDateTimeIs() {
@@ -376,31 +350,30 @@ public class baacodeService extends Service {
 			if (mBluetoothAdapter == null) { //No adapter. Fail
 				//Log.e("Bluetooth", "getDefaultAdapter returned null");
 				Toast.makeText(this, "This device does not support Bluetooth.", Toast.LENGTH_SHORT).show();
-				LogMessage("Bluetooth is NOT supported.");
+//				LogMessage("Bluetooth is NOT supported.");
 				haltService();
 			} else {
 				if (!mBluetoothAdapter.isEnabled()) { //Bluetooth disabled
-					//At least auto-switch is enabled
-					if (BTShouldAutoSwitch && Sdk.allowsProgrammaticActivationOfBluetooth()) {
+					if (BTShouldAutoSwitch && Sdk.allowsProgrammaticActivationOfBluetooth()) { //At least auto-switch is enabled
 						if (!BTwasDisabled) { //We need to turn on Bluetooth
-							//Log.i("Bluetooth", "Turning on");
+//							Log.i("Bluetooth", "Turning on");
 							try {
 								mBluetoothAdapter.enable();
 								BTwasDisabled = true;
-								LogMessage("Waiting for Bluetooth...");
 							} catch (SecurityException e) {
 								Toast.makeText(this,
 										R.string.toast_auto_bluetooth_activation_failure_permissions,
 										Toast.LENGTH_LONG).show();
 								haltService();
 							}
+							//LogMessage("Waiting for Bluetooth...");
 						} else { //We need to wait until bluetooth comes online
-							//Log.i("Bluetooth", "Waiting for for Bluetooth to turn on");
+//							Log.i("Bluetooth", "Waiting for for Bluetooth to turn on");
 						}
 					} else { //and auto-switch is disabled. Fail
 						//Log.e("Bluetooth", "Bluetooth is Disabled and we can't autoswitch it on");
 						Toast.makeText(this, "Bluetooth is Disabled", Toast.LENGTH_SHORT).show();
-						LogMessage("Bluetooth is Disabled");
+//						LogMessage("Bluetooth is Disabled");
 						haltService();
 					}
 				} else {
@@ -411,7 +384,7 @@ public class baacodeService extends Service {
 	}
 
 	private void haltService() {
-		isBaaRunning = false;
+		isScaleRunning = false;
 		InformActivityOfThreadSuicide();
 		if (timer != null) {timer.cancel();}
 		this.stopSelf();
@@ -420,7 +393,7 @@ public class baacodeService extends Service {
 	// Bluetooth Reader Stuff
 	
 	private synchronized void setBTState(int state) {
-//        Log.i("baaService", "setBTState() " + mBTState + " -> " + state);
+//        Log.i("scaleService", "setBTState() " + mBTState + " -> " + state);
         mBTState = state;
     }
 	public synchronized int getBTState() {
@@ -428,18 +401,19 @@ public class baacodeService extends Service {
 	    }
 	public synchronized void BTstart() {
 		SetDisplayMsgType(0);
-//		Log.i("baaService", "BTstart");
+//		Log.i("scaleService", "BTstart");
         // Cancel any thread attempting to make a connection
         if (mBTConnectThread != null) {mBTConnectThread.cancel(); mBTConnectThread = null;}
         // Cancel any thread currently running a connection
         if (mBTConnectedThread != null) {mBTConnectedThread.cancel(); mBTConnectedThread = null;}
-        
+//		Log.i("scaleService", "Bluetooth MAC Address: \"" + MACAddress + "\"");
         if (!BluetoothAdapter.checkBluetoothAddress(MACAddress)) {
-        	LogMessage("Invalid Bluetooth MAC Address: \"" + MACAddress + "\"");
+//        	LogMessage("Invalid Bluetooth MAC Address: \"" + MACAddress + "\"");
+//			Log.i("scaleService", "Bluetooth MAC Address: \"" + MACAddress + "\"");
         	InformActivityOfThreadSuicide();
         } else if (MACAddress.equals("00:00:00:00:00:00")) {
-        	LogMessage("Error: No Bluetooth device has been selected.");
-        	isBaaRunning = false;
+//        	LogMessage("Error: No Bluetooth device has been selected.");
+        	isScaleRunning = false;
 			InformActivityOfThreadSuicide();
 			if (timer != null) {timer.cancel();}
 			this.stopSelf();
@@ -449,8 +423,10 @@ public class baacodeService extends Service {
             BTconnect(btdevice);	
         }
     }
+
 	public synchronized void BTconnect(BluetoothDevice device) {
-        LogMessage("Device: " + device.getAddress());
+//        LogMessage("Device: " + device.getName());
+//		Log.i("scaleService", "BTconnect");
 		// Cancel any thread attempting to make a connection
         if (mBTState == STATE_CONNECTING) {
             if (mBTConnectThread != null) {mBTConnectThread.cancel(); mBTConnectThread = null;}
@@ -488,7 +464,8 @@ public class baacodeService extends Service {
 					handleExceptionForSocketCreation(e);
 					//Prevent lint from flagging duplicate catch block for Exception.
 					//noinspection
-				} catch (Exception e) {
+				}
+				catch (Exception e) {
 					handleExceptionForSocketCreation(e);
 				}
 			}
@@ -496,10 +473,10 @@ public class baacodeService extends Service {
             mmSocket = tmp;
         }
         public void run() {
-            Log.i("baaService", "BAA Trying to Connect");
+//            Log.i("ScaleService", "BEGIN BTConnectThread");
             handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Trying to Connect..."));
-
-			// Always try to cancel discovery because it will slow down a connection
+           
+            // Always try to cancel discovery because it will slow down a connection
 			try {
 				mBluetoothAdapter.cancelDiscovery();
 			} catch (SecurityException e) {
@@ -512,15 +489,15 @@ public class baacodeService extends Service {
 
             // Make a connection to the BluetoothSocket
             try {
-                // This is a blocking call and will only return on a successful connection or an exception
-                mmSocket.connect();
+				// This is a blocking call and will only return on a successful connection or an exception
+				mmSocket.connect();
             } catch (SecurityException|IOException e) {
 				handleExceptionOnConnectionFailure(e);
                 return;
             }
 
             // Reset the ConnectThread because we're done
-            synchronized (baacodeService.this) {
+            synchronized (ScaleDeviceService.this) {
             	mBTConnectThread = null;
             }
 
@@ -532,31 +509,30 @@ public class baacodeService extends Service {
             try {
                 mmSocket.close();
             } catch (IOException e) {
-                Log.e("baaService", "close() of connect socket failed", e);
+                //Log.e("ScaleService", "close() of connect socket failed", e);
             }
         }
 
 		private void handleExceptionForSocketCreation(Exception e) {
-			//Log.e("baaService", "Error at createRfcommSocketToServiceRecord: " + e);
+			//Log.e("ScaleService", "Error at createRfcommSocketToServiceRecord: " + e);
 			e.printStackTrace();
 			handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Exception creating socket: " + e));
 		}
 
 		private void handleExceptionOnConnectionFailure(Exception e) {
 			// Close the socket
-			Log.i("baaService", "BAA Trying to Connect exception");
 			try {
 				mmSocket.close();
 			} catch (IOException e2) {
-				Log.e("baaService", "unable to close() socket during connection failure", e2);
+				//Log.e("ScaleService", "unable to close() socket during connection failure", e2);
 			}
-			Log.e("baaService", "unable to connect() socket. Error: ", e);
+			//Log.e("ScaleService", "unable to connect() socket. Error: ", e);
 			handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Failed to Connect: " + e));
 			handler.sendMessage(handler.obtainMessage(MSG_BT_FINISHED));
 		}
-    }
+	}
 	public synchronized void BTconnected(BluetoothSocket socket, BluetoothDevice device) {
-        //Log.i("baaService", "Connected");
+//        Log.i("ScaleService", "Connected");
         // Cancel the thread that completed the connection
         if (mBTConnectThread != null) {mBTConnectThread.cancel(); mBTConnectThread = null;}
         // Cancel any thread currently running a connection
@@ -567,7 +543,7 @@ public class baacodeService extends Service {
         mBTConnectedThread.start();
 
         setBTState(STATE_CONNECTED);
-        sendTagsOK = true; // Lets get some tags
+        sendTagsOK = false; // Lets get some tags
     }
 	private class BTConnectedThread extends Thread {
         private final BluetoothSocket mmSocket;
@@ -584,7 +560,7 @@ public class baacodeService extends Service {
                 tmpIn = socket.getInputStream();
                 tmpOut = socket.getOutputStream();
             } catch (IOException e) {
-                //Log.e("baaService", "temp sockets not created", e);
+                //Log.e("ScaleService", "temp sockets not created", e);
                 handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Could not create Streams"));
                 handler.sendMessage(handler.obtainMessage(MSG_BT_FINISHED));
             }
@@ -594,24 +570,33 @@ public class baacodeService extends Service {
         }
 
         public void run() {
-            Log.i("baaService", "BAA Connected");
+ //           Log.i("scaleService", "BEGIN BTConnectedThread");
             handler.sendMessage(handler.obtainMessage(MSG_BT_LOG_MESSAGE, "Bluetooth Device Connected"));
 
             
             byte[] buffer = new byte[1024];
             int bytesread;
+				try {
+					bytesread = mmInStream.read(buffer);
+	//				Log.i("ScaleService", "bytesread1: " + bytesread);
+					buffer[bytesread] = '\0';
+
+				}  catch (IOException e) {
+					handler.sendMessage(handler.obtainMessage(MSG_BT_FINISHED));
+				}
 
             // Keep listening to the InputStream while connected
             while (true) {
                 try {
                 	bytesread = mmInStream.read(buffer); //This is a blocking call
+//					Log.i("ScaleService", "bytesread2: " + bytesread);
                     byte[] tempdata = new byte[bytesread];
                     System.arraycopy(buffer, 0, tempdata, 0, bytesread);
-//                    Log.d("baaService", "Got Data: " + new String(tempdata));
+      //              Log.i("ScaleService", "Got Data: " + new String(tempdata));
                     handler.sendMessage(handler.obtainMessage(MSG_BT_GOT_DATA, tempdata));
                     //mHandler.obtainMessage(MESSAGE_READ, bytes, -1, buffer).sendToTarget();
                 } catch (IOException e) {
-                    //Log.e("baaService", "ConnectionLost. Error: " + e);
+                    //Log.e("ScaleService", "ConnectionLost. Error: " + e);
                     handler.sendMessage(handler.obtainMessage(MSG_BT_FINISHED));
                     break;
                 }
@@ -622,7 +607,7 @@ public class baacodeService extends Service {
             try {
                 mmOutStream.write(buffer);
             } catch (IOException e) {
-                //Log.e("baaService", "Exception during write", e);
+                //Log.e("EidService", "Exception during write", e);
             }
         }
 
@@ -630,12 +615,12 @@ public class baacodeService extends Service {
             try {
                 mmSocket.close();
             } catch (IOException e) {
-                //Log.e("baaService", "close() of connected socket failed", e);
+                //Log.e("EidService", "close() of connected socket failed", e);
             }
         }
     }
 	public synchronized void BTstop() {
-//        Log.i("baaService", "BTstop");
+//        Log.i("eidService", "BTstop");
         if (mBTConnectThread != null) {mBTConnectThread.cancel(); mBTConnectThread = null;}
         if (mBTConnectedThread != null) {mBTConnectedThread.cancel(); mBTConnectedThread = null;}
         setBTState(STATE_NONE);
@@ -647,27 +632,28 @@ public class baacodeService extends Service {
         synchronized (this) {
             if (mBTState != STATE_CONNECTED) return;
             r = mBTConnectedThread;
-            //Log.d("baaService", "Sent Data");
+            //Log.d("EidService", "Sent Data");
         }
         // Perform the write unsynchronized
         r.write(buffer);
 	}
 	private void ParseBTDataStream(byte[] buffer) {
 //		LogMessage("bytes from bt:" + buffer.length + ", " + new String(buffer));
-		ParseBaacodeStream(new String(buffer));
+		ParseEIDStream(new String(buffer));
 // Save all data to file
 //			SaveRawDataToFile(buffer); // helpful for debugging 
 	}
-	
-	private void ParseBaacodeStream(String newdata) {
+
+
+	private void ParseEIDxxStream(String newdata) {
 		
-		BAA += newdata;
-//		String[] lines = BAA.split("\\r?\\n"); //works for Priority1
-//		String[] lines = BAA.split("\r"); //works for y-tex
-		String[] lines = BAA.split("\n"); // works for both
+		EID += newdata;
+//		String[] lines = EID.split("\\r?\\n"); //works for Priority1
+//		String[] lines = EID.split("\r"); //works for y-tex
+		String[] lines = EID.split("\n"); // works for both
 
 
-		LogMessage("In Parse1" + " " + lines.length + ", " + new String(newdata) + ", " + BAA);
+//		LogMessage("In Parse1" + " " + lines.length + ", " + new String(newdata) + ", " + EID);
 		if (lines.length > 0) {
 			for (int i = 0; i < lines.length; i++) {
 				completeline = false; // Reset this
@@ -676,156 +662,117 @@ public class baacodeService extends Service {
 					if (lines[i].lastIndexOf("\r") + 1 == lines[i].length()) { // Line ends with a \r 
 						completeline = true;
 							if (lines[i].substring(3, 4).equals("_")) {
-								//LogMessage("baaService0, Priority1");
+//								LogMessage("eidService0, Priority1");
 							} else 
 							if (lines[i].substring(3, 4).equals(" ")) {
-									//LogMessage("baaService0, Y-Tex Panel");
-									BAA = BAA.substring(0, 3) + "_" + BAA.substring(4,BAA.length()-1);
+//									LogMessage("eidService0, Y-Tex Panel");
+									EID = EID.substring(0, 3) + "_" + EID.substring(4,EID.length()-1);	
+							} else {		
+								if (lines[i].substring(0, 1).equals("0")) {
+//								LogMessage("eidService0, ShearWell Wand");
+								EID = EID.substring(1, 4) + "_" + EID.substring(4,EID.length());
 							} else {
-								if (lines[i].substring(3, 4).equals("0")) {
-								LogMessage("baaService0, Barcode Reader EID");
-								BAA = BAA.substring(0, 3) + "_" + BAA.substring(3,BAA.length());
-							} else {
-								LogMessage("baaService0, Barcode Reader Data Matrix");
-								BAA = BAA.substring(0, 3) + "" + BAA.substring(3,BAA.length()-1);
+//								LogMessage("eidService0, Y-Tex Wand");
+								EID = EID.substring(0, 3) + "_" + EID.substring(3,EID.length()-1);								
 							}
 							}																				
-//						LogMessage("baaService1, completeline true");
-						LastBAA = BAA.substring(0, BAA.length() - 1);  //prune off end of line for the database
- 						sendNewBaacodeMessageToUI();
-						BAA = ""; // Clear out BAA for next one
+//						LogMessage("eidService1, completeline true");				
+						LastEID = EID.substring(0, EID.length() - 1);  //prune off end of line for the database
+ 						sendNewSCALEMessageToUI();
+						EID = ""; // Clear out EID for next one
 						if (lines[i].length() > 10) { // There are still at least 6 characters
 							if (lines[i].substring(0, 3).equals("840")) {
 										LogMessage("USA");
-								} else
-									if (lines[i].substring(0, 3).equals("940")) {
+								} else if (lines[i].substring(0, 3).equals("940")) {
 										LogMessage("ShearWell");
-								} else
-									if (lines[i].substring(0, 2).equals("NE")) {
-										LogMessage("AllFlex TSU");
-									}
-//							SaveBAALineToFile(lines[i]);
-										SaveBAALineToFile(LastBAA + "\r");
+								} else 
+										LogMessage("Other");						
+//							SaveEIDLineToFile(lines[i]);
+//							SaveEIDLineToFile(LastEID + "\r");
 						}
 					}
 				}
 			}
 
 			if (!completeline) { // Last line wasn't complete, put last incomplete line back
-//				LogMessage("baaService2, completeline false but more data to come");
+//				LogMessage("eidService2, completeline false but more data to come");
 				if (lines[lines.length - 1].length() < 1000) { // Only if less than 1000 characters long.
-					BAA = lines[lines.length - 1];
+					EID = lines[lines.length - 1];
 				}
 			}
 		}
 	}
-	
-	
-	private void SaveBAALineToFile(String line) {
-		BAADataToSave += TheDateTimeIs() + line;
-		if (BAADataToSave.length() > 4096) { // There is at least 4KB to save.
-			SaveBAAChunk();
-		}
-	
-	}
-	private void SaveBAAChunk() {
-		if (BAADataToSave.length() > 0) {
-				try {
-				String state = Environment.getExternalStorageState();
-				if (Environment.MEDIA_MOUNTED.equals(state)) { // We can read and write the media
-					File dir = AppDirectories.baaTagsDirectory(this);
-					dir.mkdirs();
 
-					Calendar calendar = Calendar.getInstance();
-					int year = calendar.get(Calendar.YEAR);
-					int month = calendar.get(Calendar.MONTH) + 1;
-					int day = calendar.get(Calendar.DAY_OF_MONTH);
-					String filename = year + "-" + Make2Digits(month) + "-" + Make2Digits(day) + ".txt";
 
-					File file = new File(dir, filename);
-					FileWriter writer = new FileWriter(file, true);
-					writer.append(BAADataToSave);
-					writer.flush();
-					writer.close();
-					BAADataToSave = "";
+
+	private void ParseEIDStream(String newdata) {
+
+		EID += newdata;
+
+		String[] lines = EID.split("\n"); // works for both
+
+
+//		LogMessage("In Parse1" + " " + lines.length + ", " + new String(newdata) + ", " + EID);
+		if (lines.length > 0) {
+			for (int i = 0; i < lines.length; i++) {
+				completeline = false; // Reset this
+				if (lines.length > 0) { // There is some data here
+//					LogMessage("In Parse2" + " " + i + " " + lines[i].length() + " " + lines[i].lastIndexOf("\r"));
+					if (lines[i].lastIndexOf("\r") + 1 == lines[i].length()) { // Line ends with a \r
+						completeline = true;
+
+//						LogMessage("scaleService1, completeline true");
+						LastEID = EID.substring(0, EID.length() - 1);  //prune off end of line for the database
+						LogMessage(EID);
+						sendNewSCALEMessageToUI();
+						EID = ""; // Clear out EID for next one
+
+					}
 				}
-			} catch (Exception e) {
-				//Log.d("SaveBAAChunk", e.getMessage());
 			}
-		}
-	}
-	
-	private void SaveRawDataToFile(byte[] buffer) {
-		int copystart = 0;
-		int inlen = buffer.length;
-		//Log.d("RAWData", "Received " + inlen + " bytes. BinaryDataToSaveIndex is currently " + BinaryDataToSaveIndex);
-		while (true) {
-			if (BinaryDataToSaveIndex + (inlen - copystart) < 4096) { //Easy, won't fill buffer
-//				LogMessage("Appending " + (inlen - copystart) + " bytes. BinaryDataToSaveIndex=" + BinaryDataToSaveIndex);
-				System.arraycopy(buffer, copystart, BinaryDataToSave, BinaryDataToSaveIndex, inlen - copystart);
-				BinaryDataToSaveIndex += inlen - copystart;
-				//Log.d("RAWData", "Append complete");
-				break;
 
-			} else { //Buffer will get full, need to write data to file
-				int copylength = 4096 - BinaryDataToSaveIndex;
-//				LogMessage("Writing out " + BinaryDataToSaveIndex + "+" + copylength + " bytes.");
-				System.arraycopy(buffer, copystart, BinaryDataToSave, BinaryDataToSaveIndex, copylength);
-				BinaryDataToSaveIndex += copylength;
-				copystart += copylength;
-				SaveRawDataChunk();
-				//Log.d("RAWData", "Write complete");
-			}
-		}
-	}
-	private void SaveRawDataChunk() {
-		if (BinaryDataToSaveIndex > 0) {
-			try {
-				String state = Environment.getExternalStorageState();
-				if (Environment.MEDIA_MOUNTED.equals(state)) { // We can read and write the media
-					File dir = AppDirectories.rawBaaTagsDirectory(this);
-					dir.mkdirs();
-
-					Calendar calendar = Calendar.getInstance();
-					int year = calendar.get(Calendar.YEAR);
-					int month = calendar.get(Calendar.MONTH) + 1;
-					int day = calendar.get(Calendar.DAY_OF_MONTH);
-					String filename = year + "-" + Make2Digits(month) + "-" + Make2Digits(day) + ".txt";
-					File file = new File(dir, filename);
-
-					FileOutputStream f = new FileOutputStream(file, true);
-					f.write(BinaryDataToSave, 0, BinaryDataToSaveIndex);
-					f.flush();
-					f.close();
-
-					//Log.d("SaveRawDataChunk", "Saved data to file: " + filename);
+			if (!completeline) { // Last line wasn't complete, put last incomplete line back
+//				LogMessage("scaleService2, completeline false but more data to come");
+				if (lines[lines.length - 1].length() < 1000) { // Only if less than 1000 characters long.
+					EID = lines[lines.length - 1];
 				}
-			} catch (Exception e) {
-				//Log.d("SaveRawDataChunk", e.getMessage());
 			}
-			BinaryDataToSaveIndex = 0;
-		}	
+		}
 	}
-	
+
+
+	private void ParseEIDxStream(String newdata) {
+		EID += newdata;
+
+
+		String[] lines = EID.split("\n"); // split off the newline
+
+//		LogMessage("Got Weight" + " " + lines.length + ", " + new String(newdata) + ", " + EID);
+//		LogMessage(EID);
+        LastEID = EID.substring(0, EID.length() - 1);  //prune off end of line for the database
+        sendNewSCALEMessageToUI();
+        EID = ""; // Clear out EID for next one
+
+	}
 
 	public Handler handler = new Handler() { // Handler for data coming from bluetooth sockets
-	@Override
-	public void handleMessage(Message msg) {
-		//todo flagged as a potential leak here, try to fix
+		@Override
+		public void handleMessage(Message msg) {
 			switch (msg.what) {
 			case MSG_TIMER_TICK:
 				onTimerTick();
 				break;
 			case MSG_BT_GOT_DATA:
-				// Log.i("handleMessage", "MSG_BT_GOT_DATA");
+//				Log.i("handleMessageS", "MSG_BT_GOT_DATA");
 				byte[] buffer2 = (byte[]) msg.obj;
 				ParseBTDataStream(buffer2);
 				break;
 			case MSG_BT_LOG_MESSAGE:
-				LogMessage((String) msg.obj);
+//				Log.i("handleMessageS", "MSG_BT_LOG_MESSAGE");
+//				LogMessage((String) msg.obj);
 				break;
 			case MSG_BT_FINISHED:
-//				Log.i("handleMessage", "MSG_BT_FINISHED");
+//				Log.i("handleMessageS", "MSG_BT_FINISHED");
 				BTstop();
 				break;
 			default:
@@ -838,18 +785,17 @@ public class baacodeService extends Service {
 	public void onDestroy() {
 		super.onDestroy();
 
-		SaveRawDataChunk(); //Write data to file
-		SaveBAAChunk();
+//		SaveRawDataChunk(); //Write data to file
+//		SaveEIDChunk();
 		
 		// Kill threads
 		if (timer != null) {timer.cancel();}
 
-//		Log.i("baaService", "onDestroy.");
+//		Log.i("eidService", "onDestroy.");
 		BTstop();
 
-		// Turn BT off
-		if (BTShouldAutoSwitch && BTwasDisabled && Sdk.allowsProgrammaticActivationOfBluetooth()) {
-			//Log.i("baaService", "ON DESTROY: Turning BT back off");
+		if (BTShouldAutoSwitch && BTwasDisabled && Sdk.allowsProgrammaticActivationOfBluetooth()) { // Turn BT off
+			//Log.i("eidService", "ON DESTROY: Turning BT back off");
 			try {
 				mBluetoothAdapter.disable();
 				Toast.makeText(this, "Disabling Bluetooth...", Toast.LENGTH_SHORT).show();
@@ -861,8 +807,8 @@ public class baacodeService extends Service {
 		}
 
 		stopForeground(true);
-//		Log.i("baaService", "Service Stopped.");
-		isBaaRunning = false;
+//		Log.i("eidService", "Service Stopped.");
+		isScaleRunning = false;
 	}
 	
 }

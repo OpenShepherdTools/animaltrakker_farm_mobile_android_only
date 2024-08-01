@@ -1,50 +1,37 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.ServiceConnection
 import android.os.Bundle
-import android.os.Handler
-import android.os.IBinder
-import android.os.Message
-import android.os.Messenger
-import android.os.RemoteException
-import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.baacodeService
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityEditAnimalIdBinding
-import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderService
-import com.weyr_associates.animaltrakkerfarmmobile.eid.EIDReaderStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 class EditAnimalIdActivity : AppCompatActivity() {
 
@@ -69,13 +56,7 @@ class EditAnimalIdActivity : AppCompatActivity() {
     private lateinit var idColorPresenter: ItemSelectionPresenter<IdColor>
     private lateinit var idLocationPresenter: ItemSelectionPresenter<IdLocation>
 
-    private lateinit var eidReaderStatePresenter: EIDReaderStatePresenter
-
-    private var mService: Messenger? = null
-    private var mIsBound: Boolean = false
-    private val mMessenger: Messenger = Messenger(IncomingHandler())
-
-    private val mConnection: ServiceConnection = EidReaderServiceConnection()
+    private lateinit var eidReaderConnection: EIDReaderConnection
     private val bluetoothWatcher = BluetoothWatcher(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,10 +75,6 @@ class EditAnimalIdActivity : AppCompatActivity() {
             clearDataButton.setOnClickListener {
                 viewModel.clearData()
             }
-            eidReaderStatePresenter = EIDReaderStatePresenter(
-                this@EditAnimalIdActivity,
-                imageScannerStatus
-            )
         }
 
         with(binding.animalIdInfo) {
@@ -142,56 +119,40 @@ class EditAnimalIdActivity : AppCompatActivity() {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdLocation)
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.canClearData.collectLatest { canClearData ->
-                    binding.buttonPanelTop.clearDataButton.isEnabled = canClearData
-                }
-            }
+        collectLatestOnStart(viewModel.canClearData) { canClearData ->
+            binding.buttonPanelTop.clearDataButton.isEnabled = canClearData
         }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.canUpdateId.collectLatest { canUpdateId ->
-                    binding.inputAnimalId.buttonAddId.isEnabled = canUpdateId
-                }
-            }
+        collectLatestOnStart(viewModel.canUpdateId) { canUpdateId ->
+            binding.inputAnimalId.buttonAddId.isEnabled = canUpdateId
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.events.observeOneTimeEvents {
-                    handleEvent(it)
-                }
-            }
+        observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+
+        eidReaderConnection = EIDReaderConnection(this, lifecycle)
+            .also { lifecycle.addObserver(it) }
+
+        collectLatestOnStart(eidReaderConnection.deviceConnectionState) { connectionState ->
+            binding.buttonPanelTop.updateEIDReaderConnectionState(connectionState)
         }
+        collectLatestOnStart(eidReaderConnection.isScanningForEID) { isScanning ->
+            binding.buttonPanelTop.showScanningEID = isScanning
+        }
+        observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned, ::onEIDScanned)
     }
 
     override fun onResume() {
         super.onResume()
-        if (checkRequiredPermissions()) {
-            checkIfServiceIsRunning()
-        }
+        checkRequiredPermissions()
         bluetoothWatcher.startWatching()
     }
 
     public override fun onPause() {
         super.onPause()
-        Log.i("Breeding", " OnPause")
-        doUnbindService()
         bluetoothWatcher.stopWatching()
     }
 
     private fun scanEID() {
-        mService?.let { service ->
-            try {
-                //Start eidService sending tags
-                val msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
+        eidReaderConnection.toggleScanningEID()
     }
 
     private fun onEIDScanned(eidNumber: String) {
@@ -236,140 +197,6 @@ class EditAnimalIdActivity : AppCompatActivity() {
             return false
         }
         return true
-    }
-
-    //  Really should be check if services are running...
-    //  Start the service if it is not already running and bind to it
-    //  Should be one each for eid, scale and baacode
-    private fun checkIfServiceIsRunning() {
-        //If the service is running when the activity starts, we want to automatically bind to it.
-        Log.i("Breeding", "At eid isRunning?.")
-        if (EIDReaderService.isRunning()) {
-//			Log.i("Breeding", " eidService is running");
-            doBindService()
-        } else {
-//			Log.i("Breeding", " eidService is not running, start it");
-            startService(Intent(this, EIDReaderService::class.java))
-            doBindService()
-        }
-    }
-
-    //  Bind services, should be one set of bind & unbind methods for eid, scale and baacode
-    //  First is the eid service bind
-    private fun doBindService() {
-        // Establish a connection with the service.  We use an explicit
-        // class name because there is no reason to be able to let other
-        // applications replace our component.
-//		Log.i("Breeding", "At doBind1.");
-        bindService(Intent(this, EIDReaderService::class.java), mConnection, BIND_AUTO_CREATE)
-        //		Log.i("Breeding", "At doBind2.");
-        mIsBound = true
-        val service = mService
-        if (service != null) {
-//			Log.i("Breeding", "At doBind3.");
-            try {
-                //Request status update
-                var msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0)
-                msg.replyTo = mMessenger
-                service.send(msg)
-                //				Log.i("Breeding", "At doBind4.");
-                //Request full log from service.
-                msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0)
-                service.send(msg)
-            } catch (e: RemoteException) {
-                //NO-OP
-            }
-        }
-        //		Log.i("Breeding", "At doBind5.");
-    }
-
-    //     Next the unbind eid servides
-    private fun doUnbindService() {
-//		Log.i("Breeding", "At DoUnbindservice");
-        val service = mService
-        if (service != null) {
-            try {
-                //Stop eidService from sending tags
-                val msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-        if (mIsBound) {
-            // If we have received the service, and hence registered with it, then now is the time to unregister.
-            if (service != null) {
-                try {
-                    val msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT)
-                    msg.replyTo = mMessenger
-                    service.send(msg)
-                } catch (e: RemoteException) {
-                    // There is nothing special we need to do if the service has crashed.
-                }
-            }
-            // Detach our existing connection.
-            unbindService(mConnection)
-            mIsBound = false
-        }
-    }
-
-    inner class EidReaderServiceConnection : ServiceConnection {
-        override fun onServiceConnected(className: ComponentName, binder: IBinder) {
-            val service = Messenger(binder).also { mService = it }
-            try {
-                //Register client with service
-                val msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT)
-                msg.replyTo = mMessenger
-                service.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-
-        //  *** This is the eid service disconnection
-        override fun onServiceDisconnected(className: ComponentName) {
-            // This is called when the connection with the service has been unexpectedly disconnected - process crashed.
-            Log.i("Breeding", "At eid Service Disconnected.")
-            mService = null
-        }
-    }
-
-    internal inner class IncomingHandler : Handler() {
-        override fun handleMessage(msg: Message) {
-            when (msg.what) {
-                EIDReaderService.MSG_UPDATE_STATUS -> {
-                    val b1 = msg.data
-                    val state = b1.getString("stat")
-                    if (state != null) {
-                        eidReaderStatePresenter.updateReaderState(state)
-                    }
-                }
-
-                EIDReaderService.MSG_NEW_EID_FOUND -> {
-                    val bundle = msg.data
-                    val eid = bundle.getString("info1")
-                    // We have a good whole EID number
-                    //TODO: Add format validation here.
-                    if (eid != null) {
-                        onEIDScanned(eid)
-                    }
-                }
-
-                EIDReaderService.MSG_UPDATE_LOG_APPEND -> {}
-                baacodeService.MSG_UPDATE_LOG_APPEND -> {
-                    val b5 = msg.data
-                }
-
-                EIDReaderService.MSG_UPDATE_LOG_FULL -> {}
-                EIDReaderService.MSG_THREAD_SUICIDE -> {
-                    doUnbindService()
-                    stopService(Intent(this@EditAnimalIdActivity, EIDReaderService::class.java))
-                }
-
-                else -> super.handleMessage(msg)
-            }
-        }
     }
 }
 
