@@ -31,11 +31,9 @@ public class AsyncBluetoothEscPosPrint extends AsyncEscPosPrint {
 
         try {
 
-            BluetoothConnection bluetoothConnection = BluetoothPrintersConnections.selectFirstPaired();
-
             if (deviceConnection == null) {
                 printersData[0] = new AsyncEscPosPrinter(
-                        bluetoothConnection,
+                        BluetoothPrintersConnections.selectFirstPaired(),
                         printerData.getPrinterDpi(),
                         printerData.getPrinterWidthMM(),
                         printerData.getPrinterNbrCharactersPerLine()
