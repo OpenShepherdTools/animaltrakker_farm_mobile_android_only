@@ -10,7 +10,11 @@ data class AnimalAge(
 )
 
 fun LocalDate.extractAnimalAge(): AnimalAge {
-    return Period.between(this, LocalDate.now()).let { periodBetween ->
+    return extractAnimalAgeOn(LocalDate.now())
+}
+
+fun LocalDate.extractAnimalAgeOn(date: LocalDate): AnimalAge {
+    return Period.between(this, date).let { periodBetween ->
         AnimalAge(periodBetween.years, periodBetween.months)
     }
 }

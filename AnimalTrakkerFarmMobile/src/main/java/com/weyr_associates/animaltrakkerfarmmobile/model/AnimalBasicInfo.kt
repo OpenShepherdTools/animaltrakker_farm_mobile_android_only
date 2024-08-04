@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
 import android.os.Parcelable
+import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -23,11 +24,17 @@ data class AnimalBasicInfo(
     val sexAbbreviation: String,
     val sexStandardName: String,
     val sexStandardAbbreviation: String,
-    val birthDate: LocalDate
+    val birthDate: LocalDate,
+    val deathDate: LocalDate? = null
 ) : Parcelable, HasIdentity<Int>, HasName {
 
+    @IgnoredOnParcel
+    val isDead: Boolean get() = deathDate != null
+
+    @IgnoredOnParcel
     val animalAge: AnimalAge by lazy {
-        birthDate.extractAnimalAge()
+        deathDate?.let { birthDate.extractAnimalAgeOn(it) }
+            ?: birthDate.extractAnimalAge()
     }
 
     fun ageInDays(): Long {

@@ -95,6 +95,13 @@ fun Cursor.getLocalDate(columnName: String): LocalDate {
     return LocalDate.parse(getString(columnName), Sql.FORMAT_DATE)
 }
 
+fun Cursor.getOptLocalDate(columnName: String): LocalDate? {
+    return if (!isNull(columnName)) {
+        getString(columnName).takeIf { it.isNotBlank() }
+            ?.let { LocalDate.parse(it, Sql.FORMAT_DATE) }
+    } else { null }
+}
+
 fun Cursor.getLocalTime(columnName: String): LocalTime {
     return if (isNull(columnName)) Sql.DEFAULT_TIME
     else getString(columnName).takeIf { it.isNotEmpty() }

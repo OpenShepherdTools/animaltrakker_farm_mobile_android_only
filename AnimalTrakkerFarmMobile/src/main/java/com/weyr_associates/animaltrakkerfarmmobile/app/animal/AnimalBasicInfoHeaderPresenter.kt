@@ -31,8 +31,13 @@ class AnimalBasicInfoHeaderPresenter(binding: ViewAnimalBasicInfoHeaderBinding? 
             it.flockPrefix ?: getNotApplicableString(context)
         } ?: ""
         binding.textBreedName.text = animalBasicInfo?.breedName ?: ""
-        binding.textAnimalAge.text = animalBasicInfo?.animalAge
-            ?.formattedForDisplay(context) ?: ""
+        binding.textAnimalAge.text = animalBasicInfo?.let {
+            if (it.isDead) {
+                "${it.animalAge.formattedForDisplay(context)} (${context.getString(R.string.text_label_dead)})"
+            } else {
+                it.animalAge.formattedForDisplay(context)
+            }
+        } ?: ""
     }
 
     private fun getNotApplicableString(context: Context): String {

@@ -26,6 +26,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalDate
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalTime
+import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalDate
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
@@ -616,6 +617,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${AnimalTable.NAME}.${AnimalTable.Columns.NAME},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.ALERT},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE},
+                    ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE},
 				    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.NUMBER}, 
     				${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.PREFIX},
 				    ${CompanyTable.NAME}.${CompanyTable.Columns.NAME},
@@ -796,7 +798,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 sexAbbreviation = cursor.getString(SexTable.Columns.ABBREVIATION),
                 sexStandardName = cursor.getString(SexTable.Columns.STANDARD),
                 sexStandardAbbreviation = cursor.getString(SexTable.Columns.STANDARD_ABBREVIATION),
-                birthDate = cursor.getLocalDate(AnimalTable.Columns.BIRTH_DATE)
+                birthDate = cursor.getLocalDate(AnimalTable.Columns.BIRTH_DATE),
+                deathDate = cursor.getOptLocalDate(AnimalTable.Columns.DEATH_DATE)
             )
             val ids = mutableListOf<IdBasicInfo>().also {
                 if (hasIdBasicInfoIn(cursor)) {
