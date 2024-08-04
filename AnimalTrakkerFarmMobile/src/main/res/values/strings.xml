@@ -385,5 +385,6 @@
     <string name="text_animal_age_format">%dY %dM</string>
     <string name="dialog_title_confirm_load_seed_database">Load Seed Database?</string>
     <string name="dialog_message_confirm_load_seed_database">This action will replace the current working database with the default empty AnimalTrakker database.\n\nAre you sure?</string>
+    <string name="text_label_dead">DEAD</string>
 
 </resources>
