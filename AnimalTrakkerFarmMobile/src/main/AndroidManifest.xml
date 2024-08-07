@@ -140,7 +140,7 @@
         </activity>
 
         <activity
-            android:name=".Counter"
+            android:name=".AnimalCounterActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_counter"
             android:screenOrientation="sensorPortrait"
