@@ -6,6 +6,8 @@ import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
@@ -17,31 +19,25 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 import android.widget.Toast;
 
-import android.media.AudioManager;
-import android.media.ToneGenerator;
+import com.handheldgroup.serialport.SerialPort;
+import com.weyr_associates.animaltrakkerfarmmobile.AppDirectories;
+import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig;
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.security.InvalidParameterException;
 import java.lang.reflect.Method;
+import java.security.InvalidParameterException;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
-import java.util.HashSet;
-import java.util.LinkedList;
-
-
-import com.handheldgroup.serialport.SerialPort;
-import com.weyr_associates.animaltrakkerfarmmobile.AppDirectories;
-import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig;
-import com.weyr_associates.animaltrakkerfarmmobile.R;
-import com.weyr_associates.animaltrakkerfarmmobile.Sdk;
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState;
 
 
 public class EIDReaderService extends Service {
@@ -603,32 +599,13 @@ public class EIDReaderService extends Service {
 				LogMessage("Bluetooth is NOT supported.");
 				haltService();
 			} else {
-				if (!mBluetoothAdapter.isEnabled()) { //Bluetooth disabled
-					if (BTShouldAutoSwitch) { //At least auto-switch is enabled
-						//We need to turn on Bluetooth
-						if (!BTwasDisabled && Sdk.allowsProgrammaticActivationOfBluetooth()) {
-							//Log.i("Bluetooth", "Turning on");
-							try {
-								mBluetoothAdapter.enable();
-								BTwasDisabled = true;
-								LogMessage("Waiting for Bluetooth...");
-							} catch (SecurityException e) {
-								Toast.makeText(this,
-										R.string.toast_auto_bluetooth_activation_failure_permissions,
-										Toast.LENGTH_LONG).show();
-								haltService();
-							}
-						} else { //We need to wait until bluetooth comes online
-							//Log.i("Bluetooth", "Waiting for for Bluetooth to turn on");
-						}
-					} else { //and auto-switch is disabled. Fail
-						//Log.e("Bluetooth", "Bluetooth is Disabled and we can't autoswitch it on");
-						Toast.makeText(this, "Bluetooth is Disabled", Toast.LENGTH_SHORT).show();
-						LogMessage("Bluetooth is Disabled");
-						haltService();
-					}
-				} else {
+				if (mBluetoothAdapter.isEnabled()) {
 					BTstart();
+				} else {
+					//Log.e("Bluetooth", "Bluetooth is Disabled and we can't autoswitch it on");
+					Toast.makeText(this, "Bluetooth is Disabled", Toast.LENGTH_SHORT).show();
+					LogMessage("Bluetooth is Disabled");
+					haltService();
 				}
 			}
 		}
@@ -1087,18 +1064,6 @@ protected void onDataReceived(byte[] buffer, int size) {
 		if (!UseSerialEID) {
 //		Log.i("eidService", "onDestroy.");
 			BTstop();
-			// Turn BT off
-			if (BTShouldAutoSwitch && BTwasDisabled && Sdk.allowsProgrammaticActivationOfBluetooth()) {
-				//Log.i("eidService", "ON DESTROY: Turning BT back off");
-				try {
-					mBluetoothAdapter.disable();
-					Toast.makeText(this, "Disabling Bluetooth...", Toast.LENGTH_SHORT).show();
-				} catch (SecurityException e) {
-					Toast.makeText(this,
-							R.string.toast_auto_bluetooth_deactivation_failure_permissions,
-							Toast.LENGTH_LONG).show();
-				}
-			}
 		}else{
 			try {
 				SerialPort.setNx6pBackNode("/sys/class/ext_dev/function/pin10_en", "0");

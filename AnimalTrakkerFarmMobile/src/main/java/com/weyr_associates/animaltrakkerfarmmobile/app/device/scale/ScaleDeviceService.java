@@ -39,8 +39,6 @@ public class ScaleDeviceService extends Service {
     public static final int STATE_LISTEN = 1;     // now listening for incoming connections
     public static final int STATE_CONNECTING = 2; // now initiating an outgoing connection
     public static final int STATE_CONNECTED = 3;  // now connected to a remote device
-    private Boolean BTShouldAutoSwitch = false;
-	private Boolean BTwasDisabled = false;
 
 	static boolean isScaleRunning = false;
 	static boolean sendTagsOK = false;
@@ -281,7 +279,6 @@ public class ScaleDeviceService extends Service {
 		SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
 		try {
 
-			BTShouldAutoSwitch = preferences.getBoolean("autoswitchbluetooth", false);
 			UseHTCConnectionWorkaround = preferences.getBoolean("htcconnectworkaround", false);
 						
 			String newMACAddress = preferences.getString("bluetooth1_mac", "00:00:00:00:00:00");
@@ -353,31 +350,11 @@ public class ScaleDeviceService extends Service {
 //				LogMessage("Bluetooth is NOT supported.");
 				haltService();
 			} else {
-				if (!mBluetoothAdapter.isEnabled()) { //Bluetooth disabled
-					if (BTShouldAutoSwitch && Sdk.allowsProgrammaticActivationOfBluetooth()) { //At least auto-switch is enabled
-						if (!BTwasDisabled) { //We need to turn on Bluetooth
-//							Log.i("Bluetooth", "Turning on");
-							try {
-								mBluetoothAdapter.enable();
-								BTwasDisabled = true;
-							} catch (SecurityException e) {
-								Toast.makeText(this,
-										R.string.toast_auto_bluetooth_activation_failure_permissions,
-										Toast.LENGTH_LONG).show();
-								haltService();
-							}
-							//LogMessage("Waiting for Bluetooth...");
-						} else { //We need to wait until bluetooth comes online
-//							Log.i("Bluetooth", "Waiting for for Bluetooth to turn on");
-						}
-					} else { //and auto-switch is disabled. Fail
-						//Log.e("Bluetooth", "Bluetooth is Disabled and we can't autoswitch it on");
-						Toast.makeText(this, "Bluetooth is Disabled", Toast.LENGTH_SHORT).show();
-//						LogMessage("Bluetooth is Disabled");
-						haltService();
-					}
-				} else {
+				if (mBluetoothAdapter.isEnabled()) {
 					BTstart();
+				} else {
+					Toast.makeText(this, "Bluetooth is Disabled", Toast.LENGTH_SHORT).show();
+					haltService();
 				}
 			}
 		}
@@ -785,30 +762,12 @@ public class ScaleDeviceService extends Service {
 	public void onDestroy() {
 		super.onDestroy();
 
-//		SaveRawDataChunk(); //Write data to file
-//		SaveEIDChunk();
-		
 		// Kill threads
 		if (timer != null) {timer.cancel();}
 
-//		Log.i("eidService", "onDestroy.");
 		BTstop();
 
-		if (BTShouldAutoSwitch && BTwasDisabled && Sdk.allowsProgrammaticActivationOfBluetooth()) { // Turn BT off
-			//Log.i("eidService", "ON DESTROY: Turning BT back off");
-			try {
-				mBluetoothAdapter.disable();
-				Toast.makeText(this, "Disabling Bluetooth...", Toast.LENGTH_SHORT).show();
-			} catch (SecurityException e) {
-				Toast.makeText(this,
-						R.string.toast_auto_bluetooth_deactivation_failure_permissions,
-						Toast.LENGTH_LONG).show();
-			}
-		}
-
 		stopForeground(true);
-//		Log.i("eidService", "Service Stopped.");
 		isScaleRunning = false;
 	}
-	
 }

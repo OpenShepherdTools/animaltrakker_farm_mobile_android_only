@@ -37,13 +37,6 @@
         app:allowDividerBelow="true"
         android:dialogTitle="Choose Bluetooth EID Reader Device"/>
     <CheckBoxPreference
-        android:key="autoswitchbluetooth"
-        android:title="Switch Bluetooth"
-        app:iconSpaceReserved="false"
-        app:allowDividerAbove="true"
-        app:allowDividerBelow="true"
-        android:summary="Automatically switch bluetooth on/off"/>
-    <CheckBoxPreference
         android:key="htcconnectworkaround"
         android:title="HTC workaround"
         app:iconSpaceReserved="false"

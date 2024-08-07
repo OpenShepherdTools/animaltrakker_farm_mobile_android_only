@@ -13,7 +13,6 @@ class ReaderSettingsPreferencesFragment : BasePreferencesFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupRaceReaderFileNameMod()
-        setupAutoSwitchBluetooth()
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -24,12 +23,6 @@ class ReaderSettingsPreferencesFragment : BasePreferencesFragment() {
         val preference = findPreference<EditTextPreference>("filenamemod")
         preference?.setOnBindEditTextListener { editText: EditText ->
             editText.inputType = InputType.TYPE_CLASS_NUMBER
-        }
-    }
-
-    private fun setupAutoSwitchBluetooth() {
-        findPreference<CheckBoxPreference>("autoswitchbluetooth")?.let {
-            it.isVisible = Sdk.allowsProgrammaticActivationOfBluetooth()
         }
     }
 }

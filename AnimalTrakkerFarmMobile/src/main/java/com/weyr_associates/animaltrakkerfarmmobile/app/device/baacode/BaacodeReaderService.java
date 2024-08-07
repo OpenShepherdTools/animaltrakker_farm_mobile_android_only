@@ -48,8 +48,6 @@ public class BaacodeReaderService extends Service {
     public static final int STATE_LISTEN = 1;     // now listening for incoming connections
     public static final int STATE_CONNECTING = 2; // now initiating an outgoing connection
     public static final int STATE_CONNECTED = 3;  // now connected to a remote device
-	private Boolean BTShouldAutoSwitch = false;
-	private Boolean BTwasDisabled = false;
 
 	static boolean isBaaRunning = false;
 	static boolean sendTagsOK = false;
@@ -307,7 +305,6 @@ public class BaacodeReaderService extends Service {
 		SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
 		try {
 
-			BTShouldAutoSwitch = preferences.getBoolean("autoswitchbluetooth", false);
 			UseHTCConnectionWorkaround = preferences.getBoolean("htcconnectworkaround", false);
 						
 			String newMACAddress = preferences.getString("bluetooth2_mac", "00:00:00:00:00:00");
@@ -379,32 +376,13 @@ public class BaacodeReaderService extends Service {
 				LogMessage("Bluetooth is NOT supported.");
 				haltService();
 			} else {
-				if (!mBluetoothAdapter.isEnabled()) { //Bluetooth disabled
-					//At least auto-switch is enabled
-					if (BTShouldAutoSwitch && Sdk.allowsProgrammaticActivationOfBluetooth()) {
-						if (!BTwasDisabled) { //We need to turn on Bluetooth
-							//Log.i("Bluetooth", "Turning on");
-							try {
-								mBluetoothAdapter.enable();
-								BTwasDisabled = true;
-								LogMessage("Waiting for Bluetooth...");
-							} catch (SecurityException e) {
-								Toast.makeText(this,
-										R.string.toast_auto_bluetooth_activation_failure_permissions,
-										Toast.LENGTH_LONG).show();
-								haltService();
-							}
-						} else { //We need to wait until bluetooth comes online
-							//Log.i("Bluetooth", "Waiting for for Bluetooth to turn on");
-						}
-					} else { //and auto-switch is disabled. Fail
-						//Log.e("Bluetooth", "Bluetooth is Disabled and we can't autoswitch it on");
-						Toast.makeText(this, "Bluetooth is Disabled", Toast.LENGTH_SHORT).show();
-						LogMessage("Bluetooth is Disabled");
-						haltService();
-					}
-				} else {
+				if (mBluetoothAdapter.isEnabled()) {
 					BTstart();
+				} else {
+					//Log.e("Bluetooth", "Bluetooth is Disabled and we can't autoswitch it on");
+					Toast.makeText(this, "Bluetooth is Disabled", Toast.LENGTH_SHORT).show();
+					LogMessage("Bluetooth is Disabled");
+					haltService();
 				}
 			}
 		}
@@ -846,19 +824,6 @@ public class BaacodeReaderService extends Service {
 
 //		Log.i("baaService", "onDestroy.");
 		BTstop();
-
-		// Turn BT off
-		if (BTShouldAutoSwitch && BTwasDisabled && Sdk.allowsProgrammaticActivationOfBluetooth()) {
-			//Log.i("baaService", "ON DESTROY: Turning BT back off");
-			try {
-				mBluetoothAdapter.disable();
-				Toast.makeText(this, "Disabling Bluetooth...", Toast.LENGTH_SHORT).show();
-			} catch (SecurityException e) {
-				Toast.makeText(this,
-						R.string.toast_auto_bluetooth_deactivation_failure_permissions,
-						Toast.LENGTH_LONG).show();
-			}
-		}
 
 		stopForeground(true);
 //		Log.i("baaService", "Service Stopped.");
