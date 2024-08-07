@@ -19,7 +19,7 @@ class EIDReaderConnection(
     private val coroutineScope = lifecycle.coroutineScope
 
     override val isDeviceServiceRunning: Boolean
-        get() = EIDReaderService.isRunning()
+        get() = EIDReaderService.isRunning
 
     private val _isScanningForEID = MutableStateFlow(false)
     val isScanningForEID = _isScanningForEID.asStateFlow()

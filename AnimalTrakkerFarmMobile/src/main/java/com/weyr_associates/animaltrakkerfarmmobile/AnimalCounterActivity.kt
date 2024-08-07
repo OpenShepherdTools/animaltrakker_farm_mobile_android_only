@@ -99,7 +99,7 @@ class AnimalCounterActivity : AppCompatActivity() {
     private fun checkIfServiceIsRunning() {
         //If the service is running when the activity starts, we want to automatically bind to it.
         Log.i("Counter", "At isRunning?.")
-        if (EIDReaderService.isRunning()) {
+        if (EIDReaderService.isRunning) {
             //Log.i("Counter", "is.");
             doBindService()
         } else {

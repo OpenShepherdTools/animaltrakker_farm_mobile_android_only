@@ -15,13 +15,6 @@
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
         android:summary="De Duplicate EID Tags to a depth of 5"/>
-    <CheckBoxPreference
-        android:key="isracereader"
-        android:title="Is Race Reader"
-        app:iconSpaceReserved="false"
-        app:allowDividerAbove="true"
-        app:allowDividerBelow="true"
-        android:summary="Reader will continue to read tags as fast as possible"/>
     <EditTextPreference
         android:key="filenamemod"
         android:title="File Name Modifier for Race Read Tags"
