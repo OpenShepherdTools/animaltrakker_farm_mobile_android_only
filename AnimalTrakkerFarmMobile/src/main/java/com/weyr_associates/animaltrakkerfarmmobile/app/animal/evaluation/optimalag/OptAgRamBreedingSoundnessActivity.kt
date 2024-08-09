@@ -10,11 +10,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
@@ -31,7 +28,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWith
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForInitialLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
@@ -46,8 +42,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.EvaluationRepositoryImpl
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
 

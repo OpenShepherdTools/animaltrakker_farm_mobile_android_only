@@ -6,8 +6,10 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.SimpleLambingActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.simple.SimpleEvaluationActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuBirthingBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 
 class BirthingMenuFragment : Fragment(R.layout.fragment_menu_birthing) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -15,13 +17,26 @@ class BirthingMenuFragment : Fragment(R.layout.fragment_menu_birthing) {
         with(FragmentMenuBirthingBinding.bind(view)) {
             btnSimpleLambing.setOnClickListener {
                 checkDatabaseIsPresentThen {
-                    startActivity(Intent(requireActivity(), SimpleLambingActivity::class.java))
+                    startActivity(
+                        SimpleEvaluationActivity.newIntent(
+                            requireContext(),
+                            SavedEvaluation.ID_SIMPLE_LAMBING
+                        )
+                    )
+                }
+            }
+            btnSimpleBirths.setOnClickListener {
+                checkDatabaseIsPresentThen {
+                    startActivity(
+                        SimpleEvaluationActivity.newIntent(
+                            requireContext(),
+                            SavedEvaluation.ID_SIMPLE_BIRTHS
+                        )
+                    )
                 }
             }
             listOf(
-                btnSimpleLambing,
                 btnDetailedLambing,
-                btnSimpleBirths,
                 btnAddFemaleBirthingHistory
             ).forEach { it.deactivate() }
         }

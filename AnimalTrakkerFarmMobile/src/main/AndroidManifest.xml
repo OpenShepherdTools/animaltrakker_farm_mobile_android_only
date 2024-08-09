@@ -158,6 +158,11 @@
             android:label="@string/title_activity_tissue_sample"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize"/>
+        <activity android:name=".app.animal.evaluation.simple.SimpleEvaluationActivity"
+            android:configChanges="orientation"
+            android:label="@string/title_activity_simple_evaluation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"/>
         <activity android:name=".app.animal.evaluation.optimalag.OptAgRamBreedingSoundnessActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_opt_ag_ram_bse"
@@ -192,6 +197,7 @@
             android:theme="@style/Theme.AnimalTrakkerMobile.Modal"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="adjustResize"/>
+
         <service
             android:name=".app.device.eid.EIDReaderService"
             android:exported="false" >

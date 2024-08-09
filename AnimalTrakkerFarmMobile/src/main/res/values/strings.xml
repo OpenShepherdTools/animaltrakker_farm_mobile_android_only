@@ -51,6 +51,10 @@
     <string name="title_activity_take_notes">Take Notes</string>
     <string name="title_activity_manage_animal_ids">Manage Animal IDs</string>
     <string name="title_activity_opt_ag_ram_bse">Optimal Ag Ram BSE</string>
+    <string name="title_activity_simple_evaluation">Animal Evaluation</string>
+    <string name="title_activity_simple_evaluation_sort_animal">Sort Animals</string>
+    <string name="title_activity_simple_evaluation_simple_lambing">Simple Lambing</string>
+    <string name="title_activity_simple_evaluation_simple_births">Simple Births</string>
 
     <!-- Main Menu Options -->
 
@@ -387,4 +391,32 @@
     <string name="dialog_message_confirm_load_seed_database">This action will replace the current working database with the default empty AnimalTrakker database.\n\nAre you sure?</string>
     <string name="text_label_dead">DEAD</string>
 
+    <string name="dialog_title_simple_evaluation_animal_required_alive">Not Alive</string>
+    <string name="dialog_message_simple_evaluation_animal_required_alive">Animals are required to be alive for this evaluation.</string>
+    <string name="dialog_title_simple_evaluation_sex_standard_mismatch">Not a %s</string>
+    <string name="dialog_message_simple_evaluation_sex_standard_mismatch">Animal is required to be a %s for this evaluation.</string>
+    <string name="dialog_title_simple_evaluation_species_sex_mismatch">Not a %s</string>
+    <string name="dialog_message_simple_evaluation_species_sex_mismatch">The current animal is either the wrong species (%s) or sex (%s).\n\nAn animal is required to be a %s for this evaluation.</string>
+
+    <string name="text_sex_standard_unknown">Unknown</string>
+    <string name="text_sex_standard_male">Male</string>
+    <string name="text_sex_standard_female">Female</string>
+    <string name="text_sex_standard_castrate">Castrate</string>
+    <string name="text_sex_ram">Ram</string>
+    <string name="text_sex_ewe">Ewe</string>
+    <string name="text_sex_wether">Wether</string>
+    <string name="text_sex_unknown">Unknown</string>
+    <string name="text_sex_buck">Buck</string>
+    <string name="text_sex_doe">Doe</string>
+    <string name="text_sex_bull">Bull</string>
+    <string name="text_sex_cow">Cow</string>
+    <string name="text_sex_steer">Steer</string>
+    <string name="text_sex_stallion">Stallion</string>
+    <string name="text_sex_mare">Mare</string>
+    <string name="text_sex_gelding">Gelding</string>
+    <string name="text_sex_jack">Jack</string>
+    <string name="text_sex_jenny">Jenny</string>
+    <string name="text_sex_boar">Boar</string>
+    <string name="text_sex_sow">Sow</string>
+    <string name="text_sex_barrow">Barrow</string>
 </resources>
