@@ -66,5 +66,35 @@ data class Sex(
             ID_PIG_UNKNOWN -> Species.ID_PIG
             else -> 0
         }
+
+        fun isFemale(sexId: Int): Boolean = when (sexId) {
+            ID_SHEEP_EWE,
+            ID_GOAT_DOE,
+            ID_CATTLE_COW,
+            ID_HORSE_MARE,
+            ID_DONKEY_JENNY,
+            ID_PIG_SOW -> true
+            else -> false
+        }
+
+        fun isMale(sexId: Int): Boolean = when (sexId) {
+            ID_SHEEP_RAM,
+            ID_GOAT_BUCK,
+            ID_CATTLE_BULL,
+            ID_HORSE_STALLION,
+            ID_DONKEY_JACK,
+            ID_PIG_BOAR -> true
+            else -> false
+        }
+
+        fun isCastrate(sexId: Int): Boolean = when (sexId) {
+            ID_SHEEP_WETHER,
+            ID_GOAT_WETHER,
+            ID_CATTLE_STEER,
+            ID_HORSE_GELDING,
+            ID_DONKEY_GELDING,
+            ID_PIG_BARROW -> true
+            else -> false
+        }
     }
 }
