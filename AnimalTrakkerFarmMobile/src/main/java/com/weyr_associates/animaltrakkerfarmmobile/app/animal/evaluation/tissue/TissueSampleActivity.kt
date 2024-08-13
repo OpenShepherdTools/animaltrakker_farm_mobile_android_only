@@ -39,6 +39,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.UpdateDatabaseEvent
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.*
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
@@ -271,7 +273,7 @@ class TissueSampleActivity : AppCompatActivity() {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
                 val selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1)
                 if (selectedAnimalId != -1) {
-                    viewModel.onAnimalSelected(selectedAnimalId)
+                    viewModel.lookupAnimalInfoById(selectedAnimalId)
                 }
             }
         }
@@ -279,7 +281,7 @@ class TissueSampleActivity : AppCompatActivity() {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID)) {
                 val resultingAnimalId = data.getIntExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, -1)
                 if (resultingAnimalId != -1) {
-                    viewModel.onAnimalSelected(resultingAnimalId)
+                    viewModel.lookupAnimalInfoById(resultingAnimalId)
                 }
             }
         }
@@ -326,9 +328,9 @@ class TissueSampleActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateTopBarAnimalActions(animalInfoState: TissueSampleViewModel.AnimalInfoState) {
+    private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
         when (animalInfoState) {
-            is TissueSampleViewModel.AnimalInfoState.AnimalInfoLoaded -> {
+            is AnimalInfoState.Loaded -> {
                 with(binding.buttonPanelTop) {
                     with(takeNoteButton) {
                         isEnabled = true
@@ -373,31 +375,31 @@ class TissueSampleActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateAnimalInfoDisplay(animalInfoState: TissueSampleViewModel.AnimalInfoState) {
+    private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {
         when (animalInfoState) {
-            TissueSampleViewModel.AnimalInfoState.Initial -> {
+            AnimalInfoState.Initial -> {
                 animalBasicInfoPresenter.animalBasicInfo = null
                 binding.animalBasicInfo.root.isInvisible = true
                 binding.containerNoAnimal.root.isVisible = true
                 binding.containerNoAnimal.setupForInitialLookup()
             }
-            is TissueSampleViewModel.AnimalInfoState.AnimalInfoLoaded -> {
+            is AnimalInfoState.Loaded -> {
                 binding.animalBasicInfo.root.isVisible = true
                 binding.containerNoAnimal.root.isGone = true
                 animalBasicInfoPresenter.animalBasicInfo = animalInfoState.animalBasicInfo
             }
-            is TissueSampleViewModel.AnimalInfoState.AnimalInfoNotFound -> {
+            is AnimalInfoState.NotFound -> {
                 animalBasicInfoPresenter.animalBasicInfo = null
                 binding.animalBasicInfo.root.isInvisible = true
                 binding.containerNoAnimal.root.isVisible = true
                 when (val lookup = animalInfoState.lookup) {
-                    is TissueSampleViewModel.Lookup.ByAnimalId -> {
+                    is Lookup.ByAnimalId -> {
                         binding.containerNoAnimal.setupForAnimalNotFound()
                     }
-                    is TissueSampleViewModel.Lookup.ByScannedEID -> {
+                    is Lookup.ByScannedEID -> {
                         binding.containerNoAnimal.setupForAnimalWithEIDNotFound(
                             this@TissueSampleActivity,
-                            lookup.scannedEID,
+                            lookup.eidNumber,
                             REQUEST_CODE_ADD_AND_SELECT_ANIMAL
                         )
                     }
@@ -523,7 +525,7 @@ class TissueSampleActivity : AppCompatActivity() {
     }
 
     private fun onEIDScanned(eidNumber: String) {
-        viewModel.onEIDScanned(eidNumber)
+        viewModel.lookupAnimalInfoByEIDNumber(eidNumber)
     }
 
     // use BaaCode reader
@@ -694,6 +696,5 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
             }
             else -> throw IllegalStateException("${modelClass.simpleName} is not supported.")
         }
-
     }
 }

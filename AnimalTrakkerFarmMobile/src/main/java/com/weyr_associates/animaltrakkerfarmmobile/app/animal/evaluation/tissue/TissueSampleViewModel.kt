@@ -4,8 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.AnimalInfoState.AnimalInfoLoaded
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine6
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
@@ -38,9 +39,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -59,7 +57,9 @@ class TissueSampleViewModel(
     private val tissueTestRepository: TissueTestRepository,
     private val tissueSampleContainerTypeRepository: TissueSampleContainerTypeRepository,
     private val extractPrintLabelData: ExtractPrintLabelData
-) : ViewModel() {
+) : ViewModel(), LookupAnimalInfo {
+
+    private val animalInfoLookup = AnimalInfoLookup(viewModelScope, animalRepo)
 
     sealed interface Event
 
@@ -92,20 +92,6 @@ class TissueSampleViewModel(
         data object Error : UpdateDatabaseEvent
     }
 
-    sealed interface Lookup {
-        data class ByAnimalId(val animalId: Int) : Lookup
-        data class ByScannedEID(val scannedEID: String) : Lookup
-    }
-
-    data object ResetAnimalInfo
-
-    sealed interface AnimalInfoState {
-        data object Initial : AnimalInfoState
-        data class AnimalInfoLoaded(
-            val animalBasicInfo: AnimalBasicInfo,
-            val scannedEID: String?) : AnimalInfoState
-        data class AnimalInfoNotFound(val lookup: Lookup) : AnimalInfoState
-    }
 
     private lateinit var defaultSpecies: Species
     private var secondaryIdTypeId: Int = 0
@@ -120,43 +106,7 @@ class TissueSampleViewModel(
         get() = _containerExpDate.value
         set(value) { _containerExpDate.update { value } }
 
-    private val onLookupAnimalChannel = Channel<Lookup>()
-    private val onResetAnimalChannel = Channel<ResetAnimalInfo>()
-
-    val animalInfoState: StateFlow<AnimalInfoState> = merge(
-        onLookupAnimalChannel.receiveAsFlow(),
-        onResetAnimalChannel.receiveAsFlow()
-    ).mapLatest { lookup ->
-        when (lookup) {
-            is Lookup -> {
-                val (animalInfo, scannedEID) = when (lookup) {
-                    is Lookup.ByAnimalId -> {
-                        Pair(animalRepo.queryAnimalByAnimalId(lookup.animalId), null)
-                    }
-                    is Lookup.ByScannedEID -> {
-                        Pair(animalRepo.queryAnimalByEID(lookup.scannedEID), lookup.scannedEID)
-                    }
-                }
-                animalInfo?.let { AnimalInfoLoaded(it, scannedEID) }
-                    ?: AnimalInfoState.AnimalInfoNotFound(lookup)
-            }
-            else -> AnimalInfoState.Initial
-        }
-    }.onEach {
-        if (!savedStateHandle.contains(TissueSample.EXTRA_ANIMAL_BASIC_INFO)) {
-            it.takeAs<AnimalInfoLoaded>()?.animalBasicInfo?.alert?.let { alertText ->
-                if (alertText.isNotBlank()) {
-                    _eventChannel.send(AnimalAlert(alertText))
-                }
-            }
-        }
-    }.stateIn(
-        viewModelScope,
-        SharingStarted.Lazily,
-        savedStateHandle.get<AnimalBasicInfo>(TissueSample.EXTRA_ANIMAL_BASIC_INFO)?.let {
-            AnimalInfoLoaded(it, null)
-        } ?: AnimalInfoState.Initial
-    )
+    override val animalInfoState: StateFlow<AnimalInfoState> = animalInfoLookup.animalInfoState
 
     private val _selectedLaboratory = MutableStateFlow<Laboratory?>(null)
     val selectedLaboratory = _selectedLaboratory.asStateFlow()
@@ -184,7 +134,7 @@ class TissueSampleViewModel(
         _selectedTissueTestType,
         _selectedSampleContainerType
     ) { animalInfoState, isUpdatingDatabase, laboratory, sampleType, testType, containerType ->
-        animalInfoState is AnimalInfoLoaded && !isUpdatingDatabase &&
+        animalInfoState is AnimalInfoState.Loaded && !isUpdatingDatabase &&
                 laboratory != null && sampleType != null &&
                 testType != null && containerType != null
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
@@ -202,9 +152,12 @@ class TissueSampleViewModel(
         viewModelScope.launch {
             loadDefaults()
         }
+        savedStateHandle.get<AnimalBasicInfo>(TissueSample.EXTRA_ANIMAL_BASIC_INFO)?.let {
+            animalInfoLookup.loadAnimalInfo(it)
+        }
         viewModelScope.launch {
-            animalInfoState.filter { it is AnimalInfoLoaded }
-                .map { it.requireAs<AnimalInfoLoaded>().animalBasicInfo }
+            animalInfoState.filter { it is AnimalInfoState.Loaded }
+                .map { it.requireAs<AnimalInfoState.Loaded>().animalBasicInfo }
                 .collectLatest {
                     //TODO: Find a better way to gate this check.
                     if (!savedStateHandle.contains(TissueSample.EXTRA_ANIMAL_BASIC_INFO)) {
@@ -215,6 +168,12 @@ class TissueSampleViewModel(
                                     it.speciesCommonName
                                 )
                             )
+                        } else {
+                            it.alert?.let { alertText ->
+                                if (alertText.isNotBlank()) {
+                                    _eventChannel.send(AnimalAlert(alertText))
+                                }
+                            }
                         }
                     }
                 }
@@ -257,27 +216,21 @@ class TissueSampleViewModel(
         }
     }
 
-    fun onAnimalSelected(animalId: Int) {
-        viewModelScope.launch {
-            onLookupAnimalChannel.send(Lookup.ByAnimalId(animalId))
-        }
+    override fun lookupAnimalInfoById(animalId: Int) {
+        animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 
-    fun onEIDScanned(eidNumber: String) {
-        viewModelScope.launch {
-            onLookupAnimalChannel.send(Lookup.ByScannedEID(eidNumber))
-        }
+    override fun lookupAnimalInfoByEIDNumber(eidNumber: String) {
+        animalInfoLookup.lookupAnimalInfoByEIDNumber(eidNumber)
+    }
+
+    override fun resetAnimalInfo() {
+        animalInfoLookup.resetAnimalInfo()
     }
 
     fun onBaaCodeScanned(baaCode: String) {
         containerId = baaCode
         postEvent(InputEvent.ContainerIdChanged)
-    }
-
-    fun resetAnimalInfo() {
-        viewModelScope.launch {
-            onResetAnimalChannel.send(ResetAnimalInfo)
-        }
     }
 
     override fun onCleared() {
@@ -349,7 +302,7 @@ class TissueSampleViewModel(
             }
 
             val animalBasicInfo = animalInfoState.value
-                .takeAs<AnimalInfoLoaded>()?.animalBasicInfo ?: return
+                .takeAs<AnimalInfoState.Loaded>()?.animalBasicInfo ?: return
 
             val containerId = containerId.trim()
             val containerExpDate = containerExpDate.trim()
@@ -386,9 +339,9 @@ class TissueSampleViewModel(
         }
 
         val animalLoadedState = animalInfoState.value
-            .takeAs<AnimalInfoLoaded>() ?: return
+            .takeAs<AnimalInfoState.Loaded>() ?: return
 
-        val scannedEid = animalLoadedState.scannedEID
+        val scannedEid = animalLoadedState.eidNumber
         val animalBasicInfo = animalLoadedState.animalBasicInfo
 
         val result = scannedEid?.let {
