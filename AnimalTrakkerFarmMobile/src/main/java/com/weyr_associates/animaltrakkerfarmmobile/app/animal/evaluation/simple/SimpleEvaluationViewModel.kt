@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -22,9 +25,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -37,7 +37,9 @@ class SimpleEvaluationViewModel(
     private val savedEvaluationId: Int,
     private val animalRepo: AnimalRepository,
     private val evaluationRepo: EvaluationRepository
-) : ViewModel() {
+) : ViewModel(), LookupAnimalInfo {
+
+    private val animalInfoLookup = AnimalInfoLookup(viewModelScope, animalRepo)
 
     sealed interface Event
 
@@ -61,55 +63,8 @@ class SimpleEvaluationViewModel(
         val sexName: String
     ) : Event
 
-    sealed interface Lookup {
-        data class ByAnimalId(val animalId: Int) : Lookup
-        data class ByScannedEID(val scannedEID: String) : Lookup
-    }
 
-    data object ResetAnimalInfo
-
-    sealed interface AnimalInfoState {
-        data object Initial : AnimalInfoState
-        data class AnimalInfoLoaded(
-            val animalBasicInfo: AnimalBasicInfo,
-            val scannedEID: String?) : AnimalInfoState
-        data class AnimalInfoNotFound(val lookup: Lookup) : AnimalInfoState
-    }
-
-    private val onLookupAnimalChannel = Channel<Lookup>()
-    private val onResetAnimalChannel = Channel<ResetAnimalInfo>()
-
-    val animalInfoState: StateFlow<AnimalInfoState> = merge(
-        onLookupAnimalChannel.receiveAsFlow(),
-        onResetAnimalChannel.receiveAsFlow()
-    ).mapLatest { lookup ->
-        when (lookup) {
-            is Lookup -> {
-                val (animalInfo, scannedEID) = when (lookup) {
-                    is Lookup.ByAnimalId -> {
-                        Pair(animalRepo.queryAnimalByAnimalId(lookup.animalId), null)
-                    }
-                    is Lookup.ByScannedEID -> {
-                        Pair(animalRepo.queryAnimalByEID(lookup.scannedEID), lookup.scannedEID)
-                    }
-                }
-                animalInfo?.let {
-                    AnimalInfoState.AnimalInfoLoaded(
-                        it,
-                        scannedEID
-                    )
-                } ?: AnimalInfoState.AnimalInfoNotFound(lookup)
-            }
-            else -> AnimalInfoState.Initial
-        }
-    }.onEach {
-        it.takeAs<AnimalInfoState.AnimalInfoLoaded>()?.animalBasicInfo?.alert?.let { alertText ->
-            if (alertText.isNotBlank()) {
-                _eventChannel.send(AnimalAlert(alertText))
-            }
-        }
-        evaluationManager.clearEvaluation()
-    }.stateIn(viewModelScope, SharingStarted.Lazily, AnimalInfoState.Initial)
+    override val animalInfoState: StateFlow<AnimalInfoState> = animalInfoLookup.animalInfoState
 
     private val evaluationManager = EvaluationManager(viewModelScope)
     val evaluationEditor = evaluationManager as EvaluationEditor
@@ -123,7 +78,7 @@ class SimpleEvaluationViewModel(
         evaluationManager.isEvaluationComplete,
         _isUpdatingDatabase
     ) { animalInfoState, isEvaluationComplete, isUpdatingDatabase ->
-        animalInfoState is AnimalInfoState.AnimalInfoLoaded && isEvaluationComplete && !isUpdatingDatabase
+        animalInfoState is AnimalInfoState.Loaded && isEvaluationComplete && !isUpdatingDatabase
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val _eventChannel = Channel<Event>()
@@ -138,35 +93,35 @@ class SimpleEvaluationViewModel(
             )
         }
         viewModelScope.launch {
-            animalInfoState.filter { it is AnimalInfoState.AnimalInfoLoaded }
-                .map { it.requireAs<AnimalInfoState.AnimalInfoLoaded>().animalBasicInfo }
+            animalInfoState.filter { it is AnimalInfoState.Loaded }
+                .map { it.requireAs<AnimalInfoState.Loaded>().animalBasicInfo }
                 .collectLatest {
-                    checkAnimalCanBeEvaluated(it)
+                    if(checkAnimalCanBeEvaluated(it)) {
+                        it.alert?.let { alertText ->
+                            if (alertText.isNotBlank()) {
+                                _eventChannel.send(AnimalAlert(alertText))
+                            }
+                        }
+                    }
                 }
         }
     }
 
-    fun onAnimalSelected(animalId: Int) {
-        viewModelScope.launch {
-            onLookupAnimalChannel.send(Lookup.ByAnimalId(animalId))
-        }
+    override fun lookupAnimalInfoById(animalId: Int) {
+        animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 
-    fun onEIDScanned(eidNumber: String) {
-        viewModelScope.launch {
-            onLookupAnimalChannel.send(Lookup.ByScannedEID(eidNumber))
-        }
+    override fun lookupAnimalInfoByEIDNumber(eidNumber: String) {
+        animalInfoLookup.lookupAnimalInfoByEIDNumber(eidNumber)
+    }
+
+    override fun resetAnimalInfo() {
+        animalInfoLookup.resetAnimalInfo()
     }
 
     fun clearData() {
         if (canClearData.value) {
             evaluationManager.clearEvaluation()
-        }
-    }
-
-    fun resetAnimal() {
-        viewModelScope.launch {
-            onResetAnimalChannel.send(ResetAnimalInfo)
         }
     }
 
@@ -183,13 +138,14 @@ class SimpleEvaluationViewModel(
         databaseHandler.close()
     }
 
-    private fun checkAnimalCanBeEvaluated(animalBasicInfo: AnimalBasicInfo) {
+    private fun checkAnimalCanBeEvaluated(animalBasicInfo: AnimalBasicInfo): Boolean {
         when (savedEvaluationId) {
             SavedEvaluation.ID_SIMPLE_SORT, SavedEvaluation.ID_SUCK_REFLEX -> {
                 if (animalBasicInfo.isDead) {
                     viewModelScope.launch {
                         _eventChannel.send(AnimalRequiredToBeAlive)
                     }
+                    return false
                 }
             }
             SavedEvaluation.ID_SIMPLE_BIRTHS -> {
@@ -202,6 +158,7 @@ class SimpleEvaluationViewModel(
                             )
                         )
                     }
+                    return false
                 }
             }
             SavedEvaluation.ID_SIMPLE_LAMBING -> {
@@ -215,13 +172,15 @@ class SimpleEvaluationViewModel(
                             )
                         )
                     }
+                    return false
                 }
             }
         }
+        return true
     }
 
     private suspend fun executeUpdateDatabase() {
-        val animalInfoLoaded = animalInfoState.value.takeAs<AnimalInfoState.AnimalInfoLoaded>() ?: return
+        val animalInfoLoaded = animalInfoState.value.takeAs<AnimalInfoState.Loaded>() ?: return
         val animalInfo = animalInfoLoaded.animalBasicInfo
         val evaluationEntry = evaluationManager.extractEvaluationEntry() ?: return
         val ageInDays = animalInfo.ageInDays()
