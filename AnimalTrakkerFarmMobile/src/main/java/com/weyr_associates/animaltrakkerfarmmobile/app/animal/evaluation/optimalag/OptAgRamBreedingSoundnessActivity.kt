@@ -22,6 +22,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.Lookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
@@ -157,7 +159,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
                 val selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1)
                 if (selectedAnimalId != -1) {
-                    viewModel.onAnimalSelected(selectedAnimalId)
+                    viewModel.lookupAnimalInfoById(selectedAnimalId)
                 }
             }
         }
@@ -165,7 +167,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID)) {
                 val resultingAnimalId = data.getIntExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, -1)
                 if (resultingAnimalId != -1) {
-                    viewModel.onAnimalSelected(resultingAnimalId)
+                    viewModel.lookupAnimalInfoById(resultingAnimalId)
                 }
             }
         } else {
@@ -192,9 +194,9 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
         checkRequiredPermissions()
     }
 
-    private fun updateTopBarAnimalActions(animalInfoState: OptAgRamBreedingSoundnessViewModel.AnimalInfoState) {
+    private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
         when (animalInfoState) {
-            is OptAgRamBreedingSoundnessViewModel.AnimalInfoState.AnimalInfoLoaded -> {
+            is AnimalInfoState.Loaded -> {
                 with(binding.buttonPanelTop) {
                     with(takeNoteButton) {
                         isEnabled = true
@@ -239,34 +241,34 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateAnimalInfoDisplay(animalInfoState: OptAgRamBreedingSoundnessViewModel.AnimalInfoState) {
+    private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {
         when (animalInfoState) {
-            OptAgRamBreedingSoundnessViewModel.AnimalInfoState.Initial -> {
+            AnimalInfoState.Initial -> {
                 animalBasicInfoPresenter.animalBasicInfo = null
                 binding.animalBasicInfo.root.isInvisible = true
                 binding.evaluationEditor.root.isGone = true
                 binding.containerNoAnimal.root.isVisible = true
                 binding.containerNoAnimal.setupForInitialLookup()
             }
-            is OptAgRamBreedingSoundnessViewModel.AnimalInfoState.AnimalInfoLoaded -> {
+            is AnimalInfoState.Loaded -> {
                 binding.animalBasicInfo.root.isVisible = true
                 binding.containerNoAnimal.root.isGone = true
                 binding.evaluationEditor.root.isVisible = true
                 animalBasicInfoPresenter.animalBasicInfo = animalInfoState.animalBasicInfo
             }
-            is OptAgRamBreedingSoundnessViewModel.AnimalInfoState.AnimalInfoNotFound -> {
+            is AnimalInfoState.NotFound -> {
                 animalBasicInfoPresenter.animalBasicInfo = null
                 binding.animalBasicInfo.root.isInvisible = true
                 binding.evaluationEditor.root.isGone = true
                 binding.containerNoAnimal.root.isVisible = true
                 when (val lookup = animalInfoState.lookup) {
-                    is OptAgRamBreedingSoundnessViewModel.Lookup.ByAnimalId -> {
+                    is Lookup.ByAnimalId -> {
                         binding.containerNoAnimal.setupForAnimalNotFound()
                     }
-                    is OptAgRamBreedingSoundnessViewModel.Lookup.ByScannedEID -> {
+                    is Lookup.ByScannedEID -> {
                         binding.containerNoAnimal.setupForAnimalWithEIDNotFound(
                             this@OptAgRamBreedingSoundnessActivity,
-                            lookup.scannedEID,
+                            lookup.eidNumber,
                             REQUEST_CODE_ADD_AND_SELECT_ANIMAL
                         )
                     }
@@ -288,7 +290,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
                         )
                     )
                     .setPositiveButton(R.string.ok) { _, _ ->
-                        viewModel.resetAnimal()
+                        viewModel.resetAnimalInfo()
                     }
                     .create()
                     .show()
@@ -314,7 +316,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
     }
 
     private fun onEIDScanned(eidNumber: String) {
-        viewModel.onEIDScanned(eidNumber)
+        viewModel.lookupAnimalInfoByEIDNumber(eidNumber)
     }
 }
 
