@@ -27,7 +27,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoHeaderPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.AnimalInfoState.AnimalInfoLoaded
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.Lookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
@@ -212,14 +213,14 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
                 val selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1)
                 if (selectedAnimalId != -1) {
-                    viewModel.onAnimalSelected(selectedAnimalId)
+                    viewModel.lookupAnimalInfoById(selectedAnimalId)
                 }
             }
         } else if (requestCode == REQUEST_CODE_ADD_AND_SELECT_ANIMAL) {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID)) {
                 val resultingAnimalId = data.getIntExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, -1)
                 if (resultingAnimalId != -1) {
-                    viewModel.onAnimalSelected(resultingAnimalId)
+                    viewModel.lookupAnimalInfoById(resultingAnimalId)
                 }
             }
         }
@@ -256,7 +257,7 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
     }
 
     private fun onEditId(idBasicInfo: IdBasicInfo) {
-        val animalInfo = viewModel.animalInfoState.value.takeAs<AnimalInfoLoaded>()
+        val animalInfo = viewModel.animalInfoState.value.takeAs<AnimalInfoState.Loaded>()
             ?.animalBasicInfo
             ?: return
         startActivityForResult(
@@ -292,9 +293,9 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun updateTopBarAnimalActions(animalInfoState: ManageAnimalIdsViewModel.AnimalInfoState) {
+    private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
         when (animalInfoState) {
-            is AnimalInfoLoaded -> {
+            is AnimalInfoState.Loaded -> {
                 with(binding.buttonPanelTop) {
                     with(takeNoteButton) {
                         isEnabled = true
@@ -339,9 +340,9 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateAnimalInfoDisplay(animalInfoState: ManageAnimalIdsViewModel.AnimalInfoState) {
+    private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {
         when (animalInfoState) {
-            ManageAnimalIdsViewModel.AnimalInfoState.Initial -> {
+            AnimalInfoState.Initial -> {
                 animalInfoHeaderPresenter.animalBasicInfo = null
                 binding.animalInfoHeader.root.isGone = true
                 binding.containerNoAnimal.root.isVisible = true
@@ -349,7 +350,7 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
                 binding.inputAnimalId.root.isGone = true
                 binding.recyclerAnimalIds.isGone = true
             }
-            is AnimalInfoLoaded -> {
+            is AnimalInfoState.Loaded -> {
                 binding.animalInfoHeader.root.isVisible = true
                 binding.containerNoAnimal.root.isGone = true
                 binding.inputAnimalId.root.isVisible = true
@@ -357,20 +358,20 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
                 animalInfoHeaderPresenter.animalBasicInfo = animalInfoState.animalBasicInfo
                 animalIdsAdapter.submitList(animalInfoState.animalBasicInfo.ids)
             }
-            is ManageAnimalIdsViewModel.AnimalInfoState.AnimalInfoNotFound -> {
+            is AnimalInfoState.NotFound -> {
                 animalInfoHeaderPresenter.animalBasicInfo = null
                 binding.animalInfoHeader.root.isGone = true
                 binding.containerNoAnimal.root.isVisible = true
                 binding.inputAnimalId.root.isGone = true
                 binding.recyclerAnimalIds.isGone = true
                 when (val lookup = animalInfoState.lookup) {
-                    is ManageAnimalIdsViewModel.Lookup.ByAnimalId -> {
+                    is Lookup.ByAnimalId -> {
                         binding.containerNoAnimal.setupForAnimalNotFound()
                     }
-                    is ManageAnimalIdsViewModel.Lookup.ByScannedEID -> {
+                    is Lookup.ByScannedEID -> {
                         binding.containerNoAnimal.setupForAnimalWithEIDNotFound(
                             this,
-                            lookup.scannedEID,
+                            lookup.eidNumber,
                             REQUEST_CODE_ADD_AND_SELECT_ANIMAL
                         )
                     }
@@ -424,7 +425,7 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             .setTitle(R.string.dialog_title_prompt_scanned_eid_usage)
             .setMessage(getString(R.string.dialog_message_prompt_scanned_eid_usage, eidNumber))
             .setPositiveButton(R.string.text_lookup_animal) { _, _ ->
-                viewModel.lookupAnimalByEID(eidNumber)
+                viewModel.lookupAnimalInfoByEIDNumber(eidNumber)
             }
             .setNegativeButton(R.string.text_add_eid) { _, _ ->
                 viewModel.setIdNumberFromEIDScan(eidNumber)
