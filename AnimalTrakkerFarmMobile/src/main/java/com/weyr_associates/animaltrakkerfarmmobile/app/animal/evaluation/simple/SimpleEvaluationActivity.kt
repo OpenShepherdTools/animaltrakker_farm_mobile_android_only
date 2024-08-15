@@ -16,10 +16,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.SexPresentation
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalEvaluationPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -65,6 +66,14 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     private val bluetoothWatcher = BluetoothWatcher(this)
     private lateinit var eidReaderConnection: EIDReaderConnection
 
+    private val takeNotesButtonPresenter by lazy {
+        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
+    }
+
+    private val showAlertButtonPresenter by lazy {
+        ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
+    }
+
     private val animalEvaluationPresenter by lazy {
         AnimalEvaluationPresenter(binding.animalEvaluation).apply {
             onAddAnimalWithEIDClicked = { eidNumber ->
@@ -99,9 +108,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             lookupAnimalButton.setOnClickListener { onLookupAnimal() }
             clearDataButton.setOnClickListener { viewModel.clearData() }
             mainActionButton.setOnClickListener { viewModel.saveToDatabase() }
-
-            binding.buttonPanelTop.takeNoteButton.isEnabled = false
-            binding.buttonPanelTop.showAlertButton.isEnabled = false
         }
 
         collectLatestOnStart(eidReaderConnection.isScanningForEID) {
@@ -201,50 +207,8 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
-        when (animalInfoState) {
-            is AnimalInfoState.Loaded -> {
-                with(binding.buttonPanelTop) {
-                    with(takeNoteButton) {
-                        isEnabled = true
-                        setOnClickListener {
-                            startActivity(
-                                TakeNotesActivity.newIntent(
-                                    this@SimpleEvaluationActivity,
-                                    animalInfoState.animalBasicInfo.id
-                                )
-                            )
-                        }
-                    }
-                    with(showAlertButton) {
-                        val alertText = animalInfoState.animalBasicInfo.alert
-                        when {
-                            alertText.isNullOrBlank() -> {
-                                isEnabled = false
-                                setOnClickListener(null)
-                            }
-                            else -> {
-                                isEnabled = true
-                                setOnClickListener {
-                                    AnimalDialogs.showAnimalAlert(this@SimpleEvaluationActivity, alertText)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            else -> {
-                with(binding.buttonPanelTop) {
-                    with(takeNoteButton) {
-                        isEnabled = false
-                        setOnClickListener(null)
-                    }
-                    with(showAlertButton) {
-                        isEnabled = false
-                        setOnClickListener(null)
-                    }
-                }
-            }
-        }
+        takeNotesButtonPresenter.animalInfoState = animalInfoState
+        showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 
     private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {

@@ -29,6 +29,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.StartMenu
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.AnimalSpeciesMismatch
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.IncompleteDataEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.InputEvent
@@ -37,7 +38,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.UpdateDatabaseEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
@@ -110,6 +111,14 @@ class TissueSampleActivity : AppCompatActivity() {
         ActivityTissueSampleBinding.inflate(layoutInflater)
     }
 
+    private val takeNotesButtonPresenter by lazy {
+        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
+    }
+
+    private val showAlertButtonPresenter by lazy {
+        ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
+    }
+
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
             onAddAnimalWithEIDClicked = { eidNumber ->
@@ -165,9 +174,6 @@ class TissueSampleActivity : AppCompatActivity() {
             lookupAnimalButton.setOnClickListener { onLookupAnimal() }
             clearDataButton.setOnClickListener { viewModel.clearData() }
             mainActionButton.setOnClickListener { viewModel.saveToDatabase() }
-
-            binding.buttonPanelTop.takeNoteButton.isEnabled = false
-            binding.buttonPanelTop.showAlertButton.isEnabled = false
         }
 
         baaCodeReaderStatePresenter = DeviceConnectionStatePresenter(
@@ -330,50 +336,8 @@ class TissueSampleActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
-        when (animalInfoState) {
-            is AnimalInfoState.Loaded -> {
-                with(binding.buttonPanelTop) {
-                    with(takeNoteButton) {
-                        isEnabled = true
-                        setOnClickListener {
-                            startActivity(
-                                TakeNotesActivity.newIntent(
-                                    this@TissueSampleActivity,
-                                    animalInfoState.animalBasicInfo.id
-                                )
-                            )
-                        }
-                    }
-                    with(showAlertButton) {
-                        val alertText = animalInfoState.animalBasicInfo.alert
-                        when {
-                            alertText.isNullOrBlank() -> {
-                                isEnabled = false
-                                setOnClickListener(null)
-                            }
-                            else -> {
-                                isEnabled = true
-                                setOnClickListener {
-                                    AnimalDialogs.showAnimalAlert(this@TissueSampleActivity, alertText)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            else -> {
-                with(binding.buttonPanelTop) {
-                    with(takeNoteButton) {
-                        isEnabled = false
-                        setOnClickListener(null)
-                    }
-                    with(showAlertButton) {
-                        isEnabled = false
-                        setOnClickListener(null)
-                    }
-                }
-            }
-        }
+        takeNotesButtonPresenter.animalInfoState = animalInfoState
+        showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 
     private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {
