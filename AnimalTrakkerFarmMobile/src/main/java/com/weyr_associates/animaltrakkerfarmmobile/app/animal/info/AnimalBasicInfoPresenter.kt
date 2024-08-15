@@ -1,5 +1,6 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
+import androidx.core.view.isGone
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -17,6 +18,14 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
             bindViews()
         }
 
+    var displayAnimalIdInfo: Boolean = true
+        set(value) {
+            if (field != value) {
+                field = value
+                bindViews()
+            }
+
+        }
     var animalBasicInfo: AnimalBasicInfo? = null
         set(value) {
             field = value
@@ -24,7 +33,10 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
         }
 
     private fun bindViews() {
+        val binding = binding ?: return
         animalHeaderPresenter.animalBasicInfo = animalBasicInfo
-        animalIdsPresenter.idBasicInfoItems = animalBasicInfo?.ids
+        animalIdsPresenter.idBasicInfoItems = if (displayAnimalIdInfo)
+            animalBasicInfo?.ids else null
+        binding.animalIds.root.isGone = !displayAnimalIdInfo
     }
 }

@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
 import android.content.Context
 import com.weyr_associates.animaltrakkerfarmmobile.R

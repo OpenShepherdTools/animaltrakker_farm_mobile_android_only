@@ -16,9 +16,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isGone
-import androidx.core.view.isInvisible
-import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -30,19 +27,18 @@ import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.StartMenu
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.AnimalSpeciesMismatch
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.IncompleteDataEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.InputEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.UpdateDatabaseEvent
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForInitialLookup
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
@@ -115,7 +111,25 @@ class TissueSampleActivity : AppCompatActivity() {
         ActivityTissueSampleBinding.inflate(layoutInflater)
     }
 
-    private var animalBasicInfoPresenter = AnimalBasicInfoPresenter()
+    private val takeNotesButtonPresenter by lazy {
+        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
+    }
+
+    private val showAlertButtonPresenter by lazy {
+        ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
+    }
+
+    private val lookupAnimalInfoPresenter by lazy {
+        LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
+            onAddAnimalWithEIDClicked = { eidNumber ->
+                AnimalDialogs.promptToAddAnimalWithEID(
+                    this@TissueSampleActivity,
+                    eidNumber,
+                    REQUEST_CODE_ADD_AND_SELECT_ANIMAL
+                )
+            }
+        }
+    }
 
     private lateinit var labNameSpinnerPresenter: ItemSelectionPresenter<Laboratory>
 
@@ -160,16 +174,11 @@ class TissueSampleActivity : AppCompatActivity() {
             lookupAnimalButton.setOnClickListener { onLookupAnimal() }
             clearDataButton.setOnClickListener { viewModel.clearData() }
             mainActionButton.setOnClickListener { viewModel.saveToDatabase() }
-
-            binding.buttonPanelTop.takeNoteButton.isEnabled = false
-            binding.buttonPanelTop.showAlertButton.isEnabled = false
         }
 
         baaCodeReaderStatePresenter = DeviceConnectionStatePresenter(
             this@TissueSampleActivity, binding.imageBaacodeReaderStatus
         )
-
-        animalBasicInfoPresenter.binding = binding.animalBasicInfo
 
         labNameSpinnerPresenter = laboratorySelectionPresenter(
             binding.labNameSpinner
@@ -271,7 +280,7 @@ class TissueSampleActivity : AppCompatActivity() {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
                 val selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1)
                 if (selectedAnimalId != -1) {
-                    viewModel.onAnimalSelected(selectedAnimalId)
+                    viewModel.lookupAnimalInfoById(selectedAnimalId)
                 }
             }
         }
@@ -279,7 +288,7 @@ class TissueSampleActivity : AppCompatActivity() {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID)) {
                 val resultingAnimalId = data.getIntExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, -1)
                 if (resultingAnimalId != -1) {
-                    viewModel.onAnimalSelected(resultingAnimalId)
+                    viewModel.lookupAnimalInfoById(resultingAnimalId)
                 }
             }
         }
@@ -326,84 +335,13 @@ class TissueSampleActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateTopBarAnimalActions(animalInfoState: TissueSampleViewModel.AnimalInfoState) {
-        when (animalInfoState) {
-            is TissueSampleViewModel.AnimalInfoState.AnimalInfoLoaded -> {
-                with(binding.buttonPanelTop) {
-                    with(takeNoteButton) {
-                        isEnabled = true
-                        setOnClickListener {
-                            startActivity(
-                                TakeNotesActivity.newIntent(
-                                    this@TissueSampleActivity,
-                                    animalInfoState.animalBasicInfo.id
-                                )
-                            )
-                        }
-                    }
-                    with(showAlertButton) {
-                        val alertText = animalInfoState.animalBasicInfo.alert
-                        when {
-                            alertText.isNullOrBlank() -> {
-                                isEnabled = false
-                                setOnClickListener(null)
-                            }
-                            else -> {
-                                isEnabled = true
-                                setOnClickListener {
-                                    AnimalDialogs.showAnimalAlert(this@TissueSampleActivity, alertText)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            else -> {
-                with(binding.buttonPanelTop) {
-                    with(takeNoteButton) {
-                        isEnabled = false
-                        setOnClickListener(null)
-                    }
-                    with(showAlertButton) {
-                        isEnabled = false
-                        setOnClickListener(null)
-                    }
-                }
-            }
-        }
+    private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
+        takeNotesButtonPresenter.animalInfoState = animalInfoState
+        showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 
-    private fun updateAnimalInfoDisplay(animalInfoState: TissueSampleViewModel.AnimalInfoState) {
-        when (animalInfoState) {
-            TissueSampleViewModel.AnimalInfoState.Initial -> {
-                animalBasicInfoPresenter.animalBasicInfo = null
-                binding.animalBasicInfo.root.isInvisible = true
-                binding.containerNoAnimal.root.isVisible = true
-                binding.containerNoAnimal.setupForInitialLookup()
-            }
-            is TissueSampleViewModel.AnimalInfoState.AnimalInfoLoaded -> {
-                binding.animalBasicInfo.root.isVisible = true
-                binding.containerNoAnimal.root.isGone = true
-                animalBasicInfoPresenter.animalBasicInfo = animalInfoState.animalBasicInfo
-            }
-            is TissueSampleViewModel.AnimalInfoState.AnimalInfoNotFound -> {
-                animalBasicInfoPresenter.animalBasicInfo = null
-                binding.animalBasicInfo.root.isInvisible = true
-                binding.containerNoAnimal.root.isVisible = true
-                when (val lookup = animalInfoState.lookup) {
-                    is TissueSampleViewModel.Lookup.ByAnimalId -> {
-                        binding.containerNoAnimal.setupForAnimalNotFound()
-                    }
-                    is TissueSampleViewModel.Lookup.ByScannedEID -> {
-                        binding.containerNoAnimal.setupForAnimalWithEIDNotFound(
-                            this@TissueSampleActivity,
-                            lookup.scannedEID,
-                            REQUEST_CODE_ADD_AND_SELECT_ANIMAL
-                        )
-                    }
-                }
-            }
-        }
+    private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {
+        lookupAnimalInfoPresenter.animalInfoState = animalInfoState
     }
 
     private fun checkForPrint() {
@@ -523,7 +461,7 @@ class TissueSampleActivity : AppCompatActivity() {
     }
 
     private fun onEIDScanned(eidNumber: String) {
-        viewModel.onEIDScanned(eidNumber)
+        viewModel.lookupAnimalInfoByEIDNumber(eidNumber)
     }
 
     // use BaaCode reader
@@ -694,6 +632,5 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
             }
             else -> throw IllegalStateException("${modelClass.simpleName} is not supported.")
         }
-
     }
 }

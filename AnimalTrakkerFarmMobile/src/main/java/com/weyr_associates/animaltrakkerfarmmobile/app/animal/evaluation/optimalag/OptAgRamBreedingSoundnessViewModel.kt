@@ -5,8 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
@@ -15,7 +16,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
-import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.repository.EvaluationRepository
 import kotlinx.coroutines.Dispatchers
@@ -29,8 +29,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -43,7 +41,9 @@ class OptAgRamBreedingSoundnessViewModel(
     private val animalRepo: AnimalRepository,
     private val evaluationRepo: EvaluationRepository,
     private val extractPrintLabelData: ExtractPrintLabelData
-) : ViewModel() {
+) : ViewModel(), LookupAnimalInfo {
+
+    private val animalInfoLookup = AnimalInfoLookup(viewModelScope, animalRepo)
 
     sealed interface Event
 
@@ -59,61 +59,12 @@ class OptAgRamBreedingSoundnessViewModel(
         val sexName: String
     ) : Event
 
-    sealed interface Lookup {
-        data class ByAnimalId(val animalId: Int) : Lookup
-        data class ByScannedEID(val scannedEID: String) : Lookup
-    }
-
-    data object ResetAnimalInfo
-
-    sealed interface AnimalInfoState {
-        data object Initial : AnimalInfoState
-        data class AnimalInfoLoaded(
-            val animalBasicInfo: AnimalBasicInfo,
-            val scannedEID: String?) : AnimalInfoState
-        data class AnimalInfoNotFound(val lookup: Lookup) : AnimalInfoState
-    }
-
     data class TakeTissueSamplesInfo(
         val animalBasicInfo: AnimalBasicInfo,
         val printLabelData: PrintLabelData
     )
 
-    private val onLookupAnimalChannel = Channel<Lookup>()
-    private val onResetAnimalChannel = Channel<ResetAnimalInfo>()
-
-    val animalInfoState: StateFlow<AnimalInfoState> = merge(
-        onLookupAnimalChannel.receiveAsFlow(),
-        onResetAnimalChannel.receiveAsFlow()
-    ).mapLatest { lookup ->
-        when (lookup) {
-            is Lookup -> {
-                val (animalInfo, scannedEID) = when (lookup) {
-                    is Lookup.ByAnimalId -> {
-                        Pair(animalRepo.queryAnimalByAnimalId(lookup.animalId), null)
-                    }
-                    is Lookup.ByScannedEID -> {
-                        Pair(animalRepo.queryAnimalByEID(lookup.scannedEID), lookup.scannedEID)
-                    }
-                }
-                animalInfo?.let {
-                    AnimalInfoState.AnimalInfoLoaded(
-                        it,
-                        scannedEID
-                    )
-                } ?: AnimalInfoState.AnimalInfoNotFound(lookup)
-            }
-            else -> AnimalInfoState.Initial
-        }
-    }.onEach {
-        it.takeAs<AnimalInfoState.AnimalInfoLoaded>()?.animalBasicInfo?.alert?.let { alertText ->
-            if (alertText.isNotBlank()) {
-                _eventChannel.send(AnimalAlert(alertText))
-            }
-        }
-        evaluationManager.clearEvaluation()
-        _tissueSamplesInfo.update { null }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, AnimalInfoState.Initial)
+    override val animalInfoState: StateFlow<AnimalInfoState> = animalInfoLookup.animalInfoState
 
     private val evaluationManager = EvaluationManager(viewModelScope)
     val evaluationEditor = evaluationManager as EvaluationEditor
@@ -130,7 +81,7 @@ class OptAgRamBreedingSoundnessViewModel(
         evaluationManager.isEvaluationComplete,
         _isUpdatingDatabase
     ) { animalInfoState, isEvaluationComplete, isUpdatingDatabase ->
-        animalInfoState is AnimalInfoState.AnimalInfoLoaded && isEvaluationComplete && !isUpdatingDatabase
+        animalInfoState is AnimalInfoState.Loaded && isEvaluationComplete && !isUpdatingDatabase
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val canTakeTissueSamples = tissueSamplesInfo.mapLatest { it != null }
@@ -148,8 +99,8 @@ class OptAgRamBreedingSoundnessViewModel(
             )
         }
         viewModelScope.launch {
-            animalInfoState.filter { it is AnimalInfoState.AnimalInfoLoaded }
-                .map { it.requireAs<AnimalInfoState.AnimalInfoLoaded>().animalBasicInfo }
+            animalInfoState.filter { it is AnimalInfoState.Loaded }
+                .map { it.requireAs<AnimalInfoState.Loaded>().animalBasicInfo }
                 .collectLatest {
                     if (it.sexId != Sex.ID_SHEEP_RAM) {
                         _eventChannel.send(
@@ -158,32 +109,34 @@ class OptAgRamBreedingSoundnessViewModel(
                                 sexName = it.sexName
                             )
                         )
+                    } else {
+                        it.alert?.let { alertText ->
+                            if (alertText.isNotBlank()) {
+                                _eventChannel.send(AnimalAlert(alertText))
+                            }
+                        }
                     }
+                    evaluationManager.clearEvaluation()
+                    _tissueSamplesInfo.update { null }
                 }
         }
     }
 
-    fun onAnimalSelected(animalId: Int) {
-        viewModelScope.launch {
-            onLookupAnimalChannel.send(Lookup.ByAnimalId(animalId))
-        }
+    override fun lookupAnimalInfoById(animalId: Int) {
+        animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 
-    fun onEIDScanned(eidNumber: String) {
-        viewModelScope.launch {
-            onLookupAnimalChannel.send(Lookup.ByScannedEID(eidNumber))
-        }
+    override fun lookupAnimalInfoByEIDNumber(eidNumber: String) {
+        animalInfoLookup.lookupAnimalInfoByEIDNumber(eidNumber)
+    }
+
+    override fun resetAnimalInfo() {
+        animalInfoLookup.resetAnimalInfo()
     }
 
     fun clearData() {
         if (canClearData.value) {
             evaluationManager.clearEvaluation()
-        }
-    }
-
-    fun resetAnimal() {
-        viewModelScope.launch {
-            onResetAnimalChannel.send(ResetAnimalInfo)
         }
     }
 
@@ -201,7 +154,7 @@ class OptAgRamBreedingSoundnessViewModel(
     }
 
     private suspend fun executeUpdateDatabase() {
-        val animalInfoLoaded = animalInfoState.value.takeAs<AnimalInfoState.AnimalInfoLoaded>() ?: return
+        val animalInfoLoaded = animalInfoState.value.takeAs<AnimalInfoState.Loaded>() ?: return
         val animalInfo = animalInfoLoaded.animalBasicInfo
         val evaluationEntry = evaluationManager.extractEvaluationEntry() ?: return
         val ageInDays = animalInfo.ageInDays()
@@ -263,7 +216,7 @@ class OptAgRamBreedingSoundnessViewModel(
                 )
             }
             val printLabelDataResult = extractPrintLabelData.forOptimalAgRamBSETissueSamples(
-                animalInfoLoaded.scannedEID,
+                animalInfoLoaded.eidNumber,
                 animalInfo,
                 evaluationEntry
             )

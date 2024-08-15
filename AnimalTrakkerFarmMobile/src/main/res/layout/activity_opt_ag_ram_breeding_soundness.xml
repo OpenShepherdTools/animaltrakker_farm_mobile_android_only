@@ -14,43 +14,14 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
-        <include layout="@layout/view_animal_basic_info"
-            android:id="@+id/animal_basic_info"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+        <include layout="@layout/view_animal_evaluation"
+            android:id="@+id/animal_evaluation"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
-        <include layout="@layout/view_lookup_animal_none"
-            android:id="@+id/container_no_animal"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            app:layout_constraintStart_toStartOf="@id/animal_basic_info"
-            app:layout_constraintTop_toTopOf="@id/animal_basic_info"
-            app:layout_constraintEnd_toEndOf="@id/animal_basic_info"
-            app:layout_constraintBottom_toBottomOf="@id/animal_basic_info"
-            tools:visibility="gone"/>
-        <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
-            style="?atrkkrDividerStyleVertical"
-            android:id="@+id/divider_animal_info_bottom"
-            android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/animal_basic_info"/>
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/scroll_view"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:fillViewport="true"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/divider_animal_info_bottom"
-            app:layout_constraintBottom_toTopOf="@id/divider_evaluation_bottom">
-            <include layout="@layout/view_evaluation_editor"
-                android:id="@+id/evaluation_editor"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-        </androidx.core.widget.NestedScrollView>
+            app:layout_constraintBottom_toTopOf="@id/divider_evaluation_bottom"/>
         <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
             android:id="@+id/divider_evaluation_bottom"
             android:layout_width="0dp"
@@ -58,7 +29,7 @@
             android:layout_marginHorizontal="@dimen/activity_margin"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/scroll_view"/>
+            app:layout_constraintTop_toBottomOf="@id/animal_evaluation"/>
         <TextView
             style="?atrkkrBasicInfoTextStyle"
             android:id="@+id/text_tissue_sample_print_label"

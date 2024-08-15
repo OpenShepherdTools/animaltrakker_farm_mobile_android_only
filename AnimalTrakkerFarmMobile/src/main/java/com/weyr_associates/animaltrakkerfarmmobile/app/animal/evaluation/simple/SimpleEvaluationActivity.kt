@@ -7,24 +7,20 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isGone
-import androidx.core.view.isInvisible
-import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.SexPresentation
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalEvaluationPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForInitialLookup
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -67,12 +63,31 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         ActivitySimpleEvaluationBinding.inflate(layoutInflater)
     }
 
-    private var animalBasicInfoPresenter = AnimalBasicInfoPresenter()
     private val bluetoothWatcher = BluetoothWatcher(this)
     private lateinit var eidReaderConnection: EIDReaderConnection
 
+    private val takeNotesButtonPresenter by lazy {
+        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
+    }
+
+    private val showAlertButtonPresenter by lazy {
+        ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
+    }
+
+    private val animalEvaluationPresenter by lazy {
+        AnimalEvaluationPresenter(binding.animalEvaluation).apply {
+            onAddAnimalWithEIDClicked = { eidNumber ->
+                AnimalDialogs.promptToAddAnimalWithEID(
+                    this@SimpleEvaluationActivity,
+                    eidNumber,
+                    REQUEST_CODE_ADD_AND_SELECT_ANIMAL
+                )
+            }
+        }
+    }
+
     private val evaluationEditorPresenter by lazy {
-        EvaluationEditorPresenter(binding.evaluationEditor)
+        EvaluationEditorPresenter(binding.animalEvaluation.evaluationEditor)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -93,9 +108,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             lookupAnimalButton.setOnClickListener { onLookupAnimal() }
             clearDataButton.setOnClickListener { viewModel.clearData() }
             mainActionButton.setOnClickListener { viewModel.saveToDatabase() }
-
-            binding.buttonPanelTop.takeNoteButton.isEnabled = false
-            binding.buttonPanelTop.showAlertButton.isEnabled = false
         }
 
         collectLatestOnStart(eidReaderConnection.isScanningForEID) {
@@ -105,8 +117,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             binding.buttonPanelTop.updateEIDReaderConnectionState(it)
         }
         observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned, ::onEIDScanned)
-
-        animalBasicInfoPresenter.binding = binding.animalBasicInfo
 
         collectLatestOnStart(viewModel.canClearData) { canClear ->
             binding.buttonPanelTop.clearDataButton.isEnabled = canClear
@@ -146,7 +156,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
                 val selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1)
                 if (selectedAnimalId != -1) {
-                    viewModel.onAnimalSelected(selectedAnimalId)
+                    viewModel.lookupAnimalInfoById(selectedAnimalId)
                 }
             }
         }
@@ -154,7 +164,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID)) {
                 val resultingAnimalId = data.getIntExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, -1)
                 if (resultingAnimalId != -1) {
-                    viewModel.onAnimalSelected(resultingAnimalId)
+                    viewModel.lookupAnimalInfoById(resultingAnimalId)
                 }
             }
         } else {
@@ -196,87 +206,13 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         checkRequiredPermissions()
     }
 
-    private fun updateTopBarAnimalActions(animalInfoState: SimpleEvaluationViewModel.AnimalInfoState) {
-        when (animalInfoState) {
-            is SimpleEvaluationViewModel.AnimalInfoState.AnimalInfoLoaded -> {
-                with(binding.buttonPanelTop) {
-                    with(takeNoteButton) {
-                        isEnabled = true
-                        setOnClickListener {
-                            startActivity(
-                                TakeNotesActivity.newIntent(
-                                    this@SimpleEvaluationActivity,
-                                    animalInfoState.animalBasicInfo.id
-                                )
-                            )
-                        }
-                    }
-                    with(showAlertButton) {
-                        val alertText = animalInfoState.animalBasicInfo.alert
-                        when {
-                            alertText.isNullOrBlank() -> {
-                                isEnabled = false
-                                setOnClickListener(null)
-                            }
-                            else -> {
-                                isEnabled = true
-                                setOnClickListener {
-                                    AnimalDialogs.showAnimalAlert(this@SimpleEvaluationActivity, alertText)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            else -> {
-                with(binding.buttonPanelTop) {
-                    with(takeNoteButton) {
-                        isEnabled = false
-                        setOnClickListener(null)
-                    }
-                    with(showAlertButton) {
-                        isEnabled = false
-                        setOnClickListener(null)
-                    }
-                }
-            }
-        }
+    private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
+        takeNotesButtonPresenter.animalInfoState = animalInfoState
+        showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 
-    private fun updateAnimalInfoDisplay(animalInfoState: SimpleEvaluationViewModel.AnimalInfoState) {
-        when (animalInfoState) {
-            SimpleEvaluationViewModel.AnimalInfoState.Initial -> {
-                animalBasicInfoPresenter.animalBasicInfo = null
-                binding.animalBasicInfo.root.isInvisible = true
-                binding.evaluationEditor.root.isGone = true
-                binding.containerNoAnimal.root.isVisible = true
-                binding.containerNoAnimal.setupForInitialLookup()
-            }
-            is SimpleEvaluationViewModel.AnimalInfoState.AnimalInfoLoaded -> {
-                binding.animalBasicInfo.root.isVisible = true
-                binding.containerNoAnimal.root.isGone = true
-                binding.evaluationEditor.root.isVisible = true
-                animalBasicInfoPresenter.animalBasicInfo = animalInfoState.animalBasicInfo
-            }
-            is SimpleEvaluationViewModel.AnimalInfoState.AnimalInfoNotFound -> {
-                animalBasicInfoPresenter.animalBasicInfo = null
-                binding.animalBasicInfo.root.isInvisible = true
-                binding.evaluationEditor.root.isGone = true
-                binding.containerNoAnimal.root.isVisible = true
-                when (val lookup = animalInfoState.lookup) {
-                    is SimpleEvaluationViewModel.Lookup.ByAnimalId -> {
-                        binding.containerNoAnimal.setupForAnimalNotFound()
-                    }
-                    is SimpleEvaluationViewModel.Lookup.ByScannedEID -> {
-                        binding.containerNoAnimal.setupForAnimalWithEIDNotFound(
-                            this@SimpleEvaluationActivity,
-                            lookup.scannedEID,
-                            REQUEST_CODE_ADD_AND_SELECT_ANIMAL
-                        )
-                    }
-                }
-            }
-        }
+    private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {
+        animalEvaluationPresenter.animalInfoState = animalInfoState
     }
 
     private fun handleEvent(event: SimpleEvaluationViewModel.Event) {
@@ -286,7 +222,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
                     .setTitle(R.string.dialog_title_simple_evaluation_animal_required_alive)
                     .setMessage(R.string.dialog_message_simple_evaluation_animal_required_alive)
                     .setPositiveButton(R.string.ok) { _, _ ->
-                        viewModel.resetAnimal()
+                        viewModel.resetAnimalInfo()
                     }
                     .create()
                     .show()
@@ -307,7 +243,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
                         )
                     )
                     .setPositiveButton(R.string.ok) { _, _ ->
-                        viewModel.resetAnimal()
+                        viewModel.resetAnimalInfo()
                     }
                     .create()
                     .show()
@@ -330,7 +266,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
                         )
                     )
                     .setPositiveButton(R.string.ok) { _, _ ->
-                        viewModel.resetAnimal()
+                        viewModel.resetAnimalInfo()
                     }
                     .create()
                     .show()
@@ -356,7 +292,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     }
 
     private fun onEIDScanned(eidNumber: String) {
-        viewModel.onEIDScanned(eidNumber)
+        viewModel.lookupAnimalInfoByEIDNumber(eidNumber)
     }
 }
 
