@@ -24,15 +24,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoHeaderPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.Lookup
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForInitialLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.hideKeyboard
@@ -80,7 +76,18 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         ActivityManageAnimalIdsBinding.inflate(layoutInflater)
     }
 
-    private val animalInfoHeaderPresenter = AnimalBasicInfoHeaderPresenter()
+    private val lookupAnimalInfoPresenter by lazy {
+        LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
+            displayAnimalIdInfo = false
+            onAddAnimalWithEIDClicked = { eidNumber ->
+                AnimalDialogs.promptToAddAnimalWithEID(
+                    this@ManageAnimalIdsActivity,
+                    eidNumber,
+                    REQUEST_CODE_ADD_AND_SELECT_ANIMAL
+                )
+            }
+        }
+    }
 
     private lateinit var idTypePresenter: ItemSelectionPresenter<IdType>
     private lateinit var idColorPresenter: ItemSelectionPresenter<IdColor>
@@ -109,8 +116,6 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             lookupAnimalButton.setOnClickListener { onLookupAnimal() }
             clearDataButton.setOnClickListener { viewModel.clearData() }
         }
-
-        animalInfoHeaderPresenter.binding = binding.animalInfoHeader
 
         idTypePresenter = idTypeSelectionPresenter(
             button = binding.inputAnimalId.spinnerIdType
@@ -341,41 +346,20 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
     }
 
     private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {
+        lookupAnimalInfoPresenter.animalInfoState = animalInfoState
         when (animalInfoState) {
             AnimalInfoState.Initial -> {
-                animalInfoHeaderPresenter.animalBasicInfo = null
-                binding.animalInfoHeader.root.isGone = true
-                binding.containerNoAnimal.root.isVisible = true
-                binding.containerNoAnimal.setupForInitialLookup()
                 binding.inputAnimalId.root.isGone = true
                 binding.recyclerAnimalIds.isGone = true
             }
             is AnimalInfoState.Loaded -> {
-                binding.animalInfoHeader.root.isVisible = true
-                binding.containerNoAnimal.root.isGone = true
                 binding.inputAnimalId.root.isVisible = true
                 binding.recyclerAnimalIds.isVisible = true
-                animalInfoHeaderPresenter.animalBasicInfo = animalInfoState.animalBasicInfo
                 animalIdsAdapter.submitList(animalInfoState.animalBasicInfo.ids)
             }
             is AnimalInfoState.NotFound -> {
-                animalInfoHeaderPresenter.animalBasicInfo = null
-                binding.animalInfoHeader.root.isGone = true
-                binding.containerNoAnimal.root.isVisible = true
                 binding.inputAnimalId.root.isGone = true
                 binding.recyclerAnimalIds.isGone = true
-                when (val lookup = animalInfoState.lookup) {
-                    is Lookup.ByAnimalId -> {
-                        binding.containerNoAnimal.setupForAnimalNotFound()
-                    }
-                    is Lookup.ByScannedEID -> {
-                        binding.containerNoAnimal.setupForAnimalWithEIDNotFound(
-                            this,
-                            lookup.eidNumber,
-                            REQUEST_CODE_ADD_AND_SELECT_ANIMAL
-                        )
-                    }
-                }
             }
         }
     }

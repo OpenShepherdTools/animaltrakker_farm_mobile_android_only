@@ -15,7 +15,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListen
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.evalTraitOptionSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalEvalTraitOptionSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewEvaluationEditorBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption

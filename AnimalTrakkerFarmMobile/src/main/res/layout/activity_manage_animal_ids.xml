@@ -9,10 +9,12 @@
         android:id="@+id/button_panel_top"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
-    <include layout="@layout/view_animal_basic_info_header"
-        android:id="@+id/animal_info_header"/>
-    <include layout="@layout/view_lookup_animal_none"
-        android:id="@+id/container_no_animal"/>
+    <include layout="@layout/view_lookup_animal_info"
+        android:id="@+id/lookup_animal_info"/>
+<!--    <include layout="@layout/view_animal_basic_info_header"-->
+<!--        android:id="@+id/animal_info_header"/>-->
+<!--    <include layout="@layout/view_lookup_animal_info_none"-->
+<!--        android:id="@+id/container_no_animal"/>-->
     <View
         android:layout_width="match_parent"
         android:layout_height="@dimen/interior_spacing_margin"

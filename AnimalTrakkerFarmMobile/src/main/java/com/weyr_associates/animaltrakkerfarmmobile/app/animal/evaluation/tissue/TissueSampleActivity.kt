@@ -16,9 +16,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isGone
-import androidx.core.view.isInvisible
-import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -30,7 +27,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.StartMenu
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.AnimalSpeciesMismatch
@@ -39,12 +35,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.UpdateDatabaseEvent
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.*
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForInitialLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
@@ -117,7 +110,17 @@ class TissueSampleActivity : AppCompatActivity() {
         ActivityTissueSampleBinding.inflate(layoutInflater)
     }
 
-    private var animalBasicInfoPresenter = AnimalBasicInfoPresenter()
+    private val lookupAnimalInfoPresenter by lazy {
+        LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
+            onAddAnimalWithEIDClicked = { eidNumber ->
+                AnimalDialogs.promptToAddAnimalWithEID(
+                    this@TissueSampleActivity,
+                    eidNumber,
+                    REQUEST_CODE_ADD_AND_SELECT_ANIMAL
+                )
+            }
+        }
+    }
 
     private lateinit var labNameSpinnerPresenter: ItemSelectionPresenter<Laboratory>
 
@@ -170,8 +173,6 @@ class TissueSampleActivity : AppCompatActivity() {
         baaCodeReaderStatePresenter = DeviceConnectionStatePresenter(
             this@TissueSampleActivity, binding.imageBaacodeReaderStatus
         )
-
-        animalBasicInfoPresenter.binding = binding.animalBasicInfo
 
         labNameSpinnerPresenter = laboratorySelectionPresenter(
             binding.labNameSpinner
@@ -376,36 +377,7 @@ class TissueSampleActivity : AppCompatActivity() {
     }
 
     private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {
-        when (animalInfoState) {
-            AnimalInfoState.Initial -> {
-                animalBasicInfoPresenter.animalBasicInfo = null
-                binding.animalBasicInfo.root.isInvisible = true
-                binding.containerNoAnimal.root.isVisible = true
-                binding.containerNoAnimal.setupForInitialLookup()
-            }
-            is AnimalInfoState.Loaded -> {
-                binding.animalBasicInfo.root.isVisible = true
-                binding.containerNoAnimal.root.isGone = true
-                animalBasicInfoPresenter.animalBasicInfo = animalInfoState.animalBasicInfo
-            }
-            is AnimalInfoState.NotFound -> {
-                animalBasicInfoPresenter.animalBasicInfo = null
-                binding.animalBasicInfo.root.isInvisible = true
-                binding.containerNoAnimal.root.isVisible = true
-                when (val lookup = animalInfoState.lookup) {
-                    is Lookup.ByAnimalId -> {
-                        binding.containerNoAnimal.setupForAnimalNotFound()
-                    }
-                    is Lookup.ByScannedEID -> {
-                        binding.containerNoAnimal.setupForAnimalWithEIDNotFound(
-                            this@TissueSampleActivity,
-                            lookup.eidNumber,
-                            REQUEST_CODE_ADD_AND_SELECT_ANIMAL
-                        )
-                    }
-                }
-            }
-        }
+        lookupAnimalInfoPresenter.animalInfoState = animalInfoState
     }
 
     private fun checkForPrint() {

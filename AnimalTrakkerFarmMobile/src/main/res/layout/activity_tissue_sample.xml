@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -18,29 +17,20 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
-            <include layout="@layout/view_animal_basic_info"
-                android:id="@+id/animal_basic_info"
+            <include layout="@layout/view_lookup_animal_info"
+                android:id="@+id/lookup_animal_info"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"/>
-            <include layout="@layout/view_lookup_animal_none"
-                android:id="@+id/container_no_animal"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                app:layout_constraintStart_toStartOf="@id/animal_basic_info"
-                app:layout_constraintTop_toTopOf="@id/animal_basic_info"
-                app:layout_constraintEnd_toEndOf="@id/animal_basic_info"
-                app:layout_constraintBottom_toBottomOf="@id/animal_basic_info"
-                tools:visibility="gone"/>
             <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
                 style="?atrkkrDividerStyleVertical"
                 android:id="@+id/divider_animal_info_bottom"
                 android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/animal_basic_info" />
+                app:layout_constraintTop_toBottomOf="@id/lookup_animal_info"/>
             <TextView
                 style="?atrkkrInputLabelStyle"
                 android:id="@+id/lab_id_lbl"

@@ -7,9 +7,6 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isGone
-import androidx.core.view.isInvisible
-import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.preference.PreferenceManager
@@ -17,17 +14,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalBasicInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalEvaluationPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.Lookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalNotFound
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForAnimalWithEIDNotFound
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.setupForInitialLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -60,12 +53,23 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
         ActivityOptAgRamBreedingSoundnessBinding.inflate(layoutInflater)
     }
 
-    private var animalBasicInfoPresenter = AnimalBasicInfoPresenter()
     private val bluetoothWatcher = BluetoothWatcher(this)
     private lateinit var eidReaderConnection: EIDReaderConnection
 
+    private val animalEvaluationPresenter by lazy {
+        AnimalEvaluationPresenter(binding.animalEvaluation).apply {
+            onAddAnimalWithEIDClicked = { eidNumber ->
+                AnimalDialogs.promptToAddAnimalWithEID(
+                    this@OptAgRamBreedingSoundnessActivity,
+                    eidNumber,
+                    REQUEST_CODE_ADD_AND_SELECT_ANIMAL
+                )
+            }
+        }
+    }
+
     private val evaluationEditorPresenter by lazy {
-        EvaluationEditorPresenter(binding.evaluationEditor)
+        EvaluationEditorPresenter(binding.animalEvaluation.evaluationEditor)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,8 +101,6 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
             binding.buttonPanelTop.updateEIDReaderConnectionState(it)
         }
         observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned, ::onEIDScanned)
-
-        animalBasicInfoPresenter.binding = binding.animalBasicInfo
 
         binding.buttonTakeTissueSamples.setOnClickListener {
             val takeTissueSamplesInfo = viewModel.tissueSamplesInfo.value ?: return@setOnClickListener
@@ -242,39 +244,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
     }
 
     private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {
-        when (animalInfoState) {
-            AnimalInfoState.Initial -> {
-                animalBasicInfoPresenter.animalBasicInfo = null
-                binding.animalBasicInfo.root.isInvisible = true
-                binding.evaluationEditor.root.isGone = true
-                binding.containerNoAnimal.root.isVisible = true
-                binding.containerNoAnimal.setupForInitialLookup()
-            }
-            is AnimalInfoState.Loaded -> {
-                binding.animalBasicInfo.root.isVisible = true
-                binding.containerNoAnimal.root.isGone = true
-                binding.evaluationEditor.root.isVisible = true
-                animalBasicInfoPresenter.animalBasicInfo = animalInfoState.animalBasicInfo
-            }
-            is AnimalInfoState.NotFound -> {
-                animalBasicInfoPresenter.animalBasicInfo = null
-                binding.animalBasicInfo.root.isInvisible = true
-                binding.evaluationEditor.root.isGone = true
-                binding.containerNoAnimal.root.isVisible = true
-                when (val lookup = animalInfoState.lookup) {
-                    is Lookup.ByAnimalId -> {
-                        binding.containerNoAnimal.setupForAnimalNotFound()
-                    }
-                    is Lookup.ByScannedEID -> {
-                        binding.containerNoAnimal.setupForAnimalWithEIDNotFound(
-                            this@OptAgRamBreedingSoundnessActivity,
-                            lookup.eidNumber,
-                            REQUEST_CODE_ADD_AND_SELECT_ANIMAL
-                        )
-                    }
-                }
-            }
-        }
+        animalEvaluationPresenter.animalInfoState = animalInfoState
     }
 
     private fun handleEvent(event: OptAgRamBreedingSoundnessViewModel.Event) {
