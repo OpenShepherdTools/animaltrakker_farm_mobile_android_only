@@ -8,7 +8,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Utilities
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.getAnnotatedText
@@ -16,8 +15,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
@@ -44,7 +42,7 @@ class ScanAndPrintActivity : AppCompatActivity() {
 
     private lateinit var eidReaderConnection: EIDReaderConnection
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,9 +84,7 @@ class ScanAndPrintActivity : AppCompatActivity() {
         }
         observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned, ::gotEID)
 
-        bluetoothWatcher.onActivationChanged = {
-            onBluetoothActivationChanged()
-        }
+        lifecycle.addObserver(requiredPermissionsWatcher)
 
         binding.textDataDisclaimer.text = getAnnotatedText(
             R.string.text_scan_and_print_data_disclaimer
@@ -118,17 +114,8 @@ class ScanAndPrintActivity : AppCompatActivity() {
     public override fun onResume() {
         super.onResume()
         Log.i("Scan & Print", " OnResume")
-        if (checkRequiredPermissions()) {
-            Log.i("Scan & Print", " OnResume after Check ")
-            checkForPrint()
-            clearData()
-        }
-        bluetoothWatcher.startWatching()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        checkForPrint()
+        clearData()
     }
 
     override fun onDestroy() {
@@ -254,18 +241,6 @@ class ScanAndPrintActivity : AppCompatActivity() {
         // clear out the display of everything
         binding.eidNewTagNumber.setText("")
         binding.otherNewTagNumber.setText("")
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
-    }
-
-    private fun onBluetoothActivationChanged() {
-        checkRequiredPermissions()
     }
 
     private fun updateEidReaderConnectionState(connectionState: DeviceConnectionState) {

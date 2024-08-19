@@ -12,26 +12,23 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityEditAnimalIdBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 
 class EditAnimalIdActivity : AppCompatActivity() {
 
@@ -57,7 +54,7 @@ class EditAnimalIdActivity : AppCompatActivity() {
     private lateinit var idLocationPresenter: ItemSelectionPresenter<IdLocation>
 
     private lateinit var eidReaderConnection: EIDReaderConnection
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -138,17 +135,8 @@ class EditAnimalIdActivity : AppCompatActivity() {
             binding.buttonPanelTop.showScanningEID = isScanning
         }
         observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned, ::onEIDScanned)
-    }
 
-    override fun onResume() {
-        super.onResume()
-        checkRequiredPermissions()
-        bluetoothWatcher.startWatching()
-    }
-
-    public override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     private fun scanEID() {
@@ -189,14 +177,6 @@ class EditAnimalIdActivity : AppCompatActivity() {
                 IdValidationErrorDialog.showIdCombinationError(this, event.error)
             }
         }
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!RequiredPermissions.areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
     }
 }
 

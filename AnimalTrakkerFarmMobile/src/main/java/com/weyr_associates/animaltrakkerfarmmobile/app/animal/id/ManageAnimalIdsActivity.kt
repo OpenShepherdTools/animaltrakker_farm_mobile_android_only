@@ -37,9 +37,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
@@ -102,7 +100,7 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
     private lateinit var idLocationPresenter: ItemSelectionPresenter<IdLocation>
 
     private val animalIdsAdapter = EditAnimalIdsAdapter(::onEditId, ::onRemoveId)
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
     private lateinit var eidReaderConnection: EIDReaderConnection
 
@@ -208,17 +206,8 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             binding.buttonPanelTop.showScanningEID = isScanning
         }
         observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned, ::onEIDScanned)
-    }
 
-    override fun onResume() {
-        super.onResume()
-        checkRequiredPermissions()
-        bluetoothWatcher.startWatching()
-    }
-
-    public override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -244,14 +233,6 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         } else {
             super.onActivityResult(requestCode, resultCode, data)
         }
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!RequiredPermissions.areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
     }
 
     private fun onLookupAnimal() {

@@ -20,7 +20,6 @@ import android.widget.TableRow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.LegacyAddAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Utilities
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
@@ -28,8 +27,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.ob
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity.Companion.newIntent
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageMonthsSelectionPresenter
@@ -190,7 +188,7 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
     private var mytoday: String? = null
     private var mytime: String? = null
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
     private lateinit var binding: ActivityMaleBreedingSoundnessBinding
 
@@ -471,10 +469,7 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
                     TopButtonBar.UI_ACTION_UPDATE_DATABASE
         )
 
-        bluetoothWatcher.onActivationChanged = { enabled: Boolean? ->
-            onBluetoothActivationChanged()
-            Unit
-        }
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     private fun addRadioButtons(numButtons: Int, radioBtnText: Array<String>) {
@@ -1236,26 +1231,6 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         }
     }
 
-    public override fun onResume() {
-        super.onResume()
-        if (checkRequiredPermissions()) {
-            Log.i("Breeding", " OnResume")
-
-            //		scanEid( null );
-            Log.i("Breeding", " OnResume after Check if service is running")
-            // Re-draw the screen when we come back from the update tags activity
-            //TODO: Check on the necessity of this, but if it is required make it reload selected animal, not search for animal.
-            //lookForAnimal()
-        }
-        bluetoothWatcher.startWatching()
-    }
-
-    public override fun onPause() {
-        super.onPause()
-        Log.i("Breeding", " OnPause")
-        bluetoothWatcher.stopWatching()
-    }
-
     fun doNote(v: View?) {
         Utilities.takeNote(v, thisanimal_id, this)
     }
@@ -1349,18 +1324,6 @@ class MaleBreedingSoundnessActivity : AppCompatActivity() {
         }
         val dialog = builder.create()
         dialog.show()
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
-    }
-
-    private fun onBluetoothActivationChanged() {
-        checkRequiredPermissions()
     }
 
     public override fun onDestroy() {

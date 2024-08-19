@@ -27,7 +27,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalBasicIn
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
@@ -73,7 +73,7 @@ class SelectAnimalActivity : AppCompatActivity() {
     private lateinit var idTypeSelectionPresenter: ItemSelectionPresenter<IdType>
     private lateinit var animalInfoAdapter: AnimalBasicInfoAdapter
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -111,17 +111,7 @@ class SelectAnimalActivity : AppCompatActivity() {
                 viewModel.viewStateFlow.collectLatest(::renderViewState)
             }
         }
-    }
-
-    public override fun onResume() {
-        super.onResume()
-        checkRequiredPermissions()
-        bluetoothWatcher.startWatching()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -144,14 +134,6 @@ class SelectAnimalActivity : AppCompatActivity() {
             binding.recyclerAnimals.isGone = viewState.animalInfo.isNullOrEmpty()
             binding.textNoResults.isVisible = viewState.animalInfo?.isEmpty() == true
         }
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!RequiredPermissions.areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
     }
 }
 

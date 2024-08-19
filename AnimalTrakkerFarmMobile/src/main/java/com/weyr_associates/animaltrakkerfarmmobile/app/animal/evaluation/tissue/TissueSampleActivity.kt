@@ -47,9 +47,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelDa
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabel
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.StartMenu
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.LaboratoryRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
@@ -138,7 +136,7 @@ class TissueSampleActivity : AppCompatActivity() {
 
     private lateinit var sampleTestSpinnerPresenter: ItemSelectionPresenter<TissueTest>
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
     private lateinit var eidReaderConnection: EIDReaderConnection
     private lateinit var baaCodeReaderStatePresenter: DeviceConnectionStatePresenter
@@ -253,25 +251,19 @@ class TissueSampleActivity : AppCompatActivity() {
         }
         observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned, ::onEIDScanned)
 
-        bluetoothWatcher.onActivationChanged = {
-            onBluetoothActivationChanged()
-        }
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     override fun onResume() {
         super.onResume()
-        if (checkRequiredPermissions()) {
-            checkIfServiceIsRunning()
-            checkForPrint()
-        }
-        bluetoothWatcher.startWatching()
+        checkIfServiceIsRunning()
+        checkForPrint()
     }
 
     public override fun onPause() {
         super.onPause()
         Log.i("Breeding", " OnPause")
         doUnbindbaacodeService()
-        bluetoothWatcher.stopWatching()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -309,18 +301,6 @@ class TissueSampleActivity : AppCompatActivity() {
             Intent(this, SelectAnimalActivity::class.java),
             REQUEST_CODE_LOOKUP_ANIMAL
         )
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!RequiredPermissions.areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
-    }
-
-    private fun onBluetoothActivationChanged() {
-        checkRequiredPermissions()
     }
 
     //  Really should be check if services are running...

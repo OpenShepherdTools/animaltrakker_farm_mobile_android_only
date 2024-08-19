@@ -30,8 +30,11 @@ class RequiredPermissionsActivity : AppCompatActivity() {
     private lateinit var requestEnableBluetooth: ActivityResultLauncher<Intent>
     private lateinit var requestRevokePermissionWhitelist: ActivityResultLauncher<Intent>
 
-    private val bluetoothWatcher = BluetoothWatcher(this).apply {
-        onActivationChanged = { checkRequiredPermissions() }
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this).apply {
+        onRequiredPermissionsChecked = {
+            checkRequiredPermissions()
+            true
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,17 +65,8 @@ class RequiredPermissionsActivity : AppCompatActivity() {
         requestRevokePermissionWhitelist = registerForActivityResult(StartActivityForResult()) {
             checkRequiredPermissions()
         }
-    }
 
-    override fun onResume() {
-        super.onResume()
-        checkRequiredPermissions()
-        bluetoothWatcher.startWatching()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     private fun onBluetoothPermissionsResult() {

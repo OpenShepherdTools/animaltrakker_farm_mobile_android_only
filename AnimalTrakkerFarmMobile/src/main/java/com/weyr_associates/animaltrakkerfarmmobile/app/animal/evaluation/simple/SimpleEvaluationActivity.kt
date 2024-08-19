@@ -23,9 +23,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.co
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
@@ -63,7 +61,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         ActivitySimpleEvaluationBinding.inflate(layoutInflater)
     }
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
     private lateinit var eidReaderConnection: EIDReaderConnection
 
     private val takeNotesButtonPresenter by lazy {
@@ -135,20 +133,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
 
         evaluationEditorPresenter.bindToEditorIn(this, viewModel.evaluationEditor)
 
-        bluetoothWatcher.onActivationChanged = {
-            onBluetoothActivationChanged()
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        checkRequiredPermissions()
-        bluetoothWatcher.startWatching()
-    }
-
-    public override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -192,18 +177,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             Intent(this, SelectAnimalActivity::class.java),
             REQUEST_CODE_LOOKUP_ANIMAL
         )
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!RequiredPermissions.areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
-    }
-
-    private fun onBluetoothActivationChanged() {
-        checkRequiredPermissions()
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {

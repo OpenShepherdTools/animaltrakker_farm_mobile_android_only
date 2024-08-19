@@ -32,9 +32,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.o
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions.areFulfilled
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.BreedRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdColorRepositoryImpl
@@ -126,7 +124,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     private lateinit var idColor3Presenter: ItemSelectionPresenter<IdColor>
     private lateinit var idLocation3Presenter: ItemSelectionPresenter<IdLocation>
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
     private var breedCollectionJob: Job? = null
     private var sexCollectionJob: Job? = null
@@ -160,19 +158,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             onEIDScanned(eidString)
         }
 
-        bluetoothWatcher.onActivationChanged = { onBluetoothActivationChanged() }
-    }
-
-    public override fun onResume() {
-        super.onResume()
-        Log.i("SimpleAdd", " OnResume")
-        checkRequiredPermissions()
-        bluetoothWatcher.startWatching()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     private fun setupTopButtonBar() {
@@ -473,23 +459,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
             .create()
             .show()
-    }
-
-    //  user clicked 'Scan' button
-    private fun scanEid() {
-        eidReaderConnection.scanEID()
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
-    }
-
-    private fun onBluetoothActivationChanged() {
-        checkRequiredPermissions()
     }
 }
 

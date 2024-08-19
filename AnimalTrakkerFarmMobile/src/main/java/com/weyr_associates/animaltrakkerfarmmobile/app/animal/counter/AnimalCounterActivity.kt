@@ -14,12 +14,10 @@ import android.view.KeyEvent
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState.Companion.fromStateString
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderService
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.readAsMap
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalCounterBinding
 
@@ -36,7 +34,7 @@ class AnimalCounterActivity : AppCompatActivity() {
 
     val mMessenger: Messenger = Messenger(IncomingHandler())
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
     private val binding: ActivityAnimalCounterBinding by lazy {
         ActivityAnimalCounterBinding.inflate(layoutInflater)
@@ -202,9 +200,7 @@ class AnimalCounterActivity : AppCompatActivity() {
         eidReaderConnectionStatePresenter =
             DeviceConnectionStatePresenter(this, binding.imageScannerStatus)
 
-        bluetoothWatcher.onActivationChanged = { _ ->
-            onBluetoothActivationChanged()
-        }
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     //  user clicked 'Start Counter' button
@@ -252,17 +248,7 @@ class AnimalCounterActivity : AppCompatActivity() {
 
     public override fun onResume() {
         super.onResume()
-        Log.i("Counter", " OnResume")
-        if (checkRequiredPermissions()) {
-            checkIfServiceIsRunning()
-            Log.i("Counter", " OnResume after Check ")
-        }
-        bluetoothWatcher.startWatching()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        checkIfServiceIsRunning()
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -276,17 +262,5 @@ class AnimalCounterActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         doUnbindService()
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
-    }
-
-    private fun onBluetoothActivationChanged() {
-        checkRequiredPermissions()
     }
 }

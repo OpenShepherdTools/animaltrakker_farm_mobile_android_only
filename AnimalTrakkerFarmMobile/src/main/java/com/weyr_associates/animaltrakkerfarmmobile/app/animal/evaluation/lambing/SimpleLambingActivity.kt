@@ -18,19 +18,17 @@ import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.Utilities
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.LegacyAddAnimalActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Utilities
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity.Companion.newIntent
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleLambingBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
@@ -178,7 +176,7 @@ class SimpleLambingActivity : AppCompatActivity() {
     private var mytoday: String? = null
     private var mytime: String? = null
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
     private lateinit var binding: ActivitySimpleLambingBinding
     private lateinit var eidReaderConnection: EIDReaderConnection
@@ -488,9 +486,7 @@ class SimpleLambingActivity : AppCompatActivity() {
 
         listView = binding.list
 
-        bluetoothWatcher.onActivationChanged = { _ ->
-            onBluetoothActivationChanged()
-        }
+        lifecycle.addObserver(requiredPermissionsWatcher)
 
         eidReaderConnection = EIDReaderConnection(this, lifecycle)
             .also { lifecycle.addObserver(it) }
@@ -1038,20 +1034,6 @@ $trait07_data Adopted Lambs """
         clearBtn(null)
     }
 
-    public override fun onResume() {
-        super.onResume()
-        Log.i("SimpleBirth", " OnResume")
-        checkRequiredPermissions()
-        //TODO: look up animal by EID here if required, removing lookup animal click dispatch
-        bluetoothWatcher.startWatching()
-    }
-
-    public override fun onPause() {
-        super.onPause()
-        Log.i("SimpleBirth", " OnPause")
-        bluetoothWatcher.stopWatching()
-    }
-
     private fun doNote(v: View) {
         Utilities.takeNote(v, thisanimal_id, this)
     }
@@ -1123,18 +1105,6 @@ $trait07_data Adopted Lambs """
     public override fun onDestroy() {
         super.onDestroy()
         dbh.close()
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
-    }
-
-    private fun onBluetoothActivationChanged() {
-        checkRequiredPermissions()
     }
 
     companion object {

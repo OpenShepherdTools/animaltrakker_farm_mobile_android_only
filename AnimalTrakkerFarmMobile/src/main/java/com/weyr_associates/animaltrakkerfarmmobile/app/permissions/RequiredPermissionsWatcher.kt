@@ -9,10 +9,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
 
-class BluetoothWatcher(private val context: Context) {
+class RequiredPermissionsWatcher(private val context: Context) : DefaultLifecycleObserver {
 
-    var onActivationChanged: ((Boolean) -> Unit)? = null
+    var onRequiredPermissionsChecked: ((Boolean) -> Boolean)? = null
 
     private val intentFilter = IntentFilter().apply {
         addAction(ACTION_STATE_CHANGED)
@@ -27,19 +30,38 @@ class BluetoothWatcher(private val context: Context) {
                     .getInt(EXTRA_PREVIOUS_STATE)
                 if (currentState != previousState) {
                     when (currentState) {
-                        STATE_ON -> onActivationChanged?.invoke(true)
-                        STATE_OFF -> onActivationChanged?.invoke(false)
+                        STATE_ON, STATE_OFF -> {
+                            checkRequiredPermissions()
+                        }
                     }
                 }
             }
         }
     }
 
-    fun startWatching() {
+    override fun onStart(owner: LifecycleOwner) {
+        startWatchingBluetoothState()
+        checkRequiredPermissions()
+    }
+
+    override fun onStop(owner: LifecycleOwner) {
+        stopWatchingBluetoothState()
+    }
+
+    private fun checkRequiredPermissions() {
+        val requiredPermissionsGranted = RequiredPermissions.areFulfilled(context)
+        val isHandled = onRequiredPermissionsChecked?.invoke(requiredPermissionsGranted) ?: false
+        val shouldReturnToMainActivity = !requiredPermissionsGranted && !isHandled
+        if (shouldReturnToMainActivity) {
+            MainActivity.returnFrom(context)
+        }
+    }
+
+    private fun startWatchingBluetoothState() {
         context.registerReceiver(receiver, intentFilter)
     }
 
-    fun stopWatching() {
+    private fun stopWatchingBluetoothState() {
         context.unregisterReceiver(receiver)
     }
 }
