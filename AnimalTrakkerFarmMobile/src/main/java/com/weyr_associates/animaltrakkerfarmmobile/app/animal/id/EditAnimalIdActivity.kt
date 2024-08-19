@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
@@ -188,10 +189,7 @@ private class EditAnimalIdViewModelFactory(context: Context) : ViewModelProvider
         return when (modelClass) {
             EditAnimalIdViewModel::class.java -> {
                 val databaseHandler = DatabaseHandler.create(appContext)
-                val animalRepository =
-                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                        databaseHandler
-                    )
+                val animalRepository = AnimalRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 EditAnimalIdViewModel(
                     extras.createSavedStateHandle(),

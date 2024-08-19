@@ -1,5 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.main;
 
+import static android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+
 import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Context;
@@ -20,7 +22,6 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
-import android.view.WindowManager;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -131,7 +132,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         if (KeepScreenOn) {
-            getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            getWindow().clearFlags(FLAG_KEEP_SCREEN_ON);
         }
         try {
 //			Log.i("Activity", "onDestroy");
@@ -243,7 +244,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         if (KeepScreenOn) {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            getWindow().addFlags(FLAG_KEEP_SCREEN_ON);
         }
         if (mService != null) {
             try {

@@ -4,6 +4,7 @@
     <attr name="atrkkrDividerStyleVertical" format="reference"/>
     <attr name="atrkkrMenuCTAButtonStyle" format="reference"/>
     <attr name="atrkkrActionButtonStyle" format="reference"/>
+    <attr name="atrkkrActionImageButtonStyle" format="reference"/>
     <attr name="atrkkrTopButtonStyle" format="reference"/>
     <attr name="atrkkrInputLabelStyle" format="reference"/>
     <attr name="atrkkrInputFieldStyle" format="reference"/>
@@ -12,4 +13,7 @@
     <attr name="atrkkrBasicInfoTextStyle" format="reference"/>
     <attr name="atrkkrDisclaimerTextStyle" format="reference"/>
     <attr name="atrkkrTopButtonBarStyle" format="reference"/>
+    <attr name="atrkkrItemTitleStyle" format="reference"/>
+    <attr name="atrkkrItemSubtitleStyle" format="reference"/>
+    <attr name="atrkkrItemCaptionStyle" format="reference"/>
 </resources>

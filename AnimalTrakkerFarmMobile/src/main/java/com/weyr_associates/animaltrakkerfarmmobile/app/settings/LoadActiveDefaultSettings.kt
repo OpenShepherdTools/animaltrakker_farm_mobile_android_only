@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 
 class LoadActiveDefaultSettings(
     private val activeDefaultSettings: ActiveDefaultSettings,
-    private val defaultSettingsRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.DefaultSettingsRepository
+    private val defaultSettingsRepo: DefaultSettingsRepository
 ) {
     suspend operator fun invoke(): DefaultSettings {
         val defaultSettingsId = activeDefaultSettings.loadActiveDefaultSettingsId()

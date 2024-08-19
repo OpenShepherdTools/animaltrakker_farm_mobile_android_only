@@ -585,7 +585,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
         return when (modelClass) {
             TissueSampleViewModel::class.java -> {
                 val databaseHandler = DatabaseHandler.create(appContext)
-                val sharedPreferences = androidx.preference.PreferenceManager.getDefaultSharedPreferences(appContext)
+                val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefSettings = ActiveDefaultSettings(sharedPreferences)
                 val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
                 val loadActiveDefaults = LoadActiveDefaultSettings(

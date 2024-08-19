@@ -97,7 +97,9 @@ class TakeNotesActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.notes.collectLatest {
-                    notesAdapter.submitList(it.items)
+                    notesAdapter.submitList(it.items) {
+                        binding.recyclerNotes.invalidateItemDecorations()
+                    }
                 }
             }
         }
@@ -254,11 +256,12 @@ private class NoteSpacingDecoration(context: Context) : RecyclerView.ItemDecorat
         state: RecyclerView.State
     ) {
         val itemPosition = parent.getChildAdapterPosition(view)
+        val itemCount = requireNotNull(parent.adapter).itemCount
         when (itemPosition) {
             0 -> {
                 outRect.set(inset, inset, inset, insetInterior)
             }
-            state.itemCount - 1 -> {
+            itemCount - 1 -> {
                 outRect.set(inset, insetInterior, inset, inset)
             }
             else -> {

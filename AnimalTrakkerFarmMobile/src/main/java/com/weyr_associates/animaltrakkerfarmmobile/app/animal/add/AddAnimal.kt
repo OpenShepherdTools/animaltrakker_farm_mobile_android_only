@@ -33,11 +33,6 @@ object AddAnimal {
             )
         }
 
-        override fun getSynchronousResult(
-            context: Context,
-            input: Request
-        ): SynchronousResult<Result?>? = null
-
         override fun parseResult(resultCode: Int, intent: Intent?): Result? {
             return intent?.let {
                 val animalId = intent.getIntExtra(EXTRA_RESULTING_ANIMAL_ID, -1)

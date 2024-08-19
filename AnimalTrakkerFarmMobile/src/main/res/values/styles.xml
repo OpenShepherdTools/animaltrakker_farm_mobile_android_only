@@ -24,6 +24,9 @@
     <style name="Widget.AnimalTrakker.ActionButton" parent="Widget.AppCompat.Button">
         <item name="android:background">@drawable/button_action</item>
     </style>
+    <style name="Widget.AnimalTrakker.ActionImageButton" parent="Widget.AppCompat.ImageButton">
+        <item name="android:background">@drawable/button_action</item>
+    </style>
     <style name="Widget.AnimalTrakker.TopButton" parent="Widget.AnimalTrakker.ActionButton">
         <item name="android:autoSizeMinTextSize">14sp</item>
         <item name="android:autoSizeMaxTextSize">20sp</item>
@@ -85,5 +88,33 @@
     <style name="Widget.AnimalTrakker.TopButtonBar" parent="">
         <item name="android:background">@color/white</item>
         <item name="android:elevation">8dp</item>
+    </style>
+    <style name="Widget.AnimalTrakker.Item.Title" parent="Widget.AppCompat.TextView">
+        <item name="android:gravity">start|top</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:typeface">monospace</item>
+        <item name="android:singleLine">true</item>
+    </style>
+    <style name="Widget.AnimalTrakker.Item.Subtitle" parent="Widget.AppCompat.TextView">
+        <item name="android:gravity">start|top</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/text_dimmer</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:typeface">monospace</item>
+        <item name="android:singleLine">true</item>
+    </style>
+    <style name="Widget.AnimalTrakker.Item.Caption" parent="Widget.AppCompat.TextView">
+        <item name="android:gravity">start|top</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_dimmer</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:typeface">monospace</item>
+        <item name="android:singleLine">true</item>
+    </style>
+    <style name="Widget.AnimalTrakker.BottomSheet.AnimalActionMenu" parent="Widget.Design.BottomSheet.Modal">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="behavior_draggable">false</item>
     </style>
 </resources>

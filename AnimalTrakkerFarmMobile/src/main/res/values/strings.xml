@@ -55,6 +55,11 @@
     <string name="title_activity_simple_evaluation_sort_animal">Sort Animals</string>
     <string name="title_activity_simple_evaluation_simple_lambing">Simple Lambing</string>
     <string name="title_activity_simple_evaluation_simple_births">Simple Births</string>
+    <string name="title_activity_vaccine_deworm">Vaccinate and Deworm</string>
+    <string name="title_activity_animal_death">Animal Death</string>
+    <string name="title_activity_drug_action_configuration">Configure Drug Action</string>
+    <string name="title_activity_drug_action_configuration_format">Configure %s</string>
+    <string name="title_activity_drug_action_edit_configuration_format">Edit %s</string>
 
     <!-- Main Menu Options -->
 
@@ -104,6 +109,36 @@
     <string name="menu_option_text_backup_db_to_usb">Backup Database to USB Thumb Drive</string>
     <string name="menu_option_text_select_database">Select New Database</string>
     <string name="menu_option_text_load_seed_database">Load Seed Database</string>
+
+    <string name="text_sex_standard_unknown">Unknown</string>
+    <string name="text_sex_standard_male">Male</string>
+    <string name="text_sex_standard_female">Female</string>
+    <string name="text_sex_standard_castrate">Castrate</string>
+    <string name="text_sex_ram">Ram</string>
+    <string name="text_sex_ewe">Ewe</string>
+    <string name="text_sex_wether">Wether</string>
+    <string name="text_sex_unknown">Unknown</string>
+    <string name="text_sex_buck">Buck</string>
+    <string name="text_sex_doe">Doe</string>
+    <string name="text_sex_bull">Bull</string>
+    <string name="text_sex_cow">Cow</string>
+    <string name="text_sex_steer">Steer</string>
+    <string name="text_sex_stallion">Stallion</string>
+    <string name="text_sex_mare">Mare</string>
+    <string name="text_sex_gelding">Gelding</string>
+    <string name="text_sex_jack">Jack</string>
+    <string name="text_sex_jenny">Jenny</string>
+    <string name="text_sex_boar">Boar</string>
+    <string name="text_sex_sow">Sow</string>
+    <string name="text_sex_barrow">Barrow</string>
+
+    <string name="text_drug_type_dewormer">Dewormer</string>
+    <string name="text_drug_type_vaccine">Vaccine</string>
+    <string name="text_drug_type_antibiotic">Antibiotic</string>
+    <string name="text_drug_type_hormone">Hormone</string>
+    <string name="text_drug_type_coccidiostat">Coccidiostat</string>
+    <string name="text_drug_type_feed_supplement">Feed Supplement</string>
+    <string name="text_drug_type_analgesic">Analgesic</string>
 
     <string name="btn_set_defaults" translatable="false">Select Saved Defaults</string>
     <string name="btn_show_alert" translatable="false">Alert</string>
@@ -268,6 +303,10 @@
     <string name="title_select_tissue_sample_container_type">Select Tissue Sample Container Type</string>
     <string name="title_select_laboratory">Select Laboratory</string>
     <string name="title_select_id_remove_reason">Select reason for removing ID.</string>
+    <string name="title_select_death_reason">Select a cause of death</string>
+    <string name="title_select_drug">Select Drug</string>
+    <string name="title_select_drug_format">Select %s</string>
+    <string name="title_select_drug_location">Select Location</string>
 
     <string name="format_age_years">%d %s</string>
 
@@ -398,29 +437,25 @@
     <string name="dialog_title_simple_evaluation_species_sex_mismatch">Not a %s</string>
     <string name="dialog_message_simple_evaluation_species_sex_mismatch">The current animal is either the wrong species (%s) or sex (%s).\n\nAn animal is required to be a %s for this evaluation.</string>
 
-    <string name="text_sex_standard_unknown">Unknown</string>
-    <string name="text_sex_standard_male">Male</string>
-    <string name="text_sex_standard_female">Female</string>
-    <string name="text_sex_standard_castrate">Castrate</string>
-    <string name="text_sex_ram">Ram</string>
-    <string name="text_sex_ewe">Ewe</string>
-    <string name="text_sex_wether">Wether</string>
-    <string name="text_sex_unknown">Unknown</string>
-    <string name="text_sex_buck">Buck</string>
-    <string name="text_sex_doe">Doe</string>
-    <string name="text_sex_bull">Bull</string>
-    <string name="text_sex_cow">Cow</string>
-    <string name="text_sex_steer">Steer</string>
-    <string name="text_sex_stallion">Stallion</string>
-    <string name="text_sex_mare">Mare</string>
-    <string name="text_sex_gelding">Gelding</string>
-    <string name="text_sex_jack">Jack</string>
-    <string name="text_sex_jenny">Jenny</string>
-    <string name="text_sex_boar">Boar</string>
-    <string name="text_sex_sow">Sow</string>
-    <string name="text_sex_barrow">Barrow</string>
-    <string name="title_select_death_reason">Select a cause of death</string>
-    <string name="title_activity_animal_death">Animal Death</string>
     <string name="toast_mark_animal_deceased_success">This animal was successfully marked as deceased.</string>
     <string name="toast_mark_animal_deceased_failure">An error occurred while attempting to mark this animal as deceased.</string>
+
+    <string name="button_add_vaccine">Add Vaccine</string>
+    <string name="button_add_dewormer">Add Dewormer</string>
+    <string name="text_vaccine_dewormer_configuration_required">No configuration present.\n\nPlease add necessary vaccines and dewormers.</string>
+    <string name="button_configure">Configure</string>
+    <string name="button_save">Save</string>
+    <string name="text_drug">Drug</string>
+    <string name="text_drug_location">Administer Via</string>
+    <string name="text_weight">Weight</string>
+    <string name="text_weighed_on">Weighed On</string>
+    <string name="text_edit">Edit</string>
+    <string name="text_delete">Delete</string>
+    <string name="text_tap_to_scan_weight">Tap to scan weight</string>
+    <string name="text_enter_weight">Enter Weight</string>
+    <string name="toast_admister_vaccine_dewormer_success">Administered vaccines and dewormers successfully saved to the database.</string>
+    <string name="toast_adminster_vaccine_dewormer_error">An error occurred while saving adminstered vaccines and dewormers to the database.</string>
+    <string name="dialog_message_confirm_exit">Are you sure you would like to leave this screen?\n\nAny configuration performed here will be lost.</string>
+    <string name="dialog_title_confirm_exit">Exit?</string>
+
 </resources>

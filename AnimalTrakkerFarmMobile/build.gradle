@@ -31,6 +31,7 @@ android {
         buildConfigField "Boolean", "SHOW_INACTIVE_MENU_OPTIONS_AS_ENABLED", "false"
         buildConfigField "Boolean", "EID_READER_SERVICE_AUTO_POST_TEST_EID_ON_SCAN", "false"
         buildConfigField "Boolean", "BAACODE_SERVICE_AUTO_POST_TEST_BAA_ON_SCAN", "false"
+        buildConfigField "Boolean", "SCALE_SERVICE_AUTO_POST_TEST_WEIGHT_ON_SCAN", "false"
     }
 
     buildTypes {

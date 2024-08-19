@@ -26,11 +26,13 @@ class OutlineDividerDecoration(context: Context) : RecyclerView.ItemDecoration()
         state: RecyclerView.State
     ) {
         val itemPosition = parent.getChildAdapterPosition(view)
+        val itemCount = requireNotNull(parent.adapter).itemCount
+
         when (itemPosition) {
             0 -> {
                 outRect.set(inset, inset, inset, insetInterior)
             }
-            state.itemCount - 1 -> {
+            itemCount - 1 -> {
                 outRect.set(inset, insetInterior, inset, inset)
             }
             else -> {

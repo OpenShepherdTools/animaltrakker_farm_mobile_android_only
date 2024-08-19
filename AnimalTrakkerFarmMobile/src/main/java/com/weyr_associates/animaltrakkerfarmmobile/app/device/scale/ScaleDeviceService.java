@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.device.scale;
 
+import android.annotation.SuppressLint;
 import android.app.Service;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
@@ -15,6 +16,8 @@ import android.os.RemoteException;
 import android.preference.PreferenceManager;
 import android.widget.Toast;
 
+import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -24,6 +27,8 @@ import java.util.Calendar;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
+
+import kotlin.random.Random;
 
 public class ScaleDeviceService extends Service {
 	//Thread nThread;
@@ -83,6 +88,7 @@ public class ScaleDeviceService extends Service {
 		return mMessenger.getBinder();
 	}
 	class IncomingHandler extends Handler { // handler of incoming messages from clients
+		@SuppressLint("DefaultLocale")
 		@Override
 		public void handleMessage(Message msg) {
 			switch (msg.what) {
@@ -116,6 +122,10 @@ public class ScaleDeviceService extends Service {
 				break;
 			case MSG_SEND_ME_TAGS:
 				sendTagsOK = true; // Client requested Tags
+				if (BuildConfig.SCALE_SERVICE_AUTO_POST_TEST_WEIGHT_ON_SCAN) {
+					LastEID = String.format("%.2f", 75 * Random.Default.nextFloat());
+					sendNewSCALEMessageToUI();
+				}
 //				Log.i("scaleService", "sendTagsOK.");
 				break;
 			case MSG_NO_TAGS_PLEASE:

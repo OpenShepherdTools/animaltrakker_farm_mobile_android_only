@@ -2,17 +2,23 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import android.content.ContentValues
 import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalBreedTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalDrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalEvaluationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFlockPrefixTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalIdInfoTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLastEvaluationOfTrait
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLocationHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalOwnershipHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalRegistrationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueSampleTakenTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueTestRequestTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
@@ -24,6 +30,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SpeciesTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
+import com.weyr_associates.animaltrakkerfarmmobile.database.getFloat
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalDate
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalTime
@@ -36,7 +43,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -46,8 +55,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.TransferReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueSampleTakenTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueTestRequestTable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -150,6 +157,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 arrayOf(eidNumber)
             )?.use { cursor ->
                 cursor.readFirstItem(::animalBasicInfoFrom)
+            }
+        }
+    }
+
+    override suspend fun queryAnimalLastEvaluationWeight(animalId: Int): AnimalWeight? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                AnimalLastEvaluationOfTrait.SQL_QUERY_ANIMAL_LAST_EVALUATION_OF_UNIT_TRAIT,
+                arrayOf(animalId.toString(), EvalTrait.UNIT_TRAIT_ID_WEIGHT.toString())
+            )?.use { cursor ->
+                cursor.takeIf { it.moveToFirst() }?.readFirstItem(::animalWeightFromCursor)
             }
         }
     }
@@ -648,6 +666,139 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override suspend fun trackActionsForAnimal(
+        animalId: Int,
+        actions: ActionSet,
+        timeStamp: LocalDateTime
+    ) {
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        val dateString = Sql.formatDate(timeStamp)
+        val timeString = Sql.formatTime(timeStamp)
+        val completedDrugActions = actions.vaccines.filter { it.isComplete } +
+                actions.dewormers.filter { it.isComplete }
+        val weightAction = actions.weight
+
+        val hasCompletedActions = completedDrugActions.isNotEmpty() ||
+                weightAction.isComplete
+
+        if (hasCompletedActions) {
+            with(databaseHandler.writableDatabase) {
+                beginTransaction()
+                try {
+                    if (completedDrugActions.isNotEmpty()) {
+                        val meatWithdrawalAlerts = mutableListOf<String>()
+                        val milkWithdrawalAlerts = mutableListOf<String>()
+                        completedDrugActions.forEach { drugAction ->
+                            val drug = drugAction.configuration.drug
+                            if (drugAction.configuration.drug.userMeatWithdrawal != 0) {
+                                val withdrawalDate = timeStamp.plusDays(drug.userMeatWithdrawal.toLong()).toLocalDate()
+                                meatWithdrawalAlerts.add(
+                                    "Slaughter withdrawal until ${withdrawalDate.formatForDisplay()} for ${drug.officialName} Lot ${drug.lot}"
+                                )
+                            }
+                            if (drugAction.configuration.drug.userMilkWithdrawal != 0) {
+                                val withdrawalDate = timeStamp.plusDays(drug.userMilkWithdrawal.toLong()).toLocalDate()
+                                milkWithdrawalAlerts.add(
+                                    "Milk withdrawal until ${withdrawalDate.formatForDisplay()} for ${drug.officialName} Lot ${drug.lot}"
+                                )
+                            }
+                            insertOrThrow(
+                                AnimalDrugTable.NAME,
+                                null,
+                                ContentValues().apply {
+                                    put(AnimalDrugTable.Columns.ANIMAL_ID, animalId)
+                                    put(AnimalDrugTable.Columns.DRUG_ID, drugAction.configuration.drug.id)
+                                    put(AnimalDrugTable.Columns.LOCATION_ID, drugAction.configuration.location.id)
+                                    put(AnimalDrugTable.Columns.DOSAGE, drugAction.configuration.drug.userDrugDosage)
+                                    if (drugAction.configuration.drug.isRemovable) {
+                                        put(AnimalDrugTable.Columns.DATE_ON, dateString)
+                                        put(AnimalDrugTable.Columns.TIME_ON, timeString)
+                                    } else {
+                                        put(AnimalDrugTable.Columns.DATE_ON, Sql.NULLISH)
+                                        put(AnimalDrugTable.Columns.TIME_ON, Sql.NULLISH)
+                                    }
+                                    put(AnimalDrugTable.Columns.DATE_OFF, Sql.NULLISH)
+                                    put(AnimalDrugTable.Columns.TIME_OFF, Sql.NULLISH)
+                                    put(AnimalDrugTable.Columns.CREATED, timeStampString)
+                                    put(AnimalDrugTable.Columns.MODIFIED, timeStampString)
+                                }
+                            )
+                        }
+                        val withdrawalAlerts = meatWithdrawalAlerts + milkWithdrawalAlerts
+                        if (withdrawalAlerts.isNotEmpty()) {
+                            val withdrawalAlert = withdrawalAlerts.joinToString("\n")
+                            addAlertForAnimal(animalId, withdrawalAlert, timeStamp)
+                        }
+                    }
+                    if (weightAction.isComplete) {
+                        insertOrThrow(
+                            AnimalEvaluationTable.NAME,
+                            null,
+                            ContentValues().apply {
+                                put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
+                                put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, Sql.NULLISH)
+                                put(AnimalEvaluationTable.Columns.ANIMAL_RANK, Sql.NULLISH)
+                                put(AnimalEvaluationTable.Columns.NUMBER_RANKED, Sql.NULLISH)
+                                put(AnimalEvaluationTable.Columns.EVAL_DATE, dateString)
+                                put(AnimalEvaluationTable.Columns.EVAL_TIME, timeString)
+                                put(AnimalEvaluationTable.Columns.CREATED, timeStampString)
+                                put(AnimalEvaluationTable.Columns.MODIFIED, timeStampString)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_01, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_02, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_03, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_04, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_05, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_06, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_07, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_08, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_09, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_10, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_11, EvalTrait.UNIT_TRAIT_ID_WEIGHT)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_12, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_13, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_14, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_15, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_16, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_17, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_18, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_19, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_ID_20, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_01, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_02, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_03, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_04, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_05, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_06, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_07, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_08, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_09, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_10, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_11, weightAction.weight)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_12, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_13, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_14, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_15, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_16, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_17, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_18, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_19, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_20, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11, weightAction.units.id)
+                                put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_12, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_13, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14, 0)
+                                put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15, 0)
+                            }
+                        )
+                    }
+                    setTransactionSuccessful()
+                } finally {
+                    endTransaction()
+                }
+            }
+        }
+    }
+
     private fun appendOptionalSexStandardParam(arguments: Array<String>, sexStandard: SexStandard?): Array<String> {
         return sexStandard?.let {
             buildList{ addAll(arguments); add(it.code) }.toTypedArray()
@@ -691,7 +842,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 				    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.NUMBER}, 
     				${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.PREFIX},
 				    ${CompanyTable.NAME}.${CompanyTable.Columns.NAME},
-				    ${ContactTable.Columns.FULL_NAME_PROJECTION} as ${ContactTable.Columns.FULL_NAME_ALIAS},
+				    ${ContactTable.Columns.LAST_NAME} as ${ContactTable.Columns.FULL_NAME_ALIAS},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID},
                     ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID},
 				    ${IdTypeTable.NAME}.${IdTypeTable.Columns.NAME},
@@ -929,6 +1080,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 isOfficial = cursor.getBoolean(AnimalIdInfoTable.Columns.IS_OFFICIAL_ID),
                 dateOn = cursor.getLocalDate(AnimalIdInfoTable.Columns.DATE_ON),
                 timeOn = cursor.getLocalTime(AnimalIdInfoTable.Columns.TIME_ON)
+            )
+        }
+
+        private fun animalWeightFromCursor(cursor: Cursor): AnimalWeight {
+            return AnimalWeight(
+                animalId = cursor.getInt(AnimalLastEvaluationOfTrait.Columns.ANIMAL_ID),
+                weight = cursor.getFloat(AnimalLastEvaluationOfTrait.Columns.TRAIT_VALUE),
+                unitsId = cursor.getInt(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_ID),
+                unitsName = cursor.getString(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_NAME),
+                unitsAbbreviation = cursor.getString(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_ABBREV),
+                weighedOn = cursor.getLocalDate(AnimalLastEvaluationOfTrait.Columns.TRAIT_EVAL_DATE)
             )
         }
     }
