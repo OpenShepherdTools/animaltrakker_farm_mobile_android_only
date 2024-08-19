@@ -12,10 +12,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
@@ -31,7 +31,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 
 class EditAnimalIdActivity : AppCompatActivity() {
 
@@ -208,7 +208,10 @@ private class EditAnimalIdViewModelFactory(context: Context) : ViewModelProvider
         return when (modelClass) {
             EditAnimalIdViewModel::class.java -> {
                 val databaseHandler = DatabaseHandler.create(appContext)
-                val animalRepository = AnimalRepositoryImpl(databaseHandler)
+                val animalRepository =
+                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
+                        databaseHandler
+                    )
                 @Suppress("UNCHECKED_CAST")
                 EditAnimalIdViewModel(
                     extras.createSavedStateHandle(),

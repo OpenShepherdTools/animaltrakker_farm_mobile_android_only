@@ -11,11 +11,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDisplayTe
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOnlyIdentity
-import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdRemoveReasonRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
-import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.BreedRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdRemoveReasonRepositoryImpl
 
 class SelectIdRemoveReasonDialogFragment : SelectItemDialogFragment<IdRemoveReason>(
     IdRemoveReason::class.java,

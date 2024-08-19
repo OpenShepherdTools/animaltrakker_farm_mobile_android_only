@@ -33,14 +33,14 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
-import com.weyr_associates.animaltrakkerfarmmobile.AboutActivity;
-import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher;
+import com.weyr_associates.animaltrakkerfarmmobile.app.AboutActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher;
 import com.weyr_associates.animaltrakkerfarmmobile.R;
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions;
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.baacode.BaacodeReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceService;
-import com.weyr_associates.animaltrakkerfarmmobile.preferences.EditPreferencesActivity;
+import com.weyr_associates.animaltrakkerfarmmobile.app.preferences.EditPreferencesActivity;
 
 import kotlin.Unit;
 

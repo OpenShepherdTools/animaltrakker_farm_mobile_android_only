@@ -17,10 +17,8 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 import android.widget.Toast;
 
-import com.weyr_associates.animaltrakkerfarmmobile.AppDirectories;
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories;
 import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig;
-import com.weyr_associates.animaltrakkerfarmmobile.R;
-import com.weyr_associates.animaltrakkerfarmmobile.Sdk;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState;
 
 import java.io.File;

@@ -6,40 +6,40 @@
         app:iconSpaceReserved="false"
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
-        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.ResetSettingsPreferences"/>
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.app.preferences.ResetSettingsPreferences"/>
     <Preference
         android:key="displaysettings"
         android:title="Display Settings"
         app:iconSpaceReserved="false"
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
-        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.DisplaySettingsPreferencesFragment"/>
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.app.preferences.DisplaySettingsPreferencesFragment"/>
     <Preference
         android:key="readersettings"
         android:title="Reader Settings"
         app:iconSpaceReserved="false"
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
-        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.ReaderSettingsPreferencesFragment"/>
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.app.preferences.ReaderSettingsPreferencesFragment"/>
     <Preference
         android:key="baacodesettings"
         android:title="BaaCode Settings"
         app:iconSpaceReserved="false"
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
-        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.BaaCodeSettingsPreferencesFragment"/>
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.app.preferences.BaaCodeSettingsPreferencesFragment"/>
     <Preference
         android:key="scalesettings"
         android:title="Scale Settings"
         app:iconSpaceReserved="false"
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
-        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.ScaleSettingsPreferencesFragment"/>
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.app.preferences.ScaleSettingsPreferencesFragment"/>
     <Preference
         android:key="labelsettings"
         android:title="Label Settings"
         app:iconSpaceReserved="false"
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
-        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.preferences.LabelSettingsPreferencesFragment"/>
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.app.preferences.LabelSettingsPreferencesFragment"/>
 </PreferenceScreen>

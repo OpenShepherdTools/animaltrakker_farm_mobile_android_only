@@ -20,10 +20,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
@@ -41,6 +38,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdRemoveReasonDialogFragment
@@ -49,6 +49,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectio
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityManageAnimalIdsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalIdEditableBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewNoAnimalIdsFoundBinding
@@ -57,8 +58,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DefaultSettingsRepositoryImpl
 
 class ManageAnimalIdsActivity : AppCompatActivity() {
 
@@ -417,7 +416,10 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
                     activeDefaultSettings = activeDefaultSettings,
                     defaultSettingsRepo = defSettingsRepo
                 )
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val animalRepo =
+                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
+                        databaseHandler
+                    )
                 @Suppress("UNCHECKED_CAST")
                 ManageAnimalIdsViewModel(
                     animalRepo = animalRepo,

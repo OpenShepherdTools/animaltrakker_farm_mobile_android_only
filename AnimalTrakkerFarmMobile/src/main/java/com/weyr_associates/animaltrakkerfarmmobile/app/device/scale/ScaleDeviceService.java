@@ -15,9 +15,6 @@ import android.os.RemoteException;
 import android.preference.PreferenceManager;
 import android.widget.Toast;
 
-import com.weyr_associates.animaltrakkerfarmmobile.R;
-import com.weyr_associates.animaltrakkerfarmmobile.Sdk;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;

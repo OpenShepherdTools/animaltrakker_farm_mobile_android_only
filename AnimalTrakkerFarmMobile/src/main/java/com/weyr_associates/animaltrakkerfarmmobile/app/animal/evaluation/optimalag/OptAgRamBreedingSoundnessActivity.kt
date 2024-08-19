@@ -10,10 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.preference.PreferenceManager
-import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
@@ -28,16 +25,18 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityOptAgRamBreedingSoundnessBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DefaultSettingsRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.EvaluationRepositoryImpl
 
 class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
 
@@ -261,7 +260,10 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
         return when (modelClass) {
             OptAgRamBreedingSoundnessViewModel::class.java -> {
                 val databaseHandler = DatabaseHandler.create(appContext)
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val animalRepo =
+                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
+                        databaseHandler
+                    )
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefaultSettings = ActiveDefaultSettings(sharedPreferences)
                 val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)

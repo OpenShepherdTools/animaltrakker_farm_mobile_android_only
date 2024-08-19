@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
-import com.weyr_associates.animaltrakkerfarmmobile.AnimalCounterActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.counter.AnimalCounterActivity
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsActivity

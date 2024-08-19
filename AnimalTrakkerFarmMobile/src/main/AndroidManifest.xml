@@ -25,7 +25,7 @@
         android:xlargeScreens="true" />
 
     <application
-        android:name=".AnimalTrakkerApplication"
+        android:name=".app.AnimalTrakkerApplication"
         android:allowBackup="true"
         android:icon="@drawable/icon"
         android:hasFragileUserData="true"
@@ -65,38 +65,38 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".RequiredPermissionsActivity"
+            android:name=".app.permissions.RequiredPermissionsActivity"
             android:label="Required Permissions"
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"/>
         <activity
-            android:name=".SetDefaults"
+            android:name=".app.settings.SetDefaults"
             android:configChanges="orientation"
             android:label="@string/title_activity_setup"
             android:screenOrientation="sensorPortrait">
         </activity>
         <activity
-            android:name=".LoadAnimalList"
+            android:name=".app.label.LoadAnimalList"
             android:configChanges="orientation"
             android:label="@string/title_activity_get_data"
             android:screenOrientation="sensorPortrait" >
         </activity>
         <activity
-            android:name=".FileList"
+            android:name=".app.label.FileList"
             android:configChanges="orientation"
             android:label="@string/title_activity_load_animal_list"
             android:screenOrientation="sensorPortrait" >
         </activity>
 
         <activity
-            android:name=".MaleBreedingSoundnessActivity"
+            android:name=".app.animal.evaluation.breeding.MaleBreedingSoundnessActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_breeding_soundness"
             android:screenOrientation="sensorPortrait" >
         </activity>
 
         <activity
-            android:name=".AddOwner"
+            android:name=".app.owner.AddOwner"
             android:configChanges="orientation"
             android:label="@string/title_activity_add_owner"
             android:screenOrientation="sensorPortrait" >
@@ -110,14 +110,14 @@
         </activity>
 
         <activity
-            android:name=".SimpleLambingActivity"
+            android:name=".app.animal.evaluation.lambing.SimpleLambingActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_simple_birth"
             android:screenOrientation="sensorPortrait" >
         </activity>
 
 		<activity
-            android:name=".StartMenu"
+            android:name=".app.label.StartMenu"
 			android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|fontScale"
 			android:exported = "true"
             android:screenOrientation="sensorPortrait">
@@ -133,7 +133,7 @@
 		</activity>
 
         <activity
-            android:name=".ScanAndPrintActivity"
+            android:name=".app.label.ScanAndPrintActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_scan_and_print"
             android:screenOrientation="sensorPortrait"
@@ -141,7 +141,7 @@
         </activity>
 
         <activity
-            android:name=".AnimalCounterActivity"
+            android:name=".app.animal.counter.AnimalCounterActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_counter"
             android:screenOrientation="sensorPortrait"
@@ -169,7 +169,7 @@
             android:label="@string/title_activity_opt_ag_ram_bse"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateHidden|adjustResize"/>
-        <activity android:name=".app.storage.DatabaseManagementActivity"
+        <activity android:name=".app.storage.database.system.DatabaseManagementActivity"
             android:label="@string/title_activity_get_data"
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"/>
@@ -186,24 +186,21 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"/>
         <activity
-            android:name=".preferences.EditPreferencesActivity"
+            android:name=".app.preferences.EditPreferencesActivity"
             android:label="@string/app_name_settings"
             android:configChanges="orientation"
-            android:screenOrientation="sensorPortrait">
-        </activity>
+            android:screenOrientation="sensorPortrait"/>
         <activity
-            android:name=".AboutActivity"
+            android:name=".app.AboutActivity"
             android:label="@string/app_name_about"
             android:configChanges="orientation"
-            android:screenOrientation="sensorPortrait">
-        </activity>
+            android:screenOrientation="sensorPortrait"/>
         <activity
             android:name=".app.select.SelectAnimalActivity"
             android:theme="@style/Theme.AnimalTrakkerMobile.Modal"
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="adjustResize"/>
-
         <service
             android:name=".app.device.eid.EIDReaderService"
             android:exported="false" >

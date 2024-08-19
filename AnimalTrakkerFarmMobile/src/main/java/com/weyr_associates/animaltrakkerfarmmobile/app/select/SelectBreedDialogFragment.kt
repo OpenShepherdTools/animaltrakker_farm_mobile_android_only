@@ -16,10 +16,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.BreedRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectBreedDialogFragment.Companion.REQUEST_KEY_SELECT_BREED
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.BreedRepositoryImpl
 
 class SelectBreedDialogFragment : SelectItemDialogFragment<Breed>(
     Breed::class.java,

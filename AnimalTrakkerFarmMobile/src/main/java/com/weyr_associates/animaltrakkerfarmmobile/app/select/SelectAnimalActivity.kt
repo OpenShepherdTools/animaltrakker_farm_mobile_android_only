@@ -22,24 +22,23 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalBasicInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySelectAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalBasicInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DefaultSettingsRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdTypeRepositoryImpl
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -171,7 +170,9 @@ private class ViewModelProviderFactory(
             SelectAnimalViewModel(
                 databaseHandler,
                 sexStandard,
-                AnimalRepositoryImpl(databaseHandler),
+                com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
+                    databaseHandler
+                ),
                 IdTypeRepositoryImpl(databaseHandler),
                 LoadActiveDefaultSettings(
                     ActiveDefaultSettings(

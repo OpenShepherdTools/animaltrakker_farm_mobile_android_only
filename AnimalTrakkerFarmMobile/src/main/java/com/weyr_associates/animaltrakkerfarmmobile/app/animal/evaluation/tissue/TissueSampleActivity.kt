@@ -22,11 +22,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
-import com.weyr_associates.animaltrakkerfarmmobile.StartMenu
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
@@ -50,7 +46,16 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConne
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabel
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
+import com.weyr_associates.animaltrakkerfarmmobile.app.label.StartMenu
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.BluetoothWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.LaboratoryRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueSampleContainerTypeRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueSampleTypeRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueTestRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.laboratorySelectionPresenter
@@ -60,19 +65,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueTestSelectio
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityTissueSampleBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DefaultSettingsRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.LaboratoryRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.SpeciesRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.TissueSampleContainerTypeRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.TissueSampleTypeRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.TissueTestRepositoryImpl
 
 class TissueSampleActivity : AppCompatActivity() {
 
@@ -614,7 +613,10 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     defSettingsRepo
                 )
                 val loadDefaultIdTypeIds = LoadDefaultIdTypeIds(loadActiveDefaults)
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val animalRepo =
+                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
+                        databaseHandler
+                    )
                 val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 TissueSampleViewModel(

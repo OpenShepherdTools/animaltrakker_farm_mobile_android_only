@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.add
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.IdEntryRequired
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.IncompleteAnimalEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.InvalidIdCombination
@@ -29,14 +29,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.animalBirthDateFrom
-import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.BreedRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.IdColorRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.IdLocationRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.IdTypeRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.OwnerRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.PremiseRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.SexRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.OwnerRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -58,14 +58,14 @@ class SimpleAddAnimalViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val databaseHandler: DatabaseHandler,
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
-    private val animalRepo: AnimalRepository,
-    private val breedRepo: BreedRepository,
-    private val sexRepo: SexRepository,
-    private val ownerRepo: OwnerRepository,
-    private val premiseRepo: PremiseRepository,
-    private val idTypeRepo: IdTypeRepository,
-    private val idColorRepo: IdColorRepository,
-    private val idLocationRepo: IdLocationRepository,
+    private val animalRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
+    private val breedRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository,
+    private val sexRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository,
+    private val ownerRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.OwnerRepository,
+    private val premiseRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository,
+    private val idTypeRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository,
+    private val idColorRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository,
+    private val idLocationRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository,
     private val idValidations: IdValidations,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : ViewModel() {

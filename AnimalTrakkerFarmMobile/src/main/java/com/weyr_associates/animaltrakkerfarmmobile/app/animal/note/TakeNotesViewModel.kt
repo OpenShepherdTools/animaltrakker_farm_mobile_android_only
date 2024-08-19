@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
-import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,7 +18,7 @@ import java.time.LocalDateTime
 
 class TakeNotesViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val animalRepo: AnimalRepository
+    private val animalRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 ) : ViewModel() {
 
     sealed interface Event

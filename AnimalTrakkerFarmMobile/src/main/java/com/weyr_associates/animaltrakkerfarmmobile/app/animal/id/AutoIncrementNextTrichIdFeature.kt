@@ -3,11 +3,11 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.repository.DefaultSettingsRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DefaultSettingsRepository
 
 class AutoIncrementNextTrichIdFeature(
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
-    private val defaultSettingsRepository: DefaultSettingsRepository
+    private val defaultSettingsRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.DefaultSettingsRepository
 ) {
 
     var shouldAutoIncrementTrichNumber = false

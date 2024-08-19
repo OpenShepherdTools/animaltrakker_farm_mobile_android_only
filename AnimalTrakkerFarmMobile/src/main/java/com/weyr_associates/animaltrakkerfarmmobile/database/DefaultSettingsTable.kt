@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.content.Context
 import android.database.Cursor
 import androidx.preference.PreferenceManager
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -21,7 +21,7 @@ object DefaultSettingsTable {
 
     @JvmStatic
     fun readAsMap(context: Context): Map<String,Int> {
-        DatabaseHandler.create(context).use {  databaseHandler ->
+        DatabaseHandler.create(context).use { databaseHandler ->
             return readAsMapFrom(context, databaseHandler)
         }
     }

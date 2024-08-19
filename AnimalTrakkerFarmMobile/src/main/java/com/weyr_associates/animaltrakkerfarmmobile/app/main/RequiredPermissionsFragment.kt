@@ -6,7 +6,7 @@ import android.view.View
 import android.widget.Button
 import androidx.fragment.app.Fragment
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissionsActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsActivity
 
 class RequiredPermissionsFragment : Fragment(R.layout.fragment_required_permissions) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
