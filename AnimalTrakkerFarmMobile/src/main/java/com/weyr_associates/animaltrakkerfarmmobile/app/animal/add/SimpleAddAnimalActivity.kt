@@ -72,6 +72,18 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     companion object {
         fun newIntent(context: Context) = Intent(context, SimpleAddAnimalActivity::class.java)
 
+        fun newIntentToAddAndSelect(
+            context: Context,
+            primaryIdType: Int,
+            primaryIdNumber: String
+        ): Intent {
+            return Intent(context, SimpleAddAnimalActivity::class.java).apply {
+                action = AddAnimal.ACTION_ADD_AND_SELECT
+                putExtra(AddAnimal.EXTRA_PRIMARY_ID_TYPE_ID, primaryIdType)
+                putExtra(AddAnimal.EXTRA_PRIMARY_ID_NUMBER, primaryIdNumber)
+            }
+        }
+
         fun startToAddAndSelect(
             activity: Activity,
             primaryIdType: Int,
@@ -79,11 +91,11 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             requestCode: Int
         ) {
             activity.startActivityForResult(
-                Intent(activity, SimpleAddAnimalActivity::class.java).apply {
-                    action = AddAnimal.ACTION_ADD_AND_SELECT
-                    putExtra(AddAnimal.EXTRA_PRIMARY_ID_TYPE_ID, primaryIdType)
-                    putExtra(AddAnimal.EXTRA_PRIMARY_ID_NUMBER, primaryIdNumber)
-                },
+                newIntentToAddAndSelect(
+                    activity,
+                    primaryIdType,
+                    primaryIdNumber
+                ),
                 requestCode
             )
         }
