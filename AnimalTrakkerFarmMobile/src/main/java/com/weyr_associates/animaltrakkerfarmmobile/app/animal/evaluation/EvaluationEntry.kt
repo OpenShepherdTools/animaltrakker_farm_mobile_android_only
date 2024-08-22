@@ -1,7 +1,5 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation
 
-import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
-
 data class EvaluationEntry(
     val trait01Id: Int,
     val trait01Score: Int,
@@ -49,6 +47,20 @@ data class EvaluationEntry(
     val trait20Id: Int,
     val trait20OptionId: Int
 ) {
+    fun extractScoreForTraitId(traitId: Int): Int = when (traitId) {
+        trait01Id -> trait01Score
+        trait02Id -> trait02Score
+        trait03Id -> trait03Score
+        trait04Id -> trait04Score
+        trait05Id -> trait05Score
+        trait06Id -> trait06Score
+        trait07Id -> trait07Score
+        trait08Id -> trait08Score
+        trait09Id -> trait09Score
+        trait10Id -> trait10Score
+        else -> 0
+    }
+
     fun extractScoreForUnitTraitId(unitsTraitId: Int): Float = when (unitsTraitId) {
         trait11Id -> trait11Score
         trait12Id -> trait12Score
@@ -56,5 +68,14 @@ data class EvaluationEntry(
         trait14Id -> trait14Score
         trait15Id -> trait15Score
         else -> 0f
+    }
+
+    fun extractOptionIdForOptionTraitId(optionTraitId: Int): Int = when (optionTraitId) {
+        trait16Id -> trait16OptionId
+        trait17Id -> trait17OptionId
+        trait18Id -> trait18OptionId
+        trait19Id -> trait19OptionId
+        trait20Id -> trait20OptionId
+        else -> -1
     }
 }

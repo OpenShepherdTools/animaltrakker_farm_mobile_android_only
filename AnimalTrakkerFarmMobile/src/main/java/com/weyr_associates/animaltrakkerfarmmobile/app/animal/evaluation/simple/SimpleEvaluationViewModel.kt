@@ -3,7 +3,9 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.simple
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationAlerts
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
@@ -180,10 +182,12 @@ class SimpleEvaluationViewModel(
     }
 
     private suspend fun executeUpdateDatabase() {
+
         val animalInfoLoaded = animalInfoState.value.takeAs<AnimalInfoState.Loaded>() ?: return
         val animalInfo = animalInfoLoaded.animalBasicInfo
         val evaluationEntry = evaluationManager.extractEvaluationEntry() ?: return
         val ageInDays = animalInfo.ageInDays()
+        val timeStamp = LocalDateTime.now()
 
         try {
 
@@ -193,7 +197,7 @@ class SimpleEvaluationViewModel(
                 animalRepo.addEvaluationForAnimal(
                     animalId = animalInfo.id,
                     ageInDays = ageInDays,
-                    timeStamp = LocalDateTime.now(),
+                    timeStamp = timeStamp,
                     trait01Id = evaluationEntry.trait01Id,
                     trait02Id = evaluationEntry.trait02Id,
                     trait03Id = evaluationEntry.trait03Id,
@@ -240,12 +244,34 @@ class SimpleEvaluationViewModel(
                     trait14UnitsId = evaluationEntry.trait14UnitsId,
                     trait15UnitsId = evaluationEntry.trait15UnitsId
                 )
+
+                val alert = alertForEvaluation(evaluationEntry)
+
+                if (alert != null) {
+                    animalRepo.addAlertForAnimal(
+                        animalInfo.id,
+                        alert,
+                        timeStamp
+                    )
+                }
             }
             _eventChannel.send(UpdateDatabaseSuccess)
         } catch(exception: Exception) {
             _eventChannel.send(UpdateDatabaseError)
         } finally {
             _isUpdatingDatabase.update { false }
+        }
+    }
+
+    private fun alertForEvaluation(evaluationEntry: EvaluationEntry): String? {
+        return when (savedEvaluationId) {
+            SavedEvaluation.ID_SIMPLE_SORT -> {
+                EvaluationAlerts.simpleSort(evaluationEntry)
+            }
+            SavedEvaluation.ID_SIMPLE_LAMBING -> {
+                EvaluationAlerts.simpleLambing(evaluationEntry)
+            }
+            else -> null
         }
     }
 }

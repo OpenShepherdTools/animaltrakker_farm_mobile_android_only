@@ -50,6 +50,12 @@ interface AnimalRepository {
         timeStamp: LocalDateTime
     )
 
+    suspend fun addAlertForAnimal(
+        animalId: Int,
+        alert: String,
+        timeStamp: LocalDateTime
+    )
+
     suspend fun addIdToAnimal(
         animalId: Long,
         idTypeId: Int,
