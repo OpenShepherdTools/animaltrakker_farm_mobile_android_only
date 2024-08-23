@@ -116,7 +116,7 @@ class OptAgRamBreedingSoundnessViewModel(
                             }
                         }
                     }
-                    evaluationManager.clearEvaluation()
+                    clearData()
                     _tissueSamplesInfo.update { null }
                 }
         }
@@ -228,6 +228,7 @@ class OptAgRamBreedingSoundnessViewModel(
                     )
                 }
             }
+            clearData()
             _eventChannel.send(UpdateDatabaseSuccess)
         } catch(exception: Exception) {
             _eventChannel.send(UpdateDatabaseError)

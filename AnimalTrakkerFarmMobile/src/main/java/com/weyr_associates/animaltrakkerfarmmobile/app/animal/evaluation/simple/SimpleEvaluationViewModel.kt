@@ -65,7 +65,6 @@ class SimpleEvaluationViewModel(
         val sexName: String
     ) : Event
 
-
     override val animalInfoState: StateFlow<AnimalInfoState> = animalInfoLookup.animalInfoState
 
     private val evaluationManager = EvaluationManager(viewModelScope)
@@ -98,6 +97,7 @@ class SimpleEvaluationViewModel(
             animalInfoState.filter { it is AnimalInfoState.Loaded }
                 .map { it.requireAs<AnimalInfoState.Loaded>().animalBasicInfo }
                 .collectLatest {
+                    clearData()
                     if(checkAnimalCanBeEvaluated(it)) {
                         it.alert?.let { alertText ->
                             if (alertText.isNotBlank()) {
@@ -255,6 +255,7 @@ class SimpleEvaluationViewModel(
                     )
                 }
             }
+            clearData()
             _eventChannel.send(UpdateDatabaseSuccess)
         } catch(exception: Exception) {
             _eventChannel.send(UpdateDatabaseError)
