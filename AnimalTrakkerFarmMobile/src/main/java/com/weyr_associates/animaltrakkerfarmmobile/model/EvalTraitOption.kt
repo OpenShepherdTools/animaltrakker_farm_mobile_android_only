@@ -9,4 +9,8 @@ data class EvalTraitOption(
     val traitId: Int,
     override val name: String,
     val order: Int = Int.MAX_VALUE
-) : Parcelable, HasIdentity<Int>, HasName
+) : Parcelable, HasIdentity<Int>, HasName {
+    companion object {
+        const val ID_SIMPLE_SORT_CULL = 42
+    }
+}

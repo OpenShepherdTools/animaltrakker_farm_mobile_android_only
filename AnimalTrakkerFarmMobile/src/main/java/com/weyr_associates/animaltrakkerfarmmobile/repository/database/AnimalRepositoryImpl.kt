@@ -336,6 +336,19 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override suspend fun addAlertForAnimal(
+        animalId: Int,
+        alert: String,
+        timeStamp: LocalDateTime
+    ) {
+        return databaseHandler.writableDatabase.run {
+            execSQL(
+                SQL_PREPEND_ALERT_TO_EXISTING_ALERTS,
+                arrayOf(animalId, alert, Sql.formatDateTime(timeStamp))
+            )
+        }
+    }
+
     override suspend fun addIdToAnimal(
         animalId: Long,
         idTypeId: Int,
@@ -772,6 +785,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 WHERE $QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS
                 AND $QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID
                 $ORDER_BY_FOR_ANIMAL_BASIC_INFO"""
+
+        private const val SQL_PREPEND_ALERT_TO_EXISTING_ALERTS =
+            """UPDATE ${AnimalTable.NAME}
+                SET
+                    ${AnimalTable.Columns.ALERT} = ?3 || char(10) || ?2 || char(10) || char(10) || ${AnimalTable.Columns.ALERT},
+                    ${AnimalTable.Columns.MODIFIED} = ?3
+                WHERE ${AnimalTable.Columns.ID} = ?1"""
 
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
             val animalBasicInfo = AnimalBasicInfo(
