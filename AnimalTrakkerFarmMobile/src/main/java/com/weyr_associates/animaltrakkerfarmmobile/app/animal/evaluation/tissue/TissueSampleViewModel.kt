@@ -8,7 +8,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoL
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine6
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine7
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
@@ -31,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +39,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -92,9 +95,12 @@ class TissueSampleViewModel(
         data object Error : UpdateDatabaseEvent
     }
 
-
     private lateinit var defaultSpecies: Species
     private var secondaryIdTypeId: Int = 0
+
+    private val _eventFlow = MutableSharedFlow<Event>()
+    private val _eventChannel = Channel<Event>()
+    val events = _eventChannel.receiveAsFlow()
 
     private val _containerId = MutableStateFlow("")
     var containerId: String
@@ -125,16 +131,33 @@ class TissueSampleViewModel(
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val _isUpdatingDatabase = MutableStateFlow(false)
+    
+    private val dataSaved = merge(
+        _eventFlow.filterIsInstance<UpdateDatabaseEvent.Success>(),
+        animalInfoState.filterIsInstance<AnimalInfoState.Loaded>(),
+        selectedLaboratory,
+        selectedTissueSampleType,
+        selectedTissueTestType,
+        selectTissueContainerType,
+        _containerId,
+        _containerExpDate
+    ).map {
+        when (it) {
+            is UpdateDatabaseEvent.Success -> true
+            else -> false
+        }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    val canSaveToDatabase = combine6(
+    val canSaveToDatabase = combine7(
         animalInfoState,
+        dataSaved,
         _isUpdatingDatabase,
         _selectedLaboratory,
         _selectedTissueSampleType,
         _selectedTissueTestType,
         _selectedSampleContainerType
-    ) { animalInfoState, isUpdatingDatabase, laboratory, sampleType, testType, containerType ->
-        animalInfoState is AnimalInfoState.Loaded && !isUpdatingDatabase &&
+    ) { animalInfoState, dataSaved, isUpdatingDatabase, laboratory, sampleType, testType, containerType ->
+        animalInfoState is AnimalInfoState.Loaded && !dataSaved && !isUpdatingDatabase &&
                 laboratory != null && sampleType != null &&
                 testType != null && containerType != null
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
@@ -144,9 +167,6 @@ class TissueSampleViewModel(
 
     private val _canScanTSU = MutableStateFlow(true)
     val canScanTSU = _canScanTSU.asStateFlow()
-
-    private val _eventChannel = Channel<Event>()
-    val events = _eventChannel.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -171,7 +191,7 @@ class TissueSampleViewModel(
                         } else {
                             it.alert?.let { alertText ->
                                 if (alertText.isNotBlank()) {
-                                    _eventChannel.send(AnimalAlert(alertText))
+                                    postEvent(AnimalAlert(alertText))
                                 }
                             }
                         }
@@ -319,6 +339,7 @@ class TissueSampleViewModel(
                     LocalDateTime.now()
                 )
             }
+            clearData()
             postEvent(UpdateDatabaseEvent.Success)
         } catch(ex: Exception) {
             postEvent(UpdateDatabaseEvent.Error)
@@ -358,13 +379,17 @@ class TissueSampleViewModel(
 
     private fun postEvent(event: Event) {
         viewModelScope.launch {
+            _eventFlow.emit(event)
             _eventChannel.send(event)
         }
     }
 
     private fun postEvents(vararg events: Event) {
         viewModelScope.launch {
-            events.forEach { _eventChannel.send(it) }
+            events.forEach {
+                _eventFlow.emit(it)
+                _eventChannel.send(it)
+            }
         }
     }
 }
