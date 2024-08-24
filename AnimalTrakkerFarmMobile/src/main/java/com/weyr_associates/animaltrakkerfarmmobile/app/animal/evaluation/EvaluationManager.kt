@@ -3,6 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor.Event
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor.FieldValueChanged
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine21
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine22
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
@@ -246,7 +247,7 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
 
     //region Evaluation States
 
-    val canClearData: StateFlow<Boolean> = combine21(
+    private val hasEvaluationDataEntered = combine21(
         isEvaluationLoaded,
         trait01, trait02, trait03, trait04, trait05,
         trait06, trait07, trait08, trait09, trait10,
@@ -261,15 +262,17 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
                 t17 != null || t18 != null || t19 != null || t20 != null)
     }.stateIn(coroutineScope, SharingStarted.Lazily, false)
 
-    val isEvaluationComplete: Flow<Boolean> = combine21(
-        isEvaluationLoaded,
+    val canClearData: StateFlow<Boolean> = hasEvaluationDataEntered
+
+    val isEvaluationComplete: Flow<Boolean> = combine22(
+        isEvaluationLoaded, hasEvaluationDataEntered,
         trait01, trait02, trait03, trait04, trait05,
         trait06, trait07, trait08, trait09, trait10,
         trait11, trait12, trait13, trait14, trait15,
         trait16, trait17, trait18, trait19, trait20,
-    ) { isEvalLoaded, t01, t02, t03, t04, t05, t06, t07, t08, t09, t10,
+    ) { isEvalLoaded, hasEvaluationDataEntered, t01, t02, t03, t04, t05, t06, t07, t08, t09, t10,
         t11, t12, t13, t14, t15, t16, t17, t18, t19, t20 ->
-        isEvalLoaded &&
+        isEvalLoaded && hasEvaluationDataEntered &&
                 (t01 != 0 || trait01Entry.isNotRequired) &&
                 (t02 != 0 || trait02Entry.isNotRequired) &&
                 (t03 != 0 || trait03Entry.isNotRequired) &&
