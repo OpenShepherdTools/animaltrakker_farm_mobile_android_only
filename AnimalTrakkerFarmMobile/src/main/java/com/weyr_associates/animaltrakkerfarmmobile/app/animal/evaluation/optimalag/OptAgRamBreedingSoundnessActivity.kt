@@ -223,9 +223,8 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
                             event.sexName
                         )
                     )
-                    .setPositiveButton(R.string.ok) { _, _ ->
-                        viewModel.resetAnimalInfo()
-                    }
+                    .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+                    .setOnDismissListener { viewModel.resetAnimalInfo() }
                     .create()
                     .show()
             }

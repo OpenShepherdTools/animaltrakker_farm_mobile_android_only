@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalEvaluationPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
@@ -218,58 +219,23 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     private fun handleEvent(event: SimpleEvaluationViewModel.Event) {
         when (event) {
             SimpleEvaluationViewModel.AnimalRequiredToBeAlive -> {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.dialog_title_simple_evaluation_animal_required_alive)
-                    .setMessage(R.string.dialog_message_simple_evaluation_animal_required_alive)
-                    .setPositiveButton(R.string.ok) { _, _ ->
-                        viewModel.resetAnimalInfo()
-                    }
-                    .create()
-                    .show()
-
+                LookupAnimalInfo.Dialogs.showAnimalRequiredToBeAlive(this, viewModel)
             }
             is SimpleEvaluationViewModel.AnimalSexMismatch -> {
-                AlertDialog.Builder(this)
-                    .setTitle(
-                        getString(
-                            R.string.dialog_title_simple_evaluation_sex_standard_mismatch,
-                            SexPresentation.sexNameFor(this, event.requiredSex)
-                        )
-                    )
-                    .setMessage(
-                        getString(
-                            R.string.dialog_message_simple_evaluation_sex_standard_mismatch,
-                            SexPresentation.sexNameFor(this, event.requiredSex)
-                        )
-                    )
-                    .setPositiveButton(R.string.ok) { _, _ ->
-                        viewModel.resetAnimalInfo()
-                    }
-                    .create()
-                    .show()
+                LookupAnimalInfo.Dialogs.showAnimalSexMismatch(
+                    this,
+                    event.requiredSex,
+                    viewModel
+                )
             }
             is SimpleEvaluationViewModel.AnimalSpeciesOrSexMismatch -> {
-                AlertDialog.Builder(this)
-                    .setTitle(
-                        getString(
-                            R.string.dialog_title_simple_evaluation_species_sex_mismatch,
-                            SexPresentation.sexNameFor(this, event.requiredSexId)
-                        )
-                    )
-                    .setMessage(
-                        getString(
-                            R.string.dialog_message_simple_evaluation_species_sex_mismatch,
-                            event.speciesName,
-                            event.sexName,
-                            SexPresentation.sexNameFor(this, event.requiredSexId)
-
-                        )
-                    )
-                    .setPositiveButton(R.string.ok) { _, _ ->
-                        viewModel.resetAnimalInfo()
-                    }
-                    .create()
-                    .show()
+                LookupAnimalInfo.Dialogs.showAnimalSexOrSpeciesMismatch(
+                    this,
+                    event.requiredSexId,
+                    event.sexName,
+                    event.speciesName,
+                    viewModel
+                )
             }
             SimpleEvaluationViewModel.UpdateDatabaseSuccess -> {
                 Toast.makeText(

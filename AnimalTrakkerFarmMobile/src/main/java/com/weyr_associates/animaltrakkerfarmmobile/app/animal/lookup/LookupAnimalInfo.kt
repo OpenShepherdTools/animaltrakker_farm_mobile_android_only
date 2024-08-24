@@ -1,6 +1,11 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup
 
+import android.content.Context
+import androidx.appcompat.app.AlertDialog
+import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.SexPresentation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import kotlinx.coroutines.flow.StateFlow
 
 interface LookupAnimalInfo {
@@ -26,4 +31,70 @@ interface LookupAnimalInfo {
     fun lookupAnimalInfoById(animalId: Int)
     fun lookupAnimalInfoByEIDNumber(eidNumber: String)
     fun resetAnimalInfo()
+
+    object Dialogs {
+        fun showAnimalRequiredToBeAlive(context: Context, lookupAnimalInfo: LookupAnimalInfo) {
+            AlertDialog.Builder(context)
+                .setTitle(R.string.dialog_title_simple_evaluation_animal_required_alive)
+                .setMessage(R.string.dialog_message_simple_evaluation_animal_required_alive)
+                .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+                .setOnDismissListener {
+                    lookupAnimalInfo.resetAnimalInfo()
+                }
+                .create()
+                .show()
+        }
+
+        fun showAnimalSexMismatch(context: Context, requiredSex: SexStandard, lookupAnimalInfo: LookupAnimalInfo) {
+            AlertDialog.Builder(context)
+                .setTitle(
+                    context.getString(
+                        R.string.dialog_title_simple_evaluation_sex_standard_mismatch,
+                        SexPresentation.sexNameFor(context, requiredSex)
+                    )
+                )
+                .setMessage(
+                    context.getString(
+                        R.string.dialog_message_simple_evaluation_sex_standard_mismatch,
+                        SexPresentation.sexNameFor(context, requiredSex)
+                    )
+                )
+                .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+                .setOnDismissListener {
+                    lookupAnimalInfo.resetAnimalInfo()
+                }
+                .create()
+                .show()
+        }
+
+        fun showAnimalSexOrSpeciesMismatch(
+            context: Context,
+            requiredSexId: Int,
+            sexName: String,
+            speciesName: String,
+            lookupAnimalInfo: LookupAnimalInfo
+        ) {
+            AlertDialog.Builder(context)
+                .setTitle(
+                    context.getString(
+                        R.string.dialog_title_simple_evaluation_species_sex_mismatch,
+                        SexPresentation.sexNameFor(context, requiredSexId)
+                    )
+                )
+                .setMessage(
+                    context.getString(
+                        R.string.dialog_message_simple_evaluation_species_sex_mismatch,
+                        speciesName,
+                        sexName,
+                        SexPresentation.sexNameFor(context, requiredSexId)
+                    )
+                )
+                .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+                .setOnDismissListener {
+                    lookupAnimalInfo.resetAnimalInfo()
+                }
+                .create()
+                .show()
+        }
+    }
 }
