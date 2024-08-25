@@ -13,6 +13,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListen
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import java.io.Serializable
 import java.lang.ref.WeakReference
 
 class ItemSelectionPresenter<T>(button: Button? = null) {
@@ -208,6 +209,33 @@ fun optionalStringItemSelectionPresenter(
     }
 }
 
+fun <T> serializableItemSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    requestKey: String,
+    button: Button?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<T>,
+    onItemSelected: (T) -> Unit,
+    dialogFactory: () -> DialogFragment
+): ItemSelectionPresenter<T> where T : Serializable {
+    return itemSelectionPresenter(
+        registrar,
+        requestKey,
+        button,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected = { _, data ->
+            onItemSelected.invoke(
+                extractRequiredSerializableItem(data)
+            )
+        },
+        makeItemSelectionOptional(
+            dialogFactory,
+            isOptional = false
+        )
+    )
+}
+
 fun <T> itemSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
     requestKey: String,
@@ -290,6 +318,14 @@ private fun extractOptionalString(data: Bundle): String? {
         SelectItem.RESULT_ITEM_SELECTED -> data.selectedStringItem()
         else -> null
     }
+}
+
+private fun <T> extractRequiredSerializableItem(data: Bundle): T where T : Serializable {
+    if (data.getInt(SelectItem.EXTRA_RESULT) != SelectItem.RESULT_ITEM_SELECTED) {
+        throw IllegalStateException("Selection dialog is required to provide a result.")
+    }
+    @Suppress("DEPRECATION", "UNCHECKED_CAST")
+    return requireNotNull(data.getSerializable(SelectItem.EXTRA_SELECTED_ITEM) as T)
 }
 
 private fun <T> extractRequiredItem(data: Bundle): T where T : Parcelable {

@@ -28,6 +28,8 @@ interface AnimalRepository {
 
     suspend fun queryEIDExistenceForUpdate(idToUpdate: Int, eidNumber: String): Boolean
 
+    suspend fun queryAnimalCurrentPremise(animalId: Int): Int
+
     suspend fun addAnimal(
         animalName: String,
         breedId: Int,
@@ -142,4 +144,11 @@ interface AnimalRepository {
         laboratoryCompanyId: Int,
         timeStampOn: LocalDateTime
     ): Long
+
+    suspend fun markAnimalDeceased(
+        animalId: Int,
+        deathReasonId: Int,
+        deathDate: LocalDate,
+        timeStamp: LocalDateTime
+    )
 }

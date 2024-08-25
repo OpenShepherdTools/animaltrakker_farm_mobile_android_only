@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import android.content.ContentValues
 import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalBreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalEvaluationTable
@@ -52,8 +53,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
-    com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository {
+class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : AnimalRepository {
 
     override suspend fun searchAnimalsByIdType(
         partialId: String,
@@ -63,8 +63,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
     ): List<AnimalBasicInfo> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
-                com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE.takeIf { sexStandard == null }
-                    ?: com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD,
+                SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE.takeIf { sexStandard == null }
+                    ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD,
                 appendOptionalSexStandardParam(
                     arrayOf(
                         speciesId.toString(),
@@ -73,7 +73,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                     ),
                     sexStandard
                 )
-            )?.use { it.readAllItems(com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion::animalBasicInfoFrom) } ?: emptyList()
+            )?.use { it.readAllItems(::animalBasicInfoFrom) } ?: emptyList()
         }
     }
 
@@ -84,8 +84,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
     ): List<AnimalBasicInfo> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
-                com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME.takeIf { sexStandard == null}
-                    ?: com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD,
+                SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME.takeIf { sexStandard == null}
+                    ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD,
                 appendOptionalSexStandardParam(
                     arrayOf(
                         speciesId.toString(),
@@ -93,17 +93,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                     ),
                     sexStandard
                 )
-            )?.use { it.readAllItems(com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion::animalBasicInfoFrom) } ?: emptyList()
+            )?.use { it.readAllItems(::animalBasicInfoFrom) } ?: emptyList()
         }
     }
 
     override suspend fun queryEIDExistence(eidNumber: String): Boolean {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
-                com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_QUERY_EXISTENCE_OF_EID,
+                SQL_QUERY_EXISTENCE_OF_EID,
                 arrayOf(eidNumber)
             )?.use { cursor ->
-                cursor.moveToFirst() && cursor.getBoolean(com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.COLUMN_NAME_EID_EXISTS)
+                cursor.moveToFirst() && cursor.getBoolean(COLUMN_NAME_EID_EXISTS)
             } ?: false
         }
     }
@@ -111,21 +111,34 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
     override suspend fun queryEIDExistenceForUpdate(idToUpdate: Int, eidNumber: String): Boolean {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
-                com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID,
+                SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID,
                 arrayOf(eidNumber, idToUpdate.toString())
             )?.use { cursor ->
-                cursor.moveToFirst() && cursor.getBoolean(com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.COLUMN_NAME_EID_EXISTS)
+                cursor.moveToFirst() && cursor.getBoolean(COLUMN_NAME_EID_EXISTS)
             } ?: false
+        }
+    }
+
+    override suspend fun queryAnimalCurrentPremise(animalId: Int): Int {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                AnimalLocationHistoryTable.Sql.QUERY_ANIMAL_CURRENT_LOCATION_PREMISE_ID,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.takeIf { it.moveToFirst() }?.getInt(
+                    AnimalLocationHistoryTable.Columns.TO_PREMISE_ID
+                ) ?: 0
+            } ?: 0
         }
     }
 
     override suspend fun queryAnimalByAnimalId(animalId: Int): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
-                com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID,
+                SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID,
                 arrayOf(animalId.toString())
             )?.use { cursor ->
-                cursor.readFirstItem(com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion::animalBasicInfoFrom)
+                cursor.readFirstItem(::animalBasicInfoFrom)
             }
         }
     }
@@ -133,10 +146,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
     override suspend fun queryAnimalByEID(eidNumber: String): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
-                com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID,
+                SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID,
                 arrayOf(eidNumber)
             )?.use { cursor ->
-                cursor.readFirstItem(com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion::animalBasicInfoFrom)
+                cursor.readFirstItem(::animalBasicInfoFrom)
             }
         }
     }
@@ -593,6 +606,48 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
         }
     }
 
+    override suspend fun markAnimalDeceased(
+        animalId: Int,
+        deathReasonId: Int,
+        deathDate: LocalDate,
+        timeStamp: LocalDateTime
+    ) {
+        val animalLastPremiseId = queryAnimalCurrentPremise(animalId)
+        val deathDateString = Sql.formatDate(deathDate)
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        with(databaseHandler.writableDatabase) {
+            beginTransaction()
+            try {
+                update(
+                    AnimalTable.NAME,
+                    ContentValues().apply {
+                        put(AnimalTable.Columns.DEATH_REASON_ID, deathReasonId)
+                        put(AnimalTable.Columns.DEATH_DATE, deathDateString)
+                        put(AnimalTable.Columns.ALERT, "")
+                        put(AnimalTable.Columns.MODIFIED, timeStampString)
+                    },
+                    "${AnimalTable.Columns.ID} = ?",
+                    arrayOf(animalId.toString())
+                )
+                insert(
+                    AnimalLocationHistoryTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalLocationHistoryTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalLocationHistoryTable.Columns.MOVEMENT_DATE, deathDateString)
+                        put(AnimalLocationHistoryTable.Columns.FROM_PREMISE_ID, animalLastPremiseId)
+                        put(AnimalLocationHistoryTable.Columns.TO_PREMISE_ID, 0)
+                        put(AnimalLocationHistoryTable.Columns.CREATED, timeStampString)
+                        put(AnimalLocationHistoryTable.Columns.MODIFIED, timeStampString)
+                    }
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
     private fun appendOptionalSexStandardParam(arguments: Array<String>, sexStandard: SexStandard?): Array<String> {
         return sexStandard?.let {
             buildList{ addAll(arguments); add(it.code) }.toTypedArray()
@@ -608,7 +663,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 SELECT 1 FROM ${AnimalIdInfoTable.NAME}
                 WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdType.ID_TYPE_ID_EID}
                     AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
-                ) AS ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.COLUMN_NAME_EID_EXISTS}"""
+                ) AS ${COLUMN_NAME_EID_EXISTS}"""
 
         private const val SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID =
             """SELECT EXISTS (
@@ -616,7 +671,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdType.ID_TYPE_ID_EID}
                     AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
                     AND ${AnimalIdInfoTable.Columns.ID} != ?
-                ) AS ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.COLUMN_NAME_EID_EXISTS}"""
+                ) AS ${COLUMN_NAME_EID_EXISTS}"""
 
         /**
          * Uses of this base query for animal basic info MUST
@@ -732,47 +787,47 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 )"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE =
-            """${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_QUERY_ANIMAL_BASIC_INFO}
-                WHERE ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS} 
-                AND ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
-                AND ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE}
-                ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
+            """${SQL_QUERY_ANIMAL_BASIC_INFO}
+                WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS} 
+                AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
+                AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE}
+                ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD =
-            """${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_QUERY_ANIMAL_BASIC_INFO}
-                WHERE ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS} 
-                AND ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
-                AND ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE}
+            """${SQL_QUERY_ANIMAL_BASIC_INFO}
+                WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS} 
+                AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
+                AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE}
                 AND ${SexTable.Columns.STANDARD_ABBREVIATION} = ?4
-                ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
+                ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME =
             """${AnimalTable.Columns.NAME}
                 LIKE '%' || ?2 || '%' ${Sql.ESCAPE_CLAUSE}"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME =
-            """${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_QUERY_ANIMAL_BASIC_INFO}
-                WHERE ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
-                AND ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
-                AND ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME}
-                ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
+            """${SQL_QUERY_ANIMAL_BASIC_INFO}
+                WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
+                AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
+                AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME}
+                ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
         private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD =
-            """${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_QUERY_ANIMAL_BASIC_INFO}
-                WHERE ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
-                AND ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
-                AND ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME}
+            """${SQL_QUERY_ANIMAL_BASIC_INFO}
+                WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
+                AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
+                AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME}
                 AND ${SexTable.Columns.STANDARD_ABBREVIATION} = ?3
-                ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
+                ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID =
             """${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 
         private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID =
-            """${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_QUERY_ANIMAL_BASIC_INFO}
-                WHERE ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
-                AND ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID}
-                ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
+            """${SQL_QUERY_ANIMAL_BASIC_INFO}
+                WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
+                AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID}
+                ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
         private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID =
             """${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
@@ -783,10 +838,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 )"""
 
         private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID =
-            """${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.SQL_QUERY_ANIMAL_BASIC_INFO}
-                WHERE ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
-                AND ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID}
-                ${com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
+            """${SQL_QUERY_ANIMAL_BASIC_INFO}
+                WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
+                AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID}
+                ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
         private const val SQL_PREPEND_ALERT_TO_EXISTING_ALERTS =
             """UPDATE ${AnimalTable.NAME}
@@ -824,22 +879,22 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 deathDate = cursor.getOptLocalDate(AnimalTable.Columns.DEATH_DATE)
             )
             val ids = mutableListOf<IdBasicInfo>().also {
-                if (com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.hasIdBasicInfoIn(
+                if (hasIdBasicInfoIn(
                         cursor
                     )
                 ) {
-                    it.add(cursor.readItem(com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion::idBasicInfoFrom))
+                    it.add(cursor.readItem(::idBasicInfoFrom))
                 }
                 while (cursor.moveToNext()) {
                     val animalId = cursor.getInt(
                         AnimalTable.Columns.ID
                     )
                     if (animalBasicInfo.id == animalId) {
-                        if (com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.hasIdBasicInfoIn(
+                        if (hasIdBasicInfoIn(
                                 cursor
                             )
                         ) {
-                            it.add(cursor.readItem(com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion::idBasicInfoFrom))
+                            it.add(cursor.readItem(::idBasicInfoFrom))
                         }
                     } else {
                         cursor.moveToPrevious()

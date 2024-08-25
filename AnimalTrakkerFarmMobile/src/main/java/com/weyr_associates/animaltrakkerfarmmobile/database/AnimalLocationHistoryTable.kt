@@ -13,4 +13,12 @@ object AnimalLocationHistoryTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    object Sql {
+        const val QUERY_ANIMAL_CURRENT_LOCATION_PREMISE_ID =
+            """SELECT ${Columns.TO_PREMISE_ID} FROM ${AnimalLocationHistoryTable.NAME}
+                WHERE ${Columns.ANIMAL_ID} = ?
+                ORDER BY ${Columns.MOVEMENT_DATE} DESC
+                LIMIT 1"""
+    }
 }

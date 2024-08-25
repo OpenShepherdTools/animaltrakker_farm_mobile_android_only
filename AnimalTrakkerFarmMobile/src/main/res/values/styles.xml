@@ -14,6 +14,10 @@
     <style name="Widget.AnimalTrakker.Toolbar" parent="Widget.AppCompat.Toolbar">
         <item name="android:theme">@style/ThemeOverlay.AppCompat.Dark.ActionBar</item>
     </style>
+    <style name="Widget.AnimalTrakkerMobile.DatePicker" parent="android:Widget.Material.DatePicker">
+        <item name="android:datePickerMode">spinner</item>
+        <item name="android:calendarViewShown">true</item>
+    </style>
     <style name="Widget.AnimalTrakker.MenuCTAButton" parent="Widget.AppCompat.Button">
         <item name="android:textSize">24sp</item>
     </style>
