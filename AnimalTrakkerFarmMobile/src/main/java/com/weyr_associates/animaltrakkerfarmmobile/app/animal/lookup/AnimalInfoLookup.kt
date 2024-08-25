@@ -13,11 +13,14 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
 
 class AnimalInfoLookup(
     private val coroutineScope: CoroutineScope,
     private val animalRepo: AnimalRepository
 ) : LookupAnimalInfo {
+
+    private val loadOccurrence: AtomicInteger = AtomicInteger(0)
 
     private data object ResetAnimalInfo
 
@@ -33,7 +36,11 @@ class AnimalInfoLookup(
         when (event) {
             is AnimalBasicInfo -> {
                 val animalBasicInfo: AnimalBasicInfo = event
-                AnimalInfoState.Loaded(animalBasicInfo, null)
+                AnimalInfoState.Loaded(
+                    animalBasicInfo,
+                    null,
+                    loadOccurrence.incrementAndGet()
+                )
             }
             is Lookup -> {
                 val lookup: Lookup = event
@@ -49,7 +56,8 @@ class AnimalInfoLookup(
                 animalInfo?.let {
                     AnimalInfoState.Loaded(
                         it,
-                        scannedEID
+                        scannedEID,
+                        loadOccurrence.incrementAndGet()
                     )
                 } ?: AnimalInfoState.NotFound(lookup)
             }
