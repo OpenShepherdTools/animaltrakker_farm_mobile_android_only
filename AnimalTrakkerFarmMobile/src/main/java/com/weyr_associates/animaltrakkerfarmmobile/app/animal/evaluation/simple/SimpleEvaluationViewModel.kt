@@ -253,6 +253,7 @@ class SimpleEvaluationViewModel(
                         alert,
                         timeStamp
                     )
+                    animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
                 }
             }
             clearData()

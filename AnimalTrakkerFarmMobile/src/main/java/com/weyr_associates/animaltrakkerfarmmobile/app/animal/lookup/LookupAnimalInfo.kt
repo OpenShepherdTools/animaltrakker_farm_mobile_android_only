@@ -20,7 +20,8 @@ interface LookupAnimalInfo {
 
         data class Loaded(
             val animalBasicInfo: AnimalBasicInfo,
-            val eidNumber: String?
+            val eidNumber: String?,
+            val loadOccurrence: Int = 0
         ) : AnimalInfoState
 
         data class NotFound(val lookup: Lookup) : AnimalInfoState
