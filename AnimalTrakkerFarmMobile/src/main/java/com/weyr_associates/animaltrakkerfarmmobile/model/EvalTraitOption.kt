@@ -11,6 +11,9 @@ data class EvalTraitOption(
     val order: Int = Int.MAX_VALUE
 ) : Parcelable, HasIdentity<Int>, HasName {
     companion object {
+        const val ID_SIMPLE_SORT_KEEP = 40
+        const val ID_SIMPLE_SORT_SHIP = 41
         const val ID_SIMPLE_SORT_CULL = 42
+        const val ID_SIMPLE_SORT_OTHER = 43
     }
 }
