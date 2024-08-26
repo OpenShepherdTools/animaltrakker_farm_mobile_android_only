@@ -4,11 +4,17 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
 
 object EvaluationAlerts {
-    fun simpleSort(evaluationEntry: EvaluationEntry): String? {
-        return evaluationEntry.extractOptionIdForOptionTraitId(
+    fun simpleSort(evaluationEntry: EvaluationEntry): String {
+        val sortOptionId = evaluationEntry.extractOptionIdForOptionTraitId(
             EvalTrait.OPTION_TRAIT_ID_SIMPLE_SORT
-        ).takeIf { it == EvalTraitOption.ID_SIMPLE_SORT_CULL }
-            ?.let { "Cull" }
+        )
+        return when (sortOptionId) {
+            EvalTraitOption.ID_SIMPLE_SORT_KEEP -> "Keep"
+            EvalTraitOption.ID_SIMPLE_SORT_SHIP -> "Ship"
+            EvalTraitOption.ID_SIMPLE_SORT_CULL -> "Cull"
+            EvalTraitOption.ID_SIMPLE_SORT_OTHER -> "Other"
+            else -> "Unknown Sort"
+        }
     }
 
     fun simpleLambing(evaluationEntry: EvaluationEntry): String {
