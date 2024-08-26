@@ -25,8 +25,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialogFragment.Companion.SelectIdTypeAction
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
-import com.weyr_associates.animaltrakkerfarmmobile.repository.IdTypeRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdTypeRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 
 class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
     IdType::class.java,
@@ -73,14 +72,14 @@ class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
         override fun createDataSource(): ItemDataSource<IdType> {
             return createDataSource(
                 query = when (action) {
-                    ACTION_SELECT_ID_TYPE_FOR_SEARCH -> { idTypeRepo: IdTypeRepository ->
+                    ACTION_SELECT_ID_TYPE_FOR_SEARCH -> { idTypeRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository ->
                         idTypeRepo.queryIdTypesForSearch()
                     }
-                    else -> { idTypeRepo: IdTypeRepository ->
+                    else -> { idTypeRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository ->
                         idTypeRepo.queryIdTypes() }
             })
         }
-        private fun createDataSource(query: (IdTypeRepository) -> List<IdType>): EntityItemDataSource<IdType> {
+        private fun createDataSource(query: (com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository) -> List<IdType>): EntityItemDataSource<IdType> {
             return object : EntityItemDataSource<IdType>(appContext) {
                 val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<IdType> {

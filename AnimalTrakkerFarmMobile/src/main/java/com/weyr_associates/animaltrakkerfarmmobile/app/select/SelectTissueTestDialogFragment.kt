@@ -16,9 +16,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueTestRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.TissueTestRepositoryImpl
 
 class SelectTissueTestDialogFragment : SelectItemDialogFragment<TissueTest>(
     TissueTest::class.java,

@@ -2,7 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.optima
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
@@ -16,8 +16,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
-import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.EvaluationRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,8 +38,8 @@ import java.time.LocalDateTime
 
 class OptAgRamBreedingSoundnessViewModel(
     private val databaseHandler: DatabaseHandler,
-    private val animalRepo: AnimalRepository,
-    private val evaluationRepo: EvaluationRepository,
+    private val animalRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
+    private val evaluationRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository,
     private val extractPrintLabelData: ExtractPrintLabelData
 ) : ViewModel(), LookupAnimalInfo {
 

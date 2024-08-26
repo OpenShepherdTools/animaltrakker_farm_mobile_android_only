@@ -9,10 +9,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.SexPresentation
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
@@ -26,13 +23,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.co
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleEvaluationBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.EvaluationRepositoryImpl
 
 class SimpleEvaluationActivity : AppCompatActivity() {
 
@@ -64,7 +61,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         ActivitySimpleEvaluationBinding.inflate(layoutInflater)
     }
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
     private lateinit var eidReaderConnection: EIDReaderConnection
 
     private val takeNotesButtonPresenter by lazy {
@@ -136,20 +133,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
 
         evaluationEditorPresenter.bindToEditorIn(this, viewModel.evaluationEditor)
 
-        bluetoothWatcher.onActivationChanged = {
-            onBluetoothActivationChanged()
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        checkRequiredPermissions()
-        bluetoothWatcher.startWatching()
-    }
-
-    public override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -193,18 +177,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             Intent(this, SelectAnimalActivity::class.java),
             REQUEST_CODE_LOOKUP_ANIMAL
         )
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!RequiredPermissions.areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
-    }
-
-    private fun onBluetoothActivationChanged() {
-        checkRequiredPermissions()
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
@@ -270,7 +242,10 @@ private class ViewModelFactory(context: Context, private val savedEvaluationId: 
         return when (modelClass) {
             SimpleEvaluationViewModel::class.java -> {
                 val databaseHandler = DatabaseHandler.create(appContext)
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val animalRepo =
+                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
+                        databaseHandler
+                    )
                 @Suppress("UNCHECKED_CAST")
                 SimpleEvaluationViewModel(
                     databaseHandler = databaseHandler,

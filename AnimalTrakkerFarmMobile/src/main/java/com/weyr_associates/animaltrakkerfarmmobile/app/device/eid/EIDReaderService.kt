@@ -18,8 +18,8 @@ import android.preference.PreferenceManager
 import android.util.Log
 import android.widget.Toast
 import com.handheldgroup.serialport.SerialPort
-import com.weyr_associates.animaltrakkerfarmmobile.AppDirectories.eidTagsDirectory
-import com.weyr_associates.animaltrakkerfarmmobile.AppDirectories.raceTagsDirectory
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories.eidTagsDirectory
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories.raceTagsDirectory
 import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
 import java.io.File

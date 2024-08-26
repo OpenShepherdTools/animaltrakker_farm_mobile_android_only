@@ -2,14 +2,14 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.awaitAll
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
-import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
-import com.weyr_associates.animaltrakkerfarmmobile.repository.IdTypeRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
@@ -28,8 +28,8 @@ import kotlinx.coroutines.launch
 class SelectAnimalViewModel(
     private val databaseHandler: DatabaseHandler,
     private val sexStandard: SexStandard?,
-    private val animalRepository: AnimalRepository,
-    private val idTypesRepository: IdTypeRepository,
+    private val animalRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
+    private val idTypesRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository,
     private val loadDefaultSettings: LoadActiveDefaultSettings
 ) : ViewModel() {
 

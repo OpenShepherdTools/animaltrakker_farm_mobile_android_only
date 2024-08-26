@@ -1,6 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Theme.AnimalTrakkerMobile" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="android:datePickerStyle">@style/Widget.AnimalTrakkerMobile.DatePicker</item>
         <item name="atrkkrDividerStyleHorizontal">@style/Widget.AnimalTrakker.Divider.Horizontal</item>
         <item name="atrkkrDividerStyleVertical">@style/Widget.AnimalTrakker.Divider.Vertical</item>
         <item name="atrkkrMenuCTAButtonStyle">@style/Widget.AnimalTrakker.MenuCTAButton</item>

@@ -20,7 +20,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectOwnerDialogFragment.Companion.REQUEST_KEY_SELECT_OWNER
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.OwnerRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.OwnerRepositoryImpl
 
 class SelectOwnerDialogFragment : SelectItemDialogFragment<Owner>(
     Owner::class.java,

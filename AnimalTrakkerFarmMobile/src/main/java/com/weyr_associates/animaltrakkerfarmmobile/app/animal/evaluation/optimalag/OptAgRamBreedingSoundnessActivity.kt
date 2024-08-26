@@ -10,10 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.preference.PreferenceManager
-import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
@@ -27,17 +24,17 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.ob
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityOptAgRamBreedingSoundnessBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DefaultSettingsRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.EvaluationRepositoryImpl
 
 class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
 
@@ -78,7 +75,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
         EvaluationEditorPresenter(binding.animalEvaluation.evaluationEditor)
     }
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
     private lateinit var eidReaderConnection: EIDReaderConnection
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -146,20 +143,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
 
         evaluationEditorPresenter.bindToEditorIn(this, viewModel.evaluationEditor)
 
-        bluetoothWatcher.onActivationChanged = {
-            onBluetoothActivationChanged()
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        checkRequiredPermissions()
-        bluetoothWatcher.startWatching()
-    }
-
-    public override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -188,18 +172,6 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
             Intent(this, SelectAnimalActivity::class.java),
             REQUEST_CODE_LOOKUP_ANIMAL
         )
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!RequiredPermissions.areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
-    }
-
-    private fun onBluetoothActivationChanged() {
-        checkRequiredPermissions()
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
@@ -261,7 +233,10 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
         return when (modelClass) {
             OptAgRamBreedingSoundnessViewModel::class.java -> {
                 val databaseHandler = DatabaseHandler.create(appContext)
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val animalRepo =
+                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
+                        databaseHandler
+                    )
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefaultSettings = ActiveDefaultSettings(sharedPreferences)
                 val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)

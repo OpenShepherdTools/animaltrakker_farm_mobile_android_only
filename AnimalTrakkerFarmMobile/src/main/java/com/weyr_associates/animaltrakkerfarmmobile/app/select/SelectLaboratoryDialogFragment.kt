@@ -16,10 +16,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.LaboratoryRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
-import com.weyr_associates.animaltrakkerfarmmobile.model.State
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.LaboratoryRepositoryImpl
 
 class SelectLaboratoryDialogFragment : SelectItemDialogFragment<Laboratory>(
     Laboratory::class.java,

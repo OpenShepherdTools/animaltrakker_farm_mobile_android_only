@@ -1,7 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.core.select
 
 import android.content.Context
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 
 interface ItemDataSource<T> : AutoCloseable {
     suspend fun queryItems(filterText: String): List<T>

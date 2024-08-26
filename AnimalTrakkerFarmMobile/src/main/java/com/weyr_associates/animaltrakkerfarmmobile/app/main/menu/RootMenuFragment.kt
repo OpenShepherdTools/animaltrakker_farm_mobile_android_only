@@ -7,9 +7,9 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.LegacyAddAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.ScanAndPrintActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.label.ScanAndPrintActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.DatabaseManagementActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementActivity
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuRootBinding
 
 class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {

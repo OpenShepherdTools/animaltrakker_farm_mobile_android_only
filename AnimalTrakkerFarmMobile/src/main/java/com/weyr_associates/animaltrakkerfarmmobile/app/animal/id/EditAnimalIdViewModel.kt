@@ -9,7 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +23,7 @@ import java.time.LocalDateTime
 
 class EditAnimalIdViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val animalRepository: AnimalRepository,
+    private val animalRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
     private val idValidations: IdValidations
 ) : ViewModel() {
 

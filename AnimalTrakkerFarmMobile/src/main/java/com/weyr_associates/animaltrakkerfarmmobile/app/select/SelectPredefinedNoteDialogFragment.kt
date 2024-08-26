@@ -18,12 +18,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOnlyIdentity
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.PredefinedNoteRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DefaultSettingsRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.PredefinedNoteRepositoryImpl
 
 class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNote>(
     PredefinedNote::class.java,
@@ -52,52 +52,52 @@ class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNo
             requireArguments().let {it.getIntArray(EXTRA_EXCLUDED_NOTE_IDS) ?: intArrayOf() }.toSet()
         )
     }
-}
 
-private class Factory(
-    context: Context,
-    private val excludedNoteIds: Set<Int>
-): ItemDelegateFactory<PredefinedNote> {
+    private class Factory(
+        context: Context,
+        private val excludedNoteIds: Set<Int>
+    ): ItemDelegateFactory<PredefinedNote> {
 
-    private val appContext = context.applicationContext
+        private val appContext = context.applicationContext
 
-    override fun createDataSource(): ItemDataSource<PredefinedNote> {
-        return object : EntityItemDataSource<PredefinedNote>(appContext) {
-            private var userInfo: Pair<Int?, UserType?>? = null
-            private val repo = PredefinedNoteRepositoryImpl(databaseHandler)
-            private val loadActiveDefaultSettings: LoadActiveDefaultSettings = LoadActiveDefaultSettings(
-                activeDefaultSettings = ActiveDefaultSettings.from(appContext),
-                defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
-            )
-            override suspend fun queryItems(filterText: String): List<PredefinedNote> {
-                val (userId, userType) = loadUserInfo()
-                return when {
-                    userId != null && userType != null -> {
-                        repo.queryPredefinedNotes(userId, userType)
+        override fun createDataSource(): ItemDataSource<PredefinedNote> {
+            return object : EntityItemDataSource<PredefinedNote>(appContext) {
+                private var userInfo: Pair<Int?, UserType?>? = null
+                private val repo = PredefinedNoteRepositoryImpl(databaseHandler)
+                private val loadActiveDefaultSettings: LoadActiveDefaultSettings = LoadActiveDefaultSettings(
+                    activeDefaultSettings = ActiveDefaultSettings.from(appContext),
+                    defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                )
+                override suspend fun queryItems(filterText: String): List<PredefinedNote> {
+                    val (userId, userType) = loadUserInfo()
+                    return when {
+                        userId != null && userType != null -> {
+                            repo.queryPredefinedNotes(userId, userType)
+                        }
+                        else -> {
+                            repo.queryPredefinedNotesDefaultsOnly()
+                        }
+                    }.filter {
+                        !excludedNoteIds.contains(it.id) && it.text.lowercase().contains(filterText.lowercase())
                     }
-                    else -> {
-                        repo.queryPredefinedNotesDefaultsOnly()
-                    }
-                }.filter {
-                    !excludedNoteIds.contains(it.id) && it.text.lowercase().contains(filterText.lowercase())
+                }
+
+                private suspend fun loadUserInfo(): Pair<Int?, UserType?> {
+                    userInfo?.let { return it }
+                    val defaultSettings = loadActiveDefaultSettings()
+                    return Pair(defaultSettings.userId, defaultSettings.userType)
+                        .also { userInfo = it }
                 }
             }
-
-            private suspend fun loadUserInfo(): Pair<Int?, UserType?> {
-                userInfo?.let { return it }
-                val defaultSettings = loadActiveDefaultSettings()
-                return Pair(defaultSettings.userId, defaultSettings.userType)
-                    .also { userInfo = it }
-            }
         }
-    }
 
-    override fun createItemDiffCallback(): DiffUtil.ItemCallback<PredefinedNote> {
-        return itemCallbackUsingOnlyIdentity()
-    }
+        override fun createItemDiffCallback(): DiffUtil.ItemCallback<PredefinedNote> {
+            return itemCallbackUsingOnlyIdentity()
+        }
 
-    override fun createDisplayTextProvider(): ItemDisplayTextProvider<PredefinedNote> {
-        return ItemDisplayTextProvider { item -> item.text }
+        override fun createDisplayTextProvider(): ItemDisplayTextProvider<PredefinedNote> {
+            return ItemDisplayTextProvider { item -> item.text }
+        }
     }
 }
 

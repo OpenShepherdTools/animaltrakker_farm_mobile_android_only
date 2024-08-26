@@ -33,16 +33,14 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
-import com.weyr_associates.animaltrakkerfarmmobile.AboutActivity;
-import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher;
 import com.weyr_associates.animaltrakkerfarmmobile.R;
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions;
+import com.weyr_associates.animaltrakkerfarmmobile.app.AboutActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.baacode.BaacodeReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceService;
-import com.weyr_associates.animaltrakkerfarmmobile.preferences.EditPreferencesActivity;
-
-import kotlin.Unit;
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions;
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher;
+import com.weyr_associates.animaltrakkerfarmmobile.app.preferences.EditPreferencesActivity;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -66,7 +64,7 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean hasExecutedForegroundChecks = false;
 
-    private final BluetoothWatcher bluetoothWatcher = new BluetoothWatcher(this);
+    private final RequiredPermissionsWatcher requiredPermissionsWatcher = new RequiredPermissionsWatcher(this);
 
     private final ServiceConnection mConnection = new LocalServiceConnection();
 
@@ -96,10 +94,11 @@ public class MainActivity extends AppCompatActivity {
         NavigationUI.setupActionBarWithNavController(
                 this, navController, appBarConfiguration);
         getOnBackPressedDispatcher().addCallback(this, backPressedHandler);
-        bluetoothWatcher.setOnActivationChanged(enabled -> {
-            onBluetoothActivationChanged();
-            return Unit.INSTANCE;
+        requiredPermissionsWatcher.setOnRequiredPermissionsChecked(arePermissionsGranted -> {
+            checkRequiredPermissions();
+            return true;
         });
+        getLifecycle().addObserver(requiredPermissionsWatcher);
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
         UseSerialEID = preferences.getBoolean("useserialeid", false);
         CheckIfServiceIsRunning();
@@ -108,8 +107,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
-        checkRequiredPermissions();
-        bluetoothWatcher.startWatching();
+        executeForegroundChecks();
     }
 
     @Override
@@ -117,7 +115,6 @@ public class MainActivity extends AppCompatActivity {
         super.onPause();
         Log.i("Activity", "Paused" );
         hasExecutedForegroundChecks = false;
-        bluetoothWatcher.stopWatching();
         if (mService != null) {
             try {
                 //Stop tags eidService from sending tags
@@ -433,9 +430,6 @@ public class MainActivity extends AppCompatActivity {
     private void checkRequiredPermissions() {
         boolean requiredPermissionsFulfilled = RequiredPermissions.areFulfilled(this);
         showRequiredPermissionsCurtain(!requiredPermissionsFulfilled);
-        if (requiredPermissionsFulfilled) {
-            executeForegroundChecks();
-        }
     }
 
     private void showRequiredPermissionsCurtain(boolean show) {
@@ -449,10 +443,6 @@ public class MainActivity extends AppCompatActivity {
                 navController.popBackStack(R.id.nav_dst_required_permissions, true);
             }
         }
-    }
-
-    private void onBluetoothActivationChanged() {
-        checkRequiredPermissions();
     }
 
     private class LocalServiceConnection implements ServiceConnection {

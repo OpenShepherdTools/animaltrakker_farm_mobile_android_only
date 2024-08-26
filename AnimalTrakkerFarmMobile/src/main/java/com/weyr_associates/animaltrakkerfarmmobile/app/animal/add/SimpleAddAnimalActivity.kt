@@ -18,10 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.preference.PreferenceManager
-import com.weyr_associates.animaltrakkerfarmmobile.BluetoothWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.RequiredPermissions.areFulfilled
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.Event
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.InputEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.UpdateDatabaseEvent
@@ -35,7 +32,15 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.o
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.main.MainActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.BreedRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdColorRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdLocationRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.OwnerRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.PremiseRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SexRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.AbbreviationDisplayTextProvider
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageMonthsSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageYearsSelectionPresenter
@@ -50,6 +55,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPres
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleAddAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
@@ -57,15 +63,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.BreedRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DefaultSettingsRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdColorRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdLocationRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdTypeRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.OwnerRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.PremiseRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.SexRepositoryImpl
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -75,6 +72,18 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     companion object {
         fun newIntent(context: Context) = Intent(context, SimpleAddAnimalActivity::class.java)
 
+        fun newIntentToAddAndSelect(
+            context: Context,
+            primaryIdType: Int,
+            primaryIdNumber: String
+        ): Intent {
+            return Intent(context, SimpleAddAnimalActivity::class.java).apply {
+                action = AddAnimal.ACTION_ADD_AND_SELECT
+                putExtra(AddAnimal.EXTRA_PRIMARY_ID_TYPE_ID, primaryIdType)
+                putExtra(AddAnimal.EXTRA_PRIMARY_ID_NUMBER, primaryIdNumber)
+            }
+        }
+
         fun startToAddAndSelect(
             activity: Activity,
             primaryIdType: Int,
@@ -82,11 +91,11 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             requestCode: Int
         ) {
             activity.startActivityForResult(
-                Intent(activity, SimpleAddAnimalActivity::class.java).apply {
-                    action = AddAnimal.ACTION_ADD_AND_SELECT
-                    putExtra(AddAnimal.EXTRA_PRIMARY_ID_TYPE_ID, primaryIdType)
-                    putExtra(AddAnimal.EXTRA_PRIMARY_ID_NUMBER, primaryIdNumber)
-                },
+                newIntentToAddAndSelect(
+                    activity,
+                    primaryIdType,
+                    primaryIdNumber
+                ),
                 requestCode
             )
         }
@@ -127,7 +136,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     private lateinit var idColor3Presenter: ItemSelectionPresenter<IdColor>
     private lateinit var idLocation3Presenter: ItemSelectionPresenter<IdLocation>
 
-    private val bluetoothWatcher = BluetoothWatcher(this)
+    private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
     private var breedCollectionJob: Job? = null
     private var sexCollectionJob: Job? = null
@@ -161,19 +170,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             onEIDScanned(eidString)
         }
 
-        bluetoothWatcher.onActivationChanged = { onBluetoothActivationChanged() }
-    }
-
-    public override fun onResume() {
-        super.onResume()
-        Log.i("SimpleAdd", " OnResume")
-        checkRequiredPermissions()
-        bluetoothWatcher.startWatching()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        bluetoothWatcher.stopWatching()
+        lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
     private fun setupTopButtonBar() {
@@ -475,23 +472,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             .create()
             .show()
     }
-
-    //  user clicked 'Scan' button
-    private fun scanEid() {
-        eidReaderConnection.scanEID()
-    }
-
-    private fun checkRequiredPermissions(): Boolean {
-        if (!areFulfilled(this)) {
-            MainActivity.returnFrom(this)
-            return false
-        }
-        return true
-    }
-
-    private fun onBluetoothActivationChanged() {
-        checkRequiredPermissions()
-    }
 }
 
 private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
@@ -510,7 +490,10 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     activeDefaultSettings = activeDefSettings,
                     defSettingsRepo
                 )
-                val animalRepo = AnimalRepositoryImpl(dbh)
+                val animalRepo =
+                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
+                        dbh
+                    )
                 @Suppress("UNCHECKED_CAST")
                 return SimpleAddAnimalViewModel(
                     savedStateHandle = extras.createSavedStateHandle(),

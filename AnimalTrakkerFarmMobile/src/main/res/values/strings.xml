@@ -419,4 +419,8 @@
     <string name="text_sex_boar">Boar</string>
     <string name="text_sex_sow">Sow</string>
     <string name="text_sex_barrow">Barrow</string>
+    <string name="title_select_death_reason">Select a cause of death</string>
+    <string name="title_activity_animal_death">Animal Death</string>
+    <string name="toast_mark_animal_deceased_success">This animal was successfully marked as deceased.</string>
+    <string name="toast_mark_animal_deceased_failure">An error occurred while attempting to mark this animal as deceased.</string>
 </resources>

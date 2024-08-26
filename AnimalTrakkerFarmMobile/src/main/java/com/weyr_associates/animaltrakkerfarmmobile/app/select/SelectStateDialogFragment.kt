@@ -16,10 +16,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.StateRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectStateDialogFragment.Companion.REQUEST_KEY_SELECT_STATE
 import com.weyr_associates.animaltrakkerfarmmobile.model.State
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.StateRepositoryImpl
 
 class SelectStateDialogFragment : SelectItemDialogFragment<State>(
     State::class.java,

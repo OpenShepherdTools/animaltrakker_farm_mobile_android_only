@@ -17,10 +17,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.optionalItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdColorRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdColorDialogFragment.Companion.REQUEST_KEY_SELECT_ID_COLOR
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
-import com.weyr_associates.animaltrakkerfarmmobile.repository.database.IdColorRepositoryImpl
 
 class SelectIdColorDialogFragment : SelectItemDialogFragment<IdColor>(
     IdColor::class.java,

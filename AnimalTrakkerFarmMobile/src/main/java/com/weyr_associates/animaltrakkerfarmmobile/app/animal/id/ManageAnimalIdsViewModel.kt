@@ -12,7 +12,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 class ManageAnimalIdsViewModel(
-    private val animalRepo: AnimalRepository,
+    private val animalRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
     private val idValidations: IdValidations,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : ViewModel(), LookupAnimalInfo {
