@@ -22,7 +22,7 @@
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
         android:summary="0"/>
-    <com.weyr_associates.animaltrakkerfarmmobile.preferences.BluetoothDevicePreference
+    <com.weyr_associates.animaltrakkerfarmmobile.app.preferences.BluetoothDevicePreference
         android:key="bluetooth_mac"
         android:title="Bluetooth Device"
         app:iconSpaceReserved="false"
