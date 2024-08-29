@@ -4,6 +4,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.Evaluat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor.FieldValueChanged
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine21
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine22
+import com.weyr_associates.animaltrakkerfarmmobile.model.CustomEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
@@ -31,8 +32,11 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
     private val _isEvaluationLoaded = MutableStateFlow(false)
     val isEvaluationLoaded = _isEvaluationLoaded.asStateFlow()
 
+    private val customTraitPreselectedOptions = mutableMapOf<Int,Int>()
+
     fun loadEvaluation(evaluation: SavedEvaluation) {
         currentEvaluation = evaluation
+        preselectCustomTraitOptions()
         sendEvent(EvaluationEditor.EvaluationLoaded)
     }
 
@@ -262,8 +266,25 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
                 t17 != null || t18 != null || t19 != null || t20 != null)
     }.stateIn(coroutineScope, SharingStarted.Lazily, false)
 
-    val canClearData: StateFlow<Boolean> = hasEvaluationDataEntered
-
+    val canClearData = combine21(
+        isEvaluationLoaded,
+        trait01, trait02, trait03, trait04, trait05,
+        trait06, trait07, trait08, trait09, trait10,
+        trait11, trait12, trait13, trait14, trait15,
+        trait16, trait17, trait18, trait19, trait20,
+    ) { isEvalLoaded, t01, t02, t03, t04, t05, t06, t07, t08, t09, t10,
+        t11, t12, t13, t14, t15, t16, t17, t18, t19, t20 ->
+        isEvalLoaded && (t01 != 0 || t02 != 0 || t03 != 0 || t04 != 0 ||
+                t05 != 0 || t06 != 0 || t07 != 0 || t08 != 0 ||
+                t09 != 0 || t10 != 0 || t11 != null || t12 != null ||
+                t13 != null || t14 != null || t15 != null ||
+                isSetToValueAllowingClear(t16) ||
+                isSetToValueAllowingClear(t17) ||
+                isSetToValueAllowingClear(t18) ||
+                isSetToValueAllowingClear(t19) ||
+                isSetToValueAllowingClear(t20))
+    }.stateIn(coroutineScope, SharingStarted.Lazily, false)
+    
     val isEvaluationComplete: Flow<Boolean> = combine22(
         isEvaluationLoaded, hasEvaluationDataEntered,
         trait01, trait02, trait03, trait04, trait05,
@@ -379,6 +400,10 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         _trait20.update { option }
     }
 
+    fun preselectCustomTraitToOptionId(customTraitId: Int, optionId: Int) {
+        customTraitPreselectedOptions[customTraitId] = optionId
+    }
+
     fun clearEvaluation() {
         setTrait01(0)
         setTrait02(0)
@@ -395,11 +420,7 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         setTrait13(null)
         setTrait14(null)
         setTrait15(null)
-        setTrait16(null)
-        setTrait17(null)
-        setTrait18(null)
-        setTrait19(null)
-        setTrait20(null)
+        preselectCustomTraitOptions()
         sendEvent(EvaluationEditor.FieldValuesCleared)
     }
 
@@ -464,6 +485,31 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         coroutineScope.launch {
             eventsChannel.send(event)
         }
+    }
+
+    private fun preselectCustomTraitOptions() {
+        val evaluation = currentEvaluation ?: return
+        val customTraitSetters = listOf(
+            Pair(evaluation.trait16, ::setTrait16),
+            Pair(evaluation.trait17, ::setTrait17),
+            Pair(evaluation.trait18, ::setTrait18),
+            Pair(evaluation.trait19, ::setTrait19),
+            Pair(evaluation.trait20, ::setTrait20)
+        )
+        for (customTraitSetter: Pair<CustomEvalTrait, (EvalTraitOption?) -> Unit> in customTraitSetters) {
+            val (customEvalTrait, optionSetter) = customTraitSetter
+            val preselectedOptionId = customTraitPreselectedOptions[customEvalTrait.id]
+            optionSetter.invoke(
+                customTraitSetter.first.options.firstOrNull {
+                    it.id == preselectedOptionId
+                }
+            )
+        }
+    }
+
+    private fun isSetToValueAllowingClear(selectedTraitOption: EvalTraitOption?): Boolean {
+        val traitOption = selectedTraitOption ?: return false
+        return traitOption.id != customTraitPreselectedOptions[traitOption.traitId]
     }
 }
 
