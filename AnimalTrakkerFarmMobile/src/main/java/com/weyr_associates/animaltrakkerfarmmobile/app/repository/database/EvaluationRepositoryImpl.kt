@@ -11,6 +11,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
+import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.model.BasicEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.CustomEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
@@ -18,7 +19,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitsEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -65,15 +65,39 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                         savedEvaluationFromCursors(
                             scoredTraitCursor,
                             unitsTraitCursor,
-                            customTraitCursor
+                            customTraitCursor,
+                            ::queryCustomTraitOptionsByCustomTraitId
                         )
                     }
                 }
             }
         }
+
+
+    }
+
+    private suspend fun queryCustomTraitOptionsByCustomTraitId(customTraitId: Int): List<EvalTraitOption> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                QUERY_CUSTOM_TRAIT_OPTIONS_BY_TRAIT_ID,
+                arrayOf(customTraitId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::evalTraitOptionFromCursor)
+            } ?: emptyList()
+        }
     }
 
     companion object {
+
+        const val QUERY_CUSTOM_TRAIT_OPTIONS_BY_TRAIT_ID =
+            """SELECT
+                ${CustomEvalTraitsTable.Columns.ID},
+                ${CustomEvalTraitsTable.Columns.ITEM},
+                ${CustomEvalTraitsTable.Columns.TRAIT_ID},
+                ${CustomEvalTraitsTable.Columns.ORDER}
+               FROM ${CustomEvalTraitsTable.NAME}
+               WHERE ${CustomEvalTraitsTable.Columns.TRAIT_ID} = ?
+               ORDER BY ${CustomEvalTraitsTable.Columns.ORDER}"""
 
         private const val TRAIT_ID_SCORED_TRAITS_FIRST = 1
         private const val TRAIT_ID_SCORED_TRAITS_LAST = 10
@@ -90,7 +114,6 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
         private const val FMT_TABLE_TRAIT_XX = "table_trait_${TRAIT_ID_FMT_SPECIFIER}"
         private const val FMT_TABLE_TRAIT_UNITS_XX = "table_trait_units_${TRAIT_ID_FMT_SPECIFIER}"
         private const val FMT_TABLE_TRAIT_UNIT_TYPE_XX = "table_trait_unit_type_${TRAIT_ID_FMT_SPECIFIER}"
-        private const val FMT_TABLE_TRAIT_OPTIONS_XX = "table_trait_options_${TRAIT_ID_FMT_SPECIFIER}"
 
         // Original column names
         private const val FMT_TRAIT_NAME_XX = "trait_name${TRAIT_ID_FMT_SPECIFIER}"
@@ -110,9 +133,6 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
         private const val FMT_TRAIT_XX_UNIT_TYPE_NAME = "trait_${TRAIT_ID_FMT_SPECIFIER}_unit_type_name"
         private const val FMT_TRAIT_XX_OPTIONAL = "trait_${TRAIT_ID_FMT_SPECIFIER}_optional"
         private const val FMT_TRAIT_XX_DEFERRED = "trait_${TRAIT_ID_FMT_SPECIFIER}_deferred"
-        private const val FMT_TRAIT_XX_OPTION_ID = "trait_${TRAIT_ID_FMT_SPECIFIER}_option_id"
-        private const val FMT_TRAIT_XX_OPTION_NAME = "trait_${TRAIT_ID_FMT_SPECIFIER}_option_name"
-        private const val FMT_TRAIT_XX_OPTION_ORDER = "trait_${TRAIT_ID_FMT_SPECIFIER}_option_order"
 
         //region SCORED TRAITS QUERY BUILDERS
 
@@ -280,16 +300,12 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 }
                 appendLine()
             }
-
         }
 
         private fun projectionForCustomTraitDataForEvaluationMainQuery(traitId: Int) = buildString {
             appendLine("${FMT_TABLE_TRAIT_XX.format(traitId)}.${FMT_TRAIT_XX_ID.format(traitId)},")
             appendLine("${FMT_TRAIT_XX_NAME.format(traitId)},")
             appendLine("${FMT_TRAIT_XX_TYPE_ID.format(traitId)},")
-            appendLine("${FMT_TABLE_TRAIT_OPTIONS_XX.format(traitId)}.${FMT_TRAIT_XX_OPTION_ID.format(traitId)},")
-            appendLine("${FMT_TRAIT_XX_OPTION_NAME.format(traitId)},")
-            appendLine("${FMT_TRAIT_XX_OPTION_ORDER.format(traitId)},")
             appendLine("${FMT_TRAIT_XX_OPTIONAL.format(traitId)},")
             append(FMT_TRAIT_XX_DEFERRED.format(traitId))
         }
@@ -317,16 +333,6 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
             appendLine(") AS ${FMT_TABLE_TRAIT_XX.format(traitId)}")
             appendLine("ON ${SavedEvaluationTable.NAME}.${FMT_TRAIT_XX_ID.format(traitId)} =")
             appendLine("${FMT_TABLE_TRAIT_XX.format(traitId)}.${FMT_TRAIT_XX_ID.format(traitId)}")
-            appendLine("LEFT OUTER JOIN (")
-            appendLine("SELECT")
-            appendLine("${CustomEvalTraitsTable.Columns.ID} AS ${FMT_TRAIT_XX_OPTION_ID.format(traitId)},")
-            appendLine("${CustomEvalTraitsTable.Columns.ITEM} AS ${FMT_TRAIT_XX_OPTION_NAME.format(traitId)},")
-            appendLine("${CustomEvalTraitsTable.Columns.TRAIT_ID} AS ${FMT_TRAIT_XX_ID.format(traitId)},")
-            appendLine("${CustomEvalTraitsTable.Columns.ORDER} AS ${FMT_TRAIT_XX_OPTION_ORDER.format(traitId)}")
-            appendLine("FROM ${CustomEvalTraitsTable.NAME}")
-            appendLine(") AS ${FMT_TABLE_TRAIT_OPTIONS_XX.format(traitId)}")
-            appendLine("ON ${SavedEvaluationTable.NAME}.${FMT_TRAIT_XX_ID.format(traitId)} =")
-            appendLine("${FMT_TABLE_TRAIT_OPTIONS_XX.format(traitId)}.${FMT_TRAIT_XX_ID.format(traitId)}")
         }
 
         //endregion
@@ -365,10 +371,11 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
 
         //region SAVED EVALUATION AND TRAIT READERS
 
-        private fun savedEvaluationFromCursors(
+        private suspend fun savedEvaluationFromCursors(
             scoredTraitCursor: Cursor,
             unitsTraitCursor: Cursor,
-            customTraitCursor: Cursor
+            customTraitCursor: Cursor,
+            customTraitOptionLookup: suspend (Int) -> List<EvalTraitOption>
         ): SavedEvaluation? {
             scoredTraitCursor.moveToFirst()
             unitsTraitCursor.moveToFirst()
@@ -404,11 +411,11 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                     trait13 = unitsTraitCursor.unitsTraitFromCursor(13),
                     trait14 = unitsTraitCursor.unitsTraitFromCursor(14),
                     trait15 = unitsTraitCursor.unitsTraitFromCursor(15),
-                    trait16 = customTraitCursor.customTraitFromCursor(16),
-                    trait17 = customTraitCursor.customTraitFromCursor(17),
-                    trait18 = customTraitCursor.customTraitFromCursor(18),
-                    trait19 = customTraitCursor.customTraitFromCursor(19),
-                    trait20 = customTraitCursor.customTraitFromCursor(20),
+                    trait16 = customTraitCursor.customTraitFromCursor(16, customTraitOptionLookup),
+                    trait17 = customTraitCursor.customTraitFromCursor(17, customTraitOptionLookup),
+                    trait18 = customTraitCursor.customTraitFromCursor(18, customTraitOptionLookup),
+                    trait19 = customTraitCursor.customTraitFromCursor(19, customTraitOptionLookup),
+                    trait20 = customTraitCursor.customTraitFromCursor(20, customTraitOptionLookup),
                 )
             } else { null }
         }
@@ -462,45 +469,31 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
             )
         }
 
-        private fun Cursor.customTraitFromCursor(traitId: Int): CustomEvalTrait {
-            if (isBeforeFirst || isAfterLast) {
+        private suspend fun Cursor.customTraitFromCursor(traitId: Int, optionsLookup: suspend (Int) -> List<EvalTraitOption>): CustomEvalTrait {
+            if (!isFirst) {
                 return CustomEvalTrait.EMPTY
             }
             val idColumnName = FMT_TRAIT_XX_ID.format(traitId)
             if (isNull(idColumnName)) {
                 return CustomEvalTrait.EMPTY
             }
-            val currentEvaluationId = getInt(SavedEvaluationTable.Columns.ID)
-            val customEvalTrait = CustomEvalTrait(
-                id = getInt(idColumnName),
+            val customTraitId = getInt(idColumnName)
+            return CustomEvalTrait(
+                id = customTraitId,
                 name = getString(FMT_TRAIT_XX_NAME.format(traitId)),
                 typeId = getInt(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
                 isOptional = getBoolean(FMT_TRAIT_XX_OPTIONAL.format(traitId)),
                 isDeferred = getBoolean(FMT_TRAIT_XX_DEFERRED.format(traitId)),
-                options = emptyList()
+                options = optionsLookup(customTraitId)
             )
+        }
 
-            val originalPosition = this.position
-            val collectedOptions = mutableListOf<EvalTraitOption>()
-
-            do {
-                val optionIdColumnName = FMT_TRAIT_XX_OPTION_ID.format(traitId)
-                if (!isNull(optionIdColumnName)) {
-                    collectedOptions.add(
-                        EvalTraitOption(
-                            id = getInt(optionIdColumnName),
-                            traitId = getInt(FMT_TRAIT_XX_ID.format(traitId)),
-                            name = getString(FMT_TRAIT_XX_OPTION_NAME.format(traitId)),
-                            order = getInt(FMT_TRAIT_XX_OPTION_ORDER.format(traitId))
-                        )
-                    )
-                }
-            } while (moveToNext() && currentEvaluationId == getInt(SavedEvaluationTable.Columns.ID))
-
-            moveToPosition(originalPosition)
-
-            return customEvalTrait.copy(
-                options = collectedOptions.sortedBy { it.order }.toList()
+        private fun evalTraitOptionFromCursor(cursor: Cursor): EvalTraitOption {
+            return EvalTraitOption(
+                id = cursor.getInt(CustomEvalTraitsTable.Columns.ID),
+                traitId = cursor.getInt(CustomEvalTraitsTable.Columns.TRAIT_ID),
+                name = cursor.getString(CustomEvalTraitsTable.Columns.ITEM),
+                order = cursor.getInt(CustomEvalTraitsTable.Columns.ORDER)
             )
         }
 
