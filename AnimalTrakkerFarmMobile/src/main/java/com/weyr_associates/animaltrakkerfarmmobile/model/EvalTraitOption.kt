@@ -15,5 +15,7 @@ data class EvalTraitOption(
         const val ID_SIMPLE_SORT_SHIP = 41
         const val ID_SIMPLE_SORT_CULL = 42
         const val ID_SIMPLE_SORT_OTHER = 43
+
+        const val ID_CUSTOM_SCROTAL_PALPATION_SATISFACTORY = 44
     }
 }

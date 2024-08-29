@@ -20,6 +20,7 @@ sealed interface EvalTrait {
         const val UNIT_TRAIT_ID_SCROTAL_CIRCUMFERENCE = 15
         const val UNIT_TRAIT_ID_BODY_CONDITION_SCORE = 51
         const val OPTION_TRAIT_ID_SIMPLE_SORT = 54
+        const val OPTION_TRAIT_ID_CUSTOM_SCROTAL_PALPATION = 80
     }
 }
 
