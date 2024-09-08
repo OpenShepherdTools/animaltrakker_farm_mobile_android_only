@@ -1,7 +1,11 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.view.LayoutInflater
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity
@@ -34,4 +38,35 @@ object AnimalDialogs {
             .show()
     }
 
+    @SuppressLint("DefaultLocale")
+    fun manuallyEnterAnimalWeight(context: Context, currentWeight: Float?, onWeightEntered: (Float?) -> Unit) {
+
+        val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_manual_weight_entry, null)
+        val editTextWeight = dialogView.findViewById<EditText>(R.id.edit_text_weight)?.also { weightInput ->
+            currentWeight?.let { weightInput.setText(String.format("%.2f", it)) }
+        }
+
+        val dialogBuilder = AlertDialog.Builder(context)
+            .setView(dialogView)
+            .setTitle(R.string.text_enter_weight)
+            .setPositiveButton(R.string.ok) { dialog, _ ->
+                val weightText = editTextWeight?.text.toString()
+                val weight = weightText.toFloatOrNull()
+                onWeightEntered(weight)
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.button_cancel) { dialog, _ ->
+                dialog.dismiss()
+            }
+
+        val dialog = dialogBuilder.create()
+
+        dialog.setOnShowListener {
+            editTextWeight?.requestFocus()
+            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.showSoftInput(editTextWeight, InputMethodManager.SHOW_IMPLICIT)
+        }
+
+        dialog.show()
+    }
 }

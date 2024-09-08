@@ -39,10 +39,11 @@ class AnimalIdsPresenter(binding: ViewAnimalIdsBinding? = null) {
             )
         }
         idInfoViewCache.forEachIndexed { index, idViewBinding ->
-            val idInfo = index.takeIf { it < (idBasicInfoItems?.size ?: 0) }?.let { idBasicInfoItems?.get(index) }
+            val idInfo = index.takeIf { it < (idBasicInfoItems?.size ?: 0) }
+                ?.let { idBasicInfoItems?.get(index) }
             with(idViewBinding) {
                 textIdNumber.text = idInfo?.number ?: ""
-                textIdTypeName.text = idInfo?.typeName ?: ""
+                textIdTypeName.text = idInfo?.typeAbbreviation ?: ""
                 textIdColorName.text = idInfo?.colorAbbreviation ?: ""
                 textIdLocationName.text = idInfo?.locationAbbreviation ?: ""
                 root.isGone = idInfo == null

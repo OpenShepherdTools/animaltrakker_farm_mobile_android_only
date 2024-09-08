@@ -49,7 +49,7 @@ class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNo
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<PredefinedNote> {
         return Factory(
             context,
-            requireArguments().let {it.getIntArray(EXTRA_EXCLUDED_NOTE_IDS) ?: intArrayOf() }.toSet()
+            requireArguments().let { it.getIntArray(EXTRA_EXCLUDED_NOTE_IDS) ?: intArrayOf() }.toSet()
         )
     }
 

@@ -5,13 +5,11 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.SexPresentation
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalEvaluationPresenter
@@ -24,6 +22,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.ob
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
@@ -242,10 +241,7 @@ private class ViewModelFactory(context: Context, private val savedEvaluationId: 
         return when (modelClass) {
             SimpleEvaluationViewModel::class.java -> {
                 val databaseHandler = DatabaseHandler.create(appContext)
-                val animalRepo =
-                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                        databaseHandler
-                    )
+                val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 SimpleEvaluationViewModel(
                     databaseHandler = databaseHandler,

@@ -7,6 +7,8 @@
     <dimen name="interior_spacing_margin_half">4dp</dimen>
     <dimen name="main_menu_screen_margin">20dp</dimen>
 
+    <dimen name="size_text_view_drawable">32dp</dimen>
+
     <dimen name="divider_thickness">1dp</dimen>
 
     <dimen name="text_size_input_field">24sp</dimen>

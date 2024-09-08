@@ -115,6 +115,10 @@ abstract class SelectItemDialogFragment<T : Any>(
         }
     }
 
+    protected fun setTitle(title: String) {
+        binding.toolbar.title = title
+    }
+
     /**
      * Called to acquire delegates for serving item data.
      *

@@ -1,6 +1,8 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import java.time.LocalDate
@@ -29,6 +31,8 @@ interface AnimalRepository {
     suspend fun queryEIDExistenceForUpdate(idToUpdate: Int, eidNumber: String): Boolean
 
     suspend fun queryAnimalCurrentPremise(animalId: Int): Int
+
+    suspend fun queryAnimalLastEvaluationWeight(animalId: Int): AnimalWeight?
 
     suspend fun addAnimal(
         animalName: String,
@@ -149,6 +153,12 @@ interface AnimalRepository {
         animalId: Int,
         deathReasonId: Int,
         deathDate: LocalDate,
+        timeStamp: LocalDateTime
+    )
+
+    suspend fun trackActionsForAnimal(
+        animalId: Int,
+        actions: ActionSet,
         timeStamp: LocalDateTime
     )
 }

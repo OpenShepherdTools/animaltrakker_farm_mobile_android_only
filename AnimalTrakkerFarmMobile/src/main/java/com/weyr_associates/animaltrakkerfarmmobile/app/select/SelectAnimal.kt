@@ -14,11 +14,6 @@ object SelectAnimal {
             return SelectAnimalActivity.newIntent(context, input)
         }
 
-        override fun getSynchronousResult(
-            context: Context,
-            input: SexStandard?
-        ): SynchronousResult<Int?>? = null
-
         override fun parseResult(resultCode: Int, intent: Intent?): Int? {
             return intent?.getIntExtra(EXTRA_SELECTED_ANIMAL_ID, -1)
                 ?.takeIf { it != -1 }
