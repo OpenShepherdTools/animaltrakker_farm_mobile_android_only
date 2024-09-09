@@ -8,7 +8,15 @@ data class UnitOfMeasure(
     val order: Int = Int.MAX_VALUE
 ) {
     companion object {
+
         const val SALE_PRICE_US_DOLLARS = 8
+
+        const val TIME_UNIT_DAYS = 5
+        const val TIME_UNIT_HOURS = 6
+        const val TIME_UNIT_YEARS = 21
+        const val TIME_UNIT_MONTHS = 22
+        const val TIME_UNIT_WEEKS = 23
+        const val TIME_UNIT_SECONDS = 24
 
         val NONE = UnitOfMeasure(
             id = 0,
