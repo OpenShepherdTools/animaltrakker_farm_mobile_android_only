@@ -158,6 +158,7 @@ interface AnimalRepository {
 
     suspend fun trackActionsForAnimal(
         animalId: Int,
+        ageInDays: Long,
         actions: ActionSet,
         timeStamp: LocalDateTime
     )

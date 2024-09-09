@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
@@ -109,7 +110,8 @@ class VaccineDewormerViewModel(
 
     private val dataSaved = merge(
         internalEventsFlow.filterIsInstance<UpdateDatabaseEvent.Success>(),
-        animalInfoState.filterIsInstance<LookupAnimalInfo.AnimalInfoState.Loaded>(),
+        animalInfoState.filterIsInstance<LookupAnimalInfo.AnimalInfoState.Loaded>()
+            .map { it.animalBasicInfo.id }.distinctUntilChanged(),
         actions
     ).map {
         when (it) {
@@ -128,9 +130,7 @@ class VaccineDewormerViewModel(
         val animalInfoLoaded = animalInfoState is LookupAnimalInfo.AnimalInfoState.Loaded
         val hasCompletedVaccines = actionSet?.vaccines?.any { it.isComplete } ?: false
         val hasCompletedDewormers = actionSet?.dewormers?.any { it.isComplete } ?: false
-        val hasWeighedAnimal = actionSet?.weight?.isComplete ?: false
-        !dataSaved && !isUpdatingDatabase && animalInfoLoaded &&
-                actionSetIsConfigured && hasWeighedAnimal &&
+        !dataSaved && !isUpdatingDatabase && animalInfoLoaded && actionSetIsConfigured &&
                 (hasCompletedVaccines || hasCompletedDewormers)
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
@@ -283,19 +283,26 @@ class VaccineDewormerViewModel(
             withContext(Dispatchers.IO) {
                 animalRepo.trackActionsForAnimal(
                     animalId = animalInfo.id,
+                    animalInfo.ageInDays(),
                     actions = actionSet,
                     timeStamp = LocalDateTime.now()
                 )
             }
+
             animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
             executeClearData()
-            internalEventsFlow.emit(UpdateDatabaseEvent.Success)
-            eventsChannel.send(UpdateDatabaseEvent.Success)
-
+            postEvent(UpdateDatabaseEvent.Success)
         } catch(ex: Exception) {
             eventsChannel.send(UpdateDatabaseEvent.Error)
         } finally {
             isUpdatingDatabase.value = false
+        }
+    }
+
+    private fun postEvent(event: Event) {
+        viewModelScope.launch {
+            internalEventsFlow.emit(event)
+            eventsChannel.send(event)
         }
     }
 }

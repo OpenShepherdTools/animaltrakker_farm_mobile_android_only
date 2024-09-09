@@ -45,6 +45,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
+import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
@@ -59,6 +60,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 
 class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : AnimalRepository {
 
@@ -668,6 +670,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override suspend fun trackActionsForAnimal(
         animalId: Int,
+        ageInDays: Long,
         actions: ActionSet,
         timeStamp: LocalDateTime
     ) {
@@ -690,16 +693,38 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         val milkWithdrawalAlerts = mutableListOf<String>()
                         completedDrugActions.forEach { drugAction ->
                             val drug = drugAction.configuration.drug
-                            if (drugAction.configuration.drug.userMeatWithdrawal != 0) {
-                                val withdrawalDate = timeStamp.plusDays(drug.userMeatWithdrawal.toLong()).toLocalDate()
+                            if (0 < drugAction.configuration.drug.userMeatWithdrawal) {
+                                val withdrawalDate = computeWithdrawalDate(
+                                    timeStamp = timeStamp,
+                                    withdrawal = drug.userMeatWithdrawal,
+                                    withdrawalTimeUnitsId = drug.meatWithdrawalUnitsId
+                                )
                                 meatWithdrawalAlerts.add(
-                                    "Slaughter withdrawal until ${withdrawalDate.formatForDisplay()} for ${drug.officialName} Lot ${drug.lot}"
+                                    generateWithdrawalAlert(
+                                        type = "Slaughter",
+                                        drug = drug,
+                                        timeStamp = timeStamp,
+                                        withdrawalDate = withdrawalDate,
+                                        withdrawal = drug.userMeatWithdrawal,
+                                        withdrawalTimeUnitsId = drug.meatWithdrawalUnitsId
+                                    )
                                 )
                             }
                             if (drugAction.configuration.drug.userMilkWithdrawal != 0) {
-                                val withdrawalDate = timeStamp.plusDays(drug.userMilkWithdrawal.toLong()).toLocalDate()
+                                val withdrawalDate = computeWithdrawalDate(
+                                    timeStamp = timeStamp,
+                                    withdrawal = drug.userMilkWithdrawal,
+                                    withdrawalTimeUnitsId = drug.milkWithdrawalUnitsId
+                                )
                                 milkWithdrawalAlerts.add(
-                                    "Milk withdrawal until ${withdrawalDate.formatForDisplay()} for ${drug.officialName} Lot ${drug.lot}"
+                                    generateWithdrawalAlert(
+                                        type = "Milk",
+                                        drug = drug,
+                                        timeStamp = timeStamp,
+                                        withdrawalDate = withdrawalDate,
+                                        withdrawal = drug.userMilkWithdrawal,
+                                        withdrawalTimeUnitsId = drug.milkWithdrawalUnitsId
+                                    )
                                 )
                             }
                             insertOrThrow(
@@ -710,13 +735,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                     put(AnimalDrugTable.Columns.DRUG_ID, drugAction.configuration.drug.id)
                                     put(AnimalDrugTable.Columns.LOCATION_ID, drugAction.configuration.location.id)
                                     put(AnimalDrugTable.Columns.DOSAGE, drugAction.configuration.drug.userDrugDosage)
-                                    if (drugAction.configuration.drug.isRemovable) {
-                                        put(AnimalDrugTable.Columns.DATE_ON, dateString)
-                                        put(AnimalDrugTable.Columns.TIME_ON, timeString)
-                                    } else {
-                                        put(AnimalDrugTable.Columns.DATE_ON, Sql.NULLISH)
-                                        put(AnimalDrugTable.Columns.TIME_ON, Sql.NULLISH)
-                                    }
+                                    put(AnimalDrugTable.Columns.DATE_ON, dateString)
+                                    put(AnimalDrugTable.Columns.TIME_ON, timeString)
                                     put(AnimalDrugTable.Columns.DATE_OFF, Sql.NULLISH)
                                     put(AnimalDrugTable.Columns.TIME_OFF, Sql.NULLISH)
                                     put(AnimalDrugTable.Columns.CREATED, timeStampString)
@@ -736,7 +756,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             null,
                             ContentValues().apply {
                                 put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
-                                put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, Sql.NULLISH)
+                                put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, ageInDays)
                                 put(AnimalEvaluationTable.Columns.ANIMAL_RANK, Sql.NULLISH)
                                 put(AnimalEvaluationTable.Columns.NUMBER_RANKED, Sql.NULLISH)
                                 put(AnimalEvaluationTable.Columns.EVAL_DATE, dateString)
@@ -803,6 +823,43 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         return sexStandard?.let {
             buildList{ addAll(arguments); add(it.code) }.toTypedArray()
         } ?: arguments
+    }
+
+    private fun computeWithdrawalDate(timeStamp: LocalDateTime, withdrawal: Int, withdrawalTimeUnitsId: Int): LocalDate? {
+        return when (withdrawalTimeUnitsId) {
+            UnitOfMeasure.TIME_UNIT_YEARS -> timeStamp.plusDays(365L * withdrawal.toLong()).toLocalDate()
+            UnitOfMeasure.TIME_UNIT_MONTHS -> timeStamp.plusDays(30L * withdrawal.toLong()).toLocalDate()
+            UnitOfMeasure.TIME_UNIT_WEEKS -> timeStamp.plusDays(7L * withdrawal.toLong()).toLocalDate()
+            UnitOfMeasure.TIME_UNIT_DAYS -> timeStamp.plusDays(withdrawal.toLong()).toLocalDate()
+            UnitOfMeasure.TIME_UNIT_HOURS -> timeStamp.plusHours(withdrawal.toLong()).toLocalDate()
+            UnitOfMeasure.TIME_UNIT_SECONDS -> timeStamp.plusSeconds(withdrawal.toLong()).toLocalDate()
+            else -> null
+        }
+    }
+
+    private fun generateWithdrawalAlert(
+        type: String,
+        drug: Drug,
+        timeStamp: LocalDateTime,
+        withdrawalDate: LocalDate?,
+        withdrawal: Int,
+        withdrawalTimeUnitsId: Int
+    ): String {
+        return if (withdrawalDate != null) {
+            val minWithdrawalDate = resolveMinWithdrawalDate(timeStamp, withdrawalDate)
+            "$type withdrawal until ${minWithdrawalDate.formatForDisplay()} for ${drug.officialName} Lot ${drug.lot}"
+        } else {
+            "$type withdrawal of ($withdrawal) with unknown time units ID ($withdrawalTimeUnitsId) for ${drug.officialName} Lot ${drug.lot}"
+        }
+    }
+
+    private fun resolveMinWithdrawalDate(timeStamp: LocalDateTime, withdrawalDate: LocalDate): LocalDate {
+        val timeStampDate = timeStamp.toLocalDate()
+        val days = ChronoUnit.DAYS.between(timeStampDate, withdrawalDate)
+        if (days < 0) {
+            return timeStampDate.plusDays(1)
+        }
+        return withdrawalDate
     }
 
     companion object {
