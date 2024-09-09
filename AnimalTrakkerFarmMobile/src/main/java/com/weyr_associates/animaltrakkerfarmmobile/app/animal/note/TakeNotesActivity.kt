@@ -72,6 +72,9 @@ class TakeNotesActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        if (savedInstanceState == null) {
+            binding.inputCustomNoteText.requestFocus()
+        }
         binding.buttonPanelTop.show(UI_CLEAR_DATA or UI_ACTION_UPDATE_DATABASE)
         binding.buttonPanelTop.clearDataButton.setOnClickListener {
             viewModel.clearData()
