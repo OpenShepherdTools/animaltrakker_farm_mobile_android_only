@@ -20,6 +20,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
+import com.weyr_associates.animaltrakkerfarmmobile.app.main.menu.deactivate
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementViewModel.Event
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementViewModel.State.Idle
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementViewModel.State.Working
@@ -71,7 +72,7 @@ class DatabaseManagementActivity : AppCompatActivity() {
             isGone = !BuildConfig.DEBUG
         }
         //TODO: Re-enable once this feature is complete.
-        binding.btnBackupDbToUsbDrive.isEnabled = false
+        binding.btnBackupDbToUsbDrive.deactivate()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collectLatest { state ->
