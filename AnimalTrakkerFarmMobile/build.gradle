@@ -24,7 +24,7 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         signingConfig signingConfigs.debug
-        versionName = getVersionName()
+        versionName = readVersionName()
         versionCode 10
         archivesBaseName = "${project.name}-${versionName}.${versionCode}"
         buildConfigField "Boolean", "HIDE_INACTIVE_MENU_OPTIONS", "false"
@@ -75,7 +75,7 @@ dependencies {
     implementation 'com.handheldgroup.tools:serialport:1.6.1'
 }
 
-def getVersionName() {
+def readVersionName() {
     def versionPropsFile = file('version.properties')
     if (versionPropsFile.canRead()) {
         def versionProps = new Properties()
