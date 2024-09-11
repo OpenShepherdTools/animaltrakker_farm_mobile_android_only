@@ -24,10 +24,9 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         signingConfig signingConfigs.debug
+        versionName = getVersionName()
         versionCode 10
-//  Changed the versionName to be major.minor.build instead of versionName "0.1.9RC17-MMddhhss"
-        versionName "${getVersionCode(0)}"
-
+        archivesBaseName = "${project.name}-${versionName}.${versionCode}"
         buildConfigField "Boolean", "HIDE_INACTIVE_MENU_OPTIONS", "false"
         buildConfigField "Boolean", "SHOW_INACTIVE_MENU_OPTIONS_AS_ENABLED", "false"
         buildConfigField "Boolean", "EID_READER_SERVICE_AUTO_POST_TEST_EID_ON_SCAN", "false"
@@ -76,18 +75,15 @@ dependencies {
     implementation 'com.handheldgroup.tools:serialport:1.6.1'
 }
 
-def getVersionCode(offset = 0) {
+def getVersionName() {
     def versionPropsFile = file('version.properties')
     if (versionPropsFile.canRead()) {
-        def Properties versionProps = new Properties()
+        def versionProps = new Properties()
         versionProps.load(new FileInputStream(versionPropsFile))
 
         def versionMajor = versionProps['VERSION_MAJOR'].toInteger()
         def versionMinor = versionProps['VERSION_MINOR'].toInteger()
-        def versionBuild = versionProps['VERSION_BUILD'].toInteger() + 1
-
-        versionProps['VERSION_BUILD'] = versionBuild.toString()
-        versionProps.store(versionPropsFile.newWriter(), null)
+        def versionBuild = versionProps['VERSION_BUILD'].toInteger()
 
         return "${versionMajor}.${versionMinor}.${versionBuild}"
     } else {
@@ -95,3 +91,15 @@ def getVersionCode(offset = 0) {
     }
 }
 
+tasks.register("incrementBuildNumber") {
+    def versionPropsFile = file('version.properties')
+    if (versionPropsFile.canRead()) {
+        def versionProps = new Properties()
+        versionProps.load(new FileInputStream(versionPropsFile))
+        def versionBuild = versionProps['VERSION_BUILD'].toInteger() + 1
+        versionProps['VERSION_BUILD'] = versionBuild.toString()
+        versionProps.store(versionPropsFile.newWriter(), null)
+    } else {
+        throw new GradleException("version.properties file not found!")
+    }
+}
