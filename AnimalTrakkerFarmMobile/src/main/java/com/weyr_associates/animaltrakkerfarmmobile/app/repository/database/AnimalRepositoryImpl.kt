@@ -677,8 +677,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         val timeStampString = Sql.formatDateTime(timeStamp)
         val dateString = Sql.formatDate(timeStamp)
         val timeString = Sql.formatTime(timeStamp)
+
         val completedDrugActions = actions.vaccines.filter { it.isComplete } +
-                actions.dewormers.filter { it.isComplete }
+                actions.dewormers.filter { it.isComplete } +
+                actions.otherDrugs.filter { it.isComplete }
+
         val weightAction = actions.weight
 
         val hasCompletedActions = completedDrugActions.isNotEmpty() ||

@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.util.UUID
 
-class VaccineDewormerViewModel(
+class AdministerDrugsViewModel(
     private val animalRepo: AnimalRepository,
     private val loadDefaultSettings: LoadActiveDefaultSettings,
     private val unitsRepository: UnitOfMeasureRepository
@@ -103,8 +103,11 @@ class VaccineDewormerViewModel(
             ?.any { it.isComplete != it.configuration.autoComplete } ?: false
         val canClearDewormers = actionSet?.dewormers
             ?.any { it.isComplete != it.configuration.autoComplete } ?: false
+        val canClearOtherDrugs = actionSet?.otherDrugs
+            ?.any { it.isComplete != it.configuration.autoComplete } ?: false
+        val canClearAnyDrugs = canClearVaccines || canClearDewormers || canClearOtherDrugs
         val canClearWeight = actionSet?.weight?.isComplete ?: false
-        val canClearAnyData = canClearVaccines || canClearDewormers || canClearWeight
+        val canClearAnyData = canClearAnyDrugs || canClearWeight
         actionSetIsConfigured && canClearAnyData
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
@@ -130,8 +133,9 @@ class VaccineDewormerViewModel(
         val animalInfoLoaded = animalInfoState is LookupAnimalInfo.AnimalInfoState.Loaded
         val hasCompletedVaccines = actionSet?.vaccines?.any { it.isComplete } ?: false
         val hasCompletedDewormers = actionSet?.dewormers?.any { it.isComplete } ?: false
+        val hasCompletedOtherDrugs = actionSet?.otherDrugs?.any { it.isComplete } ?: false
         !dataSaved && !isUpdatingDatabase && animalInfoLoaded && actionSetIsConfigured &&
-                (hasCompletedVaccines || hasCompletedDewormers)
+                (hasCompletedVaccines || hasCompletedDewormers || hasCompletedOtherDrugs)
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     init {
@@ -155,59 +159,36 @@ class VaccineDewormerViewModel(
         animalInfoLookup.resetAnimalInfo()
     }
 
-    fun onConfigureVaccineDrugAction() {
+    fun onConfigureDrugAction(drugTypeId: Int) {
+        val excludedDrugIds = collectExcludedDrugIdsForDrugType(drugTypeId)
         viewModelScope.launch {
             eventsChannel.send(
                 AddDrugConfigurationEvent(
-                    drugTypeId = DrugType.ID_VACCINE,
-                    actions.value?.vaccines?.map {
-                        it.configuration.drug.id
-                    }?.toSet() ?: emptySet()
-                )
-            )
-        }
-    }
-
-    fun onConfigureDewormerDrugAction() {
-        viewModelScope.launch {
-            eventsChannel.send(
-                AddDrugConfigurationEvent(
-                    drugTypeId = DrugType.ID_DEWORMER,
-                    actions.value?.dewormers?.map {
-                        it.configuration.drug.id
-                    }?.toSet() ?: emptySet()
+                    drugTypeId = drugTypeId,
+                    excludedDrugIds = excludedDrugIds
                 )
             )
         }
     }
 
     fun onDrugActionConfigured(configuration: DrugAction.Configuration) {
-        if (configuration.drug.typeId == DrugType.ID_VACCINE ||
-            configuration.drug.typeId == DrugType.ID_DEWORMER) {
-            _actions.update { it?.addDrugAction(configuration) }
-        }
+        _actions.update { it?.addDrugAction(configuration) }
     }
 
     fun onEditDrugAction(drugAction: DrugAction) {
         _actions.value?.let { actionSet ->
             if (actionSet.containsDrugAction(drugAction)) {
-                val excludedDrugIds = when (drugAction.configuration.drug.typeId) {
-                    DrugType.ID_VACCINE -> actionSet.vaccines
-                    DrugType.ID_DEWORMER -> actionSet.dewormers
-                    else -> null
-                }?.map { it.configuration.drug.id }
-                    ?.filter { it != drugAction.configuration.drug.id }
-                    ?.toSet()
-                if (excludedDrugIds != null) {
-                    viewModelScope.launch {
-                        eventsChannel.send(
-                            EditDrugConfigurationEvent(
-                                actionId = drugAction.actionId,
-                                configuration = drugAction.configuration,
-                                excludedDrugIds = excludedDrugIds
-                            )
+                val excludedDrugIds = collectExcludedDrugIdsForDrugType(
+                    drugAction.configuration.drug.typeId
+                ).filter { it != drugAction.configuration.drug.id }.toSet()
+                viewModelScope.launch {
+                    eventsChannel.send(
+                        EditDrugConfigurationEvent(
+                            actionId = drugAction.actionId,
+                            configuration = drugAction.configuration,
+                            excludedDrugIds = excludedDrugIds
                         )
-                    }
+                    )
                 }
             }
         }
@@ -261,6 +242,16 @@ class VaccineDewormerViewModel(
                 )
             )
         )
+    }
+
+    private fun collectExcludedDrugIdsForDrugType(drugTypeId: Int): Set<Int> {
+        return when (drugTypeId) {
+            DrugType.ID_VACCINE -> actions.value?.vaccines
+            DrugType.ID_DEWORMER -> actions.value?.dewormers
+            else -> actions.value?.otherDrugs
+        }?.map {
+            it.configuration.drug.id
+        }?.toSet() ?: emptySet()
     }
 
     private fun executeClearData() {
