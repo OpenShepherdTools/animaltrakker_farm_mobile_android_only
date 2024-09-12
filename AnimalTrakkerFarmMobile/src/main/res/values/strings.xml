@@ -443,6 +443,7 @@
 
     <string name="button_add_vaccine">Add Vaccine</string>
     <string name="button_add_dewormer">Add Dewormer</string>
+    <string name="text_administer_drugs_configuration_required">No configuration present.\n\nPlease add necessary drugs.</string>
     <string name="text_vaccine_dewormer_configuration_required">No configuration present.\n\nPlease add necessary vaccines and dewormers.</string>
     <string name="button_configure">Configure</string>
     <string name="button_save">Save</string>

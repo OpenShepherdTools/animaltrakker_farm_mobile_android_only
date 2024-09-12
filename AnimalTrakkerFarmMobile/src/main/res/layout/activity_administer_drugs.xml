@@ -40,6 +40,7 @@
             app:layout_constraintBottom_toTopOf="@id/divider_configuration_controls">
             <TextView
                 style="?atrkkrBasicInfoTextStyle"
+                android:id="@+id/text_configuration_required"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"

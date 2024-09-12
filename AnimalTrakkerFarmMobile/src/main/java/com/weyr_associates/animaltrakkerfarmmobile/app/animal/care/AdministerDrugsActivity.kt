@@ -264,6 +264,10 @@ class AdministerDrugsActivity : AppCompatActivity() {
             if (isVaccineAndDeworm) R.string.title_activity_vaccine_deworm
             else R.string.title_activity_give_drugs
         )
+        binding.textConfigurationRequired.text = getString(
+            if (isVaccineAndDeworm) R.string.text_vaccine_dewormer_configuration_required
+            else R.string.text_administer_drugs_configuration_required
+        )
         binding.containerAddOtherDrugs.isGone = isVaccineAndDeworm
         binding.containerAddVaccinesDewormers.isVisible = isVaccineAndDeworm
     }
