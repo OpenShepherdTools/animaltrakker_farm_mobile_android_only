@@ -19,4 +19,8 @@ data class DrugAction(
         val location: DrugLocation,
         val autoComplete: Boolean = true
     ) : Parcelable
+
+    fun reset(): DrugAction {
+        return copy(isComplete = configuration.autoComplete)
+    }
 }

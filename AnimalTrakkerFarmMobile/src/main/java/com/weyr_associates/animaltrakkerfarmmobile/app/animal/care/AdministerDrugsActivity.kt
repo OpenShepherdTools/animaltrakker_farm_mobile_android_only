@@ -49,6 +49,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButt
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.GridSpacerItemDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderService
@@ -58,26 +59,40 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Anima
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.UnitOfMeasureRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityVaccineDewormerBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAdministerDrugsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionDrugBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionWeightBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import kotlinx.coroutines.flow.combine
 
-class VaccineDewormerActivity : AppCompatActivity() {
+class AdministerDrugsActivity : AppCompatActivity() {
 
     companion object {
-        fun newIntent(context: Context) = Intent(context, VaccineDewormerActivity::class.java)
+        fun newIntentToAdministerDrugs(context: Context) =
+            Intent(context, AdministerDrugsActivity::class.java).apply {
+                action = AdministerDrugs.ACTION_ADMINISTER_DRUGS
+            }
+
+        fun newIntentToVaccinateAndDeworm(context: Context) =
+            Intent(context, AdministerDrugsActivity::class.java).apply {
+                action = AdministerDrugs.ACTION_VACCINATE_AND_DEWORM
+            }
+    }
+
+    private val isVaccineAndDeworm by lazy {
+        intent?.action == AdministerDrugs.ACTION_VACCINATE_AND_DEWORM
     }
 
     private val binding by lazy {
-        ActivityVaccineDewormerBinding.inflate(layoutInflater)
+        ActivityAdministerDrugsBinding.inflate(layoutInflater)
     }
 
-    private val viewModel by viewModels<VaccineDewormerViewModel> {
+    private val viewModel by viewModels<AdministerDrugsViewModel> {
         ViewModelFactory(this)
     }
 
@@ -126,6 +141,9 @@ class VaccineDewormerActivity : AppCompatActivity() {
 
     private lateinit var actionsAdapter: AnimalActionAdapter
 
+    private lateinit var drugTypeSelectionPresenter: ItemSelectionPresenter<DrugType>
+    private var selectedDrugType: DrugType? = null
+
     private data class ActionsUpdate(val isConfigured: Boolean, val actions: ActionSet?)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -151,10 +169,10 @@ class VaccineDewormerActivity : AppCompatActivity() {
                 }
             }
             buttonAddVaccine.setOnClickListener {
-                viewModel.onConfigureVaccineDrugAction()
+                viewModel.onConfigureDrugAction(DrugType.ID_VACCINE)
             }
             buttonAddDewormer.setOnClickListener {
-                viewModel.onConfigureDewormerDrugAction()
+                viewModel.onConfigureDrugAction(DrugType.ID_DEWORMER)
             }
         }
         actionsAdapter = AnimalActionAdapter(
@@ -163,11 +181,11 @@ class VaccineDewormerActivity : AppCompatActivity() {
         )
         with(binding.recyclerActionItems) {
             layoutManager = GridLayoutManager(
-                this@VaccineDewormerActivity, 2
+                this@AdministerDrugsActivity, 2
             )
             addItemDecoration(
                 GridSpacerItemDecoration(
-                    this@VaccineDewormerActivity, 2
+                    this@AdministerDrugsActivity, 2
                 )
             )
             adapter = actionsAdapter
@@ -212,8 +230,23 @@ class VaccineDewormerActivity : AppCompatActivity() {
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
 
-        // Override the system back press
+        drugTypeSelectionPresenter = drugTypeSelectionPresenter(
+            button = binding.spinnerDrugTypeSelection,
+            excludedDrugTypeIds = setOf(DrugType.ID_VACCINE, DrugType.ID_DEWORMER)
+        ) { drugType ->
+            selectedDrugType = drugType
+            drugTypeSelectionPresenter.displaySelectedItem(drugType)
+        }
+
+        binding.buttonAddOtherDrug.setOnClickListener {
+            selectedDrugType?.let { drugType ->
+                viewModel.onConfigureDrugAction(drugType.id)
+            }
+        }
+
         onBackPressedDispatcher.addCallback(this, backConfirmationHandler)
+
+        configureDisplayForAction()
     }
 
     override fun onStart() {
@@ -224,6 +257,15 @@ class VaccineDewormerActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         doUnbindService()
+    }
+
+    private fun configureDisplayForAction() {
+        title = getString(
+            if (isVaccineAndDeworm) R.string.title_activity_vaccine_deworm
+            else R.string.title_activity_give_drugs
+        )
+        binding.containerAddOtherDrugs.isGone = isVaccineAndDeworm
+        binding.containerAddVaccinesDewormers.isVisible = isVaccineAndDeworm
     }
 
     private fun onAnimalActionActivated(action: AnimalAction) {
@@ -277,9 +319,9 @@ class VaccineDewormerActivity : AppCompatActivity() {
         }
     }
 
-    private fun handleEvent(event: VaccineDewormerViewModel.Event) {
+    private fun handleEvent(event: AdministerDrugsViewModel.Event) {
         when (event) {
-            is VaccineDewormerViewModel.AddDrugConfigurationEvent -> {
+            is AdministerDrugsViewModel.AddDrugConfigurationEvent -> {
                 configureDrugActionLauncher.launch(
                     ConfigureDrugAction.ConfigureRequest(
                         event.drugTypeId,
@@ -287,7 +329,7 @@ class VaccineDewormerActivity : AppCompatActivity() {
                     )
                 )
             }
-            is VaccineDewormerViewModel.EditDrugConfigurationEvent -> {
+            is AdministerDrugsViewModel.EditDrugConfigurationEvent -> {
                 editDrugActionLauncher.launch(
                     ConfigureDrugAction.EditRequest(
                         event.actionId,
@@ -296,17 +338,19 @@ class VaccineDewormerActivity : AppCompatActivity() {
                     )
                 )
             }
-            VaccineDewormerViewModel.UpdateDatabaseEvent.Success -> {
+            AdministerDrugsViewModel.UpdateDatabaseEvent.Success -> {
                 Toast.makeText(
                     this,
-                    R.string.toast_admister_vaccine_dewormer_success,
+                    if (isVaccineAndDeworm) R.string.toast_administer_vaccine_dewormer_success
+                    else R.string.toast_administer_drugs_success,
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            VaccineDewormerViewModel.UpdateDatabaseEvent.Error -> {
+            AdministerDrugsViewModel.UpdateDatabaseEvent.Error -> {
                 Toast.makeText(
                     this,
-                    R.string.toast_adminster_vaccine_dewormer_error,
+                    if (isVaccineAndDeworm) R.string.toast_administer_vaccine_dewormer_error
+                    else R.string.toast_administer_drugs_error,
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -438,7 +482,9 @@ class VaccineDewormerActivity : AppCompatActivity() {
         private val asyncListDiffer = AsyncListDiffer(this, ITEM_CALLBACK)
 
         fun updateActionSet(actionSet: ActionSet?, callback: () -> Unit = {}) {
-            val listToSubmit = actionSet?.let { it.vaccines + it.dewormers + it.weight } ?: emptyList()
+            val listToSubmit = actionSet?.let {
+                it.vaccines + it.dewormers + it.otherDrugs + it.weight
+            } ?: emptyList()
             asyncListDiffer.submitList(listToSubmit, callback)
         }
 
@@ -492,7 +538,7 @@ class VaccineDewormerActivity : AppCompatActivity() {
 
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
             return when (modelClass) {
-                VaccineDewormerViewModel::class.java -> {
+                AdministerDrugsViewModel::class.java -> {
                     val databaseHandler = DatabaseHandler.create(appContext)
                     val animalRepo = AnimalRepositoryImpl(databaseHandler)
                     val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
@@ -505,7 +551,7 @@ class VaccineDewormerActivity : AppCompatActivity() {
                         defaultSettingsRepo = defaultSettingsRepo
                     )
                     @Suppress("UNCHECKED_CAST")
-                    VaccineDewormerViewModel(
+                    AdministerDrugsViewModel(
                         animalRepo = animalRepo,
                         loadDefaultSettings = loadDefaultSettings,
                         unitsRepository = unitsRepository
@@ -538,7 +584,7 @@ class VaccineDewormerActivity : AppCompatActivity() {
                     doUnbindService()
                     stopService(
                         Intent(
-                            this@VaccineDewormerActivity,
+                            this@AdministerDrugsActivity,
                             ScaleDeviceService::class.java
                         )
                     )
@@ -576,7 +622,7 @@ class VaccineDewormerActivity : AppCompatActivity() {
             doBindService()
         } else {
             //Log.i("Counter", "is not, start it");
-            startService(Intent(this@VaccineDewormerActivity, ScaleDeviceService::class.java))
+            startService(Intent(this@AdministerDrugsActivity, ScaleDeviceService::class.java))
             doBindService()
         }
     }

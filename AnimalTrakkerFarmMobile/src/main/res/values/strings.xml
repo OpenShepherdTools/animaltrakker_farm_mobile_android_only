@@ -55,6 +55,7 @@
     <string name="title_activity_simple_evaluation_sort_animal">Sort Animals</string>
     <string name="title_activity_simple_evaluation_simple_lambing">Simple Lambing</string>
     <string name="title_activity_simple_evaluation_simple_births">Simple Births</string>
+    <string name="title_activity_give_drugs">Give Drugs</string>
     <string name="title_activity_vaccine_deworm">Vaccinate and Deworm</string>
     <string name="title_activity_animal_death">Animal Death</string>
     <string name="title_activity_drug_action_configuration">Configure Drug Action</string>
@@ -87,7 +88,7 @@
     <string name="menu_option_text_evaluate_animal">Evaluate Animal</string>
     <string name="menu_option_text_select_evaluation">Select Saved Evaluation</string>
     <string name="menu_option_text_create_evaluation">Create Evaluation</string>
-    <string name="menu_option_text_sick_animals">Sick Animals or Give Drugs</string>
+    <string name="menu_option_text_sick_animals">Give Drugs</string>
     <string name="menu_option_text_vaccinate_deworm">Vaccinate and Deworm</string>
     <string name="menu_option_text_general_animal_care">General Animal Care</string>
     <string name="menu_option_text_group_vaccinate_deworm">Group Vaccinate and Deworm</string>
@@ -453,9 +454,12 @@
     <string name="text_delete">Delete</string>
     <string name="text_tap_to_scan_weight">Tap to scan weight</string>
     <string name="text_enter_weight">Enter Weight</string>
-    <string name="toast_admister_vaccine_dewormer_success">Administered vaccines and dewormers successfully saved to the database.</string>
-    <string name="toast_adminster_vaccine_dewormer_error">An error occurred while saving adminstered vaccines and dewormers to the database.</string>
+    <string name="toast_administer_vaccine_dewormer_success">Administered vaccines and dewormers successfully saved to the database.</string>
+    <string name="toast_administer_drugs_success">Administered drugs successfully saved to the database.</string>
+    <string name="toast_administer_vaccine_dewormer_error">An error occurred while saving administered vaccines and dewormers to the database.</string>
+    <string name="toast_administer_drugs_error">An error occurred while saving administered drugs to the database.</string>
     <string name="dialog_message_confirm_exit">Are you sure you would like to leave this screen?\n\nAny configuration performed here will be lost.</string>
     <string name="dialog_title_confirm_exit">Exit?</string>
+    <string name="title_select_drug_type">Select a Drug Type</string>
 
 </resources>
