@@ -18,6 +18,8 @@ class CheckIdNumberFormat {
             IdType.ID_TYPE_ID_EID -> IdFormat.isEIDFormat(idEntry.number)
             IdType.ID_TYPE_ID_TRICH -> IdFormat.isTrichIdFormat(idEntry.number)
             IdType.ID_TYPE_ID_FARM -> IdFormat.isFarmIdFormat(idEntry.number)
+            IdType.ID_TYPE_ID_FED,
+                IdType.ID_TYPE_ID_FED_CANADIAN -> IdFormat.isFederalScrapieIdFormat(idEntry.number)
             IdType.ID_TYPE_ID_FREEZE_BRAND -> IdFormat.isFreezeBrandIdFormat(idEntry.number)
             else -> true
         }
