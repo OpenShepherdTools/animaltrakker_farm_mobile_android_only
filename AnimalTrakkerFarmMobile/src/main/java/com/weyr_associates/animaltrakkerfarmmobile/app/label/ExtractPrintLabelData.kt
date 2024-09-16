@@ -11,6 +11,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.mostRecentDateOnOfType
+import com.weyr_associates.animaltrakkerfarmmobile.model.oldestDateOnOfType
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
@@ -103,7 +104,6 @@ class ExtractPrintLabelData(
     ): Result<PrintLabelData, ExtractPrintLabelDataError> {
         val eidNumber = extractEidNumber(eidString, animalBasicInfo.ids)
             ?: return Result.Failure(NoEIDFound)
-        val defaultIdTypeIds = loadDefaultIdTypeIds()
         val ageInYears = animalBasicInfo.ageInYears()
         val breedAbbr = animalBasicInfo.breedAbbreviation
         val scrotalCircScore = evaluationEntry.extractScoreForUnitTraitId(
@@ -113,7 +113,10 @@ class ExtractPrintLabelData(
             EvalTrait.UNIT_TRAIT_ID_BODY_CONDITION_SCORE
         )
         val labelText = "${eidNumber.takeLast(3)}-${ageInYears}-${breedAbbr}-${scrotalCircScore}-${bodyConditionScore}"
-        val secondaryIdInfo = animalBasicInfo.ids.mostRecentDateOnOfType(defaultIdTypeIds.secondaryIdTypeId)
+        val secondaryIdInfo = with(animalBasicInfo.ids) {
+            oldestDateOnOfType(IdType.ID_TYPE_ID_FED) ?:
+            oldestDateOnOfType(IdType.ID_TYPE_ID_FARM)
+        }
         return Result.Success(
             PrintLabelData(
                 labelText = labelText,
