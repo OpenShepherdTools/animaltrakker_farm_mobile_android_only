@@ -4,12 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +23,7 @@ import java.time.LocalDateTime
 
 class EditAnimalIdViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val animalRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
+    private val animalRepository: AnimalRepository,
     private val idValidations: IdValidations
 ) : ViewModel() {
 
@@ -138,7 +138,7 @@ class EditAnimalIdViewModel(
             location = selectedIdLocation.value
         )
 
-        var idEntry = idInput.toEntry()
+        var idEntry = idInput.toEntry(id = originalId.id)
 
         val formatCheck = idValidations.checkIdNumberFormat(idEntry)
 

@@ -10,8 +10,9 @@ data class IdInput(
     val color: IdColor?,
     val location: IdLocation?
 ) {
-    fun toEntry(): IdEntry {
+    fun toEntry(id: Int = -1): IdEntry {
         return IdEntry(
+            id = id,
             number = requireNotNull(
                 number?.takeIf { it.isNotBlank() }?.trim()
             ),

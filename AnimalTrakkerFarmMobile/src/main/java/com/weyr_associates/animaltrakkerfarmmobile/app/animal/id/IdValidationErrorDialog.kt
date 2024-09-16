@@ -48,7 +48,6 @@ object IdValidationErrorDialog {
             IdsValidationError.NameIdsNotSupported -> showNameIdsNotSupportedError(context)
             is IdsValidationError.ExceededIdLimitForIdType -> showIdLimitForIdTypeError(context, error)
             is IdsValidationError.RequiredOfficialIdsNotMet -> showRequiredOfficialIdsNotMetError(context, error)
-            is IdsValidationError.ExceededEIDOfficialIdLimits -> showExceededEIDOfficialLimitsError(context, error)
             is DuplicationOfEIDs -> showDuplicatingEIDError(context, error)
         }
     }
@@ -78,16 +77,6 @@ object IdValidationErrorDialog {
         AlertDialog.Builder(context)
             .setTitle(R.string.dialog_title_required_official_id_number_not_met)
             .setMessage(context.getString(R.string.dialog_message_required_official_id_number_not_met, error.requiredOfficialIds))
-            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
-            .create()
-            .show()
-    }
-
-    @JvmStatic
-    fun showExceededEIDOfficialLimitsError(context: Context, error: IdsValidationError.ExceededEIDOfficialIdLimits) {
-        AlertDialog.Builder(context)
-            .setTitle(R.string.dialog_title_invalid_number_electronic_ids)
-            .setMessage(context.getString(R.string.dialog_message_invalid_number_electronic_ids, error.officialIdLimit, error.unofficialIdLimit))
             .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
             .create()
             .show()

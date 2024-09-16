@@ -10,6 +10,8 @@ object IdFormat {
     const val TRICH_MINIMUM_LENGTH = 1
     const val TRICH_MAXIMUM_LENGTH = 5
 
+    val FARM_ID_SPECIAL_CHARS = setOf('_', '-', ' ')
+
     fun isEIDFormat(idNumber: String): Boolean {
         if (idNumber.length != EID_NUMBER_LENGTH) {
             return false
@@ -41,7 +43,12 @@ object IdFormat {
     }
 
     fun isFarmIdFormat(idNumber: String): Boolean {
-        return idNumber.all { it.isLetterOrDigit() }
+        return idNumber.all { it.isLetterOrDigit() || FARM_ID_SPECIAL_CHARS.contains(it) }
+    }
+
+    fun isFederalScrapieIdFormat(idNumber: String): Boolean {
+        return idNumber.all { it.isLetterOrDigit() || it == '-' } &&
+            idNumber.count { it == '-' } <= 1
     }
 
     fun isFreezeBrandIdFormat(idNumber: String): Boolean {
