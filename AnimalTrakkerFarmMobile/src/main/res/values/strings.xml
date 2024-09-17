@@ -50,7 +50,7 @@
     <string name="title_activity_simple_add_animal" translatable="false">Simple Add Animal</string>
     <string name="title_activity_take_notes">Take Notes</string>
     <string name="title_activity_manage_animal_ids">Manage Animal IDs</string>
-    <string name="title_activity_opt_ag_ram_bse">Optimal Ag Ram BSE</string>
+    <string name="title_activity_opt_ag_ram_bse">Optimal Livestock Ram BSE</string>
     <string name="title_activity_simple_evaluation">Animal Evaluation</string>
     <string name="title_activity_simple_evaluation_sort_animal">Sort Animals</string>
     <string name="title_activity_simple_evaluation_simple_lambing">Simple Lambing</string>
@@ -82,8 +82,8 @@
     <string name="menu_option_text_update_animal_id">Update Animal ID</string>
     <string name="menu_option_text_animal_deaths">Animal Deaths</string>
     <string name="menu_option_text_update_animal_details">Update Animal Details</string>
-    <string name="menu_option_text_optimal_ag_ram_bse">Optimal Ag Ram BSE</string>
-    <string name="menu_option_text_optimal_ag_ewe_ultrasound">Optimal Ag Ewe Ultrasound</string>
+    <string name="menu_option_text_optimal_ag_ram_bse">Optimal Livestock Ram BSE</string>
+    <string name="menu_option_text_optimal_ag_ewe_ultrasound">Optimal Livestock Ewe Ultrasound</string>
     <string name="menu_option_text_take_tissue_sample">Take Tissue Samples</string>
     <string name="menu_option_text_evaluate_animal">Evaluate Animal</string>
     <string name="menu_option_text_select_evaluation">Select Saved Evaluation</string>
