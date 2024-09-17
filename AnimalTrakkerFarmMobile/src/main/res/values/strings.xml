@@ -50,7 +50,7 @@
     <string name="title_activity_simple_add_animal" translatable="false">Simple Add Animal</string>
     <string name="title_activity_take_notes">Take Notes</string>
     <string name="title_activity_manage_animal_ids">Manage Animal IDs</string>
-    <string name="title_activity_opt_ag_ram_bse">Optimal Livestock Ram BSE</string>
+    <string name="title_activity_opt_ag_ram_bse">Optimal Live Ram BSE</string>
     <string name="title_activity_simple_evaluation">Animal Evaluation</string>
     <string name="title_activity_simple_evaluation_sort_animal">Sort Animals</string>
     <string name="title_activity_simple_evaluation_simple_lambing">Simple Lambing</string>
