@@ -6,8 +6,10 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
@@ -19,6 +21,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
@@ -26,22 +29,27 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Anima
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalEvaluationItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleEvaluationBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
+import kotlinx.coroutines.flow.map
 
 class SimpleEvaluationActivity : AppCompatActivity() {
 
     companion object {
 
         @JvmStatic
-        fun newIntent(context: Context, savedEvaluationId: Int): Intent {
+        fun newIntent(context: Context, savedEvaluationId: Int, allowLoadEvaluation: Boolean = false): Intent {
             return Intent(context, SimpleEvaluationActivity::class.java).apply {
                 putExtra(EXTRA_SAVED_EVALUATION_ID, savedEvaluationId)
+                putExtra(EXTRA_ALLOW_LOAD_EVALUATION, allowLoadEvaluation)
             }
         }
 
         private const val EXTRA_SAVED_EVALUATION_ID = "EXTRA_SAVED_EVALUATION_ID"
+        private const val EXTRA_ALLOW_LOAD_EVALUATION = "EXTRA_ALLOW_LOAD_EVALUATION"
 
         private const val REQUEST_CODE_LOOKUP_ANIMAL = 200
         private const val REQUEST_CODE_ADD_AND_SELECT_ANIMAL = 201
@@ -50,6 +58,10 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     private val savedEvaluationId: Int by lazy {
         intent.getIntExtra(EXTRA_SAVED_EVALUATION_ID, -1).takeUnless { it == -1 }
             ?: throw IllegalStateException("Saved evaluation ID must be provided.")
+    }
+
+    private val allowLoadEvaluation: Boolean by lazy {
+        intent.getBooleanExtra(EXTRA_ALLOW_LOAD_EVALUATION, false)
     }
 
     private val viewModel: SimpleEvaluationViewModel by viewModels {
@@ -87,6 +99,8 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         EvaluationEditorPresenter(binding.animalEvaluation.evaluationEditor)
     }
 
+    private var selectEvaluationsPresenter: ItemSelectionPresenter<ItemEntry>? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
@@ -105,6 +119,29 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             lookupAnimalButton.setOnClickListener { onLookupAnimal() }
             clearDataButton.setOnClickListener { viewModel.clearData() }
             mainActionButton.setOnClickListener { viewModel.saveToDatabase() }
+        }
+
+        if (allowLoadEvaluation) {
+            selectEvaluationsPresenter = optionalEvaluationItemSelectionPresenter(
+                button = binding.spinnerEvaluationSelection
+            ) { evalItem ->
+                viewModel.selectEvaluation(evalItem)
+            }.also {
+                it.bindToFlow(this, lifecycleScope, viewModel.selectedEvaluation)
+            }
+            binding.buttonLoadEvaluation.setOnClickListener {
+                viewModel.loadSelectedEvaluation()
+            }
+            collectLatestOnStart(viewModel.canLoadEvaluation) { canLoad ->
+                binding.buttonLoadEvaluation.isEnabled = canLoad
+            }
+            collectLatestOnStart(
+                viewModel.animalInfoState.map {
+                    it is AnimalInfoState.Loaded
+                }
+            ) { showEvalSelection ->
+                binding.containerSelectEvaluation.isVisible = showEvalSelection
+            }
         }
 
         collectLatestOnStart(eidReaderConnection.isScanningForEID) {

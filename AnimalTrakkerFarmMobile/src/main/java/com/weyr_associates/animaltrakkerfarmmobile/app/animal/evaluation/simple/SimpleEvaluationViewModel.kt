@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.simple
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationAlerts
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
@@ -12,17 +11,20 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
@@ -85,6 +87,16 @@ class SimpleEvaluationViewModel(
     private val _eventChannel = Channel<Event>()
     val events = _eventChannel.receiveAsFlow()
 
+    private val _selectedEvaluation = MutableStateFlow<ItemEntry?>(null)
+    val selectedEvaluation = _selectedEvaluation.asStateFlow()
+
+    val canLoadEvaluation = combine(
+        evaluationManager.loadedEvaluation,
+        selectedEvaluation
+    ) { loadedEval, selectedEval ->
+        selectedEval != null && selectedEval.id != loadedEval?.id
+    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
+
     init {
         viewModelScope.launch {
             evaluationManager.loadEvaluation(
@@ -92,6 +104,15 @@ class SimpleEvaluationViewModel(
                     evaluationRepo.querySavedEvaluationById(savedEvaluationId)
                 )
             )
+        }
+        viewModelScope.launch {
+            evaluationManager.loadedEvaluation.collectLatest { loadedEval ->
+                if (loadedEval != null) {
+                    _selectedEvaluation.update {
+                        ItemEntry(loadedEval.id, loadedEval.name)
+                    }
+                }
+            }
         }
         viewModelScope.launch {
             animalInfoState.filter { it is AnimalInfoState.Loaded }
@@ -131,6 +152,25 @@ class SimpleEvaluationViewModel(
         if (canSaveToDatabase.value) {
             viewModelScope.launch {
                 executeUpdateDatabase()
+            }
+        }
+    }
+
+    fun selectEvaluation(itemEntry: ItemEntry?) {
+        _selectedEvaluation.update {
+            itemEntry ?: evaluationManager.loadedEvaluation.value?.let {
+                ItemEntry(it.id, it.name)
+            }
+        }
+    }
+
+    fun loadSelectedEvaluation() {
+        val selectedEval = selectedEvaluation.value
+        if (canLoadEvaluation.value && selectedEval != null) {
+            viewModelScope.launch {
+                evaluationRepo.querySavedEvaluationById(selectedEval.id)?.let {
+                    evaluationManager.loadEvaluation(it)
+                }
             }
         }
     }
@@ -185,6 +225,7 @@ class SimpleEvaluationViewModel(
 
         val animalInfoLoaded = animalInfoState.value.takeAs<AnimalInfoState.Loaded>() ?: return
         val animalInfo = animalInfoLoaded.animalBasicInfo
+        val loadedEvaluation = evaluationManager.loadedEvaluation.value ?: return
         val evaluationEntry = evaluationManager.extractEvaluationEntry() ?: return
         val ageInDays = animalInfo.ageInDays()
         val timeStamp = LocalDateTime.now()
@@ -245,7 +286,7 @@ class SimpleEvaluationViewModel(
                     trait15UnitsId = evaluationEntry.trait15UnitsId
                 )
 
-                val alert = alertForEvaluation(evaluationEntry)
+                val alert = alertForEvaluation(loadedEvaluation, evaluationEntry)
 
                 if (alert != null) {
                     animalRepo.addAlertForAnimal(
@@ -265,13 +306,16 @@ class SimpleEvaluationViewModel(
         }
     }
 
-    private fun alertForEvaluation(evaluationEntry: EvaluationEntry): String? {
-        return when (savedEvaluationId) {
-            SavedEvaluation.ID_SIMPLE_SORT -> {
+    private fun alertForEvaluation(evaluation: SavedEvaluation, evaluationEntry: EvaluationEntry): String? {
+        return when {
+            evaluation.id == SavedEvaluation.ID_SIMPLE_SORT -> {
                 EvaluationAlerts.simpleSort(evaluationEntry)
             }
-            SavedEvaluation.ID_SIMPLE_LAMBING -> {
+            evaluation.id == SavedEvaluation.ID_SIMPLE_LAMBING -> {
                 EvaluationAlerts.simpleLambing(evaluationEntry)
+            }
+            evaluation.summarizeInAlert -> {
+                EvaluationAlerts.summarizeEvaluation(evaluation, evaluationEntry)
             }
             else -> null
         }

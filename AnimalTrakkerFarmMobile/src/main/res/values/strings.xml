@@ -460,5 +460,20 @@
     <string name="dialog_message_confirm_exit">Are you sure you would like to leave this screen?\n\nAny configuration performed here will be lost.</string>
     <string name="dialog_title_confirm_exit">Exit?</string>
     <string name="title_select_drug_type">Select a Drug Type</string>
+    <string name="title_select_evaluation">Select an Animal Evaluation</string>
+    <string name="button_load">Load</string>
+    <string name="title_activity_configure_evaluation">Configure Evaluation</string>
+    <string name="text_deferred">Deferred</string>
+    <string name="text_optional">Optional</string>
+    <string name="text_scored_trait_xx">Scored Trait - %s</string>
+    <string name="text_unit_trait_xx">Unit Trait - %s</string>
+    <string name="text_option_trait_xx">Custom Trait - %s</string>
+    <string name="text_units">Units</string>
+    <string name="title_select_trait">Select a Trait</string>
+    <string name="title_select_units">Select Units</string>
+    <string name="text_evaluation_name">Evaluation Name</string>
+    <string name="text_summarize_in_alert">Summarize in Alert</string>
+    <string name="toast_add_evaluation_success">Evaluation successfully saved!</string>
+    <string name="toast_add_evaluation_failure">An error occurred while attempting to save this evaluation.</string>
 
 </resources>

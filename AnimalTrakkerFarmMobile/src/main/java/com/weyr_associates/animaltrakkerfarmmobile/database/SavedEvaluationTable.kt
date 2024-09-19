@@ -1,12 +1,24 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
+import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
+
 object SavedEvaluationTable {
 
     const val NAME = "saved_evaluations_table"
 
+    fun itemEntryForSavedEvaluationFromCursor(cursor: Cursor): ItemEntry {
+        return ItemEntry(
+            id = cursor.getInt(Columns.ID),
+            name = cursor.getString(Columns.NAME)
+        )
+    }
+
     object Columns {
         const val ID = "id_savedevaluationstableid"
         const val NAME = "evaluation_name"
+        const val IS_SYSTEM_ONLY = "is_system_only"
+        const val SUMMARIZE_IN_ALERT = "add_alert_summary"
         const val CONTACT_ID = "saved_evaluation_id_contactid"
         const val COMPANY_ID = "saved_evaluation_id_companyid"
         const val TRAIT_01_ID = "trait_name01"
@@ -76,5 +88,21 @@ object SavedEvaluationTable {
         const val TRAIT_20_DEFERRED = "trait_name20_deferred"
         const val CREATED = "created"
         const val MODIFIED = "modified"
+    }
+
+    object Sql {
+        const val QUERY_SAVED_EVALUATIONS_FOR_CONTACT_USER =
+            """SELECT * FROM ${SavedEvaluationTable.NAME}
+                WHERE ${SavedEvaluationTable.Columns.IS_SYSTEM_ONLY} = 0 
+                AND ${SavedEvaluationTable.Columns.CONTACT_ID} = ?
+                ORDER BY ${SavedEvaluationTable.Columns.NAME}
+            """
+
+        const val QUERY_SAVED_EVALUATIONS_FOR_COMPANY_USER =
+            """SELECT * FROM ${SavedEvaluationTable.NAME}
+                WHERE ${SavedEvaluationTable.Columns.IS_SYSTEM_ONLY} = 0 
+                AND ${SavedEvaluationTable.Columns.COMPANY_ID} = ?
+                ORDER BY ${SavedEvaluationTable.Columns.NAME}
+            """
     }
 }

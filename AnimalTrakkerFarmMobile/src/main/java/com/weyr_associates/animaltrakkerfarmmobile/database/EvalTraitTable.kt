@@ -1,8 +1,20 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
+import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.model.Trait
+
 object EvalTraitTable {
 
     const val NAME = "evaluation_trait_table"
+
+    fun traitFromCursor(cursor: Cursor): Trait {
+        return Trait(
+            id = cursor.getInt(Columns.ID),
+            name = cursor.getString(Columns.NAME),
+            typeId = cursor.getInt(Columns.TYPE_ID),
+            order = cursor.getInt(Columns.ORDER)
+        )
+    }
 
     object Columns {
         const val ID = "id_evaluationtraitid"
@@ -11,5 +23,12 @@ object EvalTraitTable {
         const val ORDER = "evaluation_trait_display_order"
         const val CREATED = "created"
         const val MODIFIED = "modified"
+    }
+
+    object Sql {
+        const val QUERY_TRAITS_BY_TYPE =
+            """SELECT * FROM ${EvalTraitTable.NAME}
+                WHERE ${Columns.TYPE_ID} = ?
+                ORDER BY ${Columns.ORDER}"""
     }
 }

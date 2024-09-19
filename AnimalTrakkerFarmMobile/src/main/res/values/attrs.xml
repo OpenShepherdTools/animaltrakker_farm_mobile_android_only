@@ -16,4 +16,5 @@
     <attr name="atrkkrItemTitleStyle" format="reference"/>
     <attr name="atrkkrItemSubtitleStyle" format="reference"/>
     <attr name="atrkkrItemCaptionStyle" format="reference"/>
+    <attr name="atrkkrSwitchStyle" format="reference"/>
 </resources>
