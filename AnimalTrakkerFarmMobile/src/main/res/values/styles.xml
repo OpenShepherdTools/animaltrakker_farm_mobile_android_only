@@ -117,4 +117,8 @@
         <item name="android:background">@android:color/transparent</item>
         <item name="behavior_draggable">false</item>
     </style>
+    <style name="Widget.AnimalTrakker.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:switchTextAppearance">@style/Widget.AnimalTrakker.InputLabel</item>
+        <item name="android:thumb">@drawable/switch_thumb</item>
+    </style>
 </resources>

@@ -22,6 +22,7 @@ object Sql {
      * manipulations.
      */
     const val NULLISH = ""
+    const val ID_NULL = 0
 
     const val ESCAPE_CHAR = '\\'
     const val ESCAPE_CLAUSE = "ESCAPE '$ESCAPE_CHAR'"

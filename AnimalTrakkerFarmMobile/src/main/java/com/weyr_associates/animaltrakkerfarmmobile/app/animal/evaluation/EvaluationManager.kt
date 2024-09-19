@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -26,11 +27,14 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
     private var currentEvaluation: SavedEvaluation? = null
         set(value) {
             field = value
-            _isEvaluationLoaded.update { field != null }
+            _loadedEvaluation.update { field }
         }
 
-    private val _isEvaluationLoaded = MutableStateFlow(false)
-    val isEvaluationLoaded = _isEvaluationLoaded.asStateFlow()
+    private val _loadedEvaluation = MutableStateFlow<SavedEvaluation?>(null)
+    val loadedEvaluation = _loadedEvaluation.asStateFlow()
+
+    val isEvaluationLoaded = loadedEvaluation.map { it != null }
+        .stateIn(coroutineScope, SharingStarted.Lazily, false)
 
     private val customTraitPreselectedOptions = mutableMapOf<Int,Int>()
 

@@ -201,6 +201,12 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.evaluation.configuration.ConfigureEvaluationActivity"
+            android:label="@string/title_activity_configure_evaluation"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden"/>
         <service
             android:name=".app.device.eid.EIDReaderService"
             android:exported="false" >
