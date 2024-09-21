@@ -1,13 +1,12 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository
 
-class BreedRepositoryImpl(private val databaseHandler: DatabaseHandler) :
+class BreedRepositoryImpl(private val systemDatabase: SystemDatabase) :
     com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository {
 
     companion object {
@@ -23,12 +22,12 @@ class BreedRepositoryImpl(private val databaseHandler: DatabaseHandler) :
     }
 
     override fun queryBreedsForSpecies(speciesId: Int): List<Breed> {
-        return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_BREEDS, arrayOf(speciesId.toString()))
+        return systemDatabase.readableDatabase.rawQuery(SQL_QUERY_BREEDS, arrayOf(speciesId.toString()))
             ?.use { it.readAllItems(BreedTable::breedFromCursor) } ?: emptyList()
     }
 
     override fun queryBreed(id: Int): Breed? {
-        return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_BREED_BY_ID, arrayOf(id.toString()))
+        return systemDatabase.readableDatabase.rawQuery(SQL_QUERY_BREED_BY_ID, arrayOf(id.toString()))
             ?.use { it.readFirstItem(BreedTable::breedFromCursor) }
     }
 }

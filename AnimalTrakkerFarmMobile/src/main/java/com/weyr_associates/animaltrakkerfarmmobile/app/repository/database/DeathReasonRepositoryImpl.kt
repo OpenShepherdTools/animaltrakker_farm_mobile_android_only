@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.repository.database
 
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.database.DeathReasonTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DeathReasonTable.Sql.QUERY_DEATH_REASONS_DEFAULTS_ONLY
 import com.weyr_associates.animaltrakkerfarmmobile.database.DeathReasonTable.Sql.QUERY_DEATH_REASONS_FOR_COMPANY_USER_AND_DEFAULTS
@@ -13,11 +13,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class DeathReasonRepositoryImpl(
-    private val databaseHandler: DatabaseHandler
+    private val systemDatabase: SystemDatabase
 ) : DeathReasonRepository {
     override suspend fun queryDefaultDeathReasons(): List<DeathReason> {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 QUERY_DEATH_REASONS_DEFAULTS_ONLY,
                 emptyArray()
             )?.use { cursor ->
@@ -28,7 +28,7 @@ class DeathReasonRepositoryImpl(
 
     override suspend fun queryDeathReasonsByUser(userId: Int, userType: UserType): List<DeathReason> {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 queryForDeathReasonsByUserIdForUserType(userType),
                 arrayOf(userId.toString())
             )?.use { cursor ->

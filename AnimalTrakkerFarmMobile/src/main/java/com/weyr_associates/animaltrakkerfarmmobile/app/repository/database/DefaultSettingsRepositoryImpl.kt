@@ -1,17 +1,16 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import android.content.ContentValues
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DefaultSettingsRepository
 import java.time.LocalDateTime
 
-class DefaultSettingsRepositoryImpl(private val databaseHandler: DatabaseHandler) :
+class DefaultSettingsRepositoryImpl(private val systemDatabase: SystemDatabase) :
     com.weyr_associates.animaltrakkerfarmmobile.app.repository.DefaultSettingsRepository {
 
     companion object {
@@ -33,7 +32,7 @@ class DefaultSettingsRepositoryImpl(private val databaseHandler: DatabaseHandler
     }
 
     override fun queryDefaultSettingsEntries(): List<ItemEntry> {
-        return databaseHandler.readableDatabase.rawQuery(
+        return systemDatabase.readableDatabase.rawQuery(
             SQL_QUERY_DEFAULT_SETTINGS_ENTRIES, null
         )?.use { cursor ->
             cursor.readAllItems(DefaultSettingsTable::defaultSettingsEntryFromCursor)
@@ -41,7 +40,7 @@ class DefaultSettingsRepositoryImpl(private val databaseHandler: DatabaseHandler
     }
 
     override fun queryDefaultSettingsEntryById(id: Int): ItemEntry? {
-        return databaseHandler.readableDatabase.rawQuery(
+        return systemDatabase.readableDatabase.rawQuery(
             SQL_QUERY_DEFAULT_SETTINGS_ENTRY_BY_ID, arrayOf(id.toString())
         )?.use { cursor ->
             cursor.readFirstItem(DefaultSettingsTable::defaultSettingsEntryFromCursor)
@@ -49,7 +48,7 @@ class DefaultSettingsRepositoryImpl(private val databaseHandler: DatabaseHandler
     }
 
     override fun queryStandardDefaultSettings(): DefaultSettings {
-        return databaseHandler.readableDatabase.rawQuery(
+        return systemDatabase.readableDatabase.rawQuery(
             SQL_QUERY_DEFAULT_SETTINGS_BY_ID,
             arrayOf(DefaultSettings.SETTINGS_ID_DEFAULT.toString())
         )?.use { cursor ->
@@ -59,7 +58,7 @@ class DefaultSettingsRepositoryImpl(private val databaseHandler: DatabaseHandler
     }
 
     override fun queryDefaultSettingsById(id: Int): DefaultSettings? {
-        return databaseHandler.readableDatabase.rawQuery(
+        return systemDatabase.readableDatabase.rawQuery(
             SQL_QUERY_DEFAULT_SETTINGS_BY_ID, arrayOf(id.toString())
         )?.use { cursor ->
             cursor.readFirstItem(DefaultSettingsTable::defaultSettingsFromCursor)
@@ -67,7 +66,7 @@ class DefaultSettingsRepositoryImpl(private val databaseHandler: DatabaseHandler
     }
 
     override fun updateNextTrichIdNumber(id: Int, nextTrichId: Int): Int {
-        return databaseHandler.writableDatabase.update(
+        return systemDatabase.writableDatabase.update(
             DefaultSettingsTable.NAME,
             ContentValues().apply {
                 put(DefaultSettingsTable.Columns.TRICH_TAG_NEXT_TAG_NUMBER, nextTrichId)

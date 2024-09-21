@@ -7,7 +7,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
@@ -32,19 +32,19 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
     }
 
     private val binding by viewBinding<FragmentMenuSetupBinding>()
-    private lateinit var databaseHandler: DatabaseHandler
+    private lateinit var systemDatabase: SystemDatabase
     private lateinit var loadActiveDefaultSettingsInfo: LoadActiveDefaultSettingsInfo
     private lateinit var saveActiveDefaultSettings: SaveActiveDefaultSettings
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        databaseHandler = DatabaseHandler.create(requireContext())
+        systemDatabase = SystemDatabase.create(requireContext())
         val activeDefaultSettings = ActiveDefaultSettings(
             PreferenceManager.getDefaultSharedPreferences(requireContext())
         )
         loadActiveDefaultSettingsInfo = LoadActiveDefaultSettingsInfo(
             activeDefaultSettings,
-            DefaultSettingsRepositoryImpl(databaseHandler)
+            DefaultSettingsRepositoryImpl(systemDatabase)
         )
         saveActiveDefaultSettings = SaveActiveDefaultSettings(
             activeDefaultSettings
@@ -73,7 +73,7 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
     }
 
     override fun onDestroy() {
-        databaseHandler.close()
+        systemDatabase.close()
         super.onDestroy()
     }
 

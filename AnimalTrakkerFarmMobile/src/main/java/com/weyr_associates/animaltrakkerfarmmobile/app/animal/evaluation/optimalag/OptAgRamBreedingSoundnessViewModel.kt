@@ -14,7 +14,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelDa
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 
 class OptAgRamBreedingSoundnessViewModel(
-    private val databaseHandler: DatabaseHandler,
+    private val systemDatabase: SystemDatabase,
     private val animalRepo: AnimalRepository,
     private val evaluationRepo: EvaluationRepository,
     private val extractPrintLabelData: ExtractPrintLabelData
@@ -156,7 +156,7 @@ class OptAgRamBreedingSoundnessViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        databaseHandler.close()
+        systemDatabase.close()
     }
 
     private suspend fun executeUpdateDatabase() {

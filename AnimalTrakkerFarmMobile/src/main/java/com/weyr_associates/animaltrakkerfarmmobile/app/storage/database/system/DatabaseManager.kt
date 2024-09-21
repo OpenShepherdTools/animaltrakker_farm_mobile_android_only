@@ -2,7 +2,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system
 
 import android.content.Context
 import android.net.Uri
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.versionName
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
@@ -11,6 +10,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.LoadedDatabaseFailedQueryCheck
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.UnableToReadFromDatabaseSourceFile
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.UnableToWriteLoadedDatabaseFile
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,7 +30,7 @@ sealed interface DatabaseBackupError {
     data object UnableToWriteBackupDatabaseFile : DatabaseBackupError
 }
 
-class DatabaseManager(context: Context) {
+class DatabaseManager private constructor (context: Context) {
 
     companion object {
         @JvmStatic
@@ -54,21 +54,47 @@ class DatabaseManager(context: Context) {
         private const val FILE_NAME_ATRKKR_WORKING_DATABASE_JOURNAL = "$FILE_NAME_ATRKKR_WORKING_DATABASE-journal"
 
         private val BACKUP_TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")
+
+        //TODO: There is likely a more performant check to execute here.
+        private const val DB_PRESENCE_CHECK_SQL =
+            """SELECT * FROM animaltrakker_default_settings_table"""
     }
 
     private val appContext = context.applicationContext
+
+    private var _systemDatabase: SystemDatabase? = null
+    private val SYSTEM_DATABASE_LOCK = Any()
 
     private val databaseFile: File get() = appContext.getDatabasePath(
         FILE_NAME_ATRKKR_WORKING_DATABASE
     )
 
     fun isDatabasePresent(): Boolean {
-        return DatabaseHandler.isDatabasePresent(appContext)
+        return try {
+            systemDatabase.readableDatabase.rawQuery(DB_PRESENCE_CHECK_SQL, null).use {
+                true //cursor manipulation so we can use try-with-resources.
+            }
+        } catch (ex: Exception) {
+            false
+        }
     }
 
     fun isDatabaseFilePresent(): Boolean {
         return databaseFile.exists()
     }
+
+    val systemDatabase: SystemDatabase
+        get() {
+            synchronized(SYSTEM_DATABASE_LOCK) {
+                if (_systemDatabase == null) {
+                    _systemDatabase = SystemDatabase(
+                        appContext,
+                        FILE_NAME_ATRKKR_WORKING_DATABASE
+                    )
+                }
+            }
+            return requireNotNull(_systemDatabase)
+        }
 
     suspend fun loadSeedDatabase(): Result<Long, DatabaseLoadError> {
         return withContext(Dispatchers.IO) {
@@ -117,26 +143,34 @@ class DatabaseManager(context: Context) {
 
     private fun loadDatabaseFromInputStream(inputStream: InputStream): Result<Long, DatabaseLoadError> {
         try {
-            databaseFile.outputStream().use { outputStream ->
-                inputStream.copyTo(outputStream)
+            synchronized(SYSTEM_DATABASE_LOCK) {
+                closeAndResetSystemDatabase()
+                databaseFile.outputStream().use { outputStream ->
+                    inputStream.copyTo(outputStream)
+                }
             }
         } catch (ex: Exception) {
             return Result.Failure(UnableToWriteLoadedDatabaseFile)
         }
         try {
-            DatabaseHandler.create(appContext).use { databaseHandler ->
-                databaseHandler.readableDatabase.rawQuery(
-                    AnimalTable.Sql.QUERY_COUNT_ALL_ANIMALS,
-                    emptyArray()
-                ).use { cursor ->
-                    if (!cursor.moveToFirst()) {
-                        return Result.Failure(LoadedDatabaseFailedQueryCheck)
-                    }
-                    return Result.Success(cursor.getLong(0))
+            systemDatabase.readableDatabase.rawQuery(
+                AnimalTable.Sql.QUERY_COUNT_ALL_ANIMALS,
+                emptyArray()
+            ).use { cursor ->
+                if (!cursor.moveToFirst()) {
+                    return Result.Failure(LoadedDatabaseFailedQueryCheck)
                 }
+                return Result.Success(cursor.getLong(0))
             }
         } catch (ex: Exception) {
             return Result.Failure(LoadedDatabaseFailedQueryCheck)
+        }
+    }
+
+    private fun closeAndResetSystemDatabase() {
+        synchronized(SYSTEM_DATABASE_LOCK) {
+            _systemDatabase?.close()
+            _systemDatabase = null
         }
     }
 
@@ -145,7 +179,7 @@ class DatabaseManager(context: Context) {
             .loadActiveDefaultSettingsId()
         val appVersion = appContext.versionName
         val timeStamp = LocalDateTime.now().format(BACKUP_TIMESTAMP_FORMAT)
-        val (dbVersion, serialNumber) = DatabaseHandler.create(appContext).use {
+        val (dbVersion, serialNumber) = systemDatabase.let {
             Pair(it.queryUserVersion(), it.querySerialNumber(activeDefaultSettingsId.toLong()))
         }
         return buildString {

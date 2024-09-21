@@ -1,13 +1,12 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository
 
-class IdLocationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
+class IdLocationRepositoryImpl(private val systemDatabase: SystemDatabase) :
     com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository {
 
     companion object {
@@ -21,12 +20,12 @@ class IdLocationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
     }
 
     override fun queryIdLocations(): List<IdLocation> {
-        return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_ID_LOCATIONS, null)
+        return systemDatabase.readableDatabase.rawQuery(SQL_QUERY_ID_LOCATIONS, null)
             ?.use { it.readAllItems(IdLocationTable::idLocationFromCursor) } ?: emptyList()
     }
 
     override fun queryIdLocation(id: Int): IdLocation? {
-        return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_ID_LOCATION_BY_ID, arrayOf(id.toString()))
+        return systemDatabase.readableDatabase.rawQuery(SQL_QUERY_ID_LOCATION_BY_ID, arrayOf(id.toString()))
             ?.use { it.readFirstItem(IdLocationTable::idLocationFromCursor) }
     }
 }

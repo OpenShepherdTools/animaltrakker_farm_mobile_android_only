@@ -48,7 +48,7 @@ class SelectTraitDialogFragment : SelectItemDialogFragment<Trait>(
     ) : EntityItemDelegateFactory<Trait, Int>(context) {
         override fun createDataSource(): ItemDataSource<Trait> {
             return object : EntityItemDataSource<Trait>(appContext) {
-                private val repo = EvaluationRepositoryImpl(databaseHandler)
+                private val repo = EvaluationRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<Trait> {
                     return repo.queryTraitsByType(traitTypeId).filterByName(filterText)
                 }

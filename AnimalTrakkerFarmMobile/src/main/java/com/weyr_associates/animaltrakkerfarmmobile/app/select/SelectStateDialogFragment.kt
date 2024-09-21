@@ -47,7 +47,7 @@ class SelectStateDialogFragment : SelectItemDialogFragment<State>(
     ) : EntityItemDelegateFactory<State, Int>(context) {
         override fun createDataSource(): ItemDataSource<State> {
             return object : EntityItemDataSource<State>(appContext) {
-                private val stateRepo = StateRepositoryImpl(databaseHandler)
+                private val stateRepo = StateRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<State> {
                     return stateRepo.queryStates().filterByName(filterText)
                 }

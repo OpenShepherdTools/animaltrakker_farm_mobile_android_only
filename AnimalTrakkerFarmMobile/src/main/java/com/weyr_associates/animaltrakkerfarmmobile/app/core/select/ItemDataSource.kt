@@ -1,7 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.core.select
 
 import android.content.Context
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 
 interface ItemDataSource<T> : AutoCloseable {
     suspend fun queryItems(filterText: String): List<T>
@@ -10,12 +10,12 @@ interface ItemDataSource<T> : AutoCloseable {
 
 abstract class EntityItemDataSource<T>(context: Context) : ItemDataSource<T> {
 
-    protected val databaseHandler: DatabaseHandler = DatabaseHandler.create(
+    protected val systemDatabase: SystemDatabase = SystemDatabase.create(
         context.applicationContext
     )
 
     override fun close() {
-        databaseHandler.close()
+        systemDatabase.close()
         super.close()
     }
 }

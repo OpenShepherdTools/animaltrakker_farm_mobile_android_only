@@ -13,7 +13,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
@@ -37,7 +37,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 
 class SimpleEvaluationViewModel(
-    private val databaseHandler: DatabaseHandler,
+    private val systemDatabase: SystemDatabase,
     private val savedEvaluationId: Int,
     private val animalRepo: AnimalRepository,
     private val evaluationRepo: EvaluationRepository
@@ -177,7 +177,7 @@ class SimpleEvaluationViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        databaseHandler.close()
+        systemDatabase.close()
     }
 
     private fun checkAnimalCanBeEvaluated(animalBasicInfo: AnimalBasicInfo): Boolean {

@@ -73,13 +73,6 @@
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
         <activity
-            android:name=".app.settings.SetDefaults"
-            android:configChanges="orientation"
-            android:label="@string/title_activity_setup"
-            android:screenOrientation="sensorPortrait"
-            android:windowSoftInputMode="stateAlwaysHidden">
-        </activity>
-        <activity
             android:name=".app.label.LoadAnimalList"
             android:configChanges="orientation"
             android:label="@string/title_activity_get_data"

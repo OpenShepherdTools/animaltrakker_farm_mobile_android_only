@@ -51,10 +51,10 @@ class SelectDeathReasonDialogFragment : SelectItemDialogFragment<DeathReason>(
         override fun createDataSource(): ItemDataSource<DeathReason> {
             return object : EntityItemDataSource<DeathReason>(appContext) {
                 private var userInfo: Pair<Int?, UserType?>? = null
-                private val repo = DeathReasonRepositoryImpl(databaseHandler)
+                private val repo = DeathReasonRepositoryImpl(systemDatabase)
                 private val loadActiveDefaultSettings: LoadActiveDefaultSettings = LoadActiveDefaultSettings(
                     activeDefaultSettings = ActiveDefaultSettings.from(appContext),
-                    defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                    defaultSettingsRepo = DefaultSettingsRepositoryImpl(systemDatabase)
                 )
                 override suspend fun queryItems(filterText: String): List<DeathReason> {
                     val (userId, userType) = loadUserInfo()

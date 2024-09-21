@@ -28,7 +28,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Anima
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.dateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.deathReasonSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalDeathBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -188,8 +188,8 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when (modelClass) {
             AnimalDeathViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val systemDatabase = SystemDatabase.create(appContext)
+                val animalRepo = AnimalRepositoryImpl(systemDatabase)
                 @Suppress("UNCHECKED_CAST")
                 AnimalDeathViewModel(
                     animalRepo = animalRepo

@@ -33,7 +33,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivi
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityOptAgRamBreedingSoundnessBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 
@@ -233,11 +233,11 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when (modelClass) {
             OptAgRamBreedingSoundnessViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val systemDatabase = SystemDatabase.create(appContext)
+                val animalRepo = AnimalRepositoryImpl(systemDatabase)
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefaultSettings = ActiveDefaultSettings(sharedPreferences)
-                val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                val defaultSettingsRepo = DefaultSettingsRepositoryImpl(systemDatabase)
                 val loadActiveDefaultSettings = LoadActiveDefaultSettings(
                     activeDefaultSettings,
                     defaultSettingsRepo
@@ -245,9 +245,9 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                 val loadDefaultIdTypeIds = LoadDefaultIdTypeIds(loadActiveDefaultSettings)
                 @Suppress("UNCHECKED_CAST")
                 OptAgRamBreedingSoundnessViewModel(
-                    databaseHandler = databaseHandler,
+                    systemDatabase = systemDatabase,
                     animalRepo = animalRepo,
-                    evaluationRepo = EvaluationRepositoryImpl(databaseHandler),
+                    evaluationRepo = EvaluationRepositoryImpl(systemDatabase),
                     extractPrintLabelData = ExtractPrintLabelData(
                         sharedPreferences,
                         loadDefaultIdTypeIds

@@ -43,7 +43,7 @@ class SelectUnitsDialogFragment : SelectItemDialogFragment<UnitOfMeasure>(
     private class Factory(context: Context) : EntityItemDelegateFactory<UnitOfMeasure,Int>(context) {
         override fun createDataSource(): ItemDataSource<UnitOfMeasure> {
             return object : EntityItemDataSource<UnitOfMeasure>(appContext) {
-                private val repo = UnitOfMeasureRepositoryImpl(databaseHandler)
+                private val repo = UnitOfMeasureRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<UnitOfMeasure> {
                     return repo.queryUnitsOfMeasure().filterByName(filterText)
                 }

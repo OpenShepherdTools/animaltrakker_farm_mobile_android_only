@@ -18,14 +18,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConne
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdTypeSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityScanAndPrintBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 
 class ScanAndPrintActivity : AppCompatActivity() {
 
-    private lateinit var dbh: DatabaseHandler
+    private lateinit var dbh: SystemDatabase
 
     //TODO need to fix the type of tags based on defaults to handle multiple species No trich tags for rams
     private var readyToPrint = false
@@ -61,7 +61,7 @@ class ScanAndPrintActivity : AppCompatActivity() {
             idColorSelection.displaySelectedItem(item)
         }
 
-        dbh = DatabaseHandler.create(this)
+        dbh = SystemDatabase.create(this)
         loadPreferences()
         
         binding.buttonPanelTop.scanEIDButton.setOnClickListener { toggleScanEid() }

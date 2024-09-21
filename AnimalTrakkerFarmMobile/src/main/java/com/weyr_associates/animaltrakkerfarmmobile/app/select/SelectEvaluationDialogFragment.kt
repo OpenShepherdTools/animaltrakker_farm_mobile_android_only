@@ -50,11 +50,11 @@ class SelectEvaluationDialogFragment : SelectItemDialogFragment<ItemEntry>(
         override fun createDataSource(): ItemDataSource<ItemEntry> {
             return object : EntityItemDataSource<ItemEntry>(appContext) {
                 private var userInfo: UserInfo? = null
-                private val savedEvalRepo = EvaluationRepositoryImpl(databaseHandler)
+                private val savedEvalRepo = EvaluationRepositoryImpl(systemDatabase)
                 private val loadDefaultUserInfo = LoadDefaultUserInfo(
                     LoadActiveDefaultSettings(
                         activeDefaultSettings = ActiveDefaultSettings.from(appContext),
-                        defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                        defaultSettingsRepo = DefaultSettingsRepositoryImpl(systemDatabase)
                     )
                 )
                 override suspend fun queryItems(filterText: String): List<ItemEntry> {

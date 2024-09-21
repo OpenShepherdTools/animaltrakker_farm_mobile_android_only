@@ -1,7 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import android.database.Cursor
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
@@ -9,10 +9,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.LaboratoryRepository
 
 class LaboratoryRepositoryImpl(
-    private val databaseHandler: DatabaseHandler
+    private val systemDatabase: SystemDatabase
 ) : com.weyr_associates.animaltrakkerfarmmobile.app.repository.LaboratoryRepository {
 
     companion object {
@@ -50,7 +49,7 @@ class LaboratoryRepositoryImpl(
     }
 
     override fun queryLaboratories(): List<Laboratory> {
-        return databaseHandler.readableDatabase.rawQuery(
+        return systemDatabase.readableDatabase.rawQuery(
             SQL_QUERY_LABORATORIES,
             emptyArray()
         )?.use { cursor ->
@@ -59,7 +58,7 @@ class LaboratoryRepositoryImpl(
     }
 
     override fun queryLaboratoryById(id: Int): Laboratory? {
-        return databaseHandler.readableDatabase.rawQuery(
+        return systemDatabase.readableDatabase.rawQuery(
             SQL_QUERY_LABORATORY_BY_ID,
             arrayOf(id.toString())
         )?.use { cursor ->
@@ -68,7 +67,7 @@ class LaboratoryRepositoryImpl(
     }
 
     override fun queryLaboratoryByCompanyId(companyId: Int): Laboratory? {
-        return databaseHandler.readableDatabase.rawQuery(
+        return systemDatabase.readableDatabase.rawQuery(
             SQL_QUERY_LABORATORY_BY_COMPANY_ID,
             arrayOf(companyId.toString())
         )?.use { cursor ->

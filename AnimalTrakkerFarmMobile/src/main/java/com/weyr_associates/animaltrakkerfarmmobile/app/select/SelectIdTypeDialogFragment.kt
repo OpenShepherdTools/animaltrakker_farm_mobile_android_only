@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.select
 import android.content.Context
 import android.os.Bundle
 import android.widget.Button
-import androidx.annotation.IntDef
 import androidx.annotation.StringDef
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -81,7 +80,7 @@ class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
         }
         private fun createDataSource(query: (com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository) -> List<IdType>): EntityItemDataSource<IdType> {
             return object : EntityItemDataSource<IdType>(appContext) {
-                val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
+                val idTypeRepo = IdTypeRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<IdType> {
                     return query(idTypeRepo).filterByName(filterText)
                 }

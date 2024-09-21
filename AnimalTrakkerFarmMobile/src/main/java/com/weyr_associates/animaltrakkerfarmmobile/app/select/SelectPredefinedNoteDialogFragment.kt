@@ -63,10 +63,10 @@ class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNo
         override fun createDataSource(): ItemDataSource<PredefinedNote> {
             return object : EntityItemDataSource<PredefinedNote>(appContext) {
                 private var userInfo: Pair<Int?, UserType?>? = null
-                private val repo = PredefinedNoteRepositoryImpl(databaseHandler)
+                private val repo = PredefinedNoteRepositoryImpl(systemDatabase)
                 private val loadActiveDefaultSettings: LoadActiveDefaultSettings = LoadActiveDefaultSettings(
                     activeDefaultSettings = ActiveDefaultSettings.from(appContext),
-                    defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                    defaultSettingsRepo = DefaultSettingsRepositoryImpl(systemDatabase)
                 )
                 override suspend fun queryItems(filterText: String): List<PredefinedNote> {
                     val (userId, userType) = loadUserInfo()

@@ -53,7 +53,7 @@ class SelectIdColorDialogFragment : SelectItemDialogFragment<IdColor>(
     ) : EntityItemDelegateFactory<IdColor, Int>(context) {
         override fun createDataSource(): ItemDataSource<IdColor> {
             return object : EntityItemDataSource<IdColor>(appContext) {
-                private val idColorRepo = IdColorRepositoryImpl(databaseHandler)
+                private val idColorRepo = IdColorRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<IdColor> {
                     return idColorRepo.queryIdColors().filterByName(filterText)
                 }

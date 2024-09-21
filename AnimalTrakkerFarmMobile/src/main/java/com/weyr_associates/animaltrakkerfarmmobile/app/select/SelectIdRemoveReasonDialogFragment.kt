@@ -47,7 +47,7 @@ class SelectIdRemoveReasonDialogFragment : SelectItemDialogFragment<IdRemoveReas
 
         override fun createDataSource(): ItemDataSource<IdRemoveReason> {
             return object : EntityItemDataSource<IdRemoveReason>(appContext) {
-                private val removeReasonRepo = IdRemoveReasonRepositoryImpl (databaseHandler)
+                private val removeReasonRepo = IdRemoveReasonRepositoryImpl (systemDatabase)
                 override suspend fun queryItems(filterText: String): List<IdRemoveReason> {
                     return removeReasonRepo.queryIdRemoveReasons()
                 }

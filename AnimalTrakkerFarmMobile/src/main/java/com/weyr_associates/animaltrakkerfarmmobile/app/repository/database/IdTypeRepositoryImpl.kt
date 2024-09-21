@@ -1,13 +1,12 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 
-class IdTypeRepositoryImpl(private val databaseHandler: DatabaseHandler) :
+class IdTypeRepositoryImpl(private val systemDatabase: SystemDatabase) :
     com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository {
 
     companion object {
@@ -26,17 +25,17 @@ class IdTypeRepositoryImpl(private val databaseHandler: DatabaseHandler) :
     }
 
     override fun queryIdTypes(): List<IdType> {
-        return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_ID_TYPES, null)
+        return systemDatabase.readableDatabase.rawQuery(SQL_QUERY_ID_TYPES, null)
             ?.use { it.readAllItems(itemReader = IdTypeTable::idTypeFromCursor) } ?: emptyList()
     }
 
     override fun queryIdTypesForSearch(): List<IdType> {
-        return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_ID_TYPES_FOR_SEARCH, null)
+        return systemDatabase.readableDatabase.rawQuery(SQL_QUERY_ID_TYPES_FOR_SEARCH, null)
             ?.use { it.readAllItems(itemReader = IdTypeTable::idTypeFromCursor) } ?: emptyList()
     }
 
     override fun queryForIdType(id: Int): IdType? {
-        return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_ID_TYPE_BY_ID, arrayOf(id.toString()))
+        return systemDatabase.readableDatabase.rawQuery(SQL_QUERY_ID_TYPE_BY_ID, arrayOf(id.toString()))
             ?.use { it.readFirstItem(itemReader = IdTypeTable::idTypeFromCursor) }
     }
 }

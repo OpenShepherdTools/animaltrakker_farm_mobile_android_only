@@ -46,7 +46,7 @@ class SelectLaboratoryDialogFragment : SelectItemDialogFragment<Laboratory>(
     ) : EntityItemDelegateFactory<Laboratory, Int>(context) {
         override fun createDataSource(): ItemDataSource<Laboratory> {
             return object : EntityItemDataSource<Laboratory>(appContext) {
-                private val laboratoryRepo = LaboratoryRepositoryImpl(databaseHandler)
+                private val laboratoryRepo = LaboratoryRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<Laboratory> {
                     return laboratoryRepo.queryLaboratories().filterByName(filterText)
                 }

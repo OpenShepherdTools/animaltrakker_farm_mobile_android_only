@@ -47,7 +47,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectio
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityManageAnimalIdsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalIdEditableBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewNoAnimalIdsFoundBinding
@@ -388,8 +388,8 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         return when (modelClass) {
             ManageAnimalIdsViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
-                val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                val systemDatabase = SystemDatabase.create(appContext)
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(systemDatabase)
                 val activeDefaultSettings = ActiveDefaultSettings(
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )
@@ -399,7 +399,7 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
                 )
                 val animalRepo =
                     com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                        databaseHandler
+                        systemDatabase
                     )
                 @Suppress("UNCHECKED_CAST")
                 ManageAnimalIdsViewModel(

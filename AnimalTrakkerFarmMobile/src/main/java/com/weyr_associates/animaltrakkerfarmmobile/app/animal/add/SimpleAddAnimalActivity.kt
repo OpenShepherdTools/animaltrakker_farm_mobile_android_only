@@ -55,7 +55,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPres
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleAddAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
@@ -481,7 +481,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         when(modelClass) {
             SimpleAddAnimalViewModel::class.java -> {
-                val dbh = DatabaseHandler.create(appContext)
+                val dbh = SystemDatabase.create(appContext)
                 val activeDefSettings = ActiveDefaultSettings(
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )
@@ -497,7 +497,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 return SimpleAddAnimalViewModel(
                     savedStateHandle = extras.createSavedStateHandle(),
-                    databaseHandler = dbh,
+                    systemDatabase = dbh,
                     loadActiveDefaultSettings = loadActiveDefaultSettings,
                     animalRepo = animalRepo,
                     breedRepo = BreedRepositoryImpl(dbh),

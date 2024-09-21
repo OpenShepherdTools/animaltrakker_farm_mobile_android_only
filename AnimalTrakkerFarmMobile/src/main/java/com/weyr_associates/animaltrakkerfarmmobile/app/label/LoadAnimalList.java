@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -17,7 +18,8 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.weyr_associates.animaltrakkerfarmmobile.R;
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler;
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Utilities;
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase;
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories;
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Content;
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.DocumentMetadata;
@@ -51,46 +53,6 @@ public class LoadAnimalList extends AppCompatActivity {
         finish();
     }
 
-    public void copyRealDB( View v )
-    {
-        String temp;
-        TextView        txtView = (TextView) findViewById( R.id.editText1 );
-//    	Resources res = getResources();
-        String 	dbfile = getString(R.string.real_database_file) ;
-        Log.i("LoadAnimalList ", " got this as a file " + dbfile);
-        // Moved this below the copy per note from Eric Coker on DXR
-        DatabaseHandler dbh = new DatabaseHandler( this, dbfile );
-        try {
-            Log.i("in try ", " before going to DBH");
-            dbh.copyRealDataBase(dbfile);
-        }
-        catch (IOException e) {
-            Log.i("in try ", " got an exception ");
-        }
-        temp = "Created Database from Copy in Assets.";
-        String cmd = String.format( "select count(*) from %s", "animal_table" );
-//        try {
-            Cursor crsr = ((Cursor) dbh.exec(cmd));
-            crsr.moveToFirst();
-            temp = String.format(temp + "\n" + "Records created in animal_table = " + String.valueOf(crsr.getInt(0)));
-            txtView.setText(temp);
-            dbh.closeDB();
-//        }
-//        catch (Exception e) {
-//            // Missing data so  display an alert
-//            AlertDialog.Builder builder = new AlertDialog.Builder( this );
-//            builder.setMessage( R.string.please_install_database )
-//                    .setTitle( R.string.please_install_database );
-//            builder.setPositiveButton( R.string.ok, new DialogInterface.OnClickListener() {
-//                public void onClick(DialogInterface dialog, int idx) {
-//                    // User clicked OK button
-//                }
-//            });
-//            AlertDialog dialog = builder.create();
-//            dialog.show();
-//        }
-    }
-
     public void selectFileDB(View v) {
         Log.i("in try ", " File DB");
         Intent intent = new Intent(ACTION_OPEN_DOCUMENT);
@@ -117,11 +79,11 @@ public class LoadAnimalList extends AppCompatActivity {
                 String outFileName = getString(R.string.database_path) + getString(R.string.real_database_file);
                 File dbOutFile = new File(outFileName);
 
-                DatabaseHandler dbh = new DatabaseHandler( this, outFileName );
+                SystemDatabase dbh = new SystemDatabase( this, outFileName );
                 try {
                     Log.i("in try ", " before going to DBH");
                     InputStream inputStream = getContentResolver().openInputStream(inUri);
-                    dbh.copy(inputStream, dbOutFile);
+                    copy(dbh, inputStream, dbOutFile);
                 }
                 catch (IOException e) {
                     Log.i("in try ", " got an exception ");
@@ -135,11 +97,10 @@ public class LoadAnimalList extends AppCompatActivity {
 //                Log.i("loading data ", dbname);
                 String cmd = String.format( "select count(*) from %s", "animal_table" );
 //                Log.i("command is ", cmd);
-                Cursor crsr = ((Cursor) dbh.exec( cmd ));
+                Cursor crsr = ((Cursor) dbh.getReadableDatabase().rawQuery(cmd, null));
                 crsr.moveToFirst();
                 temp = temp + "\n" + "Records created in animal_table = " + crsr.getInt( 0 );
                 txtView.setText(temp);
-                dbh.closeDB();
             }
         }
         else {
@@ -147,18 +108,6 @@ public class LoadAnimalList extends AppCompatActivity {
         }
     }
 
-    public void showRealDB( View v )
-    {
-        String 	dbfile = getString(R.string.real_database_file) ;
-        DatabaseHandler dbh     = new DatabaseHandler( this, dbfile );
-        TextView        txtView = (TextView) findViewById( R.id.editText1 );
-//	todo Figure out how to show the entire real LambTracker database by selecting a table to show
-//	and then displaying it
-// 	Decided to just dump the animal table as a first cut
-        String          theDump = dbh.dumpTable( "animal_table" );
-        txtView.setText( theDump );
-        dbh.closeDB();
-    }
     private String SetDefaultStatusText() {
         String t = "Contact: Support@AnimalTrakker.com";
         try {
@@ -170,7 +119,7 @@ public class LoadAnimalList extends AppCompatActivity {
     }
 
     public void backupRealDB( View v ) throws IOException{
-        DatabaseHandler dbh;
+        SystemDatabase dbh;
         Map<String,Integer> animaltrakker_defaults;
         String cmd;
         Cursor cursor;
@@ -204,16 +153,16 @@ public class LoadAnimalList extends AppCompatActivity {
         pkgversion = (SetDefaultStatusText());
         Log.i("AddDefault", "code version " + pkgversion);
         //todo Need to implement a more strong coordination between DB version and the code version that support it.
-        dbh = new DatabaseHandler(this, dbfile);
+        dbh = new SystemDatabase(this, dbfile);
         cmd = "SELECT * FROM pragma_user_version";
-        crsr = dbh.exec(cmd);
+        crsr = dbh.getReadableDatabase().rawQuery(cmd, null);
         cursor = (Cursor) crsr;
-        dbh.moveToFirstRecord();
+        cursor.moveToFirst();
         dbversion = cursor.getString(0);
         //dbversion = "4";
         Log.i("AddDefault", "DB version " + dbversion);
 
-        dbh = new DatabaseHandler(this, dbfile);
+        dbh = new SystemDatabase(this, dbfile);
         // Get the defaults and fill the defaults list for use later.
         animaltrakker_defaults = DefaultSettingsTable.readAsMapFrom(this, dbh);
         //todo Fix this to not be hard coded to the location in the defaults table
@@ -264,4 +213,21 @@ public class LoadAnimalList extends AppCompatActivity {
         }
     }
 
+    private void copy(SystemDatabase dbh, InputStream inputStream, File dst) throws IOException {
+
+        Log.i("Copy From", " input stream");
+        Log.i("Copy To", " destination file " + dst);
+        SQLiteDatabase db = dbh.getWritableDatabase();
+        Log.i("inDBH", " should have a writable DB now ");
+        OutputStream out;
+        try {
+            out = new FileOutputStream(dst);
+        } catch (FileNotFoundException e) {
+            Log.i("DBH", "Output database file not found " + dst);
+            inputStream.close();
+            return;
+        }
+        Utilities.copy(inputStream, out);
+        db.close();
+    }
 }

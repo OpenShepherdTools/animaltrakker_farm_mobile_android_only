@@ -44,7 +44,7 @@ class SelectDrugLocationDialogFragment : SelectItemDialogFragment<DrugLocation>(
         override fun createDataSource(): ItemDataSource<DrugLocation> {
             return object : EntityItemDataSource<DrugLocation>(appContext) {
                 override suspend fun queryItems(filterText: String): List<DrugLocation> {
-                    val repo = DrugLocationRepositoryImpl(databaseHandler)
+                    val repo = DrugLocationRepositoryImpl(systemDatabase)
                     return repo.queryAllDrugLocations().filterByName(filterText)
                 }
             }

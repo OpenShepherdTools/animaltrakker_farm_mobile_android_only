@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AlertDialog
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementActivity
 
@@ -15,7 +15,7 @@ fun Activity.hideKeyboard() {
 }
 
 fun Activity.checkDatabaseIsPresentThen(onPresent: () -> Unit) {
-    if (DatabaseHandler.isDatabasePresent(this)) {
+    if (SystemDatabase.isDatabasePresent(this)) {
         onPresent.invoke()
     } else {
         AlertDialog.Builder(this)

@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 import android.content.ContentValues
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.database.CustomEvalTraitsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.EvalTraitTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SavedEvaluationTable
@@ -32,11 +32,11 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 
-class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : EvaluationRepository {
+class EvaluationRepositoryImpl(private val systemDatabase: SystemDatabase) : EvaluationRepository {
 
     override suspend fun queryTraitsByType(typeId: Int): List<Trait> {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 EvalTraitTable.Sql.QUERY_TRAITS_BY_TYPE,
                 arrayOf(typeId.toString())
             )?.use { cursor ->
@@ -50,7 +50,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
         userType: UserType
     ): List<ItemEntry> {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 when(userType) {
                     UserType.CONTACT -> SavedEvaluationTable.Sql.QUERY_SAVED_EVALUATIONS_FOR_CONTACT_USER
                     UserType.COMPANY -> SavedEvaluationTable.Sql.QUERY_SAVED_EVALUATIONS_FOR_COMPANY_USER
@@ -67,7 +67,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
 
             val scoredTraitCursorDeferred = async {
                 val scoredTraitsQuery = createQueryForSavedEvaluationScoredTraitsById()
-                return@async databaseHandler.readableDatabase.rawQuery(
+                return@async systemDatabase.readableDatabase.rawQuery(
                     scoredTraitsQuery,
                     arrayOf(id.toString())
                 )
@@ -75,7 +75,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
 
             val unitsTraitCursorDeferred = async {
                 val unitsTraitsQuery = createQueryForSavedEvaluationUnitsTraitsById()
-                return@async databaseHandler.readableDatabase.rawQuery(
+                return@async systemDatabase.readableDatabase.rawQuery(
                     unitsTraitsQuery,
                     arrayOf(id.toString())
                 )
@@ -83,7 +83,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
 
             val customTraitCursorDeferred = async {
                 val customTraitsQuery = createQueryForSavedEvaluationCustomTraitsById()
-                return@async databaseHandler.readableDatabase.rawQuery(
+                return@async systemDatabase.readableDatabase.rawQuery(
                     customTraitsQuery,
                     arrayOf(id.toString())
                 )
@@ -117,7 +117,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
         timeStamp: LocalDateTime
     ) {
         val timeStampString = Sql.formatDateTime(timeStamp)
-        return databaseHandler.writableDatabase.run {
+        return systemDatabase.writableDatabase.run {
             beginTransaction()
             try {
                 insert(
@@ -289,7 +289,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
 
     private suspend fun queryCustomTraitOptionsByCustomTraitId(customTraitId: Int): List<EvalTraitOption> {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 QUERY_CUSTOM_TRAIT_OPTIONS_BY_TRAIT_ID,
                 arrayOf(customTraitId.toString())
             )?.use { cursor ->

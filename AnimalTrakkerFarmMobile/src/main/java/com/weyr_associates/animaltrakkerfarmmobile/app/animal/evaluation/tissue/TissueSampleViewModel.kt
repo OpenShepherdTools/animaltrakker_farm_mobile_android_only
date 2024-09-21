@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
@@ -21,12 +21,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.LaboratoryRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SpeciesRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueSampleContainerTypeRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueSampleTypeRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueTestRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -51,7 +45,7 @@ import java.time.LocalDateTime
 
 class TissueSampleViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val databaseHandler: DatabaseHandler,
+    private val systemDatabase: SystemDatabase,
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
     private val speciesRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.SpeciesRepository,
     private val animalRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
@@ -254,7 +248,7 @@ class TissueSampleViewModel(
     }
 
     override fun onCleared() {
-        databaseHandler.close()
+        systemDatabase.close()
         super.onCleared()
     }
 

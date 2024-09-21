@@ -46,7 +46,7 @@ class SelectTissueSampleContainerTypeDialogFragment : SelectItemDialogFragment<T
     ) : EntityItemDelegateFactory<TissueSampleContainerType, Int>(context) {
         override fun createDataSource(): ItemDataSource<TissueSampleContainerType> {
             return object : EntityItemDataSource<TissueSampleContainerType>(appContext) {
-                private val tissueSampleContainerTypeRepo = TissueSampleContainerTypeRepositoryImpl(databaseHandler)
+                private val tissueSampleContainerTypeRepo = TissueSampleContainerTypeRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<TissueSampleContainerType> {
                     return tissueSampleContainerTypeRepo.queryTissueSampleContainerTypes().filterByName(filterText)
                 }

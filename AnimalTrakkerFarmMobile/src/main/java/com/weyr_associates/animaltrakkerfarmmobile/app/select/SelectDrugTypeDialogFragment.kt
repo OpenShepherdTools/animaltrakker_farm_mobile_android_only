@@ -52,7 +52,7 @@ class SelectDrugTypeDialogFragment : SelectItemDialogFragment<DrugType>(
     ) : EntityItemDelegateFactory<DrugType, Int>(context) {
         override fun createDataSource(): ItemDataSource<DrugType> {
             return object : EntityItemDataSource<DrugType>(appContext) {
-                val drugRepo = DrugRepositoryImpl(databaseHandler)
+                val drugRepo = DrugRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<DrugType> {
                     return drugRepo.queryDrugTypes()
                         .filter { !excludedDrugTypeIds.contains(it.id) }

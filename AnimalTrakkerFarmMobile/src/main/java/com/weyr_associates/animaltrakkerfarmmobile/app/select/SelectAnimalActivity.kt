@@ -31,7 +31,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Defau
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySelectAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalBasicInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -146,19 +146,19 @@ private class ViewModelProviderFactory(
         modelClass: Class<VM>
     ): VM = when (modelClass) {
         SelectAnimalViewModel::class.java -> {
-            val databaseHandler = DatabaseHandler.create(appContext)
+            val systemDatabase = SystemDatabase.create(appContext)
             SelectAnimalViewModel(
-                databaseHandler,
+                systemDatabase,
                 sexStandard,
                 com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                    databaseHandler
+                    systemDatabase
                 ),
-                IdTypeRepositoryImpl(databaseHandler),
+                IdTypeRepositoryImpl(systemDatabase),
                 LoadActiveDefaultSettings(
                     ActiveDefaultSettings(
                         PreferenceManager.getDefaultSharedPreferences(appContext)
                     ),
-                    DefaultSettingsRepositoryImpl(databaseHandler)
+                    DefaultSettingsRepositoryImpl(systemDatabase)
                 )
             ) as VM
         }

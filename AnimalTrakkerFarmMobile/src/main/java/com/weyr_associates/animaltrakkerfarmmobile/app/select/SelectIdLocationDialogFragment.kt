@@ -53,7 +53,7 @@ class SelectIdLocationDialogFragment : SelectItemDialogFragment<IdLocation>(
     ) : EntityItemDelegateFactory<IdLocation, Int>(context) {
         override fun createDataSource(): ItemDataSource<IdLocation> {
             return object : EntityItemDataSource<IdLocation>(appContext) {
-                private val idLocationRepo = IdLocationRepositoryImpl(databaseHandler)
+                private val idLocationRepo = IdLocationRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<IdLocation> {
                     return idLocationRepo.queryIdLocations().filterByName(filterText)
                 }

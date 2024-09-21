@@ -1,7 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import android.database.Cursor
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyPremiseTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactPremiseTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.PremiseTable
@@ -10,16 +10,15 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 import com.weyr_associates.animaltrakkerfarmmobile.model.PremiseType
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class PremiseRepositoryImpl(private val databaseHandler: DatabaseHandler) :
+class PremiseRepositoryImpl(private val systemDatabase: SystemDatabase) :
     com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository {
 
     override suspend fun queryPhysicalPremiseForOwner(ownerId: Int, ownerType: Owner.Type): Premise? {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 when (ownerType) {
                     Owner.Type.CONTACT -> SQL_QUERY_CONTACT_CURRENT_PHYSICAL_PREMISE
                     Owner.Type.COMPANY -> SQL_QUERY_COMPANY_CURRENT_PHYSICAL_PREMISE

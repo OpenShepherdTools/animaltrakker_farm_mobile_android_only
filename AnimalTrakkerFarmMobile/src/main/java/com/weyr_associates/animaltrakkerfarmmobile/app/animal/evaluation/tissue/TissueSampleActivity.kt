@@ -63,7 +63,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueTestSelectio
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityTissueSampleBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
@@ -584,10 +584,10 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         return when (modelClass) {
             TissueSampleViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val systemDatabase = SystemDatabase.create(appContext)
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefSettings = ActiveDefaultSettings(sharedPreferences)
-                val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(systemDatabase)
                 val loadActiveDefaults = LoadActiveDefaultSettings(
                     activeDefaultSettings = activeDefSettings,
                     defSettingsRepo
@@ -595,20 +595,20 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                 val loadDefaultIdTypeIds = LoadDefaultIdTypeIds(loadActiveDefaults)
                 val animalRepo =
                     com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                        databaseHandler
+                        systemDatabase
                     )
-                val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
+                val speciesRepo = SpeciesRepositoryImpl(systemDatabase)
                 @Suppress("UNCHECKED_CAST")
                 TissueSampleViewModel(
                     extras.createSavedStateHandle(),
-                    databaseHandler,
+                    systemDatabase,
                     loadActiveDefaultSettings = loadActiveDefaults,
                     animalRepo = animalRepo,
                     speciesRepo = speciesRepo,
-                    laboratoryRepository = LaboratoryRepositoryImpl(databaseHandler),
-                    tissueSampleTypeRepository = TissueSampleTypeRepositoryImpl(databaseHandler),
-                    tissueTestRepository = TissueTestRepositoryImpl(databaseHandler),
-                    tissueSampleContainerTypeRepository = TissueSampleContainerTypeRepositoryImpl(databaseHandler),
+                    laboratoryRepository = LaboratoryRepositoryImpl(systemDatabase),
+                    tissueSampleTypeRepository = TissueSampleTypeRepositoryImpl(systemDatabase),
+                    tissueTestRepository = TissueTestRepositoryImpl(systemDatabase),
+                    tissueSampleContainerTypeRepository = TissueSampleContainerTypeRepositoryImpl(systemDatabase),
                     extractPrintLabelData = ExtractPrintLabelData(sharedPreferences, loadDefaultIdTypeIds)
                 ) as T
             }

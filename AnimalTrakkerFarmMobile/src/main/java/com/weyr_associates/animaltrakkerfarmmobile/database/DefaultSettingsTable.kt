@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.content.Context
 import android.database.Cursor
 import androidx.preference.PreferenceManager
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -21,18 +21,18 @@ object DefaultSettingsTable {
 
     @JvmStatic
     fun readAsMap(context: Context): Map<String,Int> {
-        DatabaseHandler.create(context).use { databaseHandler ->
+        SystemDatabase.create(context).use { databaseHandler ->
             return readAsMapFrom(context, databaseHandler)
         }
     }
 
     @JvmStatic
-    fun readAsMapFrom(context: Context, databaseHandler: DatabaseHandler): Map<String,Int> {
+    fun readAsMapFrom(context: Context, systemDatabase: SystemDatabase): Map<String,Int> {
         val activeDefaultSettings = ActiveDefaultSettings(
             PreferenceManager.getDefaultSharedPreferences(context)
         )
         val activeDefaultSettingsId = activeDefaultSettings.loadActiveDefaultSettingsId()
-        databaseHandler.readableDatabase.rawQuery(
+        systemDatabase.readableDatabase.rawQuery(
             DEFAULT_SETTINGS_QUERY,
             arrayOf(activeDefaultSettingsId.toString())
         )?.use { cursor ->

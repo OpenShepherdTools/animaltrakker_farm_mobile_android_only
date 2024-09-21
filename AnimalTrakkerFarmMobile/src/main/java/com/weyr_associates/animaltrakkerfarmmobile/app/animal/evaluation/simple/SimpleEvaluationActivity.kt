@@ -30,7 +30,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Evalu
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalEvaluationItemSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleEvaluationBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
@@ -277,14 +277,14 @@ private class ViewModelFactory(context: Context, private val savedEvaluationId: 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when (modelClass) {
             SimpleEvaluationViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val systemDatabase = SystemDatabase.create(appContext)
+                val animalRepo = AnimalRepositoryImpl(systemDatabase)
                 @Suppress("UNCHECKED_CAST")
                 SimpleEvaluationViewModel(
-                    databaseHandler = databaseHandler,
+                    systemDatabase = systemDatabase,
                     savedEvaluationId = savedEvaluationId,
                     animalRepo = animalRepo,
-                    evaluationRepo = EvaluationRepositoryImpl(databaseHandler)
+                    evaluationRepo = EvaluationRepositoryImpl(systemDatabase)
                 ) as T
             }
             else -> throw IllegalStateException("${modelClass.simpleName} is not supported.")

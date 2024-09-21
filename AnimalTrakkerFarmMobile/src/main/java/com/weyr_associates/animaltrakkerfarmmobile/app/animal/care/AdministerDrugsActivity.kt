@@ -62,7 +62,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAdministerDrugsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionDrugBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionWeightBinding
@@ -543,10 +543,10 @@ class AdministerDrugsActivity : AppCompatActivity() {
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
             return when (modelClass) {
                 AdministerDrugsViewModel::class.java -> {
-                    val databaseHandler = DatabaseHandler.create(appContext)
-                    val animalRepo = AnimalRepositoryImpl(databaseHandler)
-                    val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
-                    val unitsRepository = UnitOfMeasureRepositoryImpl(databaseHandler)
+                    val systemDatabase = SystemDatabase.create(appContext)
+                    val animalRepo = AnimalRepositoryImpl(systemDatabase)
+                    val defaultSettingsRepo = DefaultSettingsRepositoryImpl(systemDatabase)
+                    val unitsRepository = UnitOfMeasureRepositoryImpl(systemDatabase)
                     val activeDefaultSettings = ActiveDefaultSettings(
                         PreferenceManager.getDefaultSharedPreferences(appContext)
                     )

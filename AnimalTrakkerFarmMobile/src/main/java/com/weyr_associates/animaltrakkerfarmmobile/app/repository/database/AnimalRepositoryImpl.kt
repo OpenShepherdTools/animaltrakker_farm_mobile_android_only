@@ -5,7 +5,7 @@ import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalBreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalDrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalEvaluationTable
@@ -62,7 +62,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
-class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : AnimalRepository {
+class AnimalRepositoryImpl(private val systemDatabase: SystemDatabase) : AnimalRepository {
 
     override suspend fun searchAnimalsByIdType(
         partialId: String,
@@ -71,7 +71,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         sexStandard: SexStandard?
     ): List<AnimalBasicInfo> {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE.takeIf { sexStandard == null }
                     ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD,
                 appendOptionalSexStandardParam(
@@ -92,7 +92,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         sexStandard: SexStandard?
     ): List<AnimalBasicInfo> {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME.takeIf { sexStandard == null}
                     ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD,
                 appendOptionalSexStandardParam(
@@ -108,7 +108,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override suspend fun queryEIDExistence(eidNumber: String): Boolean {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 SQL_QUERY_EXISTENCE_OF_EID,
                 arrayOf(eidNumber)
             )?.use { cursor ->
@@ -119,7 +119,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override suspend fun queryEIDExistenceForUpdate(idToUpdate: Int, eidNumber: String): Boolean {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID,
                 arrayOf(eidNumber, idToUpdate.toString())
             )?.use { cursor ->
@@ -130,7 +130,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override suspend fun queryAnimalCurrentPremise(animalId: Int): Int {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 AnimalLocationHistoryTable.Sql.QUERY_ANIMAL_CURRENT_LOCATION_PREMISE_ID,
                 arrayOf(animalId.toString())
             )?.use { cursor ->
@@ -143,7 +143,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override suspend fun queryAnimalByAnimalId(animalId: Int): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID,
                 arrayOf(animalId.toString())
             )?.use { cursor ->
@@ -154,7 +154,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override suspend fun queryAnimalByEID(eidNumber: String): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID,
                 arrayOf(eidNumber)
             )?.use { cursor ->
@@ -165,7 +165,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override suspend fun queryAnimalLastEvaluationWeight(animalId: Int): AnimalWeight? {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
+            systemDatabase.readableDatabase.rawQuery(
                 AnimalLastEvaluationOfTrait.SQL_QUERY_ANIMAL_LAST_EVALUATION_OF_UNIT_TRAIT,
                 arrayOf(animalId.toString(), EvalTrait.UNIT_TRAIT_ID_WEIGHT.toString())
             )?.use { cursor ->
@@ -188,7 +188,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         breederTypeId: Int,
         timeStampOn: LocalDateTime
     ): Long {
-        return databaseHandler.writableDatabase.run {
+        return systemDatabase.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
             val birthDateString = Sql.formatDate(birthDate)
             beginTransaction()
@@ -330,7 +330,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         predefinedNoteIds: List<Int>,
         timeStamp: LocalDateTime
     ) {
-        return databaseHandler.writableDatabase.run {
+        return systemDatabase.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStamp)
             beginTransaction()
             try {
@@ -376,7 +376,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         alert: String,
         timeStamp: LocalDateTime
     ) {
-        return databaseHandler.writableDatabase.run {
+        return systemDatabase.writableDatabase.run {
             execSQL(
                 SQL_PREPEND_ALERT_TO_EXISTING_ALERTS,
                 arrayOf(animalId, alert, Sql.formatDateTime(timeStamp))
@@ -393,7 +393,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         isOfficial: Boolean,
         timeStampOn: LocalDateTime
     ): Long {
-        return databaseHandler.writableDatabase.run {
+        return systemDatabase.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
             insertOrThrow(
                 AnimalIdInfoTable.NAME,
@@ -427,7 +427,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         number: String,
         timeStamp: LocalDateTime
     ): Boolean {
-        return 0 < databaseHandler.writableDatabase.update(
+        return 0 < systemDatabase.writableDatabase.update(
             AnimalIdInfoTable.NAME,
             ContentValues().apply {
                 put(AnimalIdInfoTable.Columns.ID_TYPE_ID, typeId)
@@ -448,7 +448,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         removeReasonId: Int,
         timeStamp: LocalDateTime
     ): Boolean {
-        return 0 < databaseHandler.writableDatabase.update(
+        return 0 < systemDatabase.writableDatabase.update(
             AnimalIdInfoTable.NAME,
             ContentValues().apply {
                 put(AnimalIdInfoTable.Columns.REMOVE_REASON_ID, removeReasonId)
@@ -511,7 +511,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         trait20Id: Int,
         trait20OptionId: Int
     ): Long {
-        return databaseHandler.writableDatabase.run {
+        return systemDatabase.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStamp)
             insertOrThrow(
                 AnimalEvaluationTable.NAME,
@@ -585,7 +585,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         laboratoryCompanyId: Int,
         timeStampOn: LocalDateTime
     ): Long {
-        return databaseHandler.writableDatabase.run {
+        return systemDatabase.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
             beginTransaction()
             try {
@@ -635,7 +635,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         val animalLastPremiseId = queryAnimalCurrentPremise(animalId)
         val deathDateString = Sql.formatDate(deathDate)
         val timeStampString = Sql.formatDateTime(timeStamp)
-        with(databaseHandler.writableDatabase) {
+        with(systemDatabase.writableDatabase) {
             beginTransaction()
             try {
                 update(
@@ -688,7 +688,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 weightAction.isComplete
 
         if (hasCompletedActions) {
-            with(databaseHandler.writableDatabase) {
+            with(systemDatabase.writableDatabase) {
                 beginTransaction()
                 try {
                     if (completedDrugActions.isNotEmpty()) {

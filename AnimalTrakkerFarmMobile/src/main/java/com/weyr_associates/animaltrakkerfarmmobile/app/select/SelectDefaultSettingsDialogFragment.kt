@@ -43,7 +43,7 @@ class SelectDefaultSettingsDialogFragment : SelectItemDialogFragment<ItemEntry>(
     private class Factory(context: Context) : EntityItemDelegateFactory<ItemEntry, Int>(context) {
         override fun createDataSource(): ItemDataSource<ItemEntry> {
             return object : EntityItemDataSource<ItemEntry>(appContext) {
-                private val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                private val defSettingsRepo = DefaultSettingsRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<ItemEntry> {
                     return defSettingsRepo.queryDefaultSettingsEntries()
                         .filterByName(filterText)

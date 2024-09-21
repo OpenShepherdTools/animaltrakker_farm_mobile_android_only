@@ -50,7 +50,7 @@ class SelectBreedDialogFragment : SelectItemDialogFragment<Breed>(
     ) : EntityItemDelegateFactory<Breed, Int>(context) {
         override fun createDataSource(): ItemDataSource<Breed> {
             return object : EntityItemDataSource<Breed>(appContext) {
-                private val breedRepo = BreedRepositoryImpl(databaseHandler)
+                private val breedRepo = BreedRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<Breed> {
                     return breedRepo.queryBreedsForSpecies(speciesId)
                         .filterByName(filterText)

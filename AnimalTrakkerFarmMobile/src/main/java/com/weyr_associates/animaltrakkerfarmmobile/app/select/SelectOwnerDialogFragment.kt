@@ -49,7 +49,7 @@ class SelectOwnerDialogFragment : SelectItemDialogFragment<Owner>(
 
         override fun createDataSource(): ItemDataSource<Owner> {
             return object : EntityItemDataSource<Owner>(appContext) {
-                private val ownerRepo = OwnerRepositoryImpl(databaseHandler)
+                private val ownerRepo = OwnerRepositoryImpl(systemDatabase)
                 override suspend fun queryItems(filterText: String): List<Owner> {
                     return ownerRepo.queryOwners().filterByName(filterText)
                 }

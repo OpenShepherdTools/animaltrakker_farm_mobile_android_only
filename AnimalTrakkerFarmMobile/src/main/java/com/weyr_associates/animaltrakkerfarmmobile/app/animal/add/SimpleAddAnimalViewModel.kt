@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.add
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.SystemDatabase
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.IdEntryRequired
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.IncompleteAnimalEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.InvalidIdCombination
@@ -29,14 +29,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.animalBirthDateFrom
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.OwnerRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -56,7 +48,7 @@ import java.time.LocalDateTime
 
 class SimpleAddAnimalViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val databaseHandler: DatabaseHandler,
+    private val systemDatabase: SystemDatabase,
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
     private val animalRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
     private val breedRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository,
@@ -308,7 +300,7 @@ class SimpleAddAnimalViewModel(
     }
 
     override fun onCleared() {
-        databaseHandler.close()
+        systemDatabase.close()
         super.onCleared()
     }
 
@@ -683,7 +675,7 @@ class SimpleAddAnimalViewModel(
         //Run the whole transaction from dispatch to IO thread to prevent
         // layered transactions from blocking each other.
         return withContext(Dispatchers.IO) {
-            databaseHandler.writableDatabase.beginTransaction()
+            systemDatabase.writableDatabase.beginTransaction()
             try {
                 //Add the animal
                 val animalId = animalRepo.addAnimal(
@@ -714,12 +706,12 @@ class SimpleAddAnimalViewModel(
                     //Update next trich number if any IDs require it
                     autoUpdateTrichId.autoIncrementIfRequired(idEntry)
                 }
-                databaseHandler.writableDatabase.setTransactionSuccessful()
+                systemDatabase.writableDatabase.setTransactionSuccessful()
                 animalId
             } catch (ex: Exception) {
                 -1
             } finally {
-                databaseHandler.writableDatabase.endTransaction()
+                systemDatabase.writableDatabase.endTransaction()
             }
         }
     }
