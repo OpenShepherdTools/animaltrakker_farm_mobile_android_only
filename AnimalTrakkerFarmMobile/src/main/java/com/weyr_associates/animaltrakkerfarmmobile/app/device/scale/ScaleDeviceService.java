@@ -17,6 +17,7 @@ import android.preference.PreferenceManager;
 import android.widget.Toast;
 
 import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig;
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceService;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -50,17 +51,17 @@ public class ScaleDeviceService extends Service {
 
 	ArrayList<Messenger> mClients = new ArrayList<Messenger>(); // Keeps track of all current registered clients.
 	int mValue = 0; // Holds last value set by a client.
-	public static final int MSG_THREAD_SUICIDE = 999;
-	public static final int MSG_REGISTER_CLIENT = 11;
-	public static final int MSG_UNREGISTER_CLIENT = 12;
-	public static final int MSG_UPDATE_STATUS = 13;
-	public static final int MSG_NEW_SCALE_FOUND = 14;
-	public static final int MSG_UPDATE_LOG_APPEND = 15;
-	public static final int MSG_UPDATE_LOG_FULL = 16;
-	public static final int MSG_TOGGLE_LOG_TYPE = 17;
-	public static final int MSG_RELOAD_PREFERENCES = 18;
-	public static final int MSG_SEND_ME_TAGS = 19;
-	public static final int MSG_NO_TAGS_PLEASE = 20;
+	public static final int MSG_THREAD_SUICIDE = DeviceService.MSG_THREAD_SUICIDE;
+	public static final int MSG_REGISTER_CLIENT = DeviceService.MSG_REGISTER_CLIENT;
+	public static final int MSG_UNREGISTER_CLIENT = DeviceService.MSG_UNREGISTER_CLIENT;
+	public static final int MSG_UPDATE_STATUS = DeviceService.MSG_UPDATE_STATUS;
+	public static final int MSG_NEW_SCALE_FOUND = 4;
+	public static final int MSG_UPDATE_LOG_APPEND = 5;
+	public static final int MSG_UPDATE_LOG_FULL = 6;
+	public static final int MSG_TOGGLE_LOG_TYPE = 7;
+	public static final int MSG_RELOAD_PREFERENCES = 8;
+	public static final int MSG_SEND_ME_TAGS = 9;
+	public static final int MSG_NO_TAGS_PLEASE = 10;
 	public static final int MSG_TIMER_TICK = 1001;
 	public static final int MSG_BT_LOG_MESSAGE = 1200;
 	public static final int MSG_BT_GOT_DATA = 1201;

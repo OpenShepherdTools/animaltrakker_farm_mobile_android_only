@@ -135,7 +135,7 @@ abstract class DeviceServiceConnection(
         onDisconnecting()
         isConnected = false
         outboundMessenger?.sendToService(
-            DeviceService.MSG_REGISTER_CLIENT
+            DeviceService.MSG_UNREGISTER_CLIENT
         )
         outboundMessenger = null
     }

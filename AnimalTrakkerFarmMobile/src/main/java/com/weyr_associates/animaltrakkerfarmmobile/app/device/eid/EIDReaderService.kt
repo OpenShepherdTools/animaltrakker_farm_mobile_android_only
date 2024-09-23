@@ -22,6 +22,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirector
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories.raceTagsDirectory
 import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceService
 import java.io.File
 import java.io.FileWriter
 import java.io.IOException
@@ -1038,10 +1039,10 @@ class EIDReaderService : Service() {
         const val STATE_CONNECTING: Int = 2 // now initiating an outgoing connection
         const val STATE_CONNECTED: Int = 3 // now connected to a remote device
 
-        const val MSG_THREAD_SUICIDE: Int = 997
-        const val MSG_REGISTER_CLIENT: Int = 1
-        const val MSG_UNREGISTER_CLIENT: Int = 2
-        const val MSG_UPDATE_STATUS: Int = 3
+        const val MSG_THREAD_SUICIDE: Int = DeviceService.MSG_THREAD_SUICIDE
+        const val MSG_REGISTER_CLIENT: Int = DeviceService.MSG_REGISTER_CLIENT
+        const val MSG_UNREGISTER_CLIENT: Int = DeviceService.MSG_UNREGISTER_CLIENT
+        const val MSG_UPDATE_STATUS: Int = DeviceService.MSG_UPDATE_STATUS
         const val MSG_NEW_EID_FOUND: Int = 4
         const val MSG_UPDATE_LOG_APPEND: Int = 5
         const val MSG_UPDATE_LOG_FULL: Int = 6
