@@ -1,18 +1,10 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care
 
 import android.annotation.SuppressLint
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.ServiceConnection
 import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.os.Handler
-import android.os.IBinder
-import android.os.Message
-import android.os.Messenger
-import android.os.RemoteException
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -52,8 +44,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.GridSpacerItemDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderService
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceService
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
@@ -137,6 +128,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
     }
 
     private lateinit var eidReaderConnection: EIDReaderConnection
+    private lateinit var scaleDeviceConnection: ScaleDeviceConnection
     private lateinit var requiredPermissionsWatcher: RequiredPermissionsWatcher
 
     private lateinit var actionsAdapter: AnimalActionAdapter
@@ -150,6 +142,8 @@ class AdministerDrugsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         eidReaderConnection = EIDReaderConnection(this, lifecycle)
+            .also { lifecycle.addObserver(it) }
+        scaleDeviceConnection = ScaleDeviceConnection(this, lifecycle)
             .also { lifecycle.addObserver(it) }
         requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
             .also { lifecycle.addObserver(it) }
@@ -225,6 +219,9 @@ class AdministerDrugsActivity : AppCompatActivity() {
         observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned) { eidNumber ->
             viewModel.lookupAnimalInfoByEIDNumber(eidNumber)
         }
+        observeOneTimeEventsOnStart(scaleDeviceConnection.onWeightScanned) { weight ->
+            viewModel.onWeightValueEntered(weight)
+        }
         observeOneTimeEventsOnStart(viewModel.animalAlertsEvent) { event ->
             AnimalDialogs.showAnimalAlert(this, event.alertText)
         }
@@ -249,16 +246,6 @@ class AdministerDrugsActivity : AppCompatActivity() {
         configureDisplayForAction()
     }
 
-    override fun onStart() {
-        super.onStart()
-        checkIfServiceIsRunning()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        doUnbindService()
-    }
-
     private fun configureDisplayForAction() {
         title = getString(
             if (isVaccineAndDeworm) R.string.title_activity_vaccine_deworm
@@ -278,9 +265,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
                 viewModel.onAnimalActionActivated(action)
             }
             is WeightAction -> {
-                val msg = Message.obtain(null, ScaleDeviceService.MSG_SEND_ME_TAGS)
-                msg.replyTo = mMessenger
-                mService?.send(msg)
+                scaleDeviceConnection.scanWeight()
             }
         }
     }
@@ -565,129 +550,4 @@ class AdministerDrugsActivity : AppCompatActivity() {
             }
         }
     }
-
-    //TO BE REMOVED WHEN SCALE SERVICE IS ABSTRACTED LIKE EID READER SERVICE
-    ////////////////////////////////////////////////////////////////////////
-
-    var mService: Messenger? = null
-    var mIsBound: Boolean = false
-    val mMessenger: Messenger = Messenger(IncomingHandler())
-
-    private inner class IncomingHandler : Handler() {
-        override fun handleMessage(msg: Message) {
-            val data = msg.data
-            when (msg.what) {
-                ScaleDeviceService.MSG_NEW_SCALE_FOUND -> {
-                    val weightString = data.getString("info1")
-                    val weight = weightString?.toFloatOrNull()
-                    if (weight != null) {
-                        viewModel.onWeightValueEntered(weight)
-                    }
-                }
-                ScaleDeviceService.MSG_THREAD_SUICIDE -> {
-                    doUnbindService()
-                    stopService(
-                        Intent(
-                            this@AdministerDrugsActivity,
-                            ScaleDeviceService::class.java
-                        )
-                    )
-                }
-                else -> super.handleMessage(msg)
-            }
-        }
-    }
-
-    private var mConnection: ServiceConnection = object : ServiceConnection {
-        override fun onServiceConnected(className: ComponentName, service: IBinder) {
-            mService = Messenger(service)
-            Log.i("Counter", "At Service Connected")
-            try {
-                //Register client with service
-                val msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT)
-                msg.replyTo = mMessenger
-                mService!!.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-
-        override fun onServiceDisconnected(className: ComponentName) {
-            // This is called when the connection with the service has been unexpectedly disconnected - process crashed.
-            mService = null
-        }
-    }
-
-    private fun checkIfServiceIsRunning() {
-        //If the service is running when the activity starts, we want to automatically bind to it.
-        Log.i("Counter", "At isRunning?.")
-        if (EIDReaderService.isRunning) {
-            //Log.i("Counter", "is.");
-            doBindService()
-        } else {
-            //Log.i("Counter", "is not, start it");
-            startService(Intent(this@AdministerDrugsActivity, ScaleDeviceService::class.java))
-            doBindService()
-        }
-    }
-
-    private fun doBindService() {
-        // Establish a connection with the service.  We use an explicit
-        // class name because there is no reason to be able to let other
-        // applications replace our component.
-        //Log.i("Counter", "At doBind1.");
-        bindService(Intent(this, ScaleDeviceService::class.java), mConnection, BIND_AUTO_CREATE)
-
-        //Log.i("Counter", "At doBind2.");
-        mIsBound = true
-
-        if (mService != null) {
-            //Log.i("Counter", "At doBind3.");
-            try {
-                //Request reload preferences
-                var msg = Message.obtain(null, ScaleDeviceService.MSG_RELOAD_PREFERENCES)
-                msg.replyTo = mMessenger
-                mService?.send(msg)
-                msg = Message.obtain(null, ScaleDeviceService.MSG_REGISTER_CLIENT)
-                msg.replyTo = mMessenger
-                mService?.send(msg)
-                //Request status update
-                msg = Message.obtain(null, ScaleDeviceService.MSG_UPDATE_STATUS, 0, 0)
-                msg.replyTo = mMessenger
-                mService?.send(msg)
-            } catch (e: RemoteException) { /* NO-OP */
-            }
-        }
-    }
-
-    private fun doUnbindService() {
-        //Log.i("Counter", "At DoUnbindservice");
-        if (mService != null) {
-            try {
-                //Stop eidService from sending tags
-                val msg = Message.obtain(null, ScaleDeviceService.MSG_NO_TAGS_PLEASE)
-                msg.replyTo = mMessenger
-                mService!!.send(msg)
-            } catch (e: RemoteException) {
-                // In this case the service has crashed before we could even do anything with it
-            }
-        }
-        if (mIsBound) {
-            // If we have received the service, and hence registered with it, then now is the time to unregister.
-            if (mService != null) {
-                try {
-                    val msg = Message.obtain(null, ScaleDeviceService.MSG_UNREGISTER_CLIENT)
-                    msg.replyTo = mMessenger
-                    mService!!.send(msg)
-                } catch (e: RemoteException) {
-                    // There is nothing special we need to do if the service has crashed.
-                }
-            }
-            // Detach our existing connection.
-            unbindService(mConnection)
-            mIsBound = false
-        }
-    }
-
-    ////////////////////////////////////////////////////////////////////////
 }
