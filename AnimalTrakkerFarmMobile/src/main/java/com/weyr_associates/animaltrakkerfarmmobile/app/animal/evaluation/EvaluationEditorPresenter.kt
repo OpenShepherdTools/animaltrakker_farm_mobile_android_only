@@ -120,7 +120,7 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
             editor.setTrait16(it)
         }.also {
             trait16BindingJob?.cancel()
-            it.bindToFlow(lifecycleOwner, lifecycleScope, editor.trait16)
+            trait16BindingJob = it.bindToFlow(lifecycleOwner, lifecycleScope, editor.trait16)
         }
 
         trait17Presenter = optionalEvalTraitOptionSelectionPresenter(
@@ -132,7 +132,7 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
             editor.setTrait17(it)
         }.also {
             trait17BindingJob?.cancel()
-            it.bindToFlow(lifecycleOwner, lifecycleScope, editor.trait17)
+            trait17BindingJob = it.bindToFlow(lifecycleOwner, lifecycleScope, editor.trait17)
         }
 
         trait18Presenter = optionalEvalTraitOptionSelectionPresenter(
@@ -144,7 +144,7 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
             editor.setTrait18(it)
         }.also {
             trait18BindingJob?.cancel()
-            it.bindToFlow(lifecycleOwner, lifecycleScope, editor.trait18)
+            trait18BindingJob = it.bindToFlow(lifecycleOwner, lifecycleScope, editor.trait18)
         }
 
         trait19Presenter = optionalEvalTraitOptionSelectionPresenter(
@@ -156,7 +156,7 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
             editor.setTrait19(it)
         }.also {
             trait19BindingJob?.cancel()
-            it.bindToFlow(lifecycleOwner, lifecycleScope, editor.trait19)
+            trait19BindingJob = it.bindToFlow(lifecycleOwner, lifecycleScope, editor.trait19)
         }
 
         trait20Presenter = optionalEvalTraitOptionSelectionPresenter(
@@ -168,7 +168,7 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
             editor.setTrait20(it)
         }.also {
             trait20BindingJob?.cancel()
-            it.bindToFlow(lifecycleOwner, lifecycleScope, editor.trait20)
+            trait20BindingJob = it.bindToFlow(lifecycleOwner, lifecycleScope, editor.trait20)
         }
     }
 
