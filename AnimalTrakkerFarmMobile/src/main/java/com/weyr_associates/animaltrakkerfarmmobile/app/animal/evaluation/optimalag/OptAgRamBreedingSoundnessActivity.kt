@@ -73,7 +73,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
     }
 
     private val evaluationEditorPresenter by lazy {
-        EvaluationEditorPresenter(binding.animalEvaluation.evaluationEditor)
+        EvaluationEditorPresenter(this, binding.animalEvaluation.evaluationEditor)
     }
 
     private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
@@ -142,7 +142,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
             binding.buttonTakeTissueSamples.isEnabled = canTakeSamples
         }
 
-        evaluationEditorPresenter.bindToEditorIn(this, viewModel.evaluationEditor)
+        evaluationEditorPresenter.bindToEditor(viewModel.evaluationEditor)
 
         lifecycle.addObserver(requiredPermissionsWatcher)
     }

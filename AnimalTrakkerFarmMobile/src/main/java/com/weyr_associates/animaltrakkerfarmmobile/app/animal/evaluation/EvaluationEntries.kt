@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation
 
-data class EvaluationEntry(
+data class EvaluationEntries(
     val trait01Id: Int,
     val trait01Score: Int,
     val trait02Id: Int,

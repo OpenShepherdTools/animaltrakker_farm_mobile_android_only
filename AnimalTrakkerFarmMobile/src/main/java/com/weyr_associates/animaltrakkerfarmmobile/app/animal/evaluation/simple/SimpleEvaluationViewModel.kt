@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationAlerts
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEntries
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
@@ -306,16 +306,16 @@ class SimpleEvaluationViewModel(
         }
     }
 
-    private fun alertForEvaluation(evaluation: SavedEvaluation, evaluationEntry: EvaluationEntry): String? {
+    private fun alertForEvaluation(evaluation: SavedEvaluation, evaluationEntries: EvaluationEntries): String? {
         return when {
             evaluation.id == SavedEvaluation.ID_SIMPLE_SORT -> {
-                EvaluationAlerts.simpleSort(evaluationEntry)
+                EvaluationAlerts.simpleSort(evaluationEntries)
             }
             evaluation.id == SavedEvaluation.ID_SIMPLE_LAMBING -> {
-                EvaluationAlerts.simpleLambing(evaluationEntry)
+                EvaluationAlerts.simpleLambing(evaluationEntries)
             }
             evaluation.summarizeInAlert -> {
-                EvaluationAlerts.summarizeEvaluation(evaluation, evaluationEntry)
+                EvaluationAlerts.summarizeEvaluation(evaluation, evaluationEntries)
             }
             else -> null
         }

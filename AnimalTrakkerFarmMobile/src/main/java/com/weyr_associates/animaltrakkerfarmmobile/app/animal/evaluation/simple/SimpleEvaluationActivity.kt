@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalEvaluationPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationFieldId
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
@@ -24,6 +25,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.ob
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceConnection
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleScanResult
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
@@ -74,6 +77,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
 
     private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
     private lateinit var eidReaderConnection: EIDReaderConnection
+    private lateinit var scaleDeviceConnection: ScaleDeviceConnection
 
     private val takeNotesButtonPresenter by lazy {
         TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
@@ -96,7 +100,16 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     }
 
     private val evaluationEditorPresenter by lazy {
-        EvaluationEditorPresenter(binding.animalEvaluation.evaluationEditor)
+        EvaluationEditorPresenter(this, binding.animalEvaluation.evaluationEditor).also {
+            it.onScanWeightForTrait = { evaluationFieldId ->
+                scaleDeviceConnection.scanWeight(evaluationFieldId.name)
+            }
+            it.onEditWeightForTrait = { evaluationFieldId, currentWeight ->
+                AnimalDialogs.manuallyEnterAnimalWeight(this, currentWeight) { newWeight ->
+                    applyWeightToEvaluationField(evaluationFieldId, newWeight)
+                }
+            }
+        }
     }
 
     private var selectEvaluationsPresenter: ItemSelectionPresenter<ItemEntry>? = null
@@ -107,6 +120,9 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         setupTitle()
 
         eidReaderConnection = EIDReaderConnection(this, lifecycle)
+            .also { lifecycle.addObserver(it) }
+
+        scaleDeviceConnection = ScaleDeviceConnection(this, lifecycle)
             .also { lifecycle.addObserver(it) }
 
         with(binding.buttonPanelTop) {
@@ -151,7 +167,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             binding.buttonPanelTop.updateEIDReaderConnectionState(it)
         }
         observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned, ::onEIDScanned)
-
+        observeOneTimeEventsOnStart(scaleDeviceConnection.onWeightScanned, ::onWeightScanned)
         collectLatestOnStart(viewModel.canClearData) { canClear ->
             binding.buttonPanelTop.clearDataButton.isEnabled = canClear
         }
@@ -167,7 +183,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             updateAnimalInfoDisplay(animalInfoState)
         }
 
-        evaluationEditorPresenter.bindToEditorIn(this, viewModel.evaluationEditor)
+        evaluationEditorPresenter.bindToEditor(viewModel.evaluationEditor)
 
         lifecycle.addObserver(requiredPermissionsWatcher)
     }
@@ -267,6 +283,24 @@ class SimpleEvaluationActivity : AppCompatActivity() {
 
     private fun onEIDScanned(eidNumber: String) {
         viewModel.lookupAnimalInfoByEIDNumber(eidNumber)
+    }
+
+    private fun onWeightScanned(scanResult: ScaleScanResult) {
+        val evaluationFieldId = EvaluationFieldId.optValueOf(scanResult.reason)
+        if (evaluationFieldId != null) {
+            applyWeightToEvaluationField(evaluationFieldId, scanResult.weight)
+        }
+    }
+
+    private fun applyWeightToEvaluationField(evaluationFieldId: EvaluationFieldId, weight: Float?) {
+        when(evaluationFieldId) {
+            EvaluationFieldId.TRAIT_11 -> viewModel.evaluationEditor.setTrait11(weight)
+            EvaluationFieldId.TRAIT_12 -> viewModel.evaluationEditor.setTrait12(weight)
+            EvaluationFieldId.TRAIT_13 -> viewModel.evaluationEditor.setTrait13(weight)
+            EvaluationFieldId.TRAIT_14 -> viewModel.evaluationEditor.setTrait14(weight)
+            EvaluationFieldId.TRAIT_15 -> viewModel.evaluationEditor.setTrait15(weight)
+            else -> Unit
+        }
     }
 }
 

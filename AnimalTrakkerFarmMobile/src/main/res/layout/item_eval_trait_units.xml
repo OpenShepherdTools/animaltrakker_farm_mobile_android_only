@@ -31,7 +31,7 @@
         android:id="@+id/input_eval_trait_value"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/interior_spacing_margin_half"
+        android:layout_marginHorizontal="@dimen/interior_spacing_margin"
         android:layout_marginVertical="@dimen/interior_spacing_margin"
         android:gravity="end"
         android:autofillHints="notApplicable"
@@ -40,7 +40,23 @@
         app:layout_constraintEnd_toStartOf="@id/text_eval_trait_units"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        tools:text="Trait Value"/>
+        tools:text="Trait Value"
+        tools:visibility="gone"/>
+    <TextView
+        style="?atrkkrBasicInfoTextStyle"
+        android:id="@+id/display_eval_trait_value"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/interior_spacing_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        android:gravity="end"
+        android:visibility="gone"
+        app:layout_constraintStart_toEndOf="@id/guideline_midpoint_horizontal"
+        app:layout_constraintEnd_toStartOf="@id/text_eval_trait_units"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="Trait Value"
+        tools:visibility="visible"/>
     <TextView
         style="?atrkkrInputLabelStyle"
         android:id="@+id/text_eval_trait_units"
@@ -49,10 +65,32 @@
         android:layout_marginStart="@dimen/interior_spacing_margin_half"
         android:layout_marginEnd="@dimen/activity_horizontal_margin"
         android:layout_marginVertical="@dimen/interior_spacing_margin"
-        app:layout_constraintVertical_bias="0.7"
-        app:layout_constraintStart_toEndOf="@id/input_eval_trait_value"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/input_eval_trait_value"
-        app:layout_constraintBottom_toBottomOf="@id/input_eval_trait_value"
+        app:layout_constraintEnd_toStartOf="@id/button_scan_weight"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
         tools:text="units"/>
+    <ImageButton
+        style="?atrkkrActionImageButtonStyle"
+        android:id="@+id/button_scan_weight"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/interior_spacing_margin_half"
+        android:src="@drawable/ic_scale"
+        android:visibility="gone"
+        app:layout_constraintEnd_toStartOf="@id/button_edit_weight"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:visibility="visible"/>
+    <ImageButton
+        style="?atrkkrActionImageButtonStyle"
+        android:id="@+id/button_edit_weight"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/activity_horizontal_margin"
+        android:src="@drawable/ic_edit"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:visibility="visible"/>
 </androidx.constraintlayout.widget.ConstraintLayout>
