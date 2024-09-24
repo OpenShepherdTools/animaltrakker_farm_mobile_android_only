@@ -39,6 +39,8 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
     private val customTraitPreselectedOptions = mutableMapOf<Int,Int>()
 
     fun loadEvaluation(evaluation: SavedEvaluation) {
+        clearEvaluation()
+        captureEvaluationFields(evaluation)
         currentEvaluation = evaluation
         preselectCustomTraitOptions()
         sendEvent(EvaluationEditor.EvaluationLoaded)
@@ -51,91 +53,46 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
 
     //region Field Entry Requirements
 
-    override val trait01Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait01.extractFieldEntry()
-    override val trait02Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait02.extractFieldEntry()
-    override val trait03Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait03.extractFieldEntry()
-    override val trait04Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait04.extractFieldEntry()
-    override val trait05Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait05.extractFieldEntry()
-    override val trait06Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait06.extractFieldEntry()
-    override val trait07Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait07.extractFieldEntry()
-    override val trait08Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait08.extractFieldEntry()
-    override val trait09Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait09.extractFieldEntry()
-    override val trait10Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait10.extractFieldEntry()
-    override val trait11Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait11.extractFieldEntry()
-    override val trait12Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait12.extractFieldEntry()
-    override val trait13Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait13.extractFieldEntry()
-    override val trait14Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait14.extractFieldEntry()
-    override val trait15Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait15.extractFieldEntry()
-    override val trait16Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait16.extractFieldEntry()
-    override val trait17Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait17.extractFieldEntry()
-    override val trait18Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait18.extractFieldEntry()
-    override val trait19Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait19.extractFieldEntry()
-    override val trait20Entry: EvaluationFieldEntry
-        get() = currentEvaluation?.trait20.extractFieldEntry()
-
-    //endregion
-
-    //region Field Names
-
-    override val trait01Name: String
-        get() = currentEvaluation?.trait01.extractFieldName()
-    override val trait02Name: String
-        get() = currentEvaluation?.trait02.extractFieldName()
-    override val trait03Name: String
-        get() = currentEvaluation?.trait03.extractFieldName()
-    override val trait04Name: String
-        get() = currentEvaluation?.trait04.extractFieldName()
-    override val trait05Name: String
-        get() = currentEvaluation?.trait05.extractFieldName()
-    override val trait06Name: String
-        get() = currentEvaluation?.trait06.extractFieldName()
-    override val trait07Name: String
-        get() = currentEvaluation?.trait07.extractFieldName()
-    override val trait08Name: String
-        get() = currentEvaluation?.trait08.extractFieldName()
-    override val trait09Name: String
-        get() = currentEvaluation?.trait09.extractFieldName()
-    override val trait10Name: String
-        get() = currentEvaluation?.trait10.extractFieldName()
-    override val trait11Name: String
-        get() = currentEvaluation?.trait11.extractFieldName()
-    override val trait12Name: String
-        get() = currentEvaluation?.trait12.extractFieldName()
-    override val trait13Name: String
-        get() = currentEvaluation?.trait13.extractFieldName()
-    override val trait14Name: String
-        get() = currentEvaluation?.trait14.extractFieldName()
-    override val trait15Name: String
-        get() = currentEvaluation?.trait15.extractFieldName()
-    override val trait16Name: String
-        get() = currentEvaluation?.trait16.extractFieldName()
-    override val trait17Name: String
-        get() = currentEvaluation?.trait17.extractFieldName()
-    override val trait18Name: String
-        get() = currentEvaluation?.trait18.extractFieldName()
-    override val trait19Name: String
-        get() = currentEvaluation?.trait19.extractFieldName()
-    override val trait20Name: String
-        get() = currentEvaluation?.trait20.extractFieldName()
+    override var trait01Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_01)
+        private set
+    override var trait02Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_02)
+        private set
+    override var trait03Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_03)
+        private set
+    override var trait04Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_04)
+        private set
+    override var trait05Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_05)
+        private set
+    override var trait06Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_06)
+        private set
+    override var trait07Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_07)
+        private set
+    override var trait08Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_08)
+        private set
+    override var trait09Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_09)
+        private set
+    override var trait10Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_10)
+        private set
+    override var trait11Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_11)
+        private set
+    override var trait12Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_12)
+        private set
+    override var trait13Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_13)
+        private set
+    override var trait14Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_14)
+        private set
+    override var trait15Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_15)
+        private set
+    override var trait16Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_16)
+        private set
+    override var trait17Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_17)
+        private set
+    override var trait18Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_18)
+        private set
+    override var trait19Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_19)
+        private set
+    override var trait20Field: EvaluationField = EvaluationField(EvaluationFieldId.TRAIT_20)
+        private set
 
     //endregion
 
@@ -298,26 +255,26 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
     ) { isEvalLoaded, hasEvaluationDataEntered, t01, t02, t03, t04, t05, t06, t07, t08, t09, t10,
         t11, t12, t13, t14, t15, t16, t17, t18, t19, t20 ->
         isEvalLoaded && hasEvaluationDataEntered &&
-                (t01 != 0 || trait01Entry.isNotRequired) &&
-                (t02 != 0 || trait02Entry.isNotRequired) &&
-                (t03 != 0 || trait03Entry.isNotRequired) &&
-                (t04 != 0 || trait04Entry.isNotRequired) &&
-                (t05 != 0 || trait05Entry.isNotRequired) &&
-                (t06 != 0 || trait06Entry.isNotRequired) &&
-                (t07 != 0 || trait07Entry.isNotRequired) &&
-                (t08 != 0 || trait08Entry.isNotRequired) &&
-                (t09 != 0 || trait09Entry.isNotRequired) &&
-                (t10 != 0 || trait10Entry.isNotRequired) &&
-                (t11 != null || trait11Entry.isNotRequired) &&
-                (t12 != null || trait12Entry.isNotRequired) &&
-                (t13 != null || trait13Entry.isNotRequired) &&
-                (t14 != null || trait14Entry.isNotRequired) &&
-                (t15 != null || trait15Entry.isNotRequired) &&
-                (t16 != null || trait16Entry.isNotRequired) &&
-                (t17 != null || trait17Entry.isNotRequired) &&
-                (t18 != null || trait18Entry.isNotRequired) &&
-                (t19 != null || trait19Entry.isNotRequired) &&
-                (t20 != null || trait20Entry.isNotRequired)
+                (t01 != 0 || trait01Field.traitEntry.isNotRequired) &&
+                (t02 != 0 || trait02Field.traitEntry.isNotRequired) &&
+                (t03 != 0 || trait03Field.traitEntry.isNotRequired) &&
+                (t04 != 0 || trait04Field.traitEntry.isNotRequired) &&
+                (t05 != 0 || trait05Field.traitEntry.isNotRequired) &&
+                (t06 != 0 || trait06Field.traitEntry.isNotRequired) &&
+                (t07 != 0 || trait07Field.traitEntry.isNotRequired) &&
+                (t08 != 0 || trait08Field.traitEntry.isNotRequired) &&
+                (t09 != 0 || trait09Field.traitEntry.isNotRequired) &&
+                (t10 != 0 || trait10Field.traitEntry.isNotRequired) &&
+                (t11 != null || trait11Field.traitEntry.isNotRequired) &&
+                (t12 != null || trait12Field.traitEntry.isNotRequired) &&
+                (t13 != null || trait13Field.traitEntry.isNotRequired) &&
+                (t14 != null || trait14Field.traitEntry.isNotRequired) &&
+                (t15 != null || trait15Field.traitEntry.isNotRequired) &&
+                (t16 != null || trait16Field.traitEntry.isNotRequired) &&
+                (t17 != null || trait17Field.traitEntry.isNotRequired) &&
+                (t18 != null || trait18Field.traitEntry.isNotRequired) &&
+                (t19 != null || trait19Field.traitEntry.isNotRequired) &&
+                (t20 != null || trait20Field.traitEntry.isNotRequired)
     }.stateIn(coroutineScope, SharingStarted.Lazily, false)
 
     //endregion
@@ -428,9 +385,9 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         sendEvent(EvaluationEditor.FieldValuesCleared)
     }
 
-    fun extractEvaluationEntry(): EvaluationEntry? {
+    fun extractEvaluationEntry(): EvaluationEntries? {
         val evaluation = currentEvaluation ?: return null
-        return EvaluationEntry(
+        return EvaluationEntries(
             trait01Id = evaluation.trait01.id,
             trait02Id = evaluation.trait02.id,
             trait03Id = evaluation.trait03.id,
@@ -481,7 +438,30 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
     
     //endregion
 
-    private fun sendFieldValueChanged(field: EvaluationField) {
+    private fun captureEvaluationFields(savedEvaluation: SavedEvaluation) {
+        trait01Field = savedEvaluation.trait01.extractField(EvaluationFieldId.TRAIT_01)
+        trait02Field = savedEvaluation.trait02.extractField(EvaluationFieldId.TRAIT_02)
+        trait03Field = savedEvaluation.trait03.extractField(EvaluationFieldId.TRAIT_03)
+        trait04Field = savedEvaluation.trait04.extractField(EvaluationFieldId.TRAIT_04)
+        trait05Field = savedEvaluation.trait05.extractField(EvaluationFieldId.TRAIT_05)
+        trait06Field = savedEvaluation.trait06.extractField(EvaluationFieldId.TRAIT_06)
+        trait07Field = savedEvaluation.trait07.extractField(EvaluationFieldId.TRAIT_07)
+        trait08Field = savedEvaluation.trait08.extractField(EvaluationFieldId.TRAIT_08)
+        trait09Field = savedEvaluation.trait09.extractField(EvaluationFieldId.TRAIT_09)
+        trait10Field = savedEvaluation.trait10.extractField(EvaluationFieldId.TRAIT_10)
+        trait11Field = savedEvaluation.trait11.extractField(EvaluationFieldId.TRAIT_11)
+        trait12Field = savedEvaluation.trait12.extractField(EvaluationFieldId.TRAIT_12)
+        trait13Field = savedEvaluation.trait13.extractField(EvaluationFieldId.TRAIT_13)
+        trait14Field = savedEvaluation.trait14.extractField(EvaluationFieldId.TRAIT_14)
+        trait15Field = savedEvaluation.trait15.extractField(EvaluationFieldId.TRAIT_15)
+        trait16Field = savedEvaluation.trait16.extractField(EvaluationFieldId.TRAIT_16)
+        trait17Field = savedEvaluation.trait17.extractField(EvaluationFieldId.TRAIT_17)
+        trait18Field = savedEvaluation.trait18.extractField(EvaluationFieldId.TRAIT_18)
+        trait19Field = savedEvaluation.trait19.extractField(EvaluationFieldId.TRAIT_19)
+        trait20Field = savedEvaluation.trait20.extractField(EvaluationFieldId.TRAIT_20)
+    }
+
+    private fun sendFieldValueChanged(field: EvaluationFieldId) {
         sendEvent(FieldValueChanged(field))
     }
 
@@ -517,11 +497,24 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
     }
 }
 
-private fun EvalTrait?.extractFieldEntry(): EvaluationFieldEntry = when {
-    this == null -> EvaluationFieldEntry.UNCOLLECTED
-    isEmpty || isDeferred -> EvaluationFieldEntry.UNCOLLECTED
-    isOptional -> EvaluationFieldEntry.OPTIONAL
-    else -> EvaluationFieldEntry.REQUIRED
+private fun EvalTrait?.extractField(id: EvaluationFieldId): EvaluationField {
+    return EvaluationField(
+        id = id,
+        traitId = extractFieldId(),
+        traitName = extractFieldName(),
+        traitEntry = extractFieldEntry()
+    )
+}
+
+private fun EvalTrait?.extractFieldEntry(): EvaluationField.Entry = when {
+    this == null -> EvaluationField.Entry.UNCOLLECTED
+    isEmpty || isDeferred -> EvaluationField.Entry.UNCOLLECTED
+    isOptional -> EvaluationField.Entry.OPTIONAL
+    else -> EvaluationField.Entry.REQUIRED
+}
+
+private fun EvalTrait?.extractFieldId(): Int {
+    return this?.id ?: -1
 }
 
 private fun EvalTrait?.extractFieldName(): String {

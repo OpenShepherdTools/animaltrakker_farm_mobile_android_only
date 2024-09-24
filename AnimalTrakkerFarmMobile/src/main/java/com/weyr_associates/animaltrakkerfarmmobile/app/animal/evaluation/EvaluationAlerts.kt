@@ -9,8 +9,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitsEvalTrait
 
 object EvaluationAlerts {
-    fun simpleSort(evaluationEntry: EvaluationEntry): String {
-        val sortOptionId = evaluationEntry.extractOptionIdForOptionTraitId(
+    fun simpleSort(evaluationEntries: EvaluationEntries): String {
+        val sortOptionId = evaluationEntries.extractOptionIdForOptionTraitId(
             EvalTrait.OPTION_TRAIT_ID_SIMPLE_SORT
         )
         return when (sortOptionId) {
@@ -22,8 +22,8 @@ object EvaluationAlerts {
         }
     }
 
-    fun simpleLambing(evaluationEntry: EvaluationEntry): String {
-        return with(evaluationEntry) {
+    fun simpleLambing(evaluationEntries: EvaluationEntries): String {
+        return with(evaluationEntries) {
             val numWetherLambs = extractScoreForTraitId(EvalTrait.TRAIT_ID_WETHER_LAMBS_BORN)
             val numEweLambs = extractScoreForTraitId(EvalTrait.TRAIT_ID_EWE_LAMBS_BORN)
             val numRamLambs = extractScoreForTraitId(EvalTrait.TRAIT_ID_RAM_LAMBS_BORN)
@@ -45,29 +45,29 @@ object EvaluationAlerts {
         }
     }
 
-    fun summarizeEvaluation(evaluation: SavedEvaluation, evaluationEntry: EvaluationEntry): String {
+    fun summarizeEvaluation(evaluation: SavedEvaluation, evaluationEntries: EvaluationEntries): String {
         return buildString {
             appendLine("-- ${evaluation.name} --")
-            addAlertLineItemFor(evaluation.trait01, evaluationEntry.trait01Score)
-            addAlertLineItemFor(evaluation.trait02, evaluationEntry.trait02Score)
-            addAlertLineItemFor(evaluation.trait03, evaluationEntry.trait03Score)
-            addAlertLineItemFor(evaluation.trait04, evaluationEntry.trait04Score)
-            addAlertLineItemFor(evaluation.trait05, evaluationEntry.trait05Score)
-            addAlertLineItemFor(evaluation.trait06, evaluationEntry.trait06Score)
-            addAlertLineItemFor(evaluation.trait07, evaluationEntry.trait07Score)
-            addAlertLineItemFor(evaluation.trait08, evaluationEntry.trait08Score)
-            addAlertLineItemFor(evaluation.trait09, evaluationEntry.trait09Score)
-            addAlertLineItemFor(evaluation.trait10, evaluationEntry.trait10Score)
-            addAlertLineItemFor(evaluation.trait11, evaluationEntry.trait11Score)
-            addAlertLineItemFor(evaluation.trait12, evaluationEntry.trait12Score)
-            addAlertLineItemFor(evaluation.trait13, evaluationEntry.trait13Score)
-            addAlertLineItemFor(evaluation.trait14, evaluationEntry.trait14Score)
-            addAlertLineItemFor(evaluation.trait15, evaluationEntry.trait15Score)
-            addAlertLineItemFor(evaluation.trait16, evaluationEntry.trait16OptionId)
-            addAlertLineItemFor(evaluation.trait17, evaluationEntry.trait17OptionId)
-            addAlertLineItemFor(evaluation.trait18, evaluationEntry.trait18OptionId)
-            addAlertLineItemFor(evaluation.trait19, evaluationEntry.trait19OptionId)
-            addAlertLineItemFor(evaluation.trait20, evaluationEntry.trait20OptionId)
+            addAlertLineItemFor(evaluation.trait01, evaluationEntries.trait01Score)
+            addAlertLineItemFor(evaluation.trait02, evaluationEntries.trait02Score)
+            addAlertLineItemFor(evaluation.trait03, evaluationEntries.trait03Score)
+            addAlertLineItemFor(evaluation.trait04, evaluationEntries.trait04Score)
+            addAlertLineItemFor(evaluation.trait05, evaluationEntries.trait05Score)
+            addAlertLineItemFor(evaluation.trait06, evaluationEntries.trait06Score)
+            addAlertLineItemFor(evaluation.trait07, evaluationEntries.trait07Score)
+            addAlertLineItemFor(evaluation.trait08, evaluationEntries.trait08Score)
+            addAlertLineItemFor(evaluation.trait09, evaluationEntries.trait09Score)
+            addAlertLineItemFor(evaluation.trait10, evaluationEntries.trait10Score)
+            addAlertLineItemFor(evaluation.trait11, evaluationEntries.trait11Score)
+            addAlertLineItemFor(evaluation.trait12, evaluationEntries.trait12Score)
+            addAlertLineItemFor(evaluation.trait13, evaluationEntries.trait13Score)
+            addAlertLineItemFor(evaluation.trait14, evaluationEntries.trait14Score)
+            addAlertLineItemFor(evaluation.trait15, evaluationEntries.trait15Score)
+            addAlertLineItemFor(evaluation.trait16, evaluationEntries.trait16OptionId)
+            addAlertLineItemFor(evaluation.trait17, evaluationEntries.trait17OptionId)
+            addAlertLineItemFor(evaluation.trait18, evaluationEntries.trait18OptionId)
+            addAlertLineItemFor(evaluation.trait19, evaluationEntries.trait19OptionId)
+            addAlertLineItemFor(evaluation.trait20, evaluationEntries.trait20OptionId)
         }
     }
 

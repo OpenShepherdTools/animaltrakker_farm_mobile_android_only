@@ -1,38 +1,70 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation
 
-import android.widget.EditText
+import android.app.Activity
+import android.text.TextWatcher
 import android.widget.RatingBar
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListenerRegistrar
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.launchRepeatingOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalEvalTraitOptionSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemEvalTraitUnitsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewEvaluationEditorBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding) {
+class EvaluationEditorPresenter(
+    private val binding: ViewEvaluationEditorBinding,
+    private val lifecycleOwner: LifecycleOwner,
+    private val fragmentResultListenerRegistrar: FragmentResultListenerRegistrar
+) {
 
-    companion object {
-        private const val REQUEST_KEY_SELECT_TRAIT_16_OPTION = "REQUEST_KEY_SELECT_TRAIT_16_OPTION"
-        private const val REQUEST_KEY_SELECT_TRAIT_17_OPTION = "REQUEST_KEY_SELECT_TRAIT_17_OPTION"
-        private const val REQUEST_KEY_SELECT_TRAIT_18_OPTION = "REQUEST_KEY_SELECT_TRAIT_18_OPTION"
-        private const val REQUEST_KEY_SELECT_TRAIT_19_OPTION = "REQUEST_KEY_SELECT_TRAIT_19_OPTION"
-        private const val REQUEST_KEY_SELECT_TRAIT_20_OPTION = "REQUEST_KEY_SELECT_TRAIT_20_OPTION"
-    }
+    constructor(activity: FragmentActivity, binding: ViewEvaluationEditorBinding)
+        : this(binding, activity, activity.asFragmentResultListenerRegistrar())
 
+    constructor(fragment: Fragment, binding: ViewEvaluationEditorBinding)
+        : this(binding, fragment, fragment.asFragmentResultListenerRegistrar())
+
+    private val lifecycleScope: LifecycleCoroutineScope
+        get() = lifecycleOwner.lifecycleScope
+
+    // Collects editor events
     private var collectEventsJob: Job? = null
+
+    // Text watcher for units traits using edit text
+    private var textWatcher11: TextWatcher? = null
+    private var textWatcher12: TextWatcher? = null
+    private var textWatcher13: TextWatcher? = null
+    private var textWatcher14: TextWatcher? = null
+    private var textWatcher15: TextWatcher? = null
+
+    // Jobs for collecting unit trait values when
+    // those values are weights and are not edited
+    // with edit texts.
+    private var trait11Job: Job? = null
+    private var trait12Job: Job? = null
+    private var trait13Job: Job? = null
+    private var trait14Job: Job? = null
+    private var trait15Job: Job? = null
+
+    // Jobs for collecting options trait values
+    // so that their item selection presenters
+    // are kept up to date following changes.
     private var trait16BindingJob: Job? = null
     private var trait17BindingJob: Job? = null
     private var trait18BindingJob: Job? = null
@@ -45,56 +77,24 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
     private var trait19Presenter: ItemSelectionPresenter<EvalTraitOption>? = null
     private var trait20Presenter: ItemSelectionPresenter<EvalTraitOption>? = null
 
-    fun bindToEditorIn(activity: AppCompatActivity, editor: EvaluationEditor) {
-        bindToEditor(
-            activity.asFragmentResultListenerRegistrar(),
-            activity,
-            activity.lifecycleScope,
-            editor
-        )
-    }
+    var onScanWeightForTrait: (EvaluationFieldId) -> Unit = {}
+    var onEditWeightForTrait: (EvaluationFieldId, Float?) -> Unit = { _, _ -> }
 
-    fun bindToEditorIn(fragment: Fragment, editor: EvaluationEditor) {
-        bindToEditor(
-            fragment.asFragmentResultListenerRegistrar(),
-            fragment,
-            fragment.lifecycleScope,
-            editor
-        )
+    fun bindToEditor(editor: EvaluationEditor) {
+        unbind()
+        collectEvents(editor)
+        bindToOptionsTraits(editor)
+        configureTraitDisplays(editor)
     }
 
     fun unbind() {
         cancelAllJobs()
         dereferenceAllJobs()
         dereferenceAllPresenters()
+        removeAllListeners()
     }
 
-    private fun bindToEditor(
-        fragmentResultListenerRegistrar: FragmentResultListenerRegistrar,
-        lifecycleOwner: LifecycleOwner,
-        lifecycleScope: LifecycleCoroutineScope,
-        editor: EvaluationEditor
-    ) {
-        unbind()
-        collectEvents(
-            lifecycleOwner,
-            lifecycleScope,
-            editor
-        )
-        bindToOptionsTraits(
-            fragmentResultListenerRegistrar,
-            lifecycleOwner,
-            lifecycleScope,
-            editor
-        )
-        configureTraitDisplays(editor)
-    }
-
-    private fun collectEvents(
-        lifecycleOwner: LifecycleOwner,
-        lifecycleScope: LifecycleCoroutineScope,
-        editor: EvaluationEditor
-    ) {
+    private fun collectEvents(editor: EvaluationEditor) {
         collectEventsJob?.cancel()
         collectEventsJob = lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -105,12 +105,7 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
         }
     }
 
-    private fun bindToOptionsTraits(
-        fragmentResultListenerRegistrar: FragmentResultListenerRegistrar,
-        lifecycleOwner: LifecycleOwner,
-        lifecycleScope: LifecycleCoroutineScope,
-        editor: EvaluationEditor
-    ) {
+    private fun bindToOptionsTraits(editor: EvaluationEditor) {
         trait16Presenter = optionalEvalTraitOptionSelectionPresenter(
             fragmentResultListenerRegistrar,
             { editor.trait16Options },
@@ -186,49 +181,49 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
         }
     }
 
-    private fun handleFieldValueChanged(editor: EvaluationEditor, field: EvaluationField) {
+    private fun handleFieldValueChanged(editor: EvaluationEditor, field: EvaluationFieldId) {
         when (field) {
-            EvaluationField.TRAIT_01,
-            EvaluationField.TRAIT_02,
-            EvaluationField.TRAIT_03,
-            EvaluationField.TRAIT_04,
-            EvaluationField.TRAIT_05,
-            EvaluationField.TRAIT_06,
-            EvaluationField.TRAIT_07,
-            EvaluationField.TRAIT_08,
-            EvaluationField.TRAIT_09,
-            EvaluationField.TRAIT_10,
-            EvaluationField.TRAIT_11,
-            EvaluationField.TRAIT_12,
-            EvaluationField.TRAIT_13,
-            EvaluationField.TRAIT_14,
-            EvaluationField.TRAIT_15 -> {
+            EvaluationFieldId.TRAIT_01,
+            EvaluationFieldId.TRAIT_02,
+            EvaluationFieldId.TRAIT_03,
+            EvaluationFieldId.TRAIT_04,
+            EvaluationFieldId.TRAIT_05,
+            EvaluationFieldId.TRAIT_06,
+            EvaluationFieldId.TRAIT_07,
+            EvaluationFieldId.TRAIT_08,
+            EvaluationFieldId.TRAIT_09,
+            EvaluationFieldId.TRAIT_10,
+            EvaluationFieldId.TRAIT_11,
+            EvaluationFieldId.TRAIT_12,
+            EvaluationFieldId.TRAIT_13,
+            EvaluationFieldId.TRAIT_14,
+            EvaluationFieldId.TRAIT_15 -> {
                 updateTraitValue(editor, field)
             }
-            EvaluationField.TRAIT_16,
-            EvaluationField.TRAIT_17,
-            EvaluationField.TRAIT_18,
-            EvaluationField.TRAIT_19,
-            EvaluationField.TRAIT_20 -> Unit //NO-OP for options which are bound through Flows.
+            EvaluationFieldId.TRAIT_16,
+            EvaluationFieldId.TRAIT_17,
+            EvaluationFieldId.TRAIT_18,
+            EvaluationFieldId.TRAIT_19,
+            EvaluationFieldId.TRAIT_20 -> Unit //NO-OP for options which are bound through Flows.
         }
     }
 
     private fun handleFieldsCleared(editor: EvaluationEditor) {
-        updateTraitValue(editor, EvaluationField.TRAIT_01)
-        updateTraitValue(editor, EvaluationField.TRAIT_02)
-        updateTraitValue(editor, EvaluationField.TRAIT_03)
-        updateTraitValue(editor, EvaluationField.TRAIT_04)
-        updateTraitValue(editor, EvaluationField.TRAIT_05)
-        updateTraitValue(editor, EvaluationField.TRAIT_06)
-        updateTraitValue(editor, EvaluationField.TRAIT_07)
-        updateTraitValue(editor, EvaluationField.TRAIT_08)
-        updateTraitValue(editor, EvaluationField.TRAIT_09)
-        updateTraitValue(editor, EvaluationField.TRAIT_10)
-        updateTraitValue(editor, EvaluationField.TRAIT_11)
-        updateTraitValue(editor, EvaluationField.TRAIT_12)
-        updateTraitValue(editor, EvaluationField.TRAIT_13)
-        updateTraitValue(editor, EvaluationField.TRAIT_14)
-        updateTraitValue(editor, EvaluationField.TRAIT_15)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_01)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_02)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_03)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_04)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_05)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_06)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_07)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_08)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_09)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_10)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_11)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_12)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_13)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_14)
+        updateTraitValue(editor, EvaluationFieldId.TRAIT_15)
         //Options traits are bound to value flows, do not update here.
     }
 
@@ -244,49 +239,49 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
 
         // Show traits only if we are collecting them.
 
-        binding.inputTrait01.root.isGone = editor.trait01Entry.isUncollected
-        binding.inputTrait02.root.isGone = editor.trait02Entry.isUncollected
-        binding.inputTrait03.root.isGone = editor.trait03Entry.isUncollected
-        binding.inputTrait04.root.isGone = editor.trait04Entry.isUncollected
-        binding.inputTrait05.root.isGone = editor.trait05Entry.isUncollected
-        binding.inputTrait06.root.isGone = editor.trait06Entry.isUncollected
-        binding.inputTrait07.root.isGone = editor.trait07Entry.isUncollected
-        binding.inputTrait08.root.isGone = editor.trait08Entry.isUncollected
-        binding.inputTrait09.root.isGone = editor.trait09Entry.isUncollected
-        binding.inputTrait10.root.isGone = editor.trait10Entry.isUncollected
-        binding.inputTrait11.root.isGone = editor.trait11Entry.isUncollected
-        binding.inputTrait12.root.isGone = editor.trait12Entry.isUncollected
-        binding.inputTrait13.root.isGone = editor.trait13Entry.isUncollected
-        binding.inputTrait14.root.isGone = editor.trait14Entry.isUncollected
-        binding.inputTrait15.root.isGone = editor.trait15Entry.isUncollected
-        binding.inputTrait16.root.isGone = editor.trait16Entry.isUncollected
-        binding.inputTrait17.root.isGone = editor.trait17Entry.isUncollected
-        binding.inputTrait18.root.isGone = editor.trait18Entry.isUncollected
-        binding.inputTrait19.root.isGone = editor.trait19Entry.isUncollected
-        binding.inputTrait20.root.isGone = editor.trait20Entry.isUncollected
+        binding.inputTrait01.root.isGone = editor.trait01Field.traitEntry.isUncollected
+        binding.inputTrait02.root.isGone = editor.trait02Field.traitEntry.isUncollected
+        binding.inputTrait03.root.isGone = editor.trait03Field.traitEntry.isUncollected
+        binding.inputTrait04.root.isGone = editor.trait04Field.traitEntry.isUncollected
+        binding.inputTrait05.root.isGone = editor.trait05Field.traitEntry.isUncollected
+        binding.inputTrait06.root.isGone = editor.trait06Field.traitEntry.isUncollected
+        binding.inputTrait07.root.isGone = editor.trait07Field.traitEntry.isUncollected
+        binding.inputTrait08.root.isGone = editor.trait08Field.traitEntry.isUncollected
+        binding.inputTrait09.root.isGone = editor.trait09Field.traitEntry.isUncollected
+        binding.inputTrait10.root.isGone = editor.trait10Field.traitEntry.isUncollected
+        binding.inputTrait11.root.isGone = editor.trait11Field.traitEntry.isUncollected
+        binding.inputTrait12.root.isGone = editor.trait12Field.traitEntry.isUncollected
+        binding.inputTrait13.root.isGone = editor.trait13Field.traitEntry.isUncollected
+        binding.inputTrait14.root.isGone = editor.trait14Field.traitEntry.isUncollected
+        binding.inputTrait15.root.isGone = editor.trait15Field.traitEntry.isUncollected
+        binding.inputTrait16.root.isGone = editor.trait16Field.traitEntry.isUncollected
+        binding.inputTrait17.root.isGone = editor.trait17Field.traitEntry.isUncollected
+        binding.inputTrait18.root.isGone = editor.trait18Field.traitEntry.isUncollected
+        binding.inputTrait19.root.isGone = editor.trait19Field.traitEntry.isUncollected
+        binding.inputTrait20.root.isGone = editor.trait20Field.traitEntry.isUncollected
     }
 
     private fun configureTraitNames(editor: EvaluationEditor) {
-        binding.inputTrait01.textEvalTraitName.text = editor.trait01Name
-        binding.inputTrait02.textEvalTraitName.text = editor.trait02Name
-        binding.inputTrait03.textEvalTraitName.text = editor.trait03Name
-        binding.inputTrait04.textEvalTraitName.text = editor.trait04Name
-        binding.inputTrait05.textEvalTraitName.text = editor.trait05Name
-        binding.inputTrait06.textEvalTraitName.text = editor.trait06Name
-        binding.inputTrait07.textEvalTraitName.text = editor.trait07Name
-        binding.inputTrait08.textEvalTraitName.text = editor.trait08Name
-        binding.inputTrait09.textEvalTraitName.text = editor.trait09Name
-        binding.inputTrait10.textEvalTraitName.text = editor.trait10Name
-        binding.inputTrait11.textEvalTraitName.text = editor.trait11Name
-        binding.inputTrait12.textEvalTraitName.text = editor.trait12Name
-        binding.inputTrait13.textEvalTraitName.text = editor.trait13Name
-        binding.inputTrait14.textEvalTraitName.text = editor.trait14Name
-        binding.inputTrait15.textEvalTraitName.text = editor.trait15Name
-        binding.inputTrait16.textEvalTraitName.text = editor.trait16Name
-        binding.inputTrait17.textEvalTraitName.text = editor.trait17Name
-        binding.inputTrait18.textEvalTraitName.text = editor.trait18Name
-        binding.inputTrait19.textEvalTraitName.text = editor.trait19Name
-        binding.inputTrait20.textEvalTraitName.text = editor.trait20Name
+        binding.inputTrait01.textEvalTraitName.text = editor.trait01Field.traitName
+        binding.inputTrait02.textEvalTraitName.text = editor.trait02Field.traitName
+        binding.inputTrait03.textEvalTraitName.text = editor.trait03Field.traitName
+        binding.inputTrait04.textEvalTraitName.text = editor.trait04Field.traitName
+        binding.inputTrait05.textEvalTraitName.text = editor.trait05Field.traitName
+        binding.inputTrait06.textEvalTraitName.text = editor.trait06Field.traitName
+        binding.inputTrait07.textEvalTraitName.text = editor.trait07Field.traitName
+        binding.inputTrait08.textEvalTraitName.text = editor.trait08Field.traitName
+        binding.inputTrait09.textEvalTraitName.text = editor.trait09Field.traitName
+        binding.inputTrait10.textEvalTraitName.text = editor.trait10Field.traitName
+        binding.inputTrait11.textEvalTraitName.text = editor.trait11Field.traitName
+        binding.inputTrait12.textEvalTraitName.text = editor.trait12Field.traitName
+        binding.inputTrait13.textEvalTraitName.text = editor.trait13Field.traitName
+        binding.inputTrait14.textEvalTraitName.text = editor.trait14Field.traitName
+        binding.inputTrait15.textEvalTraitName.text = editor.trait15Field.traitName
+        binding.inputTrait16.textEvalTraitName.text = editor.trait16Field.traitName
+        binding.inputTrait17.textEvalTraitName.text = editor.trait17Field.traitName
+        binding.inputTrait18.textEvalTraitName.text = editor.trait18Field.traitName
+        binding.inputTrait19.textEvalTraitName.text = editor.trait19Field.traitName
+        binding.inputTrait20.textEvalTraitName.text = editor.trait20Field.traitName
     }
 
     private fun configureTraitUnits(editor: EvaluationEditor) {
@@ -331,97 +326,160 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
     }
 
     private fun configureUnitsTraitsHandlers(editor: EvaluationEditor) {
-        binding.inputTrait11.inputEvalTraitValue.addTextChangedListener {
+        removeAllTextWatchers()
+        textWatcher11 = binding.inputTrait11.inputEvalTraitValue.addTextChangedListener {
             editor.setTrait11(it.toString().toFloatOrNull())
         }
-        binding.inputTrait12.inputEvalTraitValue.addTextChangedListener {
+        textWatcher12 = binding.inputTrait12.inputEvalTraitValue.addTextChangedListener {
             editor.setTrait12(it.toString().toFloatOrNull())
         }
-        binding.inputTrait13.inputEvalTraitValue.addTextChangedListener {
+        textWatcher13 = binding.inputTrait13.inputEvalTraitValue.addTextChangedListener {
             editor.setTrait13(it.toString().toFloatOrNull())
         }
-        binding.inputTrait14.inputEvalTraitValue.addTextChangedListener {
+        textWatcher14 = binding.inputTrait14.inputEvalTraitValue.addTextChangedListener {
             editor.setTrait14(it.toString().toFloatOrNull())
         }
-        binding.inputTrait15.inputEvalTraitValue.addTextChangedListener {
+        textWatcher15 = binding.inputTrait15.inputEvalTraitValue.addTextChangedListener {
             editor.setTrait15(it.toString().toFloatOrNull())
+        }
+
+        // Cancel any coroutine job watching unit traits values
+        // so if the new trait is not weight based edit texts
+        // will work properly without values being reposted
+        // as they are entered.
+        trait11Job?.cancel()
+        trait12Job?.cancel()
+        trait13Job?.cancel()
+        trait14Job?.cancel()
+        trait15Job?.cancel()
+
+        // Setup controls and capture resulting coroutine
+        // jobs if value changes are monitored by collecting flows.
+        trait11Job = binding.inputTrait11.setupInputControls(
+            editor.trait11Field, editor.trait11, editor.trait11Units
+        )
+        trait12Job = binding.inputTrait12.setupInputControls(
+            editor.trait12Field, editor.trait12, editor.trait12Units
+        )
+        trait13Job = binding.inputTrait13.setupInputControls(
+            editor.trait13Field, editor.trait13, editor.trait13Units
+        )
+        trait14Job = binding.inputTrait14.setupInputControls(
+            editor.trait14Field, editor.trait14, editor.trait14Units
+        )
+        trait15Job = binding.inputTrait15.setupInputControls(
+            editor.trait15Field, editor.trait15, editor.trait15Units
+        )
+    }
+
+    private fun ItemEvalTraitUnitsBinding.setupInputControls(
+        field: EvaluationField,
+        currentValue: StateFlow<Float?>,
+        units: UnitOfMeasure): Job? {
+        setupClickListenersForWeights(this, field.id, currentValue)
+        val useWeightControls = units.type.isWeight
+        inputEvalTraitValue.isGone = useWeightControls
+        buttonScanWeight.isVisible = useWeightControls
+        buttonEditWeight.isVisible = useWeightControls
+        displayEvalTraitValue.isVisible = useWeightControls
+        // If we are editing weight using means other than
+        // the edit text, watch for value changes to update displays.
+        return if (useWeightControls) {
+            lifecycleOwner.collectLatestOnStart(currentValue) { value ->
+                val displayString = unitTraitDisplayString(value, units)
+                inputEvalTraitValue.setText(displayString)
+                displayEvalTraitValue.text = displayString
+            }
+        } else null
+    }
+
+    private fun setupClickListenersForWeights(
+        binding: ItemEvalTraitUnitsBinding,
+        evalFieldId: EvaluationFieldId,
+        currentWeight: StateFlow<Float?>
+    ) {
+        binding.buttonScanWeight.setOnClickListener {
+            onScanWeightForTrait.invoke(evalFieldId)
+        }
+        binding.buttonEditWeight.setOnClickListener {
+            onEditWeightForTrait.invoke(evalFieldId, currentWeight.value)
         }
     }
 
-    private fun updateTraitValue(editor: EvaluationEditor, field: EvaluationField) {
+    private fun updateTraitValue(editor: EvaluationEditor, field: EvaluationFieldId) {
         when (field) {
-            EvaluationField.TRAIT_01 -> updateScoredTrait(
+            EvaluationFieldId.TRAIT_01 -> updateScoredTrait(
                 binding.inputTrait01.ratingEvalTraitValue, editor.trait01.value
             )
-            EvaluationField.TRAIT_02 -> updateScoredTrait(
+            EvaluationFieldId.TRAIT_02 -> updateScoredTrait(
                 binding.inputTrait02.ratingEvalTraitValue, editor.trait02.value
             )
-            EvaluationField.TRAIT_03 -> updateScoredTrait(
+            EvaluationFieldId.TRAIT_03 -> updateScoredTrait(
                 binding.inputTrait03.ratingEvalTraitValue, editor.trait03.value
             )
-            EvaluationField.TRAIT_04 -> updateScoredTrait(
+            EvaluationFieldId.TRAIT_04 -> updateScoredTrait(
                 binding.inputTrait04.ratingEvalTraitValue, editor.trait04.value
             )
-            EvaluationField.TRAIT_05 -> updateScoredTrait(
+            EvaluationFieldId.TRAIT_05 -> updateScoredTrait(
                 binding.inputTrait05.ratingEvalTraitValue, editor.trait05.value
             )
-            EvaluationField.TRAIT_06 -> updateScoredTrait(
+            EvaluationFieldId.TRAIT_06 -> updateScoredTrait(
                 binding.inputTrait06.ratingEvalTraitValue, editor.trait06.value
             )
-            EvaluationField.TRAIT_07 -> updateScoredTrait(
+            EvaluationFieldId.TRAIT_07 -> updateScoredTrait(
                 binding.inputTrait07.ratingEvalTraitValue, editor.trait07.value
             )
-            EvaluationField.TRAIT_08 -> updateScoredTrait(
+            EvaluationFieldId.TRAIT_08 -> updateScoredTrait(
                 binding.inputTrait08.ratingEvalTraitValue, editor.trait08.value
             )
-            EvaluationField.TRAIT_09 -> updateScoredTrait(
+            EvaluationFieldId.TRAIT_09 -> updateScoredTrait(
                 binding.inputTrait09.ratingEvalTraitValue, editor.trait09.value
             )
-            EvaluationField.TRAIT_10 -> updateScoredTrait(
+            EvaluationFieldId.TRAIT_10 -> updateScoredTrait(
                 binding.inputTrait10.ratingEvalTraitValue, editor.trait10.value
             )
-            EvaluationField.TRAIT_11 -> updateUnitsTrait(
-                binding.inputTrait11.inputEvalTraitValue,
+            EvaluationFieldId.TRAIT_11 -> updateUnitsTrait(
+                binding.inputTrait11,
                 editor.trait11.value,
                 editor.trait11Units
             )
-            EvaluationField.TRAIT_12 -> updateUnitsTrait(
-                binding.inputTrait12.inputEvalTraitValue,
+            EvaluationFieldId.TRAIT_12 -> updateUnitsTrait(
+                binding.inputTrait12,
                 editor.trait12.value,
                 editor.trait12Units
             )
-            EvaluationField.TRAIT_13 -> updateUnitsTrait(
-                binding.inputTrait13.inputEvalTraitValue,
+            EvaluationFieldId.TRAIT_13 -> updateUnitsTrait(
+                binding.inputTrait13,
                 editor.trait13.value,
                 editor.trait13Units
             )
-            EvaluationField.TRAIT_14 -> updateUnitsTrait(
-                binding.inputTrait14.inputEvalTraitValue,
+            EvaluationFieldId.TRAIT_14 -> updateUnitsTrait(
+                binding.inputTrait14,
                 editor.trait14.value,
                 editor.trait14Units
             )
-            EvaluationField.TRAIT_15 -> updateUnitsTrait(
-                binding.inputTrait15.inputEvalTraitValue,
+            EvaluationFieldId.TRAIT_15 -> updateUnitsTrait(
+                binding.inputTrait15,
                 editor.trait15.value,
                 editor.trait15Units
             )
-            EvaluationField.TRAIT_16 -> updateOptionsTrait(
+            EvaluationFieldId.TRAIT_16 -> updateOptionsTrait(
                 trait16Presenter,
                 editor.trait16.value
             )
-            EvaluationField.TRAIT_17 -> updateOptionsTrait(
+            EvaluationFieldId.TRAIT_17 -> updateOptionsTrait(
                 trait17Presenter,
                 editor.trait17.value
             )
-            EvaluationField.TRAIT_18 -> updateOptionsTrait(
+            EvaluationFieldId.TRAIT_18 -> updateOptionsTrait(
                 trait18Presenter,
                 editor.trait18.value
             )
-            EvaluationField.TRAIT_19 -> updateOptionsTrait(
+            EvaluationFieldId.TRAIT_19 -> updateOptionsTrait(
                 trait19Presenter,
                 editor.trait19.value
             )
-            EvaluationField.TRAIT_20 -> updateOptionsTrait(
+            EvaluationFieldId.TRAIT_20 -> updateOptionsTrait(
                 trait20Presenter,
                 editor.trait20.value
             )
@@ -432,8 +490,15 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
         ratingBar.rating = score.toFloat()
     }
 
-    private fun updateUnitsTrait(input: EditText, value: Float?, units: UnitOfMeasure) {
-        input.setText(value?.toString() ?: "") //TODO: Use units if necessary for Float -> String conversion.
+    private fun updateUnitsTrait(binding: ItemEvalTraitUnitsBinding, value: Float?, units: UnitOfMeasure) {
+        val displayString = unitTraitDisplayString(value, units)
+        binding.inputEvalTraitValue.setText(displayString)
+        binding.displayEvalTraitValue.text = displayString
+    }
+
+    private fun unitTraitDisplayString(value: Float?, units: UnitOfMeasure): String {
+        //TODO: Use units if necessary for Float -> String conversion.
+        return value?.toString() ?: ""
     }
 
     private fun updateOptionsTrait(
@@ -446,6 +511,11 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
     private fun cancelAllJobs() {
         listOf(
             collectEventsJob,
+            trait11Job,
+            trait12Job,
+            trait13Job,
+            trait14Job,
+            trait15Job,
             trait16BindingJob,
             trait17BindingJob,
             trait18BindingJob,
@@ -456,6 +526,11 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
 
     private fun dereferenceAllJobs() {
         collectEventsJob = null
+        trait11Job = null
+        trait12Job = null
+        trait13Job = null
+        trait14Job = null
+        trait15Job = null
         trait16BindingJob = null
         trait17BindingJob = null
         trait18BindingJob = null
@@ -471,11 +546,77 @@ class EvaluationEditorPresenter(private val binding: ViewEvaluationEditorBinding
         trait20Presenter = null
     }
 
-    private fun RatingBar.setOnTraitScoreChangedListener(listener: (RatingBar?, Int) -> Unit) {
-        setOnRatingBarChangeListener { ratingBar, value, fromUser ->
-            if (fromUser) {
-                listener(ratingBar, value.toInt())
+    private fun removeAllListeners() {
+        removeAllTextWatchers()
+        unsetAllClickListeners()
+    }
+
+    private fun removeAllTextWatchers() {
+        textWatcher11?.let { binding.inputTrait11.inputEvalTraitValue.removeTextChangedListener(it) }
+        textWatcher12?.let { binding.inputTrait12.inputEvalTraitValue.removeTextChangedListener(it) }
+        textWatcher13?.let { binding.inputTrait13.inputEvalTraitValue.removeTextChangedListener(it) }
+        textWatcher14?.let { binding.inputTrait14.inputEvalTraitValue.removeTextChangedListener(it) }
+        textWatcher15?.let { binding.inputTrait15.inputEvalTraitValue.removeTextChangedListener(it) }
+        textWatcher11 = null
+        textWatcher12 = null
+        textWatcher13 = null
+        textWatcher14 = null
+        textWatcher15 = null
+    }
+
+    private fun unsetAllClickListeners() {
+        listOf(
+            binding.inputTrait01,
+            binding.inputTrait02,
+            binding.inputTrait03,
+            binding.inputTrait04,
+            binding.inputTrait05,
+            binding.inputTrait06,
+            binding.inputTrait07,
+            binding.inputTrait08,
+            binding.inputTrait09,
+            binding.inputTrait10
+        ).forEach {
+            it.ratingEvalTraitValue.setOnTraitScoreChangedListener(null)
+        }
+        listOf(
+            binding.inputTrait11,
+            binding.inputTrait12,
+            binding.inputTrait13,
+            binding.inputTrait14,
+            binding.inputTrait15
+        ).forEach {
+            it.buttonScanWeight.setOnClickListener(null)
+            it.buttonEditWeight.setOnClickListener(null)
+        }
+        listOf(
+            binding.inputTrait16,
+            binding.inputTrait17,
+            binding.inputTrait18,
+            binding.inputTrait19,
+            binding.inputTrait20
+        ).forEach {
+            it.spinnerEvalTraitOptions.setOnClickListener(null)
+        }
+    }
+
+    private fun RatingBar.setOnTraitScoreChangedListener(listener: ((RatingBar?, Int) -> Unit)?) {
+        if (listener == null) {
+            onRatingBarChangeListener = null
+        } else {
+            setOnRatingBarChangeListener { ratingBar, value, fromUser ->
+                if (fromUser) {
+                    listener(ratingBar, value.toInt())
+                }
             }
         }
+    }
+
+    companion object {
+        private const val REQUEST_KEY_SELECT_TRAIT_16_OPTION = "REQUEST_KEY_SELECT_TRAIT_16_OPTION"
+        private const val REQUEST_KEY_SELECT_TRAIT_17_OPTION = "REQUEST_KEY_SELECT_TRAIT_17_OPTION"
+        private const val REQUEST_KEY_SELECT_TRAIT_18_OPTION = "REQUEST_KEY_SELECT_TRAIT_18_OPTION"
+        private const val REQUEST_KEY_SELECT_TRAIT_19_OPTION = "REQUEST_KEY_SELECT_TRAIT_19_OPTION"
+        private const val REQUEST_KEY_SELECT_TRAIT_20_OPTION = "REQUEST_KEY_SELECT_TRAIT_20_OPTION"
     }
 }

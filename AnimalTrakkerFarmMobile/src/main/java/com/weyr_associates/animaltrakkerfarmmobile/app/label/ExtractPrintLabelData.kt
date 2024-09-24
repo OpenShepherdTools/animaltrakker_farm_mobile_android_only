@@ -2,9 +2,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.label
 
 import android.content.SharedPreferences
 import android.os.Parcelable
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEntries
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
-import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
@@ -100,16 +99,16 @@ class ExtractPrintLabelData(
     suspend fun forOptimalAgRamBSETissueSamples(
         eidString: String?,
         animalBasicInfo: AnimalBasicInfo,
-        evaluationEntry: EvaluationEntry
+        evaluationEntries: EvaluationEntries
     ): Result<PrintLabelData, ExtractPrintLabelDataError> {
         val eidNumber = extractEidNumber(eidString, animalBasicInfo.ids)
             ?: return Result.Failure(NoEIDFound)
         val ageInYears = animalBasicInfo.ageInYears()
         val breedAbbr = animalBasicInfo.breedAbbreviation
-        val scrotalCircScore = evaluationEntry.extractScoreForUnitTraitId(
+        val scrotalCircScore = evaluationEntries.extractScoreForUnitTraitId(
             EvalTrait.UNIT_TRAIT_ID_SCROTAL_CIRCUMFERENCE
         )
-        val bodyConditionScore = evaluationEntry.extractScoreForUnitTraitId(
+        val bodyConditionScore = evaluationEntries.extractScoreForUnitTraitId(
             EvalTrait.UNIT_TRAIT_ID_BODY_CONDITION_SCORE
         )
         val labelText = "${eidNumber.takeLast(3)}-${ageInYears}-${breedAbbr}-${scrotalCircScore}-${bodyConditionScore}"

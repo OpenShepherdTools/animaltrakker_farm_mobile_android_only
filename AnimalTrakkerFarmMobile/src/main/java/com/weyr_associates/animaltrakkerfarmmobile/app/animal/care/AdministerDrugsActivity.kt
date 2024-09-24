@@ -73,6 +73,8 @@ class AdministerDrugsActivity : AppCompatActivity() {
             Intent(context, AdministerDrugsActivity::class.java).apply {
                 action = AdministerDrugs.ACTION_VACCINATE_AND_DEWORM
             }
+
+        private const val REASON_SCAN_WEIGHT_FOR_ACTION_SET = "REASON_SCAN_WEIGHT_FOR_ACTION_SET"
     }
 
     private val isVaccineAndDeworm by lazy {
@@ -219,8 +221,8 @@ class AdministerDrugsActivity : AppCompatActivity() {
         observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned) { eidNumber ->
             viewModel.lookupAnimalInfoByEIDNumber(eidNumber)
         }
-        observeOneTimeEventsOnStart(scaleDeviceConnection.onWeightScanned) { weight ->
-            viewModel.onWeightValueEntered(weight)
+        observeOneTimeEventsOnStart(scaleDeviceConnection.onWeightScanned) { scanResult ->
+            viewModel.onWeightValueEntered(scanResult.weight)
         }
         observeOneTimeEventsOnStart(viewModel.animalAlertsEvent) { event ->
             AnimalDialogs.showAnimalAlert(this, event.alertText)
@@ -265,7 +267,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
                 viewModel.onAnimalActionActivated(action)
             }
             is WeightAction -> {
-                scaleDeviceConnection.scanWeight()
+                scaleDeviceConnection.scanWeight(REASON_SCAN_WEIGHT_FOR_ACTION_SET)
             }
         }
     }

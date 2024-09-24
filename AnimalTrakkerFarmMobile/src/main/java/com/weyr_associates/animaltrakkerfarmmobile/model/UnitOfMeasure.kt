@@ -43,6 +43,12 @@ data class UnitOfMeasure(
                 name = "None",
                 order = Int.MAX_VALUE
             )
+            const val ID_WEIGHT = 1
         }
+        val isWeight: Boolean
+            get() = when (id) {
+                ID_WEIGHT -> true
+                else -> false
+            }
     }
 }
