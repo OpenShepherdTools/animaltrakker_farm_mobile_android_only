@@ -8,6 +8,7 @@ data class Trait(
     override val id: Int,
     override val name: String,
     val typeId: Int,
+    val unitsTypeId: Int,
     val order: Int
 ) : Parcelable, HasIdentity<Int>, HasName {
     companion object {

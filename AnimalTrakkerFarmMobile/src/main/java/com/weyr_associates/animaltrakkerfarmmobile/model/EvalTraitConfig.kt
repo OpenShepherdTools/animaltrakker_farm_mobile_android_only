@@ -1,8 +1,5 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
-import com.weyr_associates.animaltrakkerfarmmobile.model.Trait
-import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
-
 data class EvalTraitConfig(
     val trait: Trait? = null,
     val units: UnitOfMeasure? = null,
