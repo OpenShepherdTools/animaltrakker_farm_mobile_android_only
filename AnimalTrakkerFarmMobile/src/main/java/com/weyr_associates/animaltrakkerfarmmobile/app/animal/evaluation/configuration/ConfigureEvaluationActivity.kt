@@ -415,7 +415,8 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                 spinnerUnitsSelection.isVisible = true
                 units11Presenter = optionalUnitsSelectionPresenter(
                     button = spinnerUnitsSelection,
-                    requestKey = REQUEST_KEY_SELECT_UNITS_11
+                    requestKey = REQUEST_KEY_SELECT_UNITS_11,
+                    unitsTypeIdFrom = { viewModel.trait11.value.trait?.unitsTypeId ?: -1 }
                 ) { units -> viewModel.updateUnits11(units) }
                     .also { presenter ->
                         presenter.bindToFlow(
@@ -431,6 +432,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                     viewModel.updateTrait11Deferred(isChecked)
                 }
                 collectLatestOnStart(viewModel.trait11) { configuration ->
+                    spinnerUnitsSelection.isEnabled = configuration.trait != null
                     toggleTraitOptional.isChecked = configuration.isOptional
                     toggleTraitDeferred.isChecked = configuration.isDeferred
                 }
@@ -455,7 +457,8 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                 spinnerUnitsSelection.isVisible = true
                 units12Presenter = optionalUnitsSelectionPresenter(
                     button = spinnerUnitsSelection,
-                    requestKey = REQUEST_KEY_SELECT_UNITS_12
+                    requestKey = REQUEST_KEY_SELECT_UNITS_12,
+                    unitsTypeIdFrom = { viewModel.trait12.value.trait?.unitsTypeId ?: -1 }
                 ) { units -> viewModel.updateUnits12(units) }
                     .also { presenter ->
                         presenter.bindToFlow(
@@ -471,6 +474,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                     viewModel.updateTrait12Deferred(isChecked)
                 }
                 collectLatestOnStart(viewModel.trait12) { configuration ->
+                    spinnerUnitsSelection.isEnabled = configuration.trait != null
                     toggleTraitOptional.isChecked = configuration.isOptional
                     toggleTraitDeferred.isChecked = configuration.isDeferred
                 }
@@ -495,7 +499,8 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                 spinnerUnitsSelection.isVisible = true
                 units13Presenter = optionalUnitsSelectionPresenter(
                     button = spinnerUnitsSelection,
-                    requestKey = REQUEST_KEY_SELECT_UNITS_13
+                    requestKey = REQUEST_KEY_SELECT_UNITS_13,
+                    unitsTypeIdFrom = { viewModel.trait13.value.trait?.unitsTypeId ?: -1 }
                 ) { units -> viewModel.updateUnits13(units) }
                     .also { presenter ->
                         presenter.bindToFlow(
@@ -511,6 +516,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                     viewModel.updateTrait13Deferred(isChecked)
                 }
                 collectLatestOnStart(viewModel.trait13) { configuration ->
+                    spinnerUnitsSelection.isEnabled = configuration.trait != null
                     toggleTraitOptional.isChecked = configuration.isOptional
                     toggleTraitDeferred.isChecked = configuration.isDeferred
                 }
@@ -535,7 +541,8 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                 spinnerUnitsSelection.isVisible = true
                 units14Presenter = optionalUnitsSelectionPresenter(
                     button = spinnerUnitsSelection,
-                    requestKey = REQUEST_KEY_SELECT_UNITS_14
+                    requestKey = REQUEST_KEY_SELECT_UNITS_14,
+                    unitsTypeIdFrom = { viewModel.trait14.value.trait?.unitsTypeId ?: -1 }
                 ) { units -> viewModel.updateUnits14(units) }
                     .also { presenter ->
                         presenter.bindToFlow(
@@ -551,6 +558,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                     viewModel.updateTrait14Deferred(isChecked)
                 }
                 collectLatestOnStart(viewModel.trait14) { configuration ->
+                    spinnerUnitsSelection.isEnabled = configuration.trait != null
                     toggleTraitOptional.isChecked = configuration.isOptional
                     toggleTraitDeferred.isChecked = configuration.isDeferred
                 }
@@ -575,7 +583,8 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                 spinnerUnitsSelection.isVisible = true
                 units15Presenter = optionalUnitsSelectionPresenter(
                     button = spinnerUnitsSelection,
-                    requestKey = REQUEST_KEY_SELECT_UNITS_15
+                    requestKey = REQUEST_KEY_SELECT_UNITS_15,
+                    unitsTypeIdFrom = { viewModel.trait15.value.trait?.unitsTypeId ?: -1 }
                 ) { units -> viewModel.updateUnits15(units) }
                     .also { presenter ->
                         presenter.bindToFlow(
@@ -591,6 +600,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                     viewModel.updateTrait15Deferred(isChecked)
                 }
                 collectLatestOnStart(viewModel.trait15) { configuration ->
+                    spinnerUnitsSelection.isEnabled = configuration.trait != null
                     toggleTraitOptional.isChecked = configuration.isOptional
                     toggleTraitDeferred.isChecked = configuration.isDeferred
                 }

@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -272,7 +273,7 @@ class ConfigureEvaluationViewModel(
     //Trait11
 
     fun updateTrait11(trait: Trait?) {
-        _trait11.update { it.copy(trait = trait) }
+        _trait11.update { it.copy(trait = trait, units = null) }
     }
 
     fun updateUnits11(units: UnitOfMeasure?) {
@@ -290,7 +291,7 @@ class ConfigureEvaluationViewModel(
     //Trait12
 
     fun updateTrait12(trait: Trait?) {
-        _trait12.update { it.copy(trait = trait) }
+        _trait12.update { it.copy(trait = trait, units = null) }
     }
 
     fun updateUnits12(units: UnitOfMeasure?) {
@@ -308,7 +309,7 @@ class ConfigureEvaluationViewModel(
     //Trait13
 
     fun updateTrait13(trait: Trait?) {
-        _trait13.update { it.copy(trait = trait) }
+        _trait13.update { it.copy(trait = trait, units = null) }
     }
 
     fun updateUnits13(units: UnitOfMeasure?) {
@@ -326,7 +327,7 @@ class ConfigureEvaluationViewModel(
     //Trait14
 
     fun updateTrait14(trait: Trait?) {
-        _trait14.update { it.copy(trait = trait) }
+        _trait14.update { it.copy(trait = trait, units = null) }
     }
 
     fun updateUnits14(units: UnitOfMeasure?) {
@@ -344,7 +345,7 @@ class ConfigureEvaluationViewModel(
     //Trait15
 
     fun updateTrait15(trait: Trait?) {
-        _trait15.update { it.copy(trait = trait) }
+        _trait15.update { it.copy(trait = trait, units = null) }
     }
 
     fun updateUnits15(units: UnitOfMeasure?) {
