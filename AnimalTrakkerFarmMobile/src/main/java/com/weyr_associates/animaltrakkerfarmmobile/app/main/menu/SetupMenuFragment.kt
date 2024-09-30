@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.main.menu
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
@@ -9,6 +10,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.AddDrugActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
@@ -60,6 +62,11 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
                 checkDatabaseIsPresentThen {
                     SelectDefaultSettingsDialogFragment.newInstance()
                         .show(childFragmentManager, TAG_FRAGMENT_SELECT_DEFAULT_SETTINGS)
+                }
+            }
+            btnAddDrug.setOnClickListener {
+                checkDatabaseIsPresentThen {
+                    startActivity(Intent(requireContext(), AddDrugActivity::class.java))
                 }
             }
             listOf(

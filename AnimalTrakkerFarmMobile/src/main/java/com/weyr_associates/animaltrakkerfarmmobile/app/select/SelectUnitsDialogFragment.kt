@@ -26,26 +26,40 @@ class SelectUnitsDialogFragment : SelectItemDialogFragment<UnitOfMeasure>(
     R.string.title_select_units
 ) {
     companion object {
-        fun newInstance(requestKey: String = REQUEST_KEY_SELECT_UNITS) =
+        fun newInstance(unitsTypeId: Int = DEFAULT_UNITS_TYPE_ID, requestKey: String = REQUEST_KEY_SELECT_UNITS) =
             SelectUnitsDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
+                    putInt(EXTRA_UNITS_TYPE_ID, unitsTypeId)
                 }
             }
 
         const val REQUEST_KEY_SELECT_UNITS = "REQUEST_KEY_SELECT_UNITS"
+        const val DEFAULT_UNITS_TYPE_ID = -1
+        private const val EXTRA_UNITS_TYPE_ID = "EXTRA_UNITS_TYPE_ID"
+    }
+
+    private val unitsTypeId by lazy {
+        requireArguments().getInt(EXTRA_UNITS_TYPE_ID, DEFAULT_UNITS_TYPE_ID)
     }
 
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<UnitOfMeasure> {
-        return Factory(context)
+        return Factory(context, unitsTypeId)
     }
 
-    private class Factory(context: Context) : EntityItemDelegateFactory<UnitOfMeasure,Int>(context) {
+    private class Factory(
+        context: Context,
+        private val typeId: Int
+    ) : EntityItemDelegateFactory<UnitOfMeasure,Int>(context) {
         override fun createDataSource(): ItemDataSource<UnitOfMeasure> {
             return object : EntityItemDataSource<UnitOfMeasure>(appContext) {
                 private val repo = UnitOfMeasureRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<UnitOfMeasure> {
-                    return repo.queryUnitsOfMeasure().filterByName(filterText)
+                    val items = when (typeId) {
+                        DEFAULT_UNITS_TYPE_ID -> repo.queryUnitsOfMeasure()
+                        else -> repo.queryUnitsOfMeasureByType(typeId)
+                    }
+                    return items.filterByName(filterText)
                 }
             }
         }
@@ -55,6 +69,7 @@ class SelectUnitsDialogFragment : SelectItemDialogFragment<UnitOfMeasure>(
 // region Launch Helpers
 
 fun FragmentActivity.unitsSelectionPresenter(
+    unitsTypeId: Int = SelectUnitsDialogFragment.DEFAULT_UNITS_TYPE_ID,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -63,6 +78,7 @@ fun FragmentActivity.unitsSelectionPresenter(
 ): ItemSelectionPresenter<UnitOfMeasure> {
     return unitsSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
+        unitsTypeId,
         button,
         requestKey,
         hintText,
@@ -72,6 +88,7 @@ fun FragmentActivity.unitsSelectionPresenter(
 }
 
 fun FragmentActivity.optionalUnitsSelectionPresenter(
+    unitsTypeId: Int = SelectUnitsDialogFragment.DEFAULT_UNITS_TYPE_ID,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -80,6 +97,7 @@ fun FragmentActivity.optionalUnitsSelectionPresenter(
 ): ItemSelectionPresenter<UnitOfMeasure> {
     return optionalUnitsSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
+        unitsTypeId,
         button,
         requestKey,
         hintText,
@@ -89,6 +107,7 @@ fun FragmentActivity.optionalUnitsSelectionPresenter(
 }
 
 fun Fragment.unitsSelectionPresenter(
+    unitsTypeId: Int = SelectUnitsDialogFragment.DEFAULT_UNITS_TYPE_ID,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -97,6 +116,7 @@ fun Fragment.unitsSelectionPresenter(
 ): ItemSelectionPresenter<UnitOfMeasure> {
     return unitsSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
+        unitsTypeId,
         button,
         requestKey,
         hintText,
@@ -106,6 +126,7 @@ fun Fragment.unitsSelectionPresenter(
 }
 
 fun Fragment.optionalUnitsSelectionPresenter(
+    unitsTypeId: Int = SelectUnitsDialogFragment.DEFAULT_UNITS_TYPE_ID,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -114,6 +135,7 @@ fun Fragment.optionalUnitsSelectionPresenter(
 ): ItemSelectionPresenter<UnitOfMeasure> {
     return optionalUnitsSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
+        unitsTypeId,
         button,
         requestKey,
         hintText,
@@ -124,6 +146,7 @@ fun Fragment.optionalUnitsSelectionPresenter(
 
 private fun unitsSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
+    unitsTypeId: Int,
     button: Button?,
     requestKey: String?,
     hintText: String?,
@@ -138,11 +161,12 @@ private fun unitsSelectionPresenter(
         hintText,
         itemDisplayTextProvider.orNameAsDefault(),
         onItemSelected
-    ) { SelectUnitsDialogFragment.newInstance(requestKeyActual) }
+    ) { SelectUnitsDialogFragment.newInstance(unitsTypeId, requestKeyActual) }
 }
 
 private fun optionalUnitsSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
+    unitsTypeId: Int,
     button: Button?,
     requestKey: String?,
     hintText: String?,
@@ -157,7 +181,7 @@ private fun optionalUnitsSelectionPresenter(
         hintText,
         itemDisplayTextProvider.orNameAsDefault(),
         onItemSelected
-    ) { SelectUnitsDialogFragment.newInstance(requestKeyActual) }
+    ) { SelectUnitsDialogFragment.newInstance(unitsTypeId, requestKeyActual) }
 }
 
 // endregion

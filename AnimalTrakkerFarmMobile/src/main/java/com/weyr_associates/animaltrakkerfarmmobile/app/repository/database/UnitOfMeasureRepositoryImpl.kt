@@ -21,6 +21,17 @@ class UnitOfMeasureRepositoryImpl(private val databaseHandler: DatabaseHandler) 
         }
     }
 
+    override suspend fun queryUnitsOfMeasureByType(typeId: Int): List<UnitOfMeasure> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                UnitsTable.Sql.QUERY_UNITS_OF_MEASURE_BY_TYPE,
+                arrayOf(typeId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(UnitsTable::unitOfMeasureFromCursor)
+            } ?: emptyList()
+        }
+    }
+
     override suspend fun queryUnitOfMeasureById(id: Int): UnitOfMeasure? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(

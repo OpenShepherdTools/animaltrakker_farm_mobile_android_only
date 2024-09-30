@@ -136,7 +136,13 @@
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize"/>
         <activity
-            android:name=".app.animal.care.AdministerDrugsActivity"
+            android:name=".app.animal.care.drugs.AddDrugActivity"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:label="@string/title_activity_add_drug"/>
+        <activity
+            android:name=".app.animal.care.drugs.AdministerDrugsActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_vaccine_deworm"
             android:screenOrientation="sensorPortrait"

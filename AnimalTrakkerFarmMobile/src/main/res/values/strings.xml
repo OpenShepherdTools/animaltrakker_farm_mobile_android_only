@@ -475,5 +475,34 @@
     <string name="text_summarize_in_alert">Summarize in Alert</string>
     <string name="toast_add_evaluation_success">Evaluation successfully saved!</string>
     <string name="toast_add_evaluation_failure">An error occurred while attempting to save this evaluation.</string>
+    <string name="title_activity_add_drug">Add a Drug</string>
+    <string name="btn_add_drug">Add Drug</string>
+    <string name="text_drug_type">Drug Type</string>
+    <string name="text_official_name">Official Name</string>
+    <string name="text_generic_name">Generic Name</string>
+    <string name="text_lot">Lot</string>
+    <string name="text_cost">Cost</string>
+    <string name="text_cost_units">Cost Units</string>
+    <string name="text_currency">Currency</string>
+    <string name="text_amount_purchased">Amount Purchased</string>
+    <string name="text_purchase_date">Purchase Date</string>
+    <string name="text_expiration_date">Expiration Date</string>
+    <string name="text_meat_withdrawal">Meat Withdrawal</string>
+    <string name="text_user_meat_withdrawal">User Meat Withdrawal</string>
+    <string name="text_milk_withdrawal">Milk Withdrawal</string>
+    <string name="text_milk_withdrawal_units">Milk Withdrawal Units</string>
+    <string name="text_meat_withdrawal_units">Meat Withdrawal Units</string>
+    <string name="text_user_milk_withdrawal">User Milk Withdrawal</string>
+    <string name="text_official_dose">Official Dose</string>
+    <string name="text_user_dose">User Dose</string>
+    <string name="text_off_label_vet_contact">Off Label Vet Contact</string>
+    <string name="text_is_off_label">Is Off Label?</string>
+    <string name="text_is_removable">Is Removable?</string>
+    <string name="title_select_contact">Select a Contact</string>
+    <string name="toast_add_drug_succeeded">Drug successfully added to the database.</string>
+    <string name="toast_add_drug_failed">An error occurred while attempting to add the drug to the database.</string>
+    <string name="text_drug_details">Drug Details</string>
+    <string name="text_withdrawal_details">Withdrawal Details</string>
+    <string name="text_purchase_details">Purchase Details</string>
 
 </resources>

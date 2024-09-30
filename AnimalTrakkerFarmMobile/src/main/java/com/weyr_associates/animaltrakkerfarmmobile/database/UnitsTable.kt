@@ -38,6 +38,14 @@ object UnitsTable {
                     ${UnitsTable.NAME}.${UnitsTable.Columns.TYPE_ID}
                 ORDER BY ${Columns.ORDER}"""
 
+        const val QUERY_UNITS_OF_MEASURE_BY_TYPE =
+            """SELECT * FROM ${UnitsTable.NAME}
+                JOIN ${UnitsTypeTable.NAME} ON
+                    ${UnitsTypeTable.NAME}.${UnitsTypeTable.Columns.ID} =
+                    ${UnitsTable.NAME}.${UnitsTable.Columns.TYPE_ID}
+                WHERE ${UnitsTable.NAME}.${UnitsTable.Columns.TYPE_ID} = ?
+                ORDER BY ${Columns.ORDER}"""
+
         const val QUERY_UNIT_OF_MEASURE_BY_ID =
             """SELECT * FROM ${UnitsTable.NAME}
                 JOIN ${UnitsTypeTable.NAME} ON
