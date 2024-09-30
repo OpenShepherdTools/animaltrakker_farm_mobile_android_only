@@ -44,6 +44,8 @@ data class UnitOfMeasure(
                 order = Int.MAX_VALUE
             )
             const val ID_WEIGHT = 1
+            const val ID_CURRENCY = 3
+            const val ID_TIME = 4
         }
         val isWeight: Boolean
             get() = when (id) {

@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

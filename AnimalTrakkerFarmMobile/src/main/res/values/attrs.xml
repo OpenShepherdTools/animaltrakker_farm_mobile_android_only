@@ -6,6 +6,7 @@
     <attr name="atrkkrActionButtonStyle" format="reference"/>
     <attr name="atrkkrActionImageButtonStyle" format="reference"/>
     <attr name="atrkkrTopButtonStyle" format="reference"/>
+    <attr name="atrkkrSectionLabelStyle" format="reference"/>
     <attr name="atrkkrInputLabelStyle" format="reference"/>
     <attr name="atrkkrInputFieldStyle" format="reference"/>
     <attr name="atrkkrSpinnerButtonStyle" format="reference"/>
