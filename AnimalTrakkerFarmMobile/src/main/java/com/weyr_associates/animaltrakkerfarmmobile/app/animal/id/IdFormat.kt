@@ -2,15 +2,18 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 
 object IdFormat {
 
+    const val DEFAULT_MAXIMUM_LENGTH = 30
+
     const val EID_NUMBER_LENGTH = 16
-    const val EID_COUNTRY_CODE_ANIMAL_ID_SPLIT = "_"
+    const val EID_COUNTRY_CODE_ANIMAL_ID_SPLIT = '_'
     const val EID_COUNTRY_CODE_LENGTH = 3
     const val EID_ANIMAL_ID_LENGTH = 12
 
     const val TRICH_MINIMUM_LENGTH = 1
     const val TRICH_MAXIMUM_LENGTH = 5
 
-    val FARM_ID_SPECIAL_CHARS = setOf('_', '-', ' ')
+    val SEPARATOR_CHARS = setOf('_', '-', ' ')
+    const val FEDERAL_SCRAPIE_SEPARATOR = '-'
 
     fun isEIDFormat(idNumber: String): Boolean {
         if (idNumber.length != EID_NUMBER_LENGTH) {
@@ -43,7 +46,7 @@ object IdFormat {
     }
 
     fun isFarmIdFormat(idNumber: String): Boolean {
-        return idNumber.all { it.isLetterOrDigit() || FARM_ID_SPECIAL_CHARS.contains(it) }
+        return idNumber.all { it.isLetterOrDigit() || SEPARATOR_CHARS.contains(it) }
     }
 
     fun isFederalScrapieIdFormat(idNumber: String): Boolean {

@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.add
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.IdEntryRequired
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.IncompleteAnimalEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.InvalidIdCombination
@@ -19,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationEr
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine8
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
@@ -29,14 +29,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.animalBirthDateFrom
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.OwnerRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -242,7 +234,7 @@ class SimpleAddAnimalViewModel(
 
     fun selectIdType1(idType: IdType) {
         _selectedIdType1.update { idType }
-        checkAutoPopulateTrich(idType, IdEntryField.FIRST)
+        onIdTypeChanged(idType, IdEntryField.FIRST)
     }
 
     fun selectIdColor1(idColor: IdColor) {
@@ -255,11 +247,7 @@ class SimpleAddAnimalViewModel(
 
     fun selectIdType2(idType: IdType?) {
         _selectedIdType2.update { idType }
-        if (idType == null) {
-            clearIdEntryField(IdEntryField.SECOND)
-        } else {
-            checkAutoPopulateTrich(idType, IdEntryField.SECOND)
-        }
+        onIdTypeChanged(idType, IdEntryField.SECOND)
     }
 
     fun selectIdColor2(idColor: IdColor?) {
@@ -272,11 +260,7 @@ class SimpleAddAnimalViewModel(
 
     fun selectIdType3(idType: IdType?) {
         _selectedIdType3.update { idType }
-        if (idType == null) {
-            clearIdEntryField(IdEntryField.THIRD)
-        } else {
-            checkAutoPopulateTrich(idType, IdEntryField.THIRD)
-        }
+        onIdTypeChanged(idType, IdEntryField.THIRD)
     }
 
     fun selectIdColor3(idColor: IdColor?) {
@@ -432,23 +416,44 @@ class SimpleAddAnimalViewModel(
         checkAutoPopulateTrich(idType3, IdEntryField.THIRD)
     }
 
+    private fun onIdTypeChanged(idType: IdType?, idEntryField: IdEntryField) {
+        clearIdNumberEntry(idEntryField)
+        if (idType == null) {
+            clearIdEntryField(idEntryField)
+        } else {
+            checkAutoPopulateTrich(idType, idEntryField)
+        }
+    }
+
     private fun clearIdEntryField(idEntryField: IdEntryField) {
+        clearIdNumberEntry(idEntryField)
         when (idEntryField) {
             IdEntryField.FIRST -> {
                 _selectedIdColor1.update { null }
                 _selectedIdLocation1.update { null }
-                idNumber1 = ""
-                postEvent(InputEvent.IdNumber1Changed)
             }
             IdEntryField.SECOND -> {
                 _selectedIdColor2.update { null }
                 _selectedIdLocation2.update { null }
-                idNumber2 = ""
-                postEvent(InputEvent.IdNumber2Changed)
             }
             IdEntryField.THIRD -> {
                 _selectedIdColor3.update { null }
                 _selectedIdLocation3.update { null }
+            }
+        }
+    }
+
+    private fun clearIdNumberEntry(idEntryField: IdEntryField) {
+        when (idEntryField) {
+            IdEntryField.FIRST -> {
+                idNumber1 = ""
+                postEvent(InputEvent.IdNumber1Changed)
+            }
+            IdEntryField.SECOND -> {
+                idNumber2 = ""
+                postEvent(InputEvent.IdNumber2Changed)
+            }
+            IdEntryField.THIRD -> {
                 idNumber3 = ""
                 postEvent(InputEvent.IdNumber3Changed)
             }

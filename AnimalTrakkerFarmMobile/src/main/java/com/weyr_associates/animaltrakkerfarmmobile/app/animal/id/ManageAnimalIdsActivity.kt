@@ -39,6 +39,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdRemoveReasonDialogFragment
@@ -130,7 +131,12 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType)
         }
-
+        collectLatestOnStart(viewModel.selectedIdType) { idType ->
+            with(binding.inputAnimalId.inputIdNumber) {
+                isEnabled = idType != null
+                IdInputSettings.applyTo(this, idType?.id)
+            }
+        }
         idLocationPresenter = idLocationSelectionPresenter(
             button = binding.inputAnimalId.spinnerIdLocation
         ) { idLocation ->
@@ -401,9 +407,11 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
                     com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
                         databaseHandler
                     )
+                val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 ManageAnimalIdsViewModel(
                     animalRepo = animalRepo,
+                    idTypeRepo = idTypeRepo,
                     idValidations = IdValidations(animalRepo),
                     autoUpdateTrichId = AutoIncrementNextTrichIdFeature(
                         loadActiveDefaultSettings = loadActiveDefaultSettings,
