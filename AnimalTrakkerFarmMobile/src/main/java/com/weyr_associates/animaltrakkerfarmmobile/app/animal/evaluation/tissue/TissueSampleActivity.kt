@@ -48,6 +48,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabel
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.StartMenu
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.LaboratoryRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
@@ -593,10 +594,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     defSettingsRepo
                 )
                 val loadDefaultIdTypeIds = LoadDefaultIdTypeIds(loadActiveDefaults)
-                val animalRepo =
-                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                        databaseHandler
-                    )
+                val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 TissueSampleViewModel(

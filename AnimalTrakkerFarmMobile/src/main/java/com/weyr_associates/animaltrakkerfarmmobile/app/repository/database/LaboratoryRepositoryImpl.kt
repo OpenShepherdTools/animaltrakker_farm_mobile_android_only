@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.LaboratoryRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
@@ -9,11 +10,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.LaboratoryRepository
 
-class LaboratoryRepositoryImpl(
-    private val databaseHandler: DatabaseHandler
-) : com.weyr_associates.animaltrakkerfarmmobile.app.repository.LaboratoryRepository {
+class LaboratoryRepositoryImpl(private val databaseHandler: DatabaseHandler) : LaboratoryRepository {
 
     companion object {
         private const val SQL_BASE_QUERY_LABORATORY_TABLE =

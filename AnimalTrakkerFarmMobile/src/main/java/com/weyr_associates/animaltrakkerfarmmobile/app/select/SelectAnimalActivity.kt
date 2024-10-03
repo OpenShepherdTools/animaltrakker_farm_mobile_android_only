@@ -27,6 +27,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalBasicIn
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
@@ -150,9 +151,7 @@ private class ViewModelProviderFactory(
             SelectAnimalViewModel(
                 databaseHandler,
                 sexStandard,
-                com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                    databaseHandler
-                ),
+                AnimalRepositoryImpl(databaseHandler),
                 IdTypeRepositoryImpl(databaseHandler),
                 LoadActiveDefaultSettings(
                     ActiveDefaultSettings(

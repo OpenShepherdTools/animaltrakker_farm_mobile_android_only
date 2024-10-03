@@ -38,6 +38,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
@@ -406,10 +407,7 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
                     activeDefaultSettings = activeDefaultSettings,
                     defaultSettingsRepo = defSettingsRepo
                 )
-                val animalRepo =
-                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                        databaseHandler
-                    )
+                val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 ManageAnimalIdsViewModel(

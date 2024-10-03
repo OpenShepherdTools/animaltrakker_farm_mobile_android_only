@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueSampleTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.TissueSampleTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.TissueSampleTypeTable.Sql.SQL_QUERY_TISSUE_SAMPLE_TYPES
@@ -7,11 +8,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.TissueSampleTypeTabl
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueSampleTypeRepository
 
-class TissueSampleTypeRepositoryImpl(
-    private val databaseHandler: DatabaseHandler
-) : com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueSampleTypeRepository {
+class TissueSampleTypeRepositoryImpl(private val databaseHandler: DatabaseHandler) : TissueSampleTypeRepository {
 
     override fun queryTissueSampleTypes(): List<TissueSampleType> {
         return databaseHandler.readableDatabase.rawQuery(
