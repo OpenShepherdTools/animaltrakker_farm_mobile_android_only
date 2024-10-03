@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
@@ -24,7 +25,9 @@ import java.time.LocalDateTime
 class EditAnimalIdViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val animalRepository: AnimalRepository,
-    private val idValidations: IdValidations
+    private val idTypeRepository: IdTypeRepository,
+    private val idValidations: IdValidations,
+    private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : ViewModel() {
 
     sealed interface Event
@@ -88,11 +91,19 @@ class EditAnimalIdViewModel(
     val events = _eventsChannel.receiveAsFlow()
 
     init {
+        viewModelScope.launch {
+            autoUpdateTrichId.configureFromSettings()
+        }
         resetToOriginalIdInfo()
     }
 
     fun selectIdType(idType: IdType) {
         _selectedIdType.update { idType }
+        idNumber = ""
+        if (autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
+            idNumber = autoUpdateTrichId.nextTrichNumber.toString()
+        }
+        viewModelScope.launch { _eventsChannel.send(IdNumberChanged) }
     }
 
     fun selectIdColor(idColor: IdColor) {
@@ -116,17 +127,18 @@ class EditAnimalIdViewModel(
     }
 
     fun onEIDScanned(eidNumber: String) {
-        idNumber = eidNumber
         viewModelScope.launch {
+            selectIdType(requireNotNull(idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_EID)))
+            idNumber = eidNumber
             _eventsChannel.send(IdNumberChanged)
         }
     }
 
     private fun resetToOriginalIdInfo() {
-        idNumber = originalId.number
         selectIdType(IdType(originalId.typeId, originalId.typeName, originalId.typeAbbreviation, 0))
         selectIdColor(IdColor(originalId.colorId, originalId.colorName, originalId.colorAbbreviation, 0))
         selectIdLocation(IdLocation(originalId.locationId, originalId.locationName, originalId.locationAbbreviation, 0))
+        idNumber = originalId.number
         viewModelScope.launch { _eventsChannel.send(IdNumberChanged) }
     }
 
@@ -185,6 +197,9 @@ class EditAnimalIdViewModel(
             number = idEntry.number,
             LocalDateTime.now()
         )
+        if (success) {
+            autoUpdateTrichId.autoIncrementIfRequired(idEntry)
+        }
         _eventsChannel.send(
             if (success) IdUpdateSucceeded
             else IdUpdateFailed
