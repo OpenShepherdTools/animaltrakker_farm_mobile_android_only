@@ -504,5 +504,7 @@
     <string name="text_drug_details">Drug Details</string>
     <string name="text_withdrawal_details">Withdrawal Details</string>
     <string name="text_purchase_details">Purchase Details</string>
+    <string name="dialog_title_eid_number_already_in_use">EID Already Used</string>
+    <string name="dialog_message_eid_number_already_in_use">EID number %s is already in use.</string>
 
 </resources>

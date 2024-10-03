@@ -9,6 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.InvalidIdNumberFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.PartialIdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AutoIncrementNextTrichIdFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.EIDNumberAlreadyInUse
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdInput
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdInputCompleteness.COMPLETE
@@ -17,6 +18,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdValidations
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine8
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.OwnerRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
@@ -50,21 +59,17 @@ class SimpleAddAnimalViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val databaseHandler: DatabaseHandler,
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
-    private val animalRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
-    private val breedRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository,
-    private val sexRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository,
-    private val ownerRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.OwnerRepository,
-    private val premiseRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository,
-    private val idTypeRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository,
-    private val idColorRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository,
-    private val idLocationRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository,
+    private val animalRepo: AnimalRepository,
+    private val breedRepo: BreedRepository,
+    private val sexRepo: SexRepository,
+    private val ownerRepo: OwnerRepository,
+    private val premiseRepo: PremiseRepository,
+    private val idTypeRepo: IdTypeRepository,
+    private val idColorRepo: IdColorRepository,
+    private val idLocationRepo: IdLocationRepository,
     private val idValidations: IdValidations,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : ViewModel() {
-
-    companion object {
-
-    }
 
     sealed interface Event
 
@@ -79,6 +84,10 @@ class SimpleAddAnimalViewModel(
         data object IncompleteAnimalEntry : ValidationError
         data object IdEntryRequired : ValidationError
         data object PartialIdEntry : ValidationError
+
+        data class ScannedEIDAlreadyUsed(
+            val error: EIDNumberAlreadyInUse
+        ) : ValidationError
 
         data class InvalidIdNumberFormat(
             val idEntry: IdEntry
@@ -272,9 +281,16 @@ class SimpleAddAnimalViewModel(
     }
 
     fun onEIDScanned(eidString: String) {
-        idNumber1 = eidString
-        _selectedIdType1.update { eidIdType }
-        postEvent(InputEvent.IdNumber1Changed)
+        viewModelScope.launch {
+            val eidExists = idValidations.checkEIDsNotDuplicated.isEIDInUse(eidString)
+            if (eidExists is Result.Failure<Unit, EIDNumberAlreadyInUse>) {
+                _eventChannel.send(ValidationError.ScannedEIDAlreadyUsed(eidExists.error))
+            } else {
+                idNumber1 = eidString
+                _selectedIdType1.update { eidIdType }
+                postEvent(InputEvent.IdNumber1Changed)
+            }
+        }
     }
 
     fun clearData() {

@@ -163,6 +163,9 @@ class EditAnimalIdActivity : AppCompatActivity() {
             EditAnimalIdViewModel.IdNumberChanged -> {
                 binding.inputAnimalId.inputIdNumber.setText(viewModel.idNumber)
             }
+            is EditAnimalIdViewModel.ValidationError.ScannedEIDAlreadyUsed -> {
+                IdValidationErrorDialog.showEIDAlreadyInUseError(this, event.error)
+            }
             EditAnimalIdViewModel.IdUpdateSucceeded -> {
                 setResult(RESULT_OK)
                 finish()

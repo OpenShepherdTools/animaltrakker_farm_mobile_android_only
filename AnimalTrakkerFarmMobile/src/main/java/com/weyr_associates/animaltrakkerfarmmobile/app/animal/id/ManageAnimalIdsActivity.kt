@@ -333,6 +333,9 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             is ManageAnimalIdsViewModel.PromptForEIDUsage -> {
                 promptForEIDUsage(event.eidNumber)
             }
+            is ManageAnimalIdsViewModel.ValidationError.ScannedEIDAlreadyUsed -> {
+                IdValidationErrorDialog.showEIDAlreadyInUseError(this, event.error)
+            }
             ManageAnimalIdsViewModel.IdAdditionFailed -> {
                 showIdAdditionFailed()
             }
