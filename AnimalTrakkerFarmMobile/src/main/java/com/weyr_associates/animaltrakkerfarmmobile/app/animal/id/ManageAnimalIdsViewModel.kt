@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.InvalidIdCombination
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.InvalidIdNumberFormat
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.ScannedEIDAlreadyUsed
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
@@ -53,6 +54,10 @@ class ManageAnimalIdsViewModel(
     sealed interface ValidationError : Event {
         data object IdEntryRequired : ValidationError
         data object PartialIdEntry : ValidationError
+
+        data class ScannedEIDAlreadyUsed(
+            val error: EIDNumberAlreadyInUse
+        ) : ValidationError
 
         data class InvalidIdNumberFormat(
             val idEntry: IdEntry
@@ -164,9 +169,14 @@ class ManageAnimalIdsViewModel(
     fun setIdNumberFromEIDScan(eidNumber: String) {
         if (animalInfoState.value is AnimalInfoState.Loaded) {
             viewModelScope.launch {
-                selectIdType(requireNotNull(idTypeRepo.queryForIdType(IdType.ID_TYPE_ID_EID)))
-                idNumber = eidNumber
-                _eventChannel.send(IdNumberChanged)
+                val eidExists = idValidations.checkEIDsNotDuplicated.isEIDInUse(eidNumber)
+                if (eidExists is Result.Failure<Unit, EIDNumberAlreadyInUse>) {
+                    _eventChannel.send(ScannedEIDAlreadyUsed(eidExists.error))
+                } else {
+                    selectIdType(requireNotNull(idTypeRepo.queryForIdType(IdType.ID_TYPE_ID_EID)))
+                    idNumber = eidNumber
+                    _eventChannel.send(IdNumberChanged)
+                }
             }
         }
     }

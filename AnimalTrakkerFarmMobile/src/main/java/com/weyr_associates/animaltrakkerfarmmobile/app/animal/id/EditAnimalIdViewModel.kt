@@ -40,6 +40,10 @@ class EditAnimalIdViewModel(
         data object IdEntryRequired : ValidationError
         data object PartialIdEntry : ValidationError
 
+        data class ScannedEIDAlreadyUsed(
+            val error: EIDNumberAlreadyInUse
+        ) : ValidationError
+
         data class InvalidIdNumberFormat(
             val idEntry: IdEntry
         ) : ValidationError
@@ -127,10 +131,26 @@ class EditAnimalIdViewModel(
     }
 
     fun onEIDScanned(eidNumber: String) {
-        viewModelScope.launch {
+        val acceptScannedEID = suspend {
             selectIdType(requireNotNull(idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_EID)))
             idNumber = eidNumber
             _eventsChannel.send(IdNumberChanged)
+        }
+        val matchesOriginalId = originalId.typeId == IdType.ID_TYPE_ID_EID &&
+                originalId.number == eidNumber
+        viewModelScope.launch {
+            if (matchesOriginalId) {
+                acceptScannedEID()
+            } else {
+                val eidExists = idValidations.checkEIDsNotDuplicated.isEIDInUse(eidNumber)
+                if (eidExists is Result.Failure<Unit, EIDNumberAlreadyInUse>) {
+                    _eventsChannel.send(
+                        ValidationError.ScannedEIDAlreadyUsed(eidExists.error)
+                    )
+                } else {
+                    acceptScannedEID()
+                }
+            }
         }
     }
 
@@ -166,7 +186,7 @@ class EditAnimalIdViewModel(
         idEntry = idEntry.copy(isOfficial = idValidations.checkIdEntryIsOfficial(idEntry))
 
         val idEntryDuplicateEIDCheck = idValidations.checkEIDsNotDuplicated
-            .withAdditionOf(idEntry)
+            .withUpdateOf(idEntry)
 
         if (idEntryDuplicateEIDCheck is Result.Failure) {
             _eventsChannel.send(

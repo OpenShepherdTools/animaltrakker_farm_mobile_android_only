@@ -48,6 +48,7 @@ object IdValidationErrorDialog {
             IdsValidationError.NameIdsNotSupported -> showNameIdsNotSupportedError(context)
             is IdsValidationError.ExceededIdLimitForIdType -> showIdLimitForIdTypeError(context, error)
             is IdsValidationError.RequiredOfficialIdsNotMet -> showRequiredOfficialIdsNotMetError(context, error)
+            is EIDNumberAlreadyInUse -> showEIDAlreadyInUseError(context, error)
             is DuplicationOfEIDs -> showDuplicatingEIDError(context, error)
         }
     }
@@ -77,6 +78,20 @@ object IdValidationErrorDialog {
         AlertDialog.Builder(context)
             .setTitle(R.string.dialog_title_required_official_id_number_not_met)
             .setMessage(context.getString(R.string.dialog_message_required_official_id_number_not_met, error.requiredOfficialIds))
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
+    fun showEIDAlreadyInUseError(context: Context, error: EIDNumberAlreadyInUse) {
+        AlertDialog.Builder(context)
+            .setTitle(R.string.dialog_title_eid_number_already_in_use)
+            .setMessage(
+                context.getString(
+                    R.string.dialog_message_eid_number_already_in_use,
+                    error.eidNumber
+                )
+            )
             .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
             .create()
             .show()

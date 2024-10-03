@@ -430,6 +430,13 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
     private fun handleValidationError(validationError: ValidationError) {
         when (validationError) {
+            is ValidationError.ScannedEIDAlreadyUsed -> {
+                IdValidationErrorDialog.showEIDAlreadyInUseError(
+                    this,
+                    validationError.error
+                )
+            }
+
             ValidationError.IncompleteAnimalEntry -> {
                 showIncompleteAnimalEntryError()
             }
