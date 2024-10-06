@@ -33,6 +33,8 @@ object Sql {
 
     val DEFAULT_TIME = LocalTime.of(0, 0, 0)
 
+    const val FLOAT_PRECISION_FOR_TRAITS = 2
+
     /**
      * Escapes SQLite LIKE wildcard characters and
      * the escape character itself.
@@ -76,4 +78,11 @@ object Sql {
     fun formatDateTime(dateTime: LocalDateTime): String {
         return dateTime.format(FORMAT_DATETIME)
     }
+
+    fun floatWithPrecision(value: Float, places: Int): String {
+        require(0 < places)
+        return String.format("%.${places}f" ,value)
+    }
+
+    fun floatForUnitEvalTrait(value: Float) = floatWithPrecision(value, FLOAT_PRECISION_FOR_TRAITS)
 }

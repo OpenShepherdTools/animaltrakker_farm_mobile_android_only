@@ -555,11 +555,26 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_08, trait08Score)
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_09, trait09Score)
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_10, trait10Score)
-                    put(AnimalEvaluationTable.Columns.TRAIT_SCORE_11, trait11Score)
-                    put(AnimalEvaluationTable.Columns.TRAIT_SCORE_12, trait12Score)
-                    put(AnimalEvaluationTable.Columns.TRAIT_SCORE_13, trait13Score)
-                    put(AnimalEvaluationTable.Columns.TRAIT_SCORE_14, trait14Score)
-                    put(AnimalEvaluationTable.Columns.TRAIT_SCORE_15, trait15Score)
+                    put(
+                        AnimalEvaluationTable.Columns.TRAIT_SCORE_11,
+                        Sql.floatForUnitEvalTrait(trait11Score)
+                    )
+                    put(
+                        AnimalEvaluationTable.Columns.TRAIT_SCORE_12,
+                        Sql.floatForUnitEvalTrait(trait12Score)
+                    )
+                    put(
+                        AnimalEvaluationTable.Columns.TRAIT_SCORE_13,
+                        Sql.floatForUnitEvalTrait(trait13Score)
+                    )
+                    put(
+                        AnimalEvaluationTable.Columns.TRAIT_SCORE_14,
+                        Sql.floatForUnitEvalTrait(trait14Score)
+                    )
+                    put(
+                        AnimalEvaluationTable.Columns.TRAIT_SCORE_15,
+                        Sql.floatForUnitEvalTrait(trait15Score)
+                    )
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_16, trait16OptionId)
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_17, trait17OptionId)
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_18, trait18OptionId)
@@ -753,7 +768,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             addAlertForAnimal(animalId, withdrawalAlert, timeStamp)
                         }
                     }
-                    if (weightAction.isComplete) {
+                    if (weightAction.isComplete && weightAction.weight != null) {
                         insertOrThrow(
                             AnimalEvaluationTable.NAME,
                             null,
@@ -796,7 +811,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_08, 0)
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_09, 0)
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_10, 0)
-                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_11, weightAction.weight)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_11,
+                                    Sql.floatForUnitEvalTrait(weightAction.weight)
+                                )
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_12, 0)
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_13, 0)
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_14, 0)
