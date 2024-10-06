@@ -506,5 +506,14 @@
     <string name="text_purchase_details">Purchase Details</string>
     <string name="dialog_title_eid_number_already_in_use">EID Already Used</string>
     <string name="dialog_message_eid_number_already_in_use">EID number %s is already in use.</string>
+    <string name="title_activity_animal_history">Animal History</string>
+    <string name="text_no_notes_found">No notes found</string>
+    <string name="text_no_drug_history_found">No drug history found</string>
+    <string name="tab_title_animal_notes_history">Notes</string>
+    <string name="tab_title_animal_drug_history">Drug History</string>
+    <string name="tab_title_animal_tissue_sample_history">Tissue Samples</string>
+    <string name="text_no_tissue_sample_history_found">No tissue samples found</string>
+    <string name="tab_title_animal_lab_test_history">Lab Tests</string>
+    <string name="text_no_tissue_test_history_found">No lab tests found</string>
 
 </resources>

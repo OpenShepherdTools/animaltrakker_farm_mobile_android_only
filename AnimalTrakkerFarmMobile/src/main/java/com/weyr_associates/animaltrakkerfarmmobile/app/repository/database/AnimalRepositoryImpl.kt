@@ -20,15 +20,20 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueSampleTakenTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueTestRequestTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.FlockPrefixTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdColorTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SpeciesTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
+import com.weyr_associates.animaltrakkerfarmmobile.database.TissueSampleTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.TissueTestTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getFloat
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
@@ -43,6 +48,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
@@ -54,6 +61,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TransferReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
@@ -171,6 +180,50 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             )?.use { cursor ->
                 cursor.takeIf { it.moveToFirst() }?.readFirstItem(::animalWeightFromCursor)
             }
+        }
+    }
+
+    override suspend fun queryAnimalNoteHistory(animalId: Int): List<AnimalNote> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_NOTE_HISTORY,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::animalNoteFromCursor)
+            } ?: emptyList()
+        }
+    }
+
+    override suspend fun queryAnimalDrugHistory(animalId: Int): List<AnimalDrugEvent> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_DRUG_HISTORY,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::animalDrugEventFromCursor)
+            } ?: emptyList()
+        }
+    }
+
+    override suspend fun queryAnimalTissueSampleHistory(animalId: Int): List<TissueSampleEvent> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_TISSUE_SAMPLE_HISTORY,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::tissueSampleEventFromCursor)
+            } ?: emptyList()
+        }
+    }
+
+    override suspend fun queryAnimalTissueTestHistory(animalId: Int): List<TissueTestEvent> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_TISSUE_TEST_HISTORY,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::tissueTestEventFromCursor)
+            } ?: emptyList()
         }
     }
 
@@ -901,6 +954,87 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     AND ${AnimalIdInfoTable.Columns.ID} != ?
                 ) AS ${COLUMN_NAME_EID_EXISTS}"""
 
+        private const val SQL_QUERY_ANIMAL_NOTE_HISTORY =
+            """SELECT
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.ID},
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.ANIMAL_ID},
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_TEXT},
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_DATE},
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_TIME},
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.PREDEFINED_NOTE_ID},
+                ${PredefinedNoteTable.NAME}.${PredefinedNoteTable.Columns.NOTE_TEXT}
+                FROM ${AnimalNoteTable.NAME}
+                LEFT OUTER JOIN ${PredefinedNoteTable.NAME}
+                ON ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.PREDEFINED_NOTE_ID} =
+                    ${PredefinedNoteTable.NAME}.${PredefinedNoteTable.Columns.ID}
+                WHERE ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_DATE} DESC,
+                    ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_TIME} DESC"""
+
+        private const val SQL_QUERY_ANIMAL_DRUG_HISTORY =
+            """SELECT
+                ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.ID},
+                ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.ANIMAL_ID},
+                ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DRUG_ID},
+                ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DATE_ON},
+                ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.TIME_ON},
+                COALESCE(${DrugTable.NAME}.${DrugTable.Columns.OFFICIAL_NAME}, "Unknown Drug")
+                    AS ${DrugTable.Columns.OFFICIAL_NAME},
+                COALESCE(${DrugTable.NAME}.${DrugTable.Columns.LOT}, "Unknown Lot")
+                    AS ${DrugTable.Columns.LOT}
+                FROM ${AnimalDrugTable.NAME}
+                LEFT OUTER JOIN ${DrugTable.NAME}
+                ON ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DRUG_ID} =
+                    ${DrugTable.NAME}.${DrugTable.Columns.ID}
+                WHERE ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DATE_ON} DESC,
+                    ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.TIME_ON} DESC"""
+
+        private const val SQL_QUERY_ANIMAL_TISSUE_SAMPLE_HISTORY =
+            """SELECT
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ID},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ANIMAL_ID},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TYPE_ID},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME},
+                COALESCE(${TissueSampleTypeTable.NAME}.${TissueSampleTypeTable.Columns.NAME}, "Unknown Tissue Sample Type") 
+                    AS ${TissueSampleTypeTable.Columns.NAME}
+                FROM ${AnimalTissueSampleTakenTable.NAME}
+                LEFT OUTER JOIN ${TissueSampleTypeTable.NAME}
+                ON ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TYPE_ID} =
+                    ${TissueSampleTypeTable.NAME}.${TissueSampleTypeTable.Columns.ID}
+                WHERE ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE} DESC,
+                    ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME} DESC"""
+
+        private const val SQL_QUERY_ANIMAL_TISSUE_TEST_HISTORY =
+            """SELECT
+                ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.ID},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ANIMAL_ID},
+                ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.TEST_ID},
+                COALESCE(${CompanyTable.NAME}.${CompanyTable.Columns.NAME}, "Unknown Laboratory")
+                    AS ${CompanyTable.Columns.NAME},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME},
+                COALESCE(${TissueTestTable.NAME}.${TissueTestTable.Columns.NAME}, "Unknown Tissue Test")
+                    AS ${TissueTestTable.Columns.NAME}
+                FROM ${AnimalTissueTestRequestTable.NAME}
+                JOIN ${AnimalTissueSampleTakenTable.NAME}
+                ON ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.SAMPLE_TAKEN_ID} =
+                    ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ID}
+                LEFT OUTER JOIN ${TissueTestTable.NAME} 
+                ON ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.TEST_ID} =
+                    ${TissueTestTable.NAME}.${TissueTestTable.Columns.ID}
+                LEFT OUTER JOIN ${CompanyLaboratoryTable.NAME}
+                ON ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.LABORATORY_ID} =
+                    ${CompanyLaboratoryTable.NAME}.${CompanyLaboratoryTable.Columns.ID}
+                LEFT OUTER JOIN ${CompanyTable.NAME}
+                ON ${CompanyLaboratoryTable.NAME}.${CompanyLaboratoryTable.Columns.COMPANY_ID} =
+                    ${CompanyTable.NAME}.${CompanyTable.Columns.ID}
+                WHERE ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE} DESC,
+                    ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME} DESC"""
+
         /**
          * Uses of this base query for animal basic info MUST
          * include [QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS]
@@ -1168,6 +1302,58 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 unitsName = cursor.getString(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_NAME),
                 unitsAbbreviation = cursor.getString(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_ABBREV),
                 weighedOn = cursor.getLocalDate(AnimalLastEvaluationOfTrait.Columns.TRAIT_EVAL_DATE)
+            )
+        }
+
+        private fun animalNoteFromCursor(cursor: Cursor): AnimalNote {
+            val noteText = cursor.getString(AnimalNoteTable.Columns.NOTE_TEXT)
+            val predefinedNoteId = cursor.getInt(AnimalNoteTable.Columns.PREDEFINED_NOTE_ID)
+            val predefinedNoteText = cursor.getOptString(PredefinedNoteTable.Columns.NOTE_TEXT)
+            return AnimalNote(
+                id = cursor.getInt(AnimalNoteTable.Columns.ID),
+                animalId = cursor.getInt(AnimalNoteTable.Columns.ANIMAL_ID),
+                noteText = when {
+                    predefinedNoteId != 0 && predefinedNoteText != null -> predefinedNoteText
+                    else -> noteText
+                },
+                noteDate = cursor.getLocalDate(AnimalNoteTable.Columns.NOTE_DATE),
+                noteTime = cursor.getLocalTime(AnimalNoteTable.Columns.NOTE_TIME),
+                predefinedNoteId = predefinedNoteId
+            )
+        }
+
+        private fun animalDrugEventFromCursor(cursor: Cursor): AnimalDrugEvent {
+            return AnimalDrugEvent(
+                id = cursor.getInt(AnimalDrugTable.Columns.ID),
+                animalId = cursor.getInt(AnimalDrugTable.Columns.ANIMAL_ID),
+                drugId = cursor.getInt(AnimalDrugTable.Columns.DRUG_ID),
+                eventDate = cursor.getLocalDate(AnimalDrugTable.Columns.DATE_ON),
+                eventTime = cursor.getLocalTime(AnimalDrugTable.Columns.TIME_ON),
+                officialDrugName = cursor.getString(DrugTable.Columns.OFFICIAL_NAME),
+                drugLot = cursor.getString(DrugTable.Columns.LOT)
+            )
+        }
+
+        private fun tissueSampleEventFromCursor(cursor: Cursor): TissueSampleEvent {
+            return TissueSampleEvent(
+                id = cursor.getInt(AnimalTissueSampleTakenTable.Columns.ID),
+                animalId = cursor.getInt(AnimalTissueSampleTakenTable.Columns.ANIMAL_ID),
+                tissueSampleTypeId = cursor.getInt(AnimalTissueSampleTakenTable.Columns.SAMPLE_TYPE_ID),
+                tissueSampleName = cursor.getString(TissueSampleTypeTable.Columns.NAME),
+                eventDate = cursor.getLocalDate(AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE),
+                eventTime = cursor.getLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME)
+            )
+        }
+
+        private fun tissueTestEventFromCursor(cursor: Cursor): TissueTestEvent {
+            return TissueTestEvent(
+                id = cursor.getInt(AnimalTissueTestRequestTable.Columns.ID),
+                animalId = cursor.getInt(AnimalTissueSampleTakenTable.Columns.ANIMAL_ID),
+                tissueTestTypeId = cursor.getInt(AnimalTissueTestRequestTable.Columns.TEST_ID),
+                tissueTestName = cursor.getString(TissueTestTable.Columns.NAME),
+                labCompanyName = cursor.getString(CompanyTable.Columns.NAME),
+                eventDate = cursor.getLocalDate(AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE),
+                eventTime = cursor.getLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME)
             )
         }
     }

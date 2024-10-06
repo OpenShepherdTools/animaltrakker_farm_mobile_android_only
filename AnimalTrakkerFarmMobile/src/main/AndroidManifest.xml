@@ -213,6 +213,12 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateHidden"/>
+        <activity
+            android:name=".app.animal.history.AnimalHistoryActivity"
+            android:label="@string/title_activity_animal_history"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
         <service
             android:name=".app.device.eid.EIDReaderService"
             android:exported="false" >
