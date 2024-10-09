@@ -145,7 +145,7 @@ interface AnimalRepository {
         tissueSampleContainerId: String,
         tissueSampleContainerExpDate: String,
         tissueTestId: Int,
-        laboratoryCompanyId: Int,
+        laboratoryId: Int,
         timeStampOn: LocalDateTime
     ): Long
 

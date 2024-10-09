@@ -307,12 +307,12 @@ class TissueSampleViewModel(
 
             _isUpdatingDatabase.update { true }
 
-            val selectedLaboratoryCompanyId = _selectedLaboratory.value?.companyId
+            val selectedLaboratoryId = _selectedLaboratory.value?.id
             val selectedSampleTypeId = _selectedTissueSampleType.value?.id
             val selectedTestTypeId = _selectedTissueTestType.value?.id
             val selectedContainerTypeId = _selectedSampleContainerType.value?.id
 
-            if (selectedLaboratoryCompanyId == null ||
+            if (selectedLaboratoryId == null ||
                 selectedSampleTypeId == null ||
                 selectedTestTypeId == null ||
                 selectedContainerTypeId == null
@@ -335,7 +335,7 @@ class TissueSampleViewModel(
                     containerId,
                     containerExpDate,
                     selectedTestTypeId,
-                    selectedLaboratoryCompanyId,
+                    selectedLaboratoryId,
                     LocalDateTime.now()
                 )
             }

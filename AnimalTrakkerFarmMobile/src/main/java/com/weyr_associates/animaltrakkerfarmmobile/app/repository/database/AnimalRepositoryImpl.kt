@@ -597,7 +597,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         tissueSampleContainerId: String,
         tissueSampleContainerExpDate: String,
         tissueTestId: Int,
-        laboratoryCompanyId: Int,
+        laboratoryId: Int,
         timeStampOn: LocalDateTime
     ): Long {
         return databaseHandler.writableDatabase.run {
@@ -625,7 +625,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalTissueTestRequestTable.Columns.SAMPLE_TAKEN_ID, tissueSampleTakenId)
                         put(AnimalTissueTestRequestTable.Columns.TEST_ID, tissueTestId)
-                        put(AnimalTissueTestRequestTable.Columns.LABORATORY_COMPANY_ID, laboratoryCompanyId)
+                        put(AnimalTissueTestRequestTable.Columns.LABORATORY_ID, laboratoryId)
                         put(AnimalTissueTestRequestTable.Columns.LABORATORY_ACCESSION_ID, Sql.NULLISH)
                         put(AnimalTissueTestRequestTable.Columns.TEST_RESULTS, Sql.NULLISH)
                         put(AnimalTissueTestRequestTable.Columns.TEST_RESULTS_DATE, Sql.NULLISH)
