@@ -5,12 +5,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 
 class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
 
     private val animalHeaderPresenter = AnimalBasicInfoHeaderPresenter(binding?.header)
     private val animalLifetimePresenter = AnimalLifetimePresenter(binding?.animalLifetime)
+    private val animalRearingPresenter = AnimalRearingPresenter(binding?.animalRearing)
     private val animalWeightPresenter = AnimalWeightPresenter(binding?.animalWeight)
     private val animalIdsPresenter = AnimalIdsPresenter(binding?.animalIds)
 
@@ -29,6 +31,14 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
         set(value) { animalHeaderPresenter.displayFlockAndBreed = value }
 
     var displayAnimalLifetime: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                bindViews()
+            }
+        }
+
+    var displayAnimalRearing: Boolean = false
         set(value) {
             if (field != value) {
                 field = value
@@ -64,6 +74,12 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
             bindViews()
         }
 
+    var animalRearing: AnimalRearing? = null
+        set(value) {
+            field = value
+            bindViews()
+        }
+
     var animalWeight: AnimalWeight? = null
         set(value) {
             field = value
@@ -75,10 +91,14 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
         animalHeaderPresenter.animalBasicInfo = animalBasicInfo
         animalLifetimePresenter.animalLifetime = if (displayAnimalLifetime)
             animalLifetime else null
+        animalRearingPresenter.animalRearing = if (displayAnimalRearing)
+            animalRearing else null
         animalWeightPresenter.animalWeight = if (displayAnimalWeight)
             animalWeight else null
         binding.dividerLifetime.isGone = !displayAnimalLifetime
         binding.animalLifetime.root.isGone = !displayAnimalLifetime
+        binding.dividerRearing.isGone = !displayAnimalRearing
+        binding.animalRearing.root.isGone = !displayAnimalRearing
         binding.dividerWeight.isGone = !displayAnimalWeight
         binding.animalWeight.root.isGone = !displayAnimalWeight
         animalIdsPresenter.idBasicInfoItems = if (displayAnimalIdInfo)

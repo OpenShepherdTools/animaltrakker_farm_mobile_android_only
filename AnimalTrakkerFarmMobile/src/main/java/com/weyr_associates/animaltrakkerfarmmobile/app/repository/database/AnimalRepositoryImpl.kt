@@ -20,6 +20,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalRegistrationTa
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueSampleTakenTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueTestRequestTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.BirthTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
@@ -55,7 +56,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
+import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
@@ -183,15 +186,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         return withContext(Dispatchers.IO) {
             val basicInfoDeferred = async { queryAnimalBasicInfoByAnimalId(animalId) }
             val lifetimeDeferred = async { queryAnimalLifetime(animalId) }
+            val rearingDeferred = async { queryAnimalRearing(animalId) }
             val weightDeferred = async { queryAnimalLastEvaluationWeight(animalId) }
             awaitAll(
                 basicInfoDeferred,
                 lifetimeDeferred,
+                rearingDeferred,
                 weightDeferred
-            ) { basicInfo, lifetime, weight ->
+            ) { basicInfo, lifetime, rearing, weight ->
                 when {
-                    basicInfo != null && lifetime != null && weight != null -> {
-                        AnimalDetails(basicInfo, lifetime, weight)
+                    basicInfo != null && lifetime != null && rearing != null -> {
+                        AnimalDetails(basicInfo, lifetime, rearing, weight)
                     }
                     else -> null
                 }
@@ -206,6 +211,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 arrayOf(animalId.toString())
             )?.use { cursor ->
                 cursor.readFirstItem(::animalLifetimeFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryAnimalRearing(animalId: Int): AnimalRearing? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_REARING,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readFirstItem(::animalRearingFromCursor)
             }
         }
     }
@@ -296,7 +312,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTable.Columns.BIRTH_WEIGHT, Sql.NULLISH)
                         put(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID, Sql.NULLISH)
                         put(AnimalTable.Columns.BIRTH_ORDER, 0)
-                        put(AnimalTable.Columns.REAR_TYPE, rearTypeId)
+                        put(AnimalTable.Columns.REAR_TYPE_ID, rearTypeId)
                         put(AnimalTable.Columns.WEANED_DATE, Sql.NULLISH)
                         put(AnimalTable.Columns.DEATH_DATE, Sql.NULLISH)
                         put(AnimalTable.Columns.DEATH_REASON_ID, 0)
@@ -1255,7 +1271,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE},
                 ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE},
                 ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID},
-                COALESCE(${DeathReasonTable.NAME}.${DeathReasonTable.Columns.REASON}, "Unknown Death Reason")
+                COALESCE(${DeathReasonTable.NAME}.${DeathReasonTable.Columns.REASON}, '${DeathReason.DEATH_REASON_MISSING}')
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN ${DeathReasonTable.NAME}
                 ON IIF(${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE} != ''
@@ -1263,6 +1279,25 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         ${DeathReason.ID_DEATH_REASON_UNKNOWN},
                         ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID}) =
                    ${DeathReasonTable.NAME}.${DeathReasonTable.Columns.ID}
+                WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
+
+        private const val SQL_QUERY_ANIMAL_REARING =
+            """SELECT
+                ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_ORDER},
+                ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID},
+                COALESCE(TABLE_BIRTH_TYPE.${BirthTypeTable.Columns.NAME}, '${BirthType.BIRTH_TYPE_MISSING}')
+                    AS ${BirthTypeTable.Columns.NAME},
+                ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID},
+                COALESCE(TABLE_REAR_TYPE.${BirthTypeTable.Columns.NAME}, '${BirthType.REAR_TYPE_MISSING}')
+                    AS ${BirthTypeTable.Columns.REAR_TYPE_NAME}
+                FROM ${AnimalTable.NAME}
+                LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_BIRTH_TYPE
+                    ON IIF(${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID} != 0,
+                        ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID}, ${BirthType.ID_UNKNOWN}) = 
+                    TABLE_BIRTH_TYPE.${BirthTypeTable.Columns.ID}
+                LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_REAR_TYPE
+                    ON ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID} =
+                    TABLE_REAR_TYPE.${BirthTypeTable.Columns.ID}
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
@@ -1422,6 +1457,16 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         reason = cursor.getString(DeathReasonTable.Columns.REASON)
                     )
                 }
+            )
+        }
+
+        private fun animalRearingFromCursor(cursor: Cursor): AnimalRearing {
+            return AnimalRearing(
+                birthOrder = cursor.getInt(AnimalTable.Columns.BIRTH_ORDER),
+                birthTypeId = cursor.getInt(AnimalTable.Columns.BIRTH_TYPE_ID),
+                birthType = cursor.getString(BirthTypeTable.Columns.NAME),
+                rearTypeId = cursor.getInt(AnimalTable.Columns.REAR_TYPE_ID),
+                rearType = cursor.getOptString(BirthTypeTable.Columns.REAR_TYPE_NAME)
             )
         }
     }

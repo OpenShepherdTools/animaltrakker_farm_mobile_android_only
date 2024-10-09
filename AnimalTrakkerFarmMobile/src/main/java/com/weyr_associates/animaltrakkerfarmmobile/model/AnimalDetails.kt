@@ -7,7 +7,8 @@ import kotlinx.parcelize.Parcelize
 data class AnimalDetails(
     val basicInfo: AnimalBasicInfo,
     val lifetime: AnimalLifetime,
-    val weight: AnimalWeight
+    val rearing: AnimalRearing,
+    val weight: AnimalWeight?
 ) : Parcelable, HasIdentity<Int> {
     override val id: Int
         get() = basicInfo.id

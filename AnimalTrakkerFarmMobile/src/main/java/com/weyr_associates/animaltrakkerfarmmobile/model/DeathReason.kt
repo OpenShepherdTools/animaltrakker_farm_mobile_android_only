@@ -13,5 +13,6 @@ data class DeathReason(
 ) : Parcelable, HasIdentity<Int> {
     companion object {
         const val ID_DEATH_REASON_UNKNOWN = 14
+        const val DEATH_REASON_MISSING = "Death Reason Missing"
     }
 }
