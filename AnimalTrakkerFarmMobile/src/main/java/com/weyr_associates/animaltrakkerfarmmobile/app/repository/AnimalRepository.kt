@@ -2,7 +2,9 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
@@ -26,15 +28,19 @@ interface AnimalRepository {
         sexStandard: SexStandard? = null
     ): List<AnimalBasicInfo>
 
-    suspend fun queryAnimalByAnimalId(animalId: Int): AnimalBasicInfo?
+    suspend fun queryAnimalBasicInfoByAnimalId(animalId: Int): AnimalBasicInfo?
 
-    suspend fun queryAnimalByEID(eidNumber: String): AnimalBasicInfo?
+    suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo?
+
+    suspend fun queryAnimalDetailsByAnimalId(animalId: Int): AnimalDetails?
 
     suspend fun queryEIDExistence(eidNumber: String): Boolean
 
     suspend fun queryEIDExistenceForUpdate(idToUpdate: Int, eidNumber: String): Boolean
 
     suspend fun queryAnimalCurrentPremise(animalId: Int): Int
+
+    suspend fun queryAnimalLifetime(animalId: Int): AnimalLifetime?
 
     suspend fun queryAnimalLastEvaluationWeight(animalId: Int): AnimalWeight?
 

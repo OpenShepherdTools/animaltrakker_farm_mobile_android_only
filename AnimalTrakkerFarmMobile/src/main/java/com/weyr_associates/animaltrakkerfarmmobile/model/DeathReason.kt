@@ -10,4 +10,8 @@ data class DeathReason(
     val userId: Int,
     val userType: UserType,
     val order: Int
-) : Parcelable, HasIdentity<Int>
+) : Parcelable, HasIdentity<Int> {
+    companion object {
+        const val ID_DEATH_REASON_UNKNOWN = 14
+    }
+}

@@ -3,6 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 import android.content.ContentValues
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.awaitAll
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
@@ -23,6 +24,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.DeathReasonTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.FlockPrefixTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdColorTable
@@ -48,10 +50,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDeath
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
+import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
@@ -66,6 +72,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TransferReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -150,7 +157,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun queryAnimalByAnimalId(animalId: Int): AnimalBasicInfo? {
+    override suspend fun queryAnimalBasicInfoByAnimalId(animalId: Int): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID,
@@ -161,13 +168,44 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun queryAnimalByEID(eidNumber: String): AnimalBasicInfo? {
+    override suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID,
                 arrayOf(eidNumber)
             )?.use { cursor ->
                 cursor.readFirstItem(::animalBasicInfoFrom)
+            }
+        }
+    }
+
+    override suspend fun queryAnimalDetailsByAnimalId(animalId: Int): AnimalDetails? {
+        return withContext(Dispatchers.IO) {
+            val basicInfoDeferred = async { queryAnimalBasicInfoByAnimalId(animalId) }
+            val lifetimeDeferred = async { queryAnimalLifetime(animalId) }
+            val weightDeferred = async { queryAnimalLastEvaluationWeight(animalId) }
+            awaitAll(
+                basicInfoDeferred,
+                lifetimeDeferred,
+                weightDeferred
+            ) { basicInfo, lifetime, weight ->
+                when {
+                    basicInfo != null && lifetime != null && weight != null -> {
+                        AnimalDetails(basicInfo, lifetime, weight)
+                    }
+                    else -> null
+                }
+            }
+        }
+    }
+
+    override suspend fun queryAnimalLifetime(animalId: Int): AnimalLifetime? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_LIFETIME,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readFirstItem(::animalLifetimeFromCursor)
             }
         }
     }
@@ -1212,6 +1250,21 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${AnimalTable.Columns.MODIFIED} = ?3
                 WHERE ${AnimalTable.Columns.ID} = ?1"""
 
+        private const val SQL_QUERY_ANIMAL_LIFETIME =
+            """SELECT
+                ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE},
+                ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE},
+                ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID},
+                COALESCE(${DeathReasonTable.NAME}.${DeathReasonTable.Columns.REASON}, "Unknown Death Reason")
+                FROM ${AnimalTable.NAME}
+                LEFT OUTER JOIN ${DeathReasonTable.NAME}
+                ON IIF(${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE} != ''
+                        AND ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID} == '',
+                        ${DeathReason.ID_DEATH_REASON_UNKNOWN},
+                        ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID}) =
+                   ${DeathReasonTable.NAME}.${DeathReasonTable.Columns.ID}
+                WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
+
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
             val animalBasicInfo = AnimalBasicInfo(
                 id = cursor.getInt(AnimalTable.Columns.ID),
@@ -1354,6 +1407,21 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 labCompanyName = cursor.getString(CompanyTable.Columns.NAME),
                 eventDate = cursor.getLocalDate(AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE),
                 eventTime = cursor.getLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME)
+            )
+        }
+
+        private fun animalLifetimeFromCursor(cursor: Cursor): AnimalLifetime {
+            val deathDate = cursor.getOptLocalDate(AnimalTable.Columns.DEATH_DATE)
+            return AnimalLifetime(
+                birthDate = cursor.getLocalDate(AnimalTable.Columns.BIRTH_DATE),
+                death = when (deathDate) {
+                    null -> null
+                    else -> AnimalDeath(
+                        date = deathDate,
+                        reasonId = cursor.getInt(AnimalTable.Columns.DEATH_REASON_ID),
+                        reason = cursor.getString(DeathReasonTable.Columns.REASON)
+                    )
+                }
             )
         }
     }

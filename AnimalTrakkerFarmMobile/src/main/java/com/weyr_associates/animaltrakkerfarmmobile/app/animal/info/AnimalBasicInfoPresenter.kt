@@ -4,11 +4,13 @@ import androidx.core.view.isGone
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 
 class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
 
     private val animalHeaderPresenter = AnimalBasicInfoHeaderPresenter(binding?.header)
+    private val animalLifetimePresenter = AnimalLifetimePresenter(binding?.animalLifetime)
     private val animalWeightPresenter = AnimalWeightPresenter(binding?.animalWeight)
     private val animalIdsPresenter = AnimalIdsPresenter(binding?.animalIds)
 
@@ -16,6 +18,8 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
         set(value) {
             field = value
             animalHeaderPresenter.binding = value?.header
+            animalLifetimePresenter.binding = value?.animalLifetime
+            animalWeightPresenter.binding = value?.animalWeight
             animalIdsPresenter.binding = value?.animalIds
             bindViews()
         }
@@ -23,6 +27,14 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
     var displayFlockAndBreed: Boolean
         get() = animalHeaderPresenter.displayFlockAndBreed
         set(value) { animalHeaderPresenter.displayFlockAndBreed = value }
+
+    var displayAnimalLifetime: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                bindViews()
+            }
+        }
 
     var displayAnimalWeight: Boolean = false
         set(value) {
@@ -38,10 +50,15 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
                 field = value
                 bindViews()
             }
-
         }
 
     var animalBasicInfo: AnimalBasicInfo? = null
+        set(value) {
+            field = value
+            bindViews()
+        }
+
+    var animalLifetime: AnimalLifetime? = null
         set(value) {
             field = value
             bindViews()
@@ -56,9 +73,13 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
     private fun bindViews() {
         val binding = binding ?: return
         animalHeaderPresenter.animalBasicInfo = animalBasicInfo
+        animalLifetimePresenter.animalLifetime = if (displayAnimalLifetime)
+            animalLifetime else null
         animalWeightPresenter.animalWeight = if (displayAnimalWeight)
             animalWeight else null
-        binding.dividerHeaderAndWeight.isGone = !displayAnimalWeight
+        binding.dividerLifetime.isGone = !displayAnimalLifetime
+        binding.animalLifetime.root.isGone = !displayAnimalLifetime
+        binding.dividerWeight.isGone = !displayAnimalWeight
         binding.animalWeight.root.isGone = !displayAnimalWeight
         animalIdsPresenter.idBasicInfoItems = if (displayAnimalIdInfo)
             animalBasicInfo?.ids else null

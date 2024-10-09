@@ -515,5 +515,8 @@
     <string name="text_no_tissue_sample_history_found">No tissue samples found</string>
     <string name="tab_title_animal_lab_test_history">Lab Tests</string>
     <string name="text_no_tissue_test_history_found">No lab tests found</string>
+    <string name="text_born_on">Born On</string>
+    <string name="text_died_on">Died On</string>
+    <string name="text_cause_of_death">Cause of Death</string>
 
 </resources>

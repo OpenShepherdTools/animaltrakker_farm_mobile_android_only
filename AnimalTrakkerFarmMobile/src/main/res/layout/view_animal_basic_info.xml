@@ -12,9 +12,24 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/divider_header_and_weight"/>
+        app:layout_constraintBottom_toTopOf="@id/divider_lifetime"/>
     <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
-        android:id="@+id/divider_header_and_weight"
+        android:id="@+id/divider_lifetime"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/divider_thickness"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/animal_lifetime"/>
+    <include layout="@layout/view_animal_lifetime"
+        android:id="@+id/animal_lifetime"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/divider_weight"/>
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+        android:id="@+id/divider_weight"
         android:layout_width="match_parent"
         android:layout_height="@dimen/divider_thickness"
         android:layout_marginHorizontal="@dimen/activity_horizontal_margin"

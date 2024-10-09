@@ -46,11 +46,11 @@ class AnimalInfoLookup(
                 val lookup: Lookup = event
                 val (animalInfo, scannedEID) = when (lookup) {
                     is Lookup.ByAnimalId -> {
-                        Pair(animalRepo.queryAnimalByAnimalId(lookup.animalId), null)
+                        Pair(animalRepo.queryAnimalBasicInfoByAnimalId(lookup.animalId), null)
                     }
 
                     is Lookup.ByScannedEID -> {
-                        Pair(animalRepo.queryAnimalByEID(lookup.eidNumber), lookup.eidNumber)
+                        Pair(animalRepo.queryAnimalBasicInfoByEID(lookup.eidNumber), lookup.eidNumber)
                     }
                 }
                 animalInfo?.let {
