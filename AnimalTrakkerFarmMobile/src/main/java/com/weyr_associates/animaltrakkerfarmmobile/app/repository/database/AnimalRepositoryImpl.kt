@@ -1272,6 +1272,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE},
                 ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID},
                 COALESCE(${DeathReasonTable.NAME}.${DeathReasonTable.Columns.REASON}, '${DeathReason.DEATH_REASON_MISSING}')
+                    AS ${DeathReasonTable.Columns.REASON}
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN ${DeathReasonTable.NAME}
                 ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE} != ''
