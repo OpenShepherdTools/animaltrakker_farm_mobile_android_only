@@ -1274,11 +1274,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 COALESCE(${DeathReasonTable.NAME}.${DeathReasonTable.Columns.REASON}, '${DeathReason.DEATH_REASON_MISSING}')
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN ${DeathReasonTable.NAME}
-                ON IIF(${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE} != ''
-                        AND ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID} == '',
-                        ${DeathReason.ID_DEATH_REASON_UNKNOWN},
-                        ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID}) =
-                   ${DeathReasonTable.NAME}.${DeathReasonTable.Columns.ID}
+                ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE} != ''
+                            AND ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID} == ''
+                        THEN ${DeathReason.ID_DEATH_REASON_UNKNOWN}
+                        ELSE ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID}
+                        END = ${DeathReasonTable.NAME}.${DeathReasonTable.Columns.ID}
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 
         private const val SQL_QUERY_ANIMAL_REARING =
@@ -1292,12 +1292,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     AS ${BirthTypeTable.Columns.REAR_TYPE_NAME}
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_BIRTH_TYPE
-                    ON IIF(${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID} != 0,
-                        ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID}, ${BirthType.ID_UNKNOWN}) = 
-                    TABLE_BIRTH_TYPE.${BirthTypeTable.Columns.ID}
+                    ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID} != 0
+                        THEN ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID}
+                        ELSE ${BirthType.ID_UNKNOWN}
+                        END = TABLE_BIRTH_TYPE.${BirthTypeTable.Columns.ID}
                 LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_REAR_TYPE
-                    ON ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID} =
-                    TABLE_REAR_TYPE.${BirthTypeTable.Columns.ID}
+                    ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID} != 0
+                        THEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID}
+                        ELSE ${BirthType.ID_UNKNOWN}
+                        END = TABLE_REAR_TYPE.${BirthTypeTable.Columns.ID}
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
