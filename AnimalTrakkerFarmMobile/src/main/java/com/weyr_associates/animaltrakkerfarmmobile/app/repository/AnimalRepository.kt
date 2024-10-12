@@ -6,6 +6,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalPedigree
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
@@ -44,6 +45,8 @@ interface AnimalRepository {
     suspend fun queryAnimalLifetime(animalId: Int): AnimalLifetime?
 
     suspend fun queryAnimalRearing(animalId: Int): AnimalRearing?
+
+    suspend fun queryAnimalPedigree(animalId: Int): AnimalPedigree?
 
     suspend fun queryAnimalLastEvaluationWeight(animalId: Int): AnimalWeight?
 

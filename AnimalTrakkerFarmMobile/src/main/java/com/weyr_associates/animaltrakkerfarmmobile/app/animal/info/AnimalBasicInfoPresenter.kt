@@ -5,6 +5,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalPedigree
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 
@@ -13,6 +14,7 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
     private val animalHeaderPresenter = AnimalBasicInfoHeaderPresenter(binding?.header)
     private val animalLifetimePresenter = AnimalLifetimePresenter(binding?.animalLifetime)
     private val animalRearingPresenter = AnimalRearingPresenter(binding?.animalRearing)
+    private val animalPedigreePresenter = AnimalPedigreePresenter(binding?.animalPedigree)
     private val animalWeightPresenter = AnimalWeightPresenter(binding?.animalWeight)
     private val animalIdsPresenter = AnimalIdsPresenter(binding?.animalIds)
 
@@ -21,6 +23,7 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
             field = value
             animalHeaderPresenter.binding = value?.header
             animalLifetimePresenter.binding = value?.animalLifetime
+            animalPedigreePresenter.binding = value?.animalPedigree
             animalWeightPresenter.binding = value?.animalWeight
             animalIdsPresenter.binding = value?.animalIds
             bindViews()
@@ -39,6 +42,14 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
         }
 
     var displayAnimalRearing: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                bindViews()
+            }
+        }
+
+    var displayAnimalPedigree: Boolean = false
         set(value) {
             if (field != value) {
                 field = value
@@ -80,6 +91,12 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
             bindViews()
         }
 
+    var animalPedigree: AnimalPedigree? = null
+        set(value) {
+            field = value
+            bindViews()
+        }
+
     var animalWeight: AnimalWeight? = null
         set(value) {
             field = value
@@ -93,12 +110,16 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
             animalLifetime else null
         animalRearingPresenter.animalRearing = if (displayAnimalRearing)
             animalRearing else null
+        animalPedigreePresenter.animalPedigree = if (displayAnimalPedigree)
+            animalPedigree else null
         animalWeightPresenter.animalWeight = if (displayAnimalWeight)
             animalWeight else null
         binding.dividerLifetime.isGone = !displayAnimalLifetime
         binding.animalLifetime.root.isGone = !displayAnimalLifetime
         binding.dividerRearing.isGone = !displayAnimalRearing
         binding.animalRearing.root.isGone = !displayAnimalRearing
+        binding.animalPedigree.root.isGone = !displayAnimalPedigree
+        binding.dividerPedigree.isGone = !displayAnimalPedigree
         binding.dividerWeight.isGone = !displayAnimalWeight
         binding.animalWeight.root.isGone = !displayAnimalWeight
         animalIdsPresenter.idBasicInfoItems = if (displayAnimalIdInfo)

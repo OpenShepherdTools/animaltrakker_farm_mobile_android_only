@@ -540,5 +540,11 @@
     <string name="text_birth_type">Birth Type</string>
     <string name="text_rear_type">Rear Type</string>
     <string name="text_unknown">Unknown</string>
+    <string name="text_sire_flock">Sire Flock</string>
+    <string name="text_sire_name">Sire Name</string>
+    <string name="text_sire_owner">Sire Owner</string>
+    <string name="text_dam_flock">Dam Flock</string>
+    <string name="text_dam_name">Dam Name</string>
+    <string name="text_dam_owner">Dam Owner</string>
 
 </resources>
