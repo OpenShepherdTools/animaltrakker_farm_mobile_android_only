@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -20,15 +19,17 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOn
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentAnimalDrugHistoryBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalDrugEventBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
+import kotlinx.coroutines.flow.StateFlow
 
-class AnimalDrugHistoryFragment : Fragment(R.layout.fragment_animal_drug_history) {
+interface AnimalDrugHistoryViewModelContract {
+    val animalDrugHistory: StateFlow<List<AnimalDrugEvent>>
+}
 
-    companion object {
-        fun newInstance() = AnimalDrugHistoryFragment()
-    }
+abstract class AnimalDrugHistoryFragment : Fragment(R.layout.fragment_animal_drug_history) {
+
+    protected abstract val viewModel: AnimalDrugHistoryViewModelContract
 
     private val binding by viewBinding<FragmentAnimalDrugHistoryBinding>()
-    private val viewModel by activityViewModels<AnimalHistoryViewModel>()
     private val drugEventsAdapter = AnimalDrugEventsAdapter()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -19,16 +18,17 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOn
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentAnimalNotesBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalNoteBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
+import kotlinx.coroutines.flow.StateFlow
 
-class AnimalNotesFragment : Fragment(R.layout.fragment_animal_notes) {
+interface AnimalNotesViewModelContract {
+    val animalNoteHistory: StateFlow<List<AnimalNote>>
+}
 
-    companion object {
-        fun newInstance() = AnimalNotesFragment()
-    }
+abstract class AnimalNotesFragment : Fragment(R.layout.fragment_animal_notes) {
+
+    protected abstract val viewModel: AnimalNotesViewModelContract
 
     private val binding by viewBinding<FragmentAnimalNotesBinding>()
-
-    private val viewModel by activityViewModels<AnimalHistoryViewModel>()
     private val notesAdapter = AnimalNotesAdapter()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

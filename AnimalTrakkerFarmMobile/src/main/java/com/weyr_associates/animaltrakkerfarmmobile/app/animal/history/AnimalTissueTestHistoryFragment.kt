@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -19,15 +18,17 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOn
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentTissueTestHistoryBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemTissueTestEventBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
+import kotlinx.coroutines.flow.StateFlow
 
-class AnimalTissueTestHistoryFragment : Fragment(R.layout.fragment_tissue_test_history) {
+interface AnimalTissueTestHistoryViewModelContract {
+    val tissueTestEventHistory: StateFlow<List<TissueTestEvent>>
+}
 
-    companion object {
-        fun newInstance() = AnimalTissueTestHistoryFragment()
-    }
+abstract class AnimalTissueTestHistoryFragment : Fragment(R.layout.fragment_tissue_test_history) {
+
+    protected abstract val viewModel: AnimalTissueTestHistoryViewModelContract
 
     private val binding by viewBinding<FragmentTissueTestHistoryBinding>()
-    private val viewModel by activityViewModels<AnimalHistoryViewModel>()
     private val tissueTestEventsAdapter = AnimalTissueTestEventsAdapter()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

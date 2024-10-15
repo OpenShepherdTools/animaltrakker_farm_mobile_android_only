@@ -21,7 +21,9 @@ import kotlinx.coroutines.flow.stateIn
 
 class AnimalHistoryViewModel(
     private val animalRepository: AnimalRepository
-) : ViewModel(), LookupAnimalInfo, EmitsAnimalAlerts {
+) : ViewModel(), LookupAnimalInfo, EmitsAnimalAlerts,
+    AnimalNotesViewModelContract, AnimalDrugHistoryViewModelContract,
+    AnimalTissueSampleHistoryViewModelContract, AnimalTissueTestHistoryViewModelContract {
 
     sealed interface Event
 
@@ -34,7 +36,7 @@ class AnimalHistoryViewModel(
     override val animalAlertsEvent: Flow<AnimalAlertEvent> =
         animalAlertEventEmitter.events
 
-    val animalNoteHistory: StateFlow<List<AnimalNote>> = animalInfoState.mapLatest { animalInfoState ->
+    override val animalNoteHistory: StateFlow<List<AnimalNote>> = animalInfoState.mapLatest { animalInfoState ->
         when (animalInfoState) {
             is LookupAnimalInfo.AnimalInfoState.Loaded -> {
                 animalRepository.queryAnimalNoteHistory(animalInfoState.animalBasicInfo.id)
@@ -43,7 +45,7 @@ class AnimalHistoryViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    val animalDrugHistory: StateFlow<List<AnimalDrugEvent>> = animalInfoState.mapLatest { animalInfoState ->
+    override val animalDrugHistory: StateFlow<List<AnimalDrugEvent>> = animalInfoState.mapLatest { animalInfoState ->
         when (animalInfoState) {
             is LookupAnimalInfo.AnimalInfoState.Loaded -> {
                 animalRepository.queryAnimalDrugHistory(animalInfoState.animalBasicInfo.id)
@@ -52,7 +54,7 @@ class AnimalHistoryViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    val tissueSampleEventHistory: StateFlow<List<TissueSampleEvent>> = animalInfoState.mapLatest { animalInfoState ->
+    override val tissueSampleEventHistory: StateFlow<List<TissueSampleEvent>> = animalInfoState.mapLatest { animalInfoState ->
         when (animalInfoState) {
             is LookupAnimalInfo.AnimalInfoState.Loaded -> {
                 animalRepository.queryAnimalTissueSampleHistory(animalInfoState.animalBasicInfo.id)
@@ -61,7 +63,7 @@ class AnimalHistoryViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    val tissueTestEventHistory: StateFlow<List<TissueTestEvent>> = animalInfoState.mapLatest { animalInfoState ->
+    override val tissueTestEventHistory: StateFlow<List<TissueTestEvent>> = animalInfoState.mapLatest { animalInfoState ->
         when (animalInfoState) {
             is LookupAnimalInfo.AnimalInfoState.Loaded -> {
                 animalRepository.queryAnimalTissueTestHistory(animalInfoState.animalBasicInfo.id)

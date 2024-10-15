@@ -6,13 +6,10 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayoutMediator
-import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
@@ -41,7 +38,7 @@ class AnimalHistoryActivity : AppCompatActivity() {
         ActivityAnimalHistoryBinding.inflate(layoutInflater)
     }
 
-    private val viewModel by viewModels<AnimalHistoryViewModel>() {
+    private val viewModel by viewModels<AnimalHistoryViewModel> {
         ViewModelFactory(this)
     }
 
@@ -72,9 +69,26 @@ class AnimalHistoryActivity : AppCompatActivity() {
         }
     }
 
+    private lateinit var animalHistoriesAdapter: AnimalHistoryTabsAdapter
+    private val animalHistoryFragmentFactory = object : AnimalHistoryFragmentFactory {
+        override fun createAnimalNotesFragment(): AnimalNotesFragment {
+            return AnimalHistoryNotesFragment()
+        }
+        override fun createAnimalDrugHistoryFragment(): AnimalDrugHistoryFragment {
+            return AnimalHistoryDrugsFragment()
+        }
+        override fun createAnimalTissueSampleHistoryFragment(): AnimalTissueSampleHistoryFragment {
+            return AnimalHistoryTissueSamplesFragment()
+        }
+        override fun createAnimalTissueTestSampleFragment(): AnimalTissueTestHistoryFragment {
+            return AnimalHistoryTissueTestsFragment()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        animalHistoriesAdapter = AnimalHistoryTabsAdapter(this, animalHistoryFragmentFactory)
         eidReaderConnection = EIDReaderConnection(this, lifecycle)
             .also { lifecycle.addObserver(it) }
         requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
@@ -96,25 +110,16 @@ class AnimalHistoryActivity : AppCompatActivity() {
                 }
             }
             with(pagerAnimalHistories) {
-                adapter = AnimalHistoryTabsAdapter(this@AnimalHistoryActivity)
+                adapter = animalHistoriesAdapter
                 isUserInputEnabled = false
             }
             TabLayoutMediator(
                 binding.tabsAnimalHistories,
                 binding.pagerAnimalHistories,
                 true,
-                false
-            ) { tab, position ->
-                tab.setText(
-                    when (position) {
-                        0 -> R.string.tab_title_animal_notes_history
-                        1 -> R.string.tab_title_animal_drug_history
-                        2 -> R.string.tab_title_animal_tissue_sample_history
-                        3 -> R.string.tab_title_animal_lab_test_history
-                        else -> throw IllegalStateException("Invalid position: $position")
-                    }
-                )
-            }.attach()
+                false,
+                animalHistoriesAdapter
+            ).attach()
         }
         collectLatestOnStart(viewModel.animalInfoState) {
             lookupAnimalInfoPresenter.animalInfoState = it
@@ -137,18 +142,32 @@ class AnimalHistoryActivity : AppCompatActivity() {
         }
     }
 
-    private class AnimalHistoryTabsAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
-        override fun getItemCount(): Int = 4
-
-        override fun createFragment(position: Int): Fragment {
-            return when(position) {
-                0 -> AnimalNotesFragment.newInstance()
-                1 -> AnimalDrugHistoryFragment.newInstance()
-                2 -> AnimalTissueSampleHistoryFragment.newInstance()
-                3 -> AnimalTissueTestHistoryFragment.newInstance()
-                else -> throw IllegalStateException("Invalid position: $position")
+    class AnimalHistoryNotesFragment : AnimalNotesFragment() {
+        override val viewModel: AnimalNotesViewModelContract
+            by activityViewModels<AnimalHistoryViewModel> {
+                ViewModelFactory(requireContext())
             }
-        }
+    }
+
+    class AnimalHistoryDrugsFragment : AnimalDrugHistoryFragment() {
+        override val viewModel: AnimalDrugHistoryViewModelContract
+            by activityViewModels<AnimalHistoryViewModel> {
+                ViewModelFactory(requireContext())
+            }
+    }
+
+    class AnimalHistoryTissueSamplesFragment : AnimalTissueSampleHistoryFragment() {
+        override val viewModel: AnimalTissueSampleHistoryViewModelContract
+            by activityViewModels<AnimalHistoryViewModel> {
+                ViewModelFactory(requireContext())
+            }
+    }
+
+    class AnimalHistoryTissueTestsFragment : AnimalTissueTestHistoryFragment() {
+        override val viewModel: AnimalTissueTestHistoryViewModelContract
+            by activityViewModels<AnimalHistoryViewModel> {
+                ViewModelFactory(requireContext())
+            }
     }
 
     private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
