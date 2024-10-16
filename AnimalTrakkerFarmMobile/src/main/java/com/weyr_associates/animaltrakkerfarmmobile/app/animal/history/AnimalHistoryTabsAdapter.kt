@@ -2,6 +2,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.history
 
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
@@ -15,9 +17,16 @@ interface AnimalHistoryFragmentFactory {
 }
 
 class AnimalHistoryTabsAdapter(
-    activity: FragmentActivity,
+    fragmentManager: FragmentManager,
+    lifeCycle: Lifecycle,
     private val fragmentFactory: AnimalHistoryFragmentFactory
-) : FragmentStateAdapter(activity), TabLayoutMediator.TabConfigurationStrategy {
+) : FragmentStateAdapter(fragmentManager, lifeCycle), TabLayoutMediator.TabConfigurationStrategy {
+
+    constructor(activity: FragmentActivity, fragmentFactory: AnimalHistoryFragmentFactory)
+            : this(activity.supportFragmentManager, activity.lifecycle, fragmentFactory)
+
+    constructor(fragment: Fragment, fragmentFactory: AnimalHistoryFragmentFactory)
+            : this(fragment.childFragmentManager, fragment.lifecycle, fragmentFactory)
 
     override fun getItemCount(): Int = 4
 

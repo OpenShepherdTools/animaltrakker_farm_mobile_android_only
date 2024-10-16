@@ -70,6 +70,7 @@ class AnimalHistoryActivity : AppCompatActivity() {
     }
 
     private lateinit var animalHistoriesAdapter: AnimalHistoryTabsAdapter
+
     private val animalHistoryFragmentFactory = object : AnimalHistoryFragmentFactory {
         override fun createAnimalNotesFragment(): AnimalNotesFragment {
             return AnimalHistoryNotesFragment()

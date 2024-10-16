@@ -1,6 +1,8 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.details.AnimalDetailsActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -23,11 +25,28 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
             field = value
             animalHeaderPresenter.binding = value?.header
             animalLifetimePresenter.binding = value?.animalLifetime
+            animalRearingPresenter.binding = value?.animalRearing
             animalPedigreePresenter.binding = value?.animalPedigree
             animalWeightPresenter.binding = value?.animalWeight
             animalIdsPresenter.binding = value?.animalIds
             bindViews()
         }
+
+    var displayAnimalDetailsButton: Boolean = true
+        set(value) {
+            field = value
+            bindViews()
+        }
+
+    var onAnimalDetailsClicked: (() -> Unit)? = {
+        binding?.root?.context?.let { context ->
+            animalBasicInfo?.id?.let { animalId ->
+                context.startActivity(
+                    AnimalDetailsActivity.newIntent(context, animalId)
+                )
+            }
+        }
+    }
 
     var displayFlockAndBreed: Boolean
         get() = animalHeaderPresenter.displayFlockAndBreed
@@ -105,6 +124,12 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
 
     private fun bindViews() {
         val binding = binding ?: return
+        binding.buttonAnimalDetails.isVisible = displayAnimalDetailsButton
+        binding.buttonAnimalDetails.setOnClickListener(
+            if (displayAnimalDetailsButton) {
+                { onAnimalDetailsClicked?.invoke() }
+            } else null
+        )
         animalHeaderPresenter.animalBasicInfo = animalBasicInfo
         animalLifetimePresenter.animalLifetime = if (displayAnimalLifetime)
             animalLifetime else null

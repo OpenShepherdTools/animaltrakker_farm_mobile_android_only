@@ -3,9 +3,10 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 
-class AnimalDetailsPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
+class AnimalDetailedInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
 
     private val animalBasicInfoPresenter = AnimalBasicInfoPresenter(binding).apply {
+        displayAnimalDetailsButton = false
         displayFlockAndBreed = true
         displayAnimalLifetime = true
         displayAnimalRearing = true

@@ -546,5 +546,9 @@
     <string name="text_dam_flock">Dam Flock</string>
     <string name="text_dam_name">Dam Name</string>
     <string name="text_dam_owner">Dam Owner</string>
-
+    <string name="text_no_animal_info_found">No animal info found</string>
+    <string name="text_info">Info</string>
+    <string name="text_history">History</string>
+    <string name="title_activity_animal_details">Animal Details</string>
+    <string name="title_activity_animal_details_format">Animal Details - %s</string>
 </resources>
