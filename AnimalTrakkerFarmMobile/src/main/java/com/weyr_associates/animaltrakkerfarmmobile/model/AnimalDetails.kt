@@ -1,0 +1,16 @@
+package com.weyr_associates.animaltrakkerfarmmobile.model
+
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
+@Parcelize
+data class AnimalDetails(
+    val basicInfo: AnimalBasicInfo,
+    val lifetime: AnimalLifetime,
+    val rearing: AnimalRearing,
+    val pedigree: AnimalPedigree,
+    val weight: AnimalWeight?
+) : Parcelable, HasIdentity<Int> {
+    override val id: Int
+        get() = basicInfo.id
+}

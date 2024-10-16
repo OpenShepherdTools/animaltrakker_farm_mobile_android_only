@@ -6,6 +6,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ScanAndPrintActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementActivity
@@ -35,6 +36,11 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
             btnAnimalMovements.setOnClickListener {
                 findNavController().navigate(R.id.nav_dst_menu_animal_movements)
             }
+            btnAnimalHistory.setOnClickListener {
+                checkDatabaseIsPresentThen {
+                    startActivity(AnimalHistoryActivity.newIntent(requireContext()))
+                }
+            }
             btnSetup.setOnClickListener {
                 findNavController().navigate(R.id.nav_dst_menu_setup)
             }
@@ -44,10 +50,6 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
             btnQuitApp.setOnClickListener {
                 requireActivity().finishAffinity()
             }
-
-            listOf(
-                btnAnimalHistory,
-            ).forEach { it.deactivate() }
         }
     }
 }
