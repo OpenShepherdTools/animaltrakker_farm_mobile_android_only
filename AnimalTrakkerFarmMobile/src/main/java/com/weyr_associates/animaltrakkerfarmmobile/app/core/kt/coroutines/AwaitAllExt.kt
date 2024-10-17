@@ -58,3 +58,22 @@ suspend fun <A, B, C, D, E, R> awaitAll(
         e.await()
     )
 }
+
+suspend fun <A, B, C, D, E, F, R> awaitAll(
+    a: Deferred<A>,
+    b: Deferred<B>,
+    c: Deferred<C>,
+    d: Deferred<D>,
+    e: Deferred<E>,
+    f: Deferred<F>,
+    transform: suspend (A, B, C, D, E, F) -> R): R {
+    awaitAll(a, b, c, d, e, f)
+    return transform(
+        a.await(),
+        b.await(),
+        c.await(),
+        d.await(),
+        e.await(),
+        f.await()
+    )
+}

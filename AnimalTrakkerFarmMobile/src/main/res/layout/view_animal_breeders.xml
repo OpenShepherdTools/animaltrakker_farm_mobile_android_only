@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <!-- ANIMAL -->
+    <TextView
+        style="?atrkkrBasicInfoLabelStyle"
+        android:id="@+id/text_animal_breeder_name_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginTop="@dimen/interior_spacing_margin"
+        android:text="@string/text_breeder"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <TextView
+        style="?atrkkrBasicInfoTextStyle"
+        android:id="@+id/text_animal_breeder_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/interior_spacing_margin"
+        app:layout_constraintVertical_bias="0.0"
+        app:layout_constraintStart_toStartOf="@id/text_animal_breeder_name_label"
+        app:layout_constraintEnd_toEndOf="@id/text_animal_breeder_name_label"
+        app:layout_constraintTop_toBottomOf="@id/text_animal_breeder_name_label"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="Animal Breeder Name"/>
+    <!-- SIRE -->
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+        style="?atrkkrDividerStyleHorizontal"
+        android:id="@+id/divider_sire_breeder_name"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/divider_thickness"
+        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/text_animal_breeder_name"/>
+    <TextView
+        style="?atrkkrBasicInfoLabelStyle"
+        android:id="@+id/text_sire_breeder_name_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginTop="@dimen/interior_spacing_margin"
+        android:text="@string/text_sire_breeder"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/divider_sire_breeder_name"/>
+    <TextView
+        style="?atrkkrBasicInfoTextStyle"
+        android:id="@+id/text_sire_breeder_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/interior_spacing_margin"
+        app:layout_constraintVertical_bias="0.0"
+        app:layout_constraintStart_toStartOf="@id/text_sire_breeder_name_label"
+        app:layout_constraintEnd_toEndOf="@id/text_sire_breeder_name_label"
+        app:layout_constraintTop_toBottomOf="@id/text_sire_breeder_name_label"
+        tools:text="Sire Breeder Name"/>
+    <!-- DAM -->
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+        style="?atrkkrDividerStyleHorizontal"
+        android:id="@+id/divider_dam_breeder_name"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/divider_thickness"
+        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/text_sire_breeder_name"/>
+    <TextView
+        style="?atrkkrBasicInfoLabelStyle"
+        android:id="@+id/text_dam_breeder_name_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginTop="@dimen/interior_spacing_margin"
+        android:text="@string/text_dam_breeder"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/divider_dam_breeder_name"/>
+    <TextView
+        style="?atrkkrBasicInfoTextStyle"
+        android:id="@+id/text_dam_breeder_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/interior_spacing_margin"
+        app:layout_constraintVertical_bias="0.0"
+        app:layout_constraintStart_toStartOf="@id/text_dam_breeder_name_label"
+        app:layout_constraintEnd_toEndOf="@id/text_dam_breeder_name_label"
+        app:layout_constraintTop_toBottomOf="@id/text_dam_breeder_name_label"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="Dam Breeder Name"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -57,7 +57,22 @@
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/animal_weight"/>
+        app:layout_constraintBottom_toTopOf="@id/divider_breeders"/>
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+        android:id="@+id/divider_breeders"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/divider_thickness"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/animal_breeders"/>
+    <include layout="@layout/view_animal_breeders"
+        android:id="@+id/animal_breeders"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/divider_weight"/>
     <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
         android:id="@+id/divider_weight"
         android:layout_width="match_parent"

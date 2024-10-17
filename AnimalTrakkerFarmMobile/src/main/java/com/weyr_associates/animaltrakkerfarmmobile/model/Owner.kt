@@ -15,6 +15,7 @@ data class Owner(
     val order: Int
 ) : Parcelable, HasName {
     enum class Type(val id: Int) {
+
         CONTACT(0),
         COMPANY(1);
 

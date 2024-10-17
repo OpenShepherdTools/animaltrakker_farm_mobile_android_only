@@ -551,4 +551,7 @@
     <string name="text_history">History</string>
     <string name="title_activity_animal_details">Animal Details</string>
     <string name="title_activity_animal_details_format">Animal Details - %s</string>
+    <string name="text_breeder">Breeder</string>
+    <string name="text_sire_breeder">Sire Breeder</string>
+    <string name="text_dam_breeder">Dam Breeder</string>
 </resources>
