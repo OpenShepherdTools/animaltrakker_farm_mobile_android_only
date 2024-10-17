@@ -21,7 +21,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrug
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryFragmentFactory
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryTabsAdapter
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryViewModel
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueSampleHistoryFragment
@@ -78,10 +77,15 @@ class AnimalDetailsActivity : AppCompatActivity() {
                 }
             )
         }.attach()
-        collectLatestOnStart(viewModel.animalDetails) { animalDetails ->
-            when(animalDetails) {
-                null -> setTitle(R.string.title_activity_animal_details)
-                else -> title = getString(R.string.title_activity_animal_details_format, animalDetails.basicInfo.name)
+        collectLatestOnStart(viewModel.animalDetails) { animalDetailsState ->
+            when(animalDetailsState) {
+                is AnimalDetailsViewModel.AnimalDetailsLoaded -> {
+                    title = getString(
+                        R.string.title_activity_animal_details_format,
+                        animalDetailsState.animalDetails.basicInfo.name
+                    )
+                }
+                else -> setTitle(R.string.title_activity_animal_details)
             }
         }
     }
@@ -120,9 +124,23 @@ class AnimalDetailsInfoFragment : Fragment(R.layout.fragment_animal_details_info
         super.onViewCreated(view, savedInstanceState)
         animalDetailsInfoPresenter.binding = binding.animalDetailedInfo
         collectLatestOnStart(viewModel.animalDetails) {
-            binding.containerAnimalDetailedInfo.isGone = it == null
-            binding.containerNoAnimalDetailedInfo.isGone = it != null
-            animalDetailsInfoPresenter.animalDetails = it
+            when (it) {
+                AnimalDetailsViewModel.AnimalDetailsLoading -> {
+                    binding.containerAnimalDetailedInfo.isGone = true
+                    binding.containerNoAnimalDetailedInfo.isGone = true
+                    animalDetailsInfoPresenter.animalDetails = null
+                }
+                AnimalDetailsViewModel.AnimalDetailsNotFound -> {
+                    binding.containerAnimalDetailedInfo.isGone = true
+                    binding.containerNoAnimalDetailedInfo.isGone = false
+                    animalDetailsInfoPresenter.animalDetails = null
+                }
+                is AnimalDetailsViewModel.AnimalDetailsLoaded -> {
+                    binding.containerAnimalDetailedInfo.isGone = false
+                    binding.containerNoAnimalDetailedInfo.isGone = true
+                    animalDetailsInfoPresenter.animalDetails = it.animalDetails
+                }
+            }
         }
     }
 

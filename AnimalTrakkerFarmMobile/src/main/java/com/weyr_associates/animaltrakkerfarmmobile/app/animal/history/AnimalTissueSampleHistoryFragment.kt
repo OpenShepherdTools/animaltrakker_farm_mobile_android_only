@@ -21,7 +21,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import kotlinx.coroutines.flow.StateFlow
 
 interface AnimalTissueSampleHistoryViewModelContract {
-    val tissueSampleEventHistory: StateFlow<List<TissueSampleEvent>>
+    val tissueSampleEventHistory: StateFlow<List<TissueSampleEvent>?>
 }
 
 abstract class AnimalTissueSampleHistoryFragment : Fragment(R.layout.fragment_tissue_sample_history) {
@@ -44,14 +44,14 @@ abstract class AnimalTissueSampleHistoryFragment : Fragment(R.layout.fragment_ti
         }
         collectLatestOnStart(viewModel.tissueSampleEventHistory) { tissueSampleEvents ->
             tissueSampleEventsAdapter.submitList(tissueSampleEvents) {
-                updateDisplay()
+                updateDisplay(hasList = tissueSampleEvents != null)
             }
         }
     }
 
-    private fun updateDisplay() {
-        binding.recyclerAnimalTissueSampleHistory.isVisible = tissueSampleEventsAdapter.currentList.isNotEmpty()
-        binding.textNoTissueSampleHistoryFound.isVisible = tissueSampleEventsAdapter.currentList.isEmpty()
+    private fun updateDisplay(hasList: Boolean) {
+        binding.recyclerAnimalTissueSampleHistory.isVisible = hasList && tissueSampleEventsAdapter.currentList.isNotEmpty()
+        binding.textNoTissueSampleHistoryFound.isVisible = hasList && tissueSampleEventsAdapter.currentList.isEmpty()
     }
 
     private class AnimalTissueSampleEventsAdapter : ListAdapter<TissueSampleEvent, TissueSampleEventViewHolder>(
