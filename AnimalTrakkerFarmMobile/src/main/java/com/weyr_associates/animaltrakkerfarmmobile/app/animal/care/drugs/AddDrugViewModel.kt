@@ -160,21 +160,21 @@ class AddDrugViewModel(
         val isMeatWithdrawalExpected = meatWithdrawalUnits != null
 
         val isMeatWithdrawalValid = if (isMeatWithdrawalExpected)
-            meatWithdrawal != null && 0 < meatWithdrawal else meatWithdrawal == null
+            meatWithdrawal != null && 0 <= meatWithdrawal else meatWithdrawal == null
 
         val isMeatWithdrawalUserValid = if(isMeatWithdrawalExpected)
             userMeatWithdrawal == null ||
-                    (meatWithdrawal != null && meatWithdrawal < userMeatWithdrawal)
+                    (meatWithdrawal != null && meatWithdrawal <= userMeatWithdrawal)
             else userMeatWithdrawal == null
 
         val isMilkWithdrawalExpected = milkWithdrawalUnits != null
 
         val isMilkWithdrawalValid = if (isMilkWithdrawalExpected)
-            withdrawalMilk != null && 0 < withdrawalMilk else withdrawalMilk == null
+            withdrawalMilk != null && 0 <= withdrawalMilk else withdrawalMilk == null
 
         val isMilkWithdrawalUserValid = if (isMilkWithdrawalExpected)
             userMilkWithdrawal == null ||
-                    (withdrawalMilk != null && withdrawalMilk < userMilkWithdrawal)
+                    (withdrawalMilk != null && withdrawalMilk <= userMilkWithdrawal)
         else userMilkWithdrawal == null
 
         val isPurchaseCostValid = (cost == null && currency == null) ||
@@ -292,11 +292,11 @@ class AddDrugViewModel(
         val isOffLabel = isDrugOffLabel.value
         val vetContactId = selectedOffLabelVetContact.value?.id
         val meatWithdrawalUnitsId = selectedMeatWithdrawalUnits.value?.id
-        val meatWithdrawal = meatWithdrawal
-        val userMeatWithdrawal = userMeatWithdrawal
+        val meatWithdrawal = meatWithdrawal ?: 0
+        val userMeatWithdrawal = userMeatWithdrawal?.takeIf { meatWithdrawal < it } ?: meatWithdrawal
         val milkWithdrawalUnitsId = selectedMilkWithdrawalUnits.value?.id
-        val milkWithdrawal = milkWithdrawal
-        val userMilkWithdrawal = userMilkWithdrawal
+        val milkWithdrawal = milkWithdrawal ?: 0
+        val userMilkWithdrawal = userMilkWithdrawal?.takeIf { milkWithdrawal < it } ?: milkWithdrawal
 
         withContext(Dispatchers.IO) {
             try {

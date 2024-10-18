@@ -83,19 +83,19 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                         } ?: put(DrugTable.Columns.OFF_LABEL_VET_CONTACT_ID, Sql.NULLISH)
                         meatWithdrawal?.let {
                             put(DrugTable.Columns.MEAT_WITHDRAWAL, it)
-                        } ?: put(DrugTable.Columns.MEAT_WITHDRAWAL, Sql.NULLISH)
+                        } ?: put(DrugTable.Columns.MEAT_WITHDRAWAL, 0)
                         userMeatWithdrawal?.let {
                             put(DrugTable.Columns.USER_MEAT_WITHDRAWAL, it)
-                        } ?: put(DrugTable.Columns.USER_MEAT_WITHDRAWAL, Sql.NULLISH)
+                        } ?: put(DrugTable.Columns.USER_MEAT_WITHDRAWAL, 0)
                         meatWithdrawalUnitsId?.let {
                             put(DrugTable.Columns.MEAT_WITHDRAWAL_UNITS_ID, it)
                         } ?: put(DrugTable.Columns.MEAT_WITHDRAWAL_UNITS_ID, Sql.NULLISH)
                         milkWithdrawal?.let {
                             put(DrugTable.Columns.MILK_WITHDRAWAL, it)
-                        } ?: put(DrugTable.Columns.MILK_WITHDRAWAL, Sql.NULLISH)
+                        } ?: put(DrugTable.Columns.MILK_WITHDRAWAL, 0)
                         userMilkWithdrawal?.let {
                             put(DrugTable.Columns.USER_MILK_WITHDRAWAL, it)
-                        } ?: put(DrugTable.Columns.USER_MILK_WITHDRAWAL, Sql.NULLISH)
+                        } ?: put(DrugTable.Columns.USER_MILK_WITHDRAWAL, 0)
                         milkWithdrawalUnitsId?.let {
                             put(DrugTable.Columns.MILK_WITHDRAWAL_UNITS_ID, it)
                         } ?: put(DrugTable.Columns.MILK_WITHDRAWAL_UNITS_ID, Sql.NULLISH)

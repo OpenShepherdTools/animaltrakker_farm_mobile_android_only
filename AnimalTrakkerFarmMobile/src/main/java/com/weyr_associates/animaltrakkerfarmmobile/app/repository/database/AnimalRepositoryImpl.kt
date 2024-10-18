@@ -856,7 +856,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                 )
                                 meatWithdrawalAlerts.add(
                                     generateWithdrawalAlert(
-                                        type = "Slaughter",
+                                        type = "Meat",
                                         drug = drug,
                                         timeStamp = timeStamp,
                                         withdrawalDate = withdrawalDate,
@@ -865,7 +865,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                     )
                                 )
                             }
-                            if (drugAction.configuration.drug.userMilkWithdrawal != 0) {
+                            if (0 < drugAction.configuration.drug.userMilkWithdrawal) {
                                 val withdrawalDate = computeWithdrawalDate(
                                     timeStamp = timeStamp,
                                     withdrawal = drug.userMilkWithdrawal,
