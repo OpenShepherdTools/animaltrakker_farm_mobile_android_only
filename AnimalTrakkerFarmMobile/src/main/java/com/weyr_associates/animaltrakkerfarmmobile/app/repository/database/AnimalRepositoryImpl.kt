@@ -52,6 +52,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDeath
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
@@ -76,6 +77,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TransferReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
+import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
@@ -190,17 +192,19 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             val lifetimeDeferred = async { queryAnimalLifetime(animalId) }
             val rearingDeferred = async { queryAnimalRearing(animalId) }
             val pedigreeDeferred = async { queryAnimalPedigree(animalId) }
+            val breedersDeferred = async { queryAnimalBreeders(animalId) }
             val weightDeferred = async { queryAnimalLastEvaluationWeight(animalId) }
             awaitAll(
                 basicInfoDeferred,
                 lifetimeDeferred,
                 rearingDeferred,
                 pedigreeDeferred,
+                breedersDeferred,
                 weightDeferred
-            ) { basicInfo, lifetime, rearing, pedigree, weight ->
+            ) { basicInfo, lifetime, rearing, pedigree, breeders, weight ->
                 when {
-                    basicInfo != null && lifetime != null && rearing != null && pedigree != null -> {
-                        AnimalDetails(basicInfo, lifetime, rearing, pedigree, weight)
+                    basicInfo != null && lifetime != null && rearing != null && pedigree != null && breeders != null -> {
+                        AnimalDetails(basicInfo, lifetime, rearing, pedigree, breeders, weight)
                     }
                     else -> null
                 }
@@ -237,6 +241,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 arrayOf(animalId.toString())
             )?.use { cursor ->
                 cursor.readFirstItem(::animalPedigreeFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryAnimalBreeders(animalId: Int): AnimalBreeders? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_BREEDERS,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readFirstItem(::animalBreedersFromCursor)
             }
         }
     }
@@ -1311,6 +1326,237 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     JOIN cte_sire_owner_ids
                     JOIN cte_dam_owner_ids"""
 
+        private const val SQL_QUERY_ANIMAL_BREEDERS =
+            """WITH
+                cte_animal_trait_ids AS (
+                    SELECT
+                        ${AnimalTable.Columns.ID},
+                        ${AnimalTable.Columns.SIRE_ID}, 
+                        ${AnimalTable.Columns.DAM_ID}, 
+                        ${SexTable.Columns.SPECIES_ID}
+                    FROM ${AnimalTable.NAME}
+                    JOIN ${SexTable.NAME} ON ${AnimalTable.NAME}.${AnimalTable.Columns.SEX_ID} = 
+                        ${SexTable.NAME}.${SexTable.Columns.ID}
+                    WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ? 
+                    LIMIT 1
+                ),
+                cte_animal_default_parent_ids AS (
+                    SELECT 
+                    CASE
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 1 THEN 14754
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 2 THEN 14854
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 3 THEN 14856
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 4 THEN 14858
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 5 THEN 14860
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 6 THEN 14862
+                        ELSE 0
+                    END AS _DEFAULT_${AnimalTable.Columns.SIRE_ID},
+                    CASE
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 1 THEN 14755
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 2 THEN 14855
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 3 THEN 14857
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 4 THEN 14859
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 5 THEN 14861
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 6 THEN 14863
+                        ELSE 0
+                    END	AS _DEFAULT_${AnimalTable.Columns.DAM_ID}
+                    FROM cte_animal_trait_ids
+                    LIMIT 1
+                ),
+                cte_lookup_parent_ids AS (
+                    SELECT
+                        CASE 
+                            WHEN ${AnimalTable.Columns.SIRE_ID} == 0 OR ${AnimalTable.Columns.SIRE_ID} == '' 
+                                THEN (SELECT _DEFAULT_${AnimalTable.Columns.SIRE_ID} FROM cte_animal_default_parent_ids)
+                            ELSE ${AnimalTable.Columns.SIRE_ID}
+                        END AS _LOOKUP_${AnimalTable.Columns.SIRE_ID},
+                        CASE
+                            WHEN ${AnimalTable.Columns.DAM_ID} == 0 OR ${AnimalTable.Columns.DAM_ID} == ''
+                                THEN (SELECT _DEFAULT_${AnimalTable.Columns.DAM_ID} FROM cte_animal_default_parent_ids)
+                            ELSE ${AnimalTable.Columns.DAM_ID}
+                        END AS _LOOKUP_${AnimalTable.Columns.DAM_ID}
+                    FROM cte_animal_trait_ids
+                    LIMIT 1
+                ),
+                cte_animal_breeder_ids AS (
+                    SELECT
+                        ${AnimalRegistrationTable.Columns.ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            ELSE -1
+                        END AS ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID}
+                            ELSE -1
+                        END AS ${AnimalRegistrationTable.Columns.BREEDER_ID}
+                    FROM ${AnimalRegistrationTable.NAME} 
+                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = 
+                        (SELECT ${AnimalTable.Columns.ID} FROM cte_animal_trait_ids)
+                            AND (
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                                    )
+                                    OR
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''                                
+                                    )
+                                )
+                    ORDER BY ${AnimalRegistrationTable.Columns.REGISTRATION_DATE} DESC
+                    LIMIT 1
+                ),
+                cte_sire_breeder_ids AS (
+                    SELECT
+                        ${AnimalRegistrationTable.Columns.ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            ELSE -1
+                        END AS _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID}
+                            ELSE -1
+                        END AS _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}
+                    FROM ${AnimalRegistrationTable.NAME} 
+                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = 
+                        (SELECT ${AnimalTable.Columns.SIRE_ID} FROM cte_animal_trait_ids)
+                            AND (
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                                    )
+                                    OR
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''                                
+                                    )
+                                )
+                    ORDER BY ${AnimalRegistrationTable.Columns.REGISTRATION_DATE} DESC
+                    LIMIT 1
+                ),
+                cte_dam_breeder_ids AS (
+                    SELECT
+                        ${AnimalRegistrationTable.Columns.ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            ELSE -1
+                        END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID}
+                            ELSE -1
+                        END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID}
+                    FROM ${AnimalRegistrationTable.NAME} 
+                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = 
+                        (SELECT ${AnimalTable.Columns.DAM_ID} FROM cte_animal_trait_ids)
+                            AND (
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                                    )
+                                    OR
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''                                
+                                    )
+                                )
+                    ORDER BY ${AnimalRegistrationTable.Columns.REGISTRATION_DATE} DESC
+                    LIMIT 1
+                )
+                SELECT
+                    ${AnimalTable.Columns.ID},
+                    ${AnimalTable.Columns.SIRE_ID},
+                    ${AnimalTable.Columns.DAM_ID},
+                    _LOOKUP_${AnimalTable.Columns.SIRE_ID},
+                    _LOOKUP_${AnimalTable.Columns.DAM_ID},
+                    ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                    ${AnimalRegistrationTable.Columns.BREEDER_ID},
+                    CASE
+                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 0 
+                        THEN (
+                            SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
+                            FROM ${ContactTable.NAME} 
+                            WHERE ${ContactTable.Columns.ID} = ${AnimalRegistrationTable.Columns.BREEDER_ID}
+                        )
+                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 1
+                        THEN (
+                            SELECT ${CompanyTable.Columns.NAME} 
+                            FROM ${CompanyTable.NAME} 
+                            WHERE ${CompanyTable.Columns.ID} = ${AnimalRegistrationTable.Columns.BREEDER_ID})
+                        ELSE 'Unknown Breeder'
+                    END AS ${AnimalRegistrationTable.Columns.BREEDER_NAME},
+                    _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                    _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID},
+                    CASE
+                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 0 
+                        THEN (
+                            SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
+                            FROM ${ContactTable.NAME} 
+                            WHERE ${ContactTable.Columns.ID} = _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}
+                        )
+                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 1
+                        THEN (
+                            SELECT ${CompanyTable.Columns.NAME} 
+                            FROM ${CompanyTable.NAME} 
+                            WHERE ${CompanyTable.Columns.ID} = _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID})
+                        ELSE 'Unknown Sire Breeder'
+                    END AS _SIRE_${AnimalRegistrationTable.Columns.BREEDER_NAME},
+                    _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                    _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID},
+                    CASE 
+                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 0 
+                        THEN (
+                            SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME} 
+                            FROM ${ContactTable.NAME} 
+                            WHERE ${ContactTable.Columns.ID} = _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID})
+                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 1 
+                        THEN (
+                            SELECT ${CompanyTable.Columns.NAME}
+                            FROM ${CompanyTable.NAME} 
+                            WHERE ${CompanyTable.Columns.ID} = _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID})
+                        ELSE 'Unknown Dam Breeder'
+                    END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_NAME}
+                    FROM cte_animal_trait_ids
+                    JOIN cte_lookup_parent_ids
+                    JOIN cte_animal_breeder_ids
+                    JOIN cte_sire_breeder_ids
+                    JOIN cte_dam_breeder_ids"""
+
         /**
          * Uses of this base query for animal basic info MUST
          * include [QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS]
@@ -1712,6 +1958,23 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 damOwnerName = cursor.getString("_DAM_${OwnerUnion.Columns.NAME}"),
                 damFlockPrefixId = cursor.getInt("_DAM_${FlockPrefixTable.Columns.ID}"),
                 damFlockPrefix = cursor.getString("_DAM_${FlockPrefixTable.Columns.PREFIX}")
+            )
+        }
+
+        private fun animalBreedersFromCursor(cursor: Cursor): AnimalBreeders {
+            return AnimalBreeders(
+                animalId = cursor.getInt(AnimalTable.Columns.ID),
+                breederId = cursor.getInt(AnimalRegistrationTable.Columns.BREEDER_ID),
+                breederType = Breeder.Type.fromId(cursor.getInt(AnimalRegistrationTable.Columns.BREEDER_TYPE_ID)),
+                breederName = cursor.getString(AnimalRegistrationTable.Columns.BREEDER_NAME),
+                sireId = cursor.getInt(AnimalTable.Columns.SIRE_ID),
+                sireBreederId = cursor.getInt("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}"),
+                sireBreederType = Breeder.Type.fromId(cursor.getInt("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID}")),
+                sireBreederName = cursor.getString("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_NAME}"),
+                damId = cursor.getInt(AnimalTable.Columns.DAM_ID),
+                damBreederId = cursor.getInt("_DAM_${AnimalRegistrationTable.Columns.BREEDER_ID}"),
+                damBreederType = Breeder.Type.fromId(cursor.getInt("_DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID}")),
+                damBreederName = cursor.getString("_DAM_${AnimalRegistrationTable.Columns.BREEDER_NAME}"),
             )
         }
     }

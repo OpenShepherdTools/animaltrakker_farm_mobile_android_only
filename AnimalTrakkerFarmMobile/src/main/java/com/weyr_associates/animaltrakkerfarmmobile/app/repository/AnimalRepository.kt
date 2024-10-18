@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
@@ -47,6 +48,8 @@ interface AnimalRepository {
     suspend fun queryAnimalRearing(animalId: Int): AnimalRearing?
 
     suspend fun queryAnimalPedigree(animalId: Int): AnimalPedigree?
+
+    suspend fun queryAnimalBreeders(animalId: Int): AnimalBreeders?
 
     suspend fun queryAnimalLastEvaluationWeight(animalId: Int): AnimalWeight?
 

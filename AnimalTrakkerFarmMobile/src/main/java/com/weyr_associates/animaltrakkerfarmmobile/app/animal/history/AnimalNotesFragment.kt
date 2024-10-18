@@ -21,7 +21,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import kotlinx.coroutines.flow.StateFlow
 
 interface AnimalNotesViewModelContract {
-    val animalNoteHistory: StateFlow<List<AnimalNote>>
+    val animalNoteHistory: StateFlow<List<AnimalNote>?>
 }
 
 abstract class AnimalNotesFragment : Fragment(R.layout.fragment_animal_notes) {
@@ -44,14 +44,14 @@ abstract class AnimalNotesFragment : Fragment(R.layout.fragment_animal_notes) {
         }
         collectLatestOnStart(viewModel.animalNoteHistory) { animalNotes ->
             notesAdapter.submitList(animalNotes) {
-                updateDisplay()
+                updateDisplay(hasList = animalNotes != null)
             }
         }
     }
 
-    private fun updateDisplay() {
-        binding.recyclerAnimalNotes.isVisible = notesAdapter.currentList.isNotEmpty()
-        binding.textNoNotesFound.isVisible = notesAdapter.currentList.isEmpty()
+    private fun updateDisplay(hasList: Boolean) {
+        binding.recyclerAnimalNotes.isVisible = hasList && notesAdapter.currentList.isNotEmpty()
+        binding.textNoNotesFound.isVisible = hasList && notesAdapter.currentList.isEmpty()
     }
 
     private class AnimalNotesAdapter : ListAdapter<AnimalNote, AnimalNoteViewHolder>(

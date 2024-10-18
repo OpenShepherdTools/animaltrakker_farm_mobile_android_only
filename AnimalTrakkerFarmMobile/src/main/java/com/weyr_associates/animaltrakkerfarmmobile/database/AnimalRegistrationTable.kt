@@ -18,5 +18,9 @@ object AnimalRegistrationTable {
         const val BREEDER_COMPANY_ID = "id_breeder_id_companyid"
         const val CREATED = "created"
         const val MODIFIED = "modified"
+
+        const val BREEDER_ID = "id_breederid"
+        const val BREEDER_NAME = "breeder_name"
+        const val BREEDER_TYPE_ID = "breeder_type_id"
     }
 }

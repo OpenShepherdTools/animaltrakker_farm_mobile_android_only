@@ -11,6 +11,7 @@ class AnimalDetailedInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
         displayAnimalLifetime = true
         displayAnimalRearing = true
         displayAnimalPedigree = true
+        displayAnimalBreeders = true
         displayAnimalWeight = true
         displayAnimalIdInfo = true
     }
@@ -35,6 +36,7 @@ class AnimalDetailedInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
                 animalLifetime = animalDetails.lifetime
                 animalRearing = animalDetails.rearing
                 animalPedigree = animalDetails.pedigree
+                animalBreeders = animalDetails.breeders
                 animalWeight = animalDetails.weight
             }
         } else {
@@ -43,6 +45,7 @@ class AnimalDetailedInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
                 animalLifetime = null
                 animalRearing = null
                 animalPedigree = null
+                animalBreeders = null
                 animalWeight = null
             }
         }

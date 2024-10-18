@@ -18,6 +18,7 @@
             android:layout_height="wrap_content"/>
     </androidx.core.widget.NestedScrollView>
     <TextView
+        style="?atrkkrBasicInfoTextStyle"
         android:id="@+id/container_no_animal_detailed_info"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

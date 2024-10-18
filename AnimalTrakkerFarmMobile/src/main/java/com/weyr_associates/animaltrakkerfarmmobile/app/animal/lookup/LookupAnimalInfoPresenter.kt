@@ -5,6 +5,7 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalBasicInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewLookupAnimalInfoBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalPedigree
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
@@ -47,6 +48,10 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
         get() = animalBasicInfoPresenter.displayAnimalPedigree
         set(value) { animalBasicInfoPresenter.displayAnimalPedigree = value }
 
+    var displayAnimalBreeders: Boolean
+        get() = animalBasicInfoPresenter.displayAnimalBreeders
+        set(value) { animalBasicInfoPresenter.displayAnimalBreeders = value }
+
     var displayAnimalWeight: Boolean
         get() = animalBasicInfoPresenter.displayAnimalWeight
         set(value) { animalBasicInfoPresenter.displayAnimalWeight = value }
@@ -79,6 +84,12 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
             bindViews()
         }
 
+    var animalBreeders: AnimalBreeders? = null
+        set(value) {
+            field = value
+            bindViews()
+        }
+
     var animalWeight: AnimalWeight? = null
         set(value) {
             field = value
@@ -97,6 +108,7 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
         animalBasicInfoPresenter.animalLifetime = animalLifetime
         animalBasicInfoPresenter.animalRearing = animalRearing
         animalBasicInfoPresenter.animalPedigree = animalPedigree
+        animalBasicInfoPresenter.animalBreeders = animalBreeders
         animalBasicInfoPresenter.animalWeight = animalWeight
         when (val animalInfoState = animalInfoState) {
             null -> {

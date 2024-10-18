@@ -22,7 +22,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import kotlinx.coroutines.flow.StateFlow
 
 interface AnimalDrugHistoryViewModelContract {
-    val animalDrugHistory: StateFlow<List<AnimalDrugEvent>>
+    val animalDrugHistory: StateFlow<List<AnimalDrugEvent>?>
 }
 
 abstract class AnimalDrugHistoryFragment : Fragment(R.layout.fragment_animal_drug_history) {
@@ -45,14 +45,14 @@ abstract class AnimalDrugHistoryFragment : Fragment(R.layout.fragment_animal_dru
         }
         collectLatestOnStart(viewModel.animalDrugHistory) { animalDrugEvents ->
             drugEventsAdapter.submitList(animalDrugEvents) {
-                updateDisplay()
+                updateDisplay(hasList = animalDrugEvents != null)
             }
         }
     }
 
-    private fun updateDisplay() {
-        binding.recyclerAnimalDrugHistory.isVisible = drugEventsAdapter.currentList.isNotEmpty()
-        binding.textNoDrugHistoryFound.isVisible = drugEventsAdapter.currentList.isEmpty()
+    private fun updateDisplay(hasList: Boolean) {
+        binding.recyclerAnimalDrugHistory.isVisible = hasList && drugEventsAdapter.currentList.isNotEmpty()
+        binding.textNoDrugHistoryFound.isVisible = hasList && drugEventsAdapter.currentList.isEmpty()
     }
 
     private class AnimalDrugEventsAdapter : ListAdapter<AnimalDrugEvent, AnimalDrugEventViewHolder>(

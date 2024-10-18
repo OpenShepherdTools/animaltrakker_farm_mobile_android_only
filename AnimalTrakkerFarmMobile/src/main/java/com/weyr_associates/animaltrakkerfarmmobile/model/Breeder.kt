@@ -1,9 +1,13 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
 object Breeder {
+
+    const val TYPE_ID_CONTACT = 0
+    const val TYPE_ID_COMPANY = 1
+
     enum class Type(val id: Int) {
-        CONTACT(0),
-        COMPANY(1);
+        CONTACT(TYPE_ID_CONTACT),
+        COMPANY(TYPE_ID_COMPANY);
 
         companion object {
             fun fromId(id: Int): Type = when(id) {

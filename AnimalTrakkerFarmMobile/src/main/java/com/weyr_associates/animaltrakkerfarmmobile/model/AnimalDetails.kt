@@ -9,6 +9,7 @@ data class AnimalDetails(
     val lifetime: AnimalLifetime,
     val rearing: AnimalRearing,
     val pedigree: AnimalPedigree,
+    val breeders: AnimalBreeders,
     val weight: AnimalWeight?
 ) : Parcelable, HasIdentity<Int> {
     override val id: Int
