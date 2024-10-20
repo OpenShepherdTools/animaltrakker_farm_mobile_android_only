@@ -554,4 +554,5 @@
     <string name="text_breeder">Breeder</string>
     <string name="text_sire_breeder">Sire Breeder</string>
     <string name="text_dam_breeder">Dam Breeder</string>
+    <string name="text_sex">Sex</string>
 </resources>

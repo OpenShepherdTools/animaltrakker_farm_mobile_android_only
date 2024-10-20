@@ -6,124 +6,176 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
     <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline_first_third_horizontal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.33"/>
-    <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guideline_midpoint_horizontal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         app:layout_constraintGuide_percent="0.5"/>
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline_second_third_horizontal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.66"/>
-    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
-        style="?atrkkrDividerStyleHorizontal"
-        android:id="@+id/divider_horizontal_animal_name_and_owner_name"
-        android:layout_width="@dimen/divider_thickness"
-        android:layout_height="0dp"
-        android:layout_marginVertical="@dimen/interior_spacing_margin"
-        app:layout_constraintStart_toStartOf="@id/guideline_first_third_horizontal"
-        app:layout_constraintEnd_toEndOf="@id/guideline_first_third_horizontal"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/divider_vertical_top_section_and_lower_section"/>
-    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
-        style="?atrkkrDividerStyleHorizontal"
-        android:id="@+id/divider_horizontal_owner_name_and_animal_age"
-        android:layout_width="@dimen/divider_thickness"
-        android:layout_height="0dp"
-        android:layout_marginVertical="@dimen/interior_spacing_margin"
-        app:layout_constraintStart_toStartOf="@id/guideline_second_third_horizontal"
-        app:layout_constraintEnd_toEndOf="@id/guideline_second_third_horizontal"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/divider_vertical_top_section_and_lower_section"/>
     <TextView
         style="?atrkkrBasicInfoLabelStyle"
-        android:id="@+id/text_name_label"
+        android:id="@+id/text_animal_name_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/activity_margin"
         android:layout_marginTop="@dimen/interior_spacing_margin"
         android:text="@string/name_lbl"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/guideline_first_third_horizontal"
+        app:layout_constraintStart_toStartOf="@id/text_animal_name"
+        app:layout_constraintEnd_toEndOf="@id/text_animal_name"
         app:layout_constraintTop_toTopOf="parent"/>
     <TextView
         style="?atrkkrBasicInfoTextStyle"
         android:id="@+id/text_animal_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/activity_margin"
         android:layout_marginBottom="@dimen/interior_spacing_margin"
+        app:layout_constraintWidth_default="wrap"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintHorizontal_weight="0.5"
         app:layout_constraintVertical_bias="0.0"
-        app:layout_constraintStart_toStartOf="@id/text_name_label"
-        app:layout_constraintEnd_toEndOf="@id/text_name_label"
-        app:layout_constraintTop_toBottomOf="@id/text_name_label"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/divider_horizontal_name_and_sex"
+        app:layout_constraintTop_toBottomOf="@id/text_animal_name_label"
         tools:text="Animal Name"/>
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+        style="?atrkkrDividerStyleHorizontal"
+        android:id="@+id/divider_horizontal_name_and_sex"
+        android:layout_width="@dimen/divider_thickness"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="@dimen/interior_spacing_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        app:layout_constraintStart_toEndOf="@id/text_animal_name"
+        app:layout_constraintEnd_toStartOf="@id/text_animal_sex"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/divider_vertical_flock_and_breed_name"/>
     <TextView
         style="?atrkkrBasicInfoLabelStyle"
-        android:id="@+id/text_owner_label"
+        android:id="@+id/text_animal_sex_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/activity_margin"
         android:layout_marginTop="@dimen/interior_spacing_margin"
-        android:text="@string/animal_owner_lbl"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toEndOf="@id/guideline_first_third_horizontal"
-        app:layout_constraintEnd_toStartOf="@id/guideline_second_third_horizontal"/>
+        android:text="@string/text_sex"
+        app:layout_constraintStart_toStartOf="@id/text_animal_sex"
+        app:layout_constraintEnd_toEndOf="@id/text_animal_sex"
+        app:layout_constraintTop_toTopOf="parent"/>
     <TextView
         style="?atrkkrBasicInfoTextStyle"
-        android:id="@+id/text_owner_name"
+        android:id="@+id/text_animal_sex"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/interior_spacing_margin"
+        android:maxLines="1"
+        app:layout_constraintWidth_default="wrap"
+        app:layout_constraintHorizontal_weight="0.2"
         app:layout_constraintVertical_bias="0.0"
-        app:layout_constraintStart_toStartOf="@id/text_owner_label"
-        app:layout_constraintEnd_toEndOf="@id/text_owner_label"
-        app:layout_constraintTop_toBottomOf="@id/text_owner_label"
-        tools:text="Owner Name"/>
+        app:layout_constraintStart_toEndOf="@id/divider_horizontal_name_and_sex"
+        app:layout_constraintEnd_toStartOf="@id/divider_horizontal_sex_and_age"
+        app:layout_constraintTop_toBottomOf="@id/text_animal_sex_label"
+        tools:text="Animal Sex"/>
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+        style="?atrkkrDividerStyleHorizontal"
+        android:id="@+id/divider_horizontal_sex_and_age"
+        android:layout_width="@dimen/divider_thickness"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="@dimen/interior_spacing_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        app:layout_constraintStart_toEndOf="@id/text_animal_sex"
+        app:layout_constraintEnd_toStartOf="@id/text_animal_age"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/divider_vertical_flock_and_breed_name"/>
     <TextView
         style="?atrkkrBasicInfoLabelStyle"
         android:id="@+id/text_animal_age_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/activity_margin"
         android:layout_marginTop="@dimen/interior_spacing_margin"
         android:text="@string/animal_age_lbl"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toEndOf="@id/guideline_second_third_horizontal"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintStart_toStartOf="@id/text_animal_age"
+        app:layout_constraintEnd_toEndOf="@id/text_animal_age"/>
     <TextView
         style="?atrkkrBasicInfoTextStyle"
         android:id="@+id/text_animal_age"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/interior_spacing_margin"
+        android:maxLines="1"
+        app:layout_constraintWidth_default="wrap"
+        app:layout_constraintHorizontal_weight="0.3"
         app:layout_constraintVertical_bias="0.0"
-        app:layout_constraintStart_toStartOf="@id/text_animal_age_label"
-        app:layout_constraintEnd_toEndOf="@id/text_animal_age_label"
+        app:layout_constraintStart_toEndOf="@id/divider_horizontal_sex_and_age"
+        app:layout_constraintEnd_toStartOf="@id/image_animal_dead"
+        app:layout_goneMarginEnd="@dimen/activity_margin"
         app:layout_constraintTop_toBottomOf="@id/text_animal_age_label"
         tools:text="Animal Age"/>
+    <ImageView
+        android:id="@+id/image_animal_dead"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="@dimen/interior_spacing_margin_half"
+        android:layout_marginEnd="@dimen/activity_margin"
+        android:src="@drawable/ic_skull"
+        app:layout_constraintStart_toEndOf="@id/text_animal_age"
+        app:layout_constraintEnd_toStartOf="@id/divider_horizontal_actions"
+        app:layout_constraintBottom_toBottomOf="@id/text_animal_age"
+        tools:visibility="visible"/>
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+        style="?atrkkrDividerStyleHorizontal"
+        android:id="@+id/divider_horizontal_actions"
+        android:layout_width="@dimen/divider_thickness"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        app:layout_constraintEnd_toStartOf="@id/image_add_note"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/divider_vertical_flock_and_breed_name"/>
+    <ImageView
+        android:id="@+id/image_add_note"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginVertical="@dimen/activity_margin"
+        android:background="@drawable/background_ripple"
+        android:src="@drawable/ic_add_note"
+        app:layout_constraintEnd_toStartOf="@id/image_add_alert"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <ImageView
+        android:id="@+id/image_add_alert"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginVertical="@dimen/activity_margin"
+        android:background="@drawable/background_ripple"
+        android:src="@drawable/ic_add_alert"
+        app:layout_constraintEnd_toStartOf="@id/image_animal_details"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible"/>
+    <ImageView
+        android:id="@+id/image_animal_details"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="@dimen/activity_margin"
+        android:layout_marginVertical="@dimen/activity_margin"
+        android:background="@drawable/background_ripple"
+        android:src="@drawable/ic_expand"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible"/>
     <androidx.constraintlayout.widget.Barrier
-        android:id="@+id/barrier_top_section_info"
+        android:id="@+id/barrier_animal_name_and_actions"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:barrierDirection="bottom"
         app:barrierMargin="@dimen/interior_spacing_margin"
-        app:constraint_referenced_ids="text_animal_name,text_owner_name,text_animal_age"/>
+        app:constraint_referenced_ids="text_animal_name,text_animal_sex,text_animal_age,image_add_note,image_add_alert,image_animal_details"/>
     <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
-        android:id="@+id/divider_vertical_top_section_and_lower_section"
+        android:id="@+id/divider_vertical_flock_and_breed_name"
         android:layout_width="0dp"
         android:layout_height="@dimen/divider_thickness"
         android:layout_marginHorizontal="@dimen/activity_margin"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/barrier_top_section_info"/>
+        app:layout_constraintTop_toBottomOf="@id/barrier_animal_name_and_actions"/>
     <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
         style="?atrkkrDividerStyleHorizontal"
         android:id="@+id/divider_horizontal_flock_name_breed_name"
@@ -132,19 +184,20 @@
         android:layout_marginVertical="@dimen/interior_spacing_margin"
         app:layout_constraintStart_toStartOf="@id/guideline_midpoint_horizontal"
         app:layout_constraintEnd_toEndOf="@id/guideline_midpoint_horizontal"
-        app:layout_constraintTop_toBottomOf="@id/divider_vertical_top_section_and_lower_section"
+        app:layout_constraintTop_toBottomOf="@id/divider_vertical_flock_and_breed_name"
         app:layout_constraintBottom_toBottomOf="parent"/>
     <TextView
         style="?atrkkrBasicInfoLabelStyle"
         android:id="@+id/text_flock_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginStart="@dimen/activity_margin"
+        android:layout_marginEnd="@dimen/interior_spacing_margin"
         android:layout_marginTop="@dimen/interior_spacing_margin"
         android:text="@string/animal_flock_lbl"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/guideline_midpoint_horizontal"
-        app:layout_constraintTop_toBottomOf="@id/divider_vertical_top_section_and_lower_section"/>
+        app:layout_constraintTop_toBottomOf="@id/divider_vertical_flock_and_breed_name"/>
     <TextView
         style="?atrkkrBasicInfoTextStyle"
         android:id="@+id/text_flock_name"
@@ -162,10 +215,11 @@
         android:id="@+id/text_breed_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginStart="@dimen/interior_spacing_margin"
+        android:layout_marginEnd="@dimen/activity_margin"
         android:layout_marginTop="@dimen/interior_spacing_margin"
         android:text="@string/breed_lbl"
-        app:layout_constraintTop_toBottomOf="@id/divider_vertical_top_section_and_lower_section"
+        app:layout_constraintTop_toBottomOf="@id/divider_vertical_flock_and_breed_name"
         app:layout_constraintStart_toEndOf="@id/guideline_midpoint_horizontal"
         app:layout_constraintEnd_toEndOf="parent"/>
     <TextView

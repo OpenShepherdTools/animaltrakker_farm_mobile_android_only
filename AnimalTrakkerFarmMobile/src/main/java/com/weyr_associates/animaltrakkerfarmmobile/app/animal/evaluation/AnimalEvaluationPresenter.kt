@@ -17,10 +17,6 @@ class AnimalEvaluationPresenter(binding: ViewAnimalEvaluationBinding? = null) {
             bindViews()
         }
 
-    var onAnimalDetailsClicked: (() -> Unit)?
-        get() = lookupAnimalInfoPresenter.onAnimalDetailsClicked
-        set(value) { lookupAnimalInfoPresenter.onAnimalDetailsClicked = value }
-
     var animalInfoState: LookupAnimalInfo.AnimalInfoState? = null
         set(value) {
             field = value

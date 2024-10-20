@@ -6,7 +6,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 class AnimalDetailedInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
 
     private val animalBasicInfoPresenter = AnimalBasicInfoPresenter(binding).apply {
-        displayAnimalDetailsButton = false
+        displayShowAnimalDetailsButton = false
         displayFlockAndBreed = true
         displayAnimalLifetime = true
         displayAnimalRearing = true

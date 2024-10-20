@@ -25,12 +25,8 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
         }
 
     var displayAnimalDetailsButton: Boolean
-        get() = animalBasicInfoPresenter.displayAnimalDetailsButton
-        set(value) { animalBasicInfoPresenter.displayAnimalDetailsButton = value }
-
-    var onAnimalDetailsClicked: (() -> Unit)?
-        get() = animalBasicInfoPresenter.onAnimalDetailsClicked
-        set(value) { animalBasicInfoPresenter.onAnimalDetailsClicked = value }
+        get() = animalBasicInfoPresenter.displayShowAnimalDetailsButton
+        set(value) { animalBasicInfoPresenter.displayShowAnimalDetailsButton = value }
 
     var displayFlockAndBreed: Boolean
         get() = animalBasicInfoPresenter.displayFlockAndBreed

@@ -3,6 +3,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 import android.content.Context
 import androidx.core.view.isVisible
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.details.AnimalDetailsActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.formattedForDisplay
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoHeaderBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -28,13 +30,58 @@ class AnimalBasicInfoHeaderPresenter(binding: ViewAnimalBasicInfoHeaderBinding? 
                 bindViews()
             }
         }
+
+    var displayTakeNote: Boolean = true
+        set(value) {
+            if (field != value) {
+                field = value
+                bindViews()
+            }
+        }
+
+    var displayAddAlert: Boolean = true
+        set(value) {
+            if (field != value) {
+                field = value
+                bindViews()
+            }
+        }
+
+    var displayShowDetails: Boolean = true
+        set(value) {
+            if (field != value) {
+                field = value
+                bindViews()
+            }
+        }
+
     private fun bindViews() {
         val binding = binding ?: return
         val context = binding.root.context
         binding.textAnimalName.text = animalBasicInfo?.name ?: ""
-        binding.textOwnerName.text = animalBasicInfo?.let {
-            it.ownerName ?: getNotApplicableString(context)
-        } ?: ""
+        binding.imageAddNote.isVisible = displayTakeNote
+        binding.imageAddNote.setOnClickListener {
+            animalBasicInfo?.let {
+                context.startActivity(TakeNotesActivity.newIntent(context, it.id))
+            }
+        }
+        binding.imageAddAlert.isVisible = displayAddAlert
+        binding.imageAddAlert.setOnClickListener {
+            //TODO: Add open add animal alert here
+        }
+        binding.imageAnimalDetails.isVisible = displayShowDetails
+        binding.imageAnimalDetails.setOnClickListener {
+            animalBasicInfo?.let {
+                context.startActivity(
+                    AnimalDetailsActivity.newIntent(context, it.id)
+                )
+            }
+        }
+        binding.textAnimalSex.text = animalBasicInfo?.sexName ?: ""
+        binding.textAnimalAge.text = animalBasicInfo?.animalAge?.formattedForDisplay(context) ?: ""
+        binding.imageAnimalDead.isVisible = animalBasicInfo?.isDead ?: false
+        binding.dividerVerticalFlockAndBreedName.isVisible = displayFlockAndBreed
+        binding.dividerHorizontalFlockNameBreedName.isVisible = displayFlockAndBreed
         binding.textFlockLabel.isVisible = displayFlockAndBreed
         with(binding.textFlockName) {
             isVisible = displayFlockAndBreed
@@ -51,15 +98,6 @@ class AnimalBasicInfoHeaderPresenter(binding: ViewAnimalBasicInfoHeaderBinding? 
                 animalBasicInfo?.breedName ?: ""
             } else null
         }
-        binding.dividerVerticalTopSectionAndLowerSection.isVisible = displayFlockAndBreed
-        binding.dividerHorizontalFlockNameBreedName.isVisible = displayFlockAndBreed
-        binding.textAnimalAge.text = animalBasicInfo?.let {
-            if (it.isDead) {
-                "${it.animalAge.formattedForDisplay(context)} (${context.getString(R.string.text_label_dead)})"
-            } else {
-                it.animalAge.formattedForDisplay(context)
-            }
-        } ?: ""
     }
 
     private fun getNotApplicableString(context: Context): String {

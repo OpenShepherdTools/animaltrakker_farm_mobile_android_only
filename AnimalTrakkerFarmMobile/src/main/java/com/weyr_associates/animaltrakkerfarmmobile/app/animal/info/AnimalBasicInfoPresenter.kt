@@ -1,8 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
 import androidx.core.view.isGone
-import androidx.core.view.isVisible
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.details.AnimalDetailsActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -35,21 +33,17 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
             bindViews()
         }
 
-    var displayAnimalDetailsButton: Boolean = true
-        set(value) {
-            field = value
-            bindViews()
-        }
+    var displayTakeNoteButton: Boolean
+        get() = animalHeaderPresenter.displayTakeNote
+        set(value) { animalHeaderPresenter.displayTakeNote = value }
 
-    var onAnimalDetailsClicked: (() -> Unit)? = {
-        binding?.root?.context?.let { context ->
-            animalBasicInfo?.id?.let { animalId ->
-                context.startActivity(
-                    AnimalDetailsActivity.newIntent(context, animalId)
-                )
-            }
-        }
-    }
+    var displayAddAlertButton: Boolean
+        get() = animalHeaderPresenter.displayAddAlert
+        set(value) { animalHeaderPresenter.displayAddAlert = value }
+
+    var displayShowAnimalDetailsButton: Boolean
+        get() = animalHeaderPresenter.displayShowDetails
+        set(value) { animalHeaderPresenter.displayShowDetails = value }
 
     var displayFlockAndBreed: Boolean
         get() = animalHeaderPresenter.displayFlockAndBreed
@@ -141,12 +135,6 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
 
     private fun bindViews() {
         val binding = binding ?: return
-        binding.buttonAnimalDetails.isVisible = displayAnimalDetailsButton
-        binding.buttonAnimalDetails.setOnClickListener(
-            if (displayAnimalDetailsButton) {
-                { onAnimalDetailsClicked?.invoke() }
-            } else null
-        )
         animalHeaderPresenter.animalBasicInfo = animalBasicInfo
         animalLifetimePresenter.animalLifetime = if (displayAnimalLifetime)
             animalLifetime else null
