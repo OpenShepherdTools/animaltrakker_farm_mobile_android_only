@@ -58,7 +58,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalPedigree
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
@@ -77,7 +77,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TransferReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
-import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
@@ -191,20 +190,20 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             val basicInfoDeferred = async { queryAnimalBasicInfoByAnimalId(animalId) }
             val lifetimeDeferred = async { queryAnimalLifetime(animalId) }
             val rearingDeferred = async { queryAnimalRearing(animalId) }
-            val pedigreeDeferred = async { queryAnimalPedigree(animalId) }
+            val parentageDeferred = async { queryAnimalParentage(animalId) }
             val breedersDeferred = async { queryAnimalBreeders(animalId) }
             val weightDeferred = async { queryAnimalLastEvaluationWeight(animalId) }
             awaitAll(
                 basicInfoDeferred,
                 lifetimeDeferred,
                 rearingDeferred,
-                pedigreeDeferred,
+                parentageDeferred,
                 breedersDeferred,
                 weightDeferred
-            ) { basicInfo, lifetime, rearing, pedigree, breeders, weight ->
+            ) { basicInfo, lifetime, rearing, parentage, breeders, weight ->
                 when {
-                    basicInfo != null && lifetime != null && rearing != null && pedigree != null && breeders != null -> {
-                        AnimalDetails(basicInfo, lifetime, rearing, pedigree, breeders, weight)
+                    basicInfo != null && lifetime != null && rearing != null && parentage != null && breeders != null -> {
+                        AnimalDetails(basicInfo, lifetime, rearing, parentage, breeders, weight)
                     }
                     else -> null
                 }
@@ -234,13 +233,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun queryAnimalPedigree(animalId: Int): AnimalPedigree? {
+    override suspend fun queryAnimalParentage(animalId: Int): AnimalParentage? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
-                SQL_QUERY_ANIMAL_PEDIGREE,
+                SQL_QUERY_ANIMAL_PARENTAGE,
                 arrayOf(animalId.toString())
             )?.use { cursor ->
-                cursor.readFirstItem(::animalPedigreeFromCursor)
+                cursor.readFirstItem(::animalParentageFromCursor)
             }
         }
     }
@@ -1119,7 +1118,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ORDER BY ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE} DESC,
                     ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME} DESC"""
 
-        private const val SQL_QUERY_ANIMAL_PEDIGREE =
+        private const val SQL_QUERY_ANIMAL_PARENTAGE =
             """WITH
                 cte_animal_trait_ids AS (
                     SELECT 
@@ -1575,7 +1574,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 				    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.NUMBER}, 
     				${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.PREFIX},
 				    ${CompanyTable.NAME}.${CompanyTable.Columns.NAME},
-				    ${ContactTable.Columns.LAST_NAME} as ${ContactTable.Columns.FULL_NAME_ALIAS},
+				    ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME} 
+                        AS ${ContactTable.Columns.FULL_NAME_ALIAS},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID},
                     ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID},
 				    ${IdTypeTable.NAME}.${IdTypeTable.Columns.NAME},
@@ -1942,8 +1942,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             )
         }
 
-        private fun animalPedigreeFromCursor(cursor: Cursor): AnimalPedigree {
-            return AnimalPedigree(
+        private fun animalParentageFromCursor(cursor: Cursor): AnimalParentage {
+            return AnimalParentage(
                 sireAnimalId = cursor.getInt(AnimalTable.Columns.SIRE_ID),
                 sireName = cursor.getString("_SIRE_${AnimalTable.Columns.NAME}"),
                 sireOwnerType = Owner.Type.fromId(cursor.getInt("_SIRE_${OwnerUnion.Columns.TYPE}")),

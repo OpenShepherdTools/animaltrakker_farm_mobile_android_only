@@ -1,11 +1,11 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalRearingBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoSectionRearingBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 
-class AnimalRearingPresenter(binding: ViewAnimalRearingBinding? = null) {
+class AnimalRearingPresenter(binding: ViewAnimalInfoSectionRearingBinding? = null) {
 
-    var binding: ViewAnimalRearingBinding? = binding
+    var binding: ViewAnimalInfoSectionRearingBinding? = binding
         set(value) {
             field = value
             bindViews()

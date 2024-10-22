@@ -3,12 +3,12 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 import androidx.core.view.isGone
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalLifetimeBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoSectionLifetimeBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 
-class AnimalLifetimePresenter(binding: ViewAnimalLifetimeBinding? = null) {
+class AnimalLifetimePresenter(binding: ViewAnimalInfoSectionLifetimeBinding? = null) {
 
-    var binding: ViewAnimalLifetimeBinding? = binding
+    var binding: ViewAnimalInfoSectionLifetimeBinding? = binding
         set(value) {
             field = value
             bindViews()

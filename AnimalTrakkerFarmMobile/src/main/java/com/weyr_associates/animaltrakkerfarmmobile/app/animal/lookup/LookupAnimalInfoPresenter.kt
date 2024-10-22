@@ -7,7 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalBasicIn
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewLookupAnimalInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalPedigree
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 
@@ -31,22 +31,6 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
     var displayFlockAndBreed: Boolean
         get() = animalBasicInfoPresenter.displayFlockAndBreed
         set(value) { animalBasicInfoPresenter.displayFlockAndBreed = value }
-
-    var displayAnimalLifetime: Boolean
-        get() = animalBasicInfoPresenter.displayAnimalLifetime
-        set(value) { animalBasicInfoPresenter.displayAnimalLifetime = value }
-
-    var displayAnimalRearing: Boolean
-        get() = animalBasicInfoPresenter.displayAnimalRearing
-        set(value) { animalBasicInfoPresenter.displayAnimalRearing = value }
-
-    var displayAnimalPedigree: Boolean
-        get() = animalBasicInfoPresenter.displayAnimalPedigree
-        set(value) { animalBasicInfoPresenter.displayAnimalPedigree = value }
-
-    var displayAnimalBreeders: Boolean
-        get() = animalBasicInfoPresenter.displayAnimalBreeders
-        set(value) { animalBasicInfoPresenter.displayAnimalBreeders = value }
 
     var displayAnimalWeight: Boolean
         get() = animalBasicInfoPresenter.displayAnimalWeight
@@ -74,7 +58,7 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
             bindViews()
         }
 
-    var animalPedigree: AnimalPedigree? = null
+    var animalParentage: AnimalParentage? = null
         set(value) {
             field = value
             bindViews()
@@ -101,10 +85,6 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
     private fun bindViews() {
         val binding = binding ?: return
         noAnimalInfoPresenter.animalInfoState = animalInfoState
-        animalBasicInfoPresenter.animalLifetime = animalLifetime
-        animalBasicInfoPresenter.animalRearing = animalRearing
-        animalBasicInfoPresenter.animalPedigree = animalPedigree
-        animalBasicInfoPresenter.animalBreeders = animalBreeders
         animalBasicInfoPresenter.animalWeight = animalWeight
         when (val animalInfoState = animalInfoState) {
             null -> {
