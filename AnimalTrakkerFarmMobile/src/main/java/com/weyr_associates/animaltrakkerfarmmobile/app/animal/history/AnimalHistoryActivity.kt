@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.tabs.TabLayoutMediator
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
@@ -57,12 +58,17 @@ class AnimalHistoryActivity : AppCompatActivity() {
         animalId?.let { viewModel.lookupAnimalInfoById(animalId) }
     }
 
+    private val addAnimalAlertLauncher = registerForActivityResult(AddAnimalAlert.Contract()) { result ->
+        if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
     private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
         result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
+            addAnimalAlertLauncher = this@AnimalHistoryActivity.addAnimalAlertLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 addAndSelectAnimalLauncher.launch(AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber))
             }

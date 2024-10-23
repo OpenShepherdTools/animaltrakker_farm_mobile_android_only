@@ -1,6 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
+import androidx.activity.result.ActivityResultLauncher
 import androidx.core.view.isVisible
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlertActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.details.AnimalDetailsActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.formattedForDisplay
@@ -45,6 +48,8 @@ class AnimalInfoHeaderPresenter(binding: ViewAnimalInfoHeaderBinding? = null) {
             }
         }
 
+    var addAnimalAlertLauncher: ActivityResultLauncher<AddAnimalAlert.Request>? = null
+
     private fun bindViews() {
         val binding = binding ?: return
         val context = binding.root.context
@@ -52,12 +57,27 @@ class AnimalInfoHeaderPresenter(binding: ViewAnimalInfoHeaderBinding? = null) {
         binding.imageAddNote.isVisible = displayTakeNote
         binding.imageAddNote.setOnClickListener {
             animalBasicInfo?.let {
-                context.startActivity(TakeNotesActivity.newIntent(context, it.id))
+                context.startActivity(
+                    TakeNotesActivity.newIntent(context, it.id)
+                )
             }
         }
         binding.imageAddAlert.isVisible = displayAddAlert
         binding.imageAddAlert.setOnClickListener {
-            //TODO: Add open add animal alert here
+            animalBasicInfo?.let { animalBasicInfo ->
+                addAnimalAlertLauncher?.launch(
+                    AddAnimalAlert.Request(
+                        animalBasicInfo.id,
+                        animalBasicInfo.name
+                    )
+                ) ?: context.startActivity(
+                    AddAnimalAlertActivity.newIntent(
+                        context,
+                        animalBasicInfo.id,
+                        animalBasicInfo.name
+                    )
+                )
+            }
         }
         binding.imageAnimalDetails.isVisible = displayShowDetails
         binding.imageAnimalDetails.setOnClickListener {

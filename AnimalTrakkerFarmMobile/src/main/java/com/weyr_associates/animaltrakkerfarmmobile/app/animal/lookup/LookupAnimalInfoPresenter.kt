@@ -1,14 +1,12 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup
 
+import androidx.activity.result.ActivityResultLauncher
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalBasicInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewLookupAnimalInfoBinding
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 
 class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
@@ -46,30 +44,6 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
             bindViews()
         }
 
-    var animalLifetime: AnimalLifetime? = null
-        set(value) {
-            field = value
-            bindViews()
-        }
-
-    var animalRearing: AnimalRearing? = null
-        set(value) {
-            field = value
-            bindViews()
-        }
-
-    var animalParentage: AnimalParentage? = null
-        set(value) {
-            field = value
-            bindViews()
-        }
-
-    var animalBreeders: AnimalBreeders? = null
-        set(value) {
-            field = value
-            bindViews()
-        }
-
     var animalWeight: AnimalWeight? = null
         set(value) {
             field = value
@@ -81,6 +55,10 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
             field = value
             noAnimalInfoPresenter.onAddAnimalWithEIDClicked = value
         }
+
+    var addAnimalAlertLauncher: ActivityResultLauncher<AddAnimalAlert.Request>?
+        get() = animalBasicInfoPresenter.addAnimalAlertLauncher
+        set(value) { animalBasicInfoPresenter.addAnimalAlertLauncher = value }
 
     private fun bindViews() {
         val binding = binding ?: return

@@ -1,6 +1,8 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
+import androidx.activity.result.ActivityResultLauncher
 import androidx.core.view.isGone
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoBasicBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -43,7 +45,6 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalInfoBasicBinding? = null) {
             }
         }
 
-
     var displayAnimalWeight: Boolean = false
         set(value) {
             if (field != value) {
@@ -71,6 +72,10 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalInfoBasicBinding? = null) {
             field = value
             bindViews()
         }
+
+    var addAnimalAlertLauncher: ActivityResultLauncher<AddAnimalAlert.Request>?
+        get() = animalHeaderPresenter.addAnimalAlertLauncher
+        set(value) { animalHeaderPresenter.addAnimalAlertLauncher = value }
 
     private fun bindViews() {
         val binding = binding ?: return
