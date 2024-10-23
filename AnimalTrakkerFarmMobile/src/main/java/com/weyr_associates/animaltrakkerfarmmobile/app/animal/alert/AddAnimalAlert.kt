@@ -27,9 +27,12 @@ object AddAnimalAlert {
         }
 
         override fun parseResult(resultCode: Int, intent: Intent?): Result {
+            val isSuccess = resultCode == Activity.RESULT_OK
             return Result(
-                animalId = requireNotNull(intent).getIntExtra(EXTRA_ANIMAL_ID, 0),
-                success = resultCode == Activity.RESULT_OK
+                animalId = if (isSuccess) {
+                    requireNotNull(intent).getIntExtra(EXTRA_ANIMAL_ID, 0)
+                } else 0,
+                success = isSuccess
             )
         }
     }
