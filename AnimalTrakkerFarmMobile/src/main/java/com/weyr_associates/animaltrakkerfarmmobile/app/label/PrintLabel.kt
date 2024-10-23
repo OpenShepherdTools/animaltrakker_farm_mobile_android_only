@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.label
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.result.contract.ActivityResultContract
 
 object PrintLabel {
 
@@ -19,6 +20,8 @@ object PrintLabel {
     const val PREFS_KEY_PRINT_LABEL_TEXT = "label"
     const val DEFAULT_PRINT_LABEL_TEXT = "text"
 
+    const val RESULT_CODE_SUCCESS = 444
+
     fun newIntentToEncode(printLabelData: PrintLabelData, autoPrint: Boolean): Intent {
         return Intent().apply {
             action = ACTION_ENCODE_LABEL_DATA
@@ -32,6 +35,31 @@ object PrintLabel {
                 putExtra(EXTRA_ENCODE_SHEEPNAME, formatSheepName())
                 putExtra(EXTRA_ENCODE_DATE, formatDateTime())
             }
+        }
+    }
+
+    fun newIntentToPrint(context: Context, autoPrint: Boolean): Intent {
+        return Intent(context, StartMenu::class.java).apply {
+            putExtra(Intent.EXTRA_STREAM, StartMenu.tempFileForBarcodePrinting(context))
+            type = "image/png"
+            if (autoPrint) {
+                addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+            }
+        }
+    }
+
+    data class Request(
+        val printLabelData: PrintLabelData,
+        val autoPrint: Boolean
+    )
+
+    class Contract : ActivityResultContract<Request, Boolean>() {
+        override fun createIntent(context: Context, input: Request): Intent {
+            return newIntentToEncode(input.printLabelData, input.autoPrint)
+        }
+
+        override fun parseResult(resultCode: Int, intent: Intent?): Boolean {
+            return resultCode == RESULT_CODE_SUCCESS
         }
     }
 }
