@@ -10,6 +10,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channel.eventEmitter
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
@@ -23,7 +24,8 @@ class AnimalHistoryViewModel(
     private val animalRepository: AnimalRepository
 ) : ViewModel(), LookupAnimalInfo, EmitsAnimalAlerts,
     AnimalNotesViewModelContract, AnimalDrugHistoryViewModelContract,
-    AnimalTissueSampleHistoryViewModelContract, AnimalTissueTestHistoryViewModelContract {
+    AnimalTissueSampleHistoryViewModelContract, AnimalTissueTestHistoryViewModelContract,
+    AnimalEvaluationsHistoryViewModelContract {
 
     sealed interface Event
 
@@ -67,6 +69,15 @@ class AnimalHistoryViewModel(
         when (animalInfoState) {
             is LookupAnimalInfo.AnimalInfoState.Loaded -> {
                 animalRepository.queryAnimalTissueTestHistory(animalInfoState.animalBasicInfo.id)
+            }
+            else -> emptyList()
+        }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    override val animalEvaluationsHistory: StateFlow<List<AnimalEvaluation>?> = animalInfoState.mapLatest { animalInfoState ->
+        when (animalInfoState) {
+            is LookupAnimalInfo.AnimalInfoState.Loaded -> {
+                animalRepository.queryAnimalEvaluationHistory(animalInfoState.animalBasicInfo.id)
             }
             else -> emptyList()
         }

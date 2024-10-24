@@ -90,6 +90,9 @@ class AnimalHistoryActivity : AppCompatActivity() {
         override fun createAnimalTissueTestSampleFragment(): AnimalTissueTestHistoryFragment {
             return AnimalHistoryTissueTestsFragment()
         }
+        override fun createAnimalEvaluationHistoryFragment(): AnimalEvaluationHistoryFragment {
+            return AnimalHistoryEvaluationsFragment()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -172,6 +175,13 @@ class AnimalHistoryActivity : AppCompatActivity() {
 
     class AnimalHistoryTissueTestsFragment : AnimalTissueTestHistoryFragment() {
         override val viewModel: AnimalTissueTestHistoryViewModelContract
+            by activityViewModels<AnimalHistoryViewModel> {
+                ViewModelFactory(requireContext())
+            }
+    }
+
+    class AnimalHistoryEvaluationsFragment : AnimalEvaluationHistoryFragment() {
+        override val viewModel: AnimalEvaluationsHistoryViewModelContract
             by activityViewModels<AnimalHistoryViewModel> {
                 ViewModelFactory(requireContext())
             }

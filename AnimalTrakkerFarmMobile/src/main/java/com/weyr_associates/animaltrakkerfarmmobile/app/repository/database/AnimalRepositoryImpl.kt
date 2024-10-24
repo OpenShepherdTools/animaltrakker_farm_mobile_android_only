@@ -25,8 +25,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.CustomEvalTraitsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DeathReasonTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.EvalTraitTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.FlockPrefixTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdColorTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
@@ -38,6 +40,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.SpeciesTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.TissueSampleTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.TissueTestTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.UnitsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getFloat
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
@@ -56,6 +59,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDeath
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
@@ -306,6 +310,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 arrayOf(animalId.toString())
             )?.use { cursor ->
                 cursor.readAllItems(::tissueTestEventFromCursor)
+            } ?: emptyList()
+        }
+    }
+
+    override suspend fun queryAnimalEvaluationHistory(animalId: Int): List<AnimalEvaluation> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_EVALUATIONS,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::animalEvaluationFromCursor)
             } ?: emptyList()
         }
     }
@@ -1772,6 +1787,154 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         END = TABLE_REAR_TYPE.${BirthTypeTable.Columns.ID}
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 
+        private const val SQL_QUERY_ANIMAL_EVALUATIONS = """
+            SELECT
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ID},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ANIMAL_ID},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ANIMAL_RANK},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.NUMBER_RANKED},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_DATE},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_TIME},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_01} AS trait_1_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_01} AS trait_1_score,
+                trait_1_name_table.${EvalTraitTable.Columns.NAME} AS trait_1_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_02} AS trait_2_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_02} AS trait_2_score,
+                trait_2_name_table.${EvalTraitTable.Columns.NAME} AS trait_2_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_03} AS trait_3_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_03} AS trait_3_score,
+                trait_3_name_table.${EvalTraitTable.Columns.NAME} AS trait_3_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_04} AS trait_4_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_04} AS trait_4_score,
+                trait_4_name_table.${EvalTraitTable.Columns.NAME} AS trait_4_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_05} AS trait_5_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_05} AS trait_5_score,
+                trait_5_name_table.${EvalTraitTable.Columns.NAME} AS trait_5_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_06} AS trait_6_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_06} AS trait_6_score,
+                trait_6_name_table.${EvalTraitTable.Columns.NAME} AS trait_6_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_07} AS trait_7_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_07} AS trait_7_score,
+                trait_7_name_table.${EvalTraitTable.Columns.NAME} AS trait_7_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_08} AS trait_8_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_08} AS trait_8_score,
+                trait_8_name_table.${EvalTraitTable.Columns.NAME} AS trait_8_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_09} AS trait_9_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_09} AS trait_9_score,
+                trait_9_name_table.${EvalTraitTable.Columns.NAME} AS trait_9_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_10} AS trait_10_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_10} AS trait_10_score,
+                trait_10_name_table.${EvalTraitTable.Columns.NAME} AS trait_10_name, 
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_11} AS trait_11_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_11} AS trait_11_score,
+                trait_11_name_table.${EvalTraitTable.Columns.NAME} AS trait_11_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11} AS trait_11_units_id,
+                trait_11_units_table.${UnitsTable.Columns.ABBREVIATION} AS trait_11_units_abbrev,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_12} AS trait_12_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_12} AS trait_12_score,
+                trait_12_name_table.${EvalTraitTable.Columns.NAME} AS trait_12_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_12} AS trait_12_units_id,
+                trait_12_units_table.${UnitsTable.Columns.ABBREVIATION} AS trait_12_units_abbrev,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_13} AS trait_13_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_13} AS trait_13_score,
+                trait_13_name_table.${EvalTraitTable.Columns.NAME} AS trait_13_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_13} AS trait_13_units_id,
+                trait_13_units_table.${UnitsTable.Columns.ABBREVIATION} AS trait_13_units_abbrev,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_14} AS trait_14_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_14} AS trait_14_score,
+                trait_14_name_table.${EvalTraitTable.Columns.NAME} AS trait_14_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14} AS trait_14_units_id,
+                trait_14_units_table.${UnitsTable.Columns.ABBREVIATION} AS trait_14_units_abbrev,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_15} AS trait_15_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_15} AS trait_15_score,
+                trait_15_name_table.${EvalTraitTable.Columns.NAME} AS trait_15_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15} AS trait_15_units_id,
+                trait_15_units_table.${UnitsTable.Columns.ABBREVIATION} AS trait_15_units_abbrev,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_16} AS trait_16_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_16} AS trait_16_option_id,
+                trait_16_name_table.${EvalTraitTable.Columns.NAME} AS trait_16_name,
+                trait_16_option_table.${CustomEvalTraitsTable.Columns.ITEM} AS trait_16_option_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_17} AS trait_17_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_17} AS trait_17_option_id,
+                trait_17_name_table.${EvalTraitTable.Columns.NAME} AS trait_17_name,
+                trait_17_option_table.${CustomEvalTraitsTable.Columns.ITEM} AS trait_17_option_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_18} AS trait_18_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_18} AS trait_18_option_id,
+                trait_18_name_table.${EvalTraitTable.Columns.NAME} AS trait_18_name,
+                trait_18_option_table.${CustomEvalTraitsTable.Columns.ITEM} AS trait_18_option_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_19} AS trait_19_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_19} AS trait_19_option_id,
+                trait_19_name_table.${EvalTraitTable.Columns.NAME} AS trait_19_name,
+                trait_19_option_table.${CustomEvalTraitsTable.Columns.ITEM} AS trait_19_option_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_20} AS trait_20_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_20} AS trait_20_option_id,
+                trait_20_name_table.${EvalTraitTable.Columns.NAME} AS trait_20_name,
+                trait_20_option_table.${CustomEvalTraitsTable.Columns.ITEM} AS trait_20_option_name
+            FROM ${AnimalEvaluationTable.NAME}
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_1_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_01} = trait_1_name_table.${EvalTraitTable.Columns.ID}
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_2_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_02} = trait_2_name_table.${EvalTraitTable.Columns.ID}     
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_3_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_03} = trait_3_name_table.${EvalTraitTable.Columns.ID}     
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_4_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_04} = trait_4_name_table.${EvalTraitTable.Columns.ID}
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_5_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_05} = trait_5_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_6_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_06} = trait_6_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_7_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_07} = trait_7_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_8_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_08} = trait_8_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_9_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_09} = trait_9_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_10_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_10} = trait_10_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_11_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_11} = trait_11_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${UnitsTable.NAME} AS trait_11_units_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11} = trait_11_units_table.${UnitsTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_12_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_12} = trait_12_name_table.${EvalTraitTable.Columns.ID}       
+            LEFT OUTER JOIN ${UnitsTable.NAME} AS trait_12_units_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_12} = trait_12_units_table.${UnitsTable.Columns.ID}       
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_13_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_13} = trait_13_name_table.${EvalTraitTable.Columns.ID}       
+            LEFT OUTER JOIN ${UnitsTable.NAME} AS trait_13_units_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_13} = trait_13_units_table.${UnitsTable.Columns.ID}       
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_14_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_14} = trait_14_name_table.${EvalTraitTable.Columns.ID}       
+            LEFT OUTER JOIN ${UnitsTable.NAME} AS trait_14_units_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14} = trait_14_units_table.${UnitsTable.Columns.ID}       
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_15_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_15} = trait_15_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${UnitsTable.NAME} AS trait_15_units_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15} = trait_15_units_table.${UnitsTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_16_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_16} = trait_16_name_table.${EvalTraitTable.Columns.ID}               
+            LEFT OUTER JOIN ${CustomEvalTraitsTable.NAME} AS trait_16_option_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_16} = trait_16_option_table.${CustomEvalTraitsTable.Columns.ID}       
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_17_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_17} = trait_17_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${CustomEvalTraitsTable.NAME} AS trait_17_option_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_17} = trait_17_option_table.${CustomEvalTraitsTable.Columns.ID}
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_18_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_18} = trait_18_name_table.${EvalTraitTable.Columns.ID}              
+            LEFT OUTER JOIN ${CustomEvalTraitsTable.NAME} AS trait_18_option_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_18} = trait_18_option_table.${CustomEvalTraitsTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_19_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_19} = trait_19_name_table.${EvalTraitTable.Columns.ID}             
+            LEFT OUTER JOIN ${CustomEvalTraitsTable.NAME} AS trait_19_option_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_19} = trait_19_option_table.${CustomEvalTraitsTable.Columns.ID}       
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_20_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_20} = trait_20_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${CustomEvalTraitsTable.NAME} AS trait_20_option_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_20} = trait_20_option_table.${CustomEvalTraitsTable.Columns.ID}        
+            WHERE ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ANIMAL_ID} = ?
+            ORDER BY ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_DATE} DESC, 
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_TIME} DESC"""
+        
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
             val animalBasicInfo = AnimalBasicInfo(
                 id = cursor.getInt(AnimalTable.Columns.ID),
@@ -1975,6 +2138,63 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 damBreederId = cursor.getInt("_DAM_${AnimalRegistrationTable.Columns.BREEDER_ID}"),
                 damBreederType = Breeder.Type.fromId(cursor.getInt("_DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID}")),
                 damBreederName = cursor.getString("_DAM_${AnimalRegistrationTable.Columns.BREEDER_NAME}"),
+            )
+        }
+
+        private fun animalEvaluationFromCursor(cursor: Cursor): AnimalEvaluation {
+
+            val entries = mutableListOf<AnimalEvaluation.Entry?>()
+
+            fun captureScoredTraitFor(traitNumber: Int, cursor: Cursor): AnimalEvaluation.ScoreEntry? {
+                val traitId = cursor.getInt("trait_${traitNumber}_id")
+                    .takeIf { it != 0 } ?: return null
+                val traitName = cursor.getOptString("trait_${traitNumber}_name")
+                    ?: "Unknown Trait: $traitId"
+                val traitScore = cursor.getInt("trait_${traitNumber}_score")
+                return AnimalEvaluation.ScoreEntry(traitId, traitName, traitScore)
+            }
+
+            fun captureUnitsTraitFor(traitNumber: Int, cursor: Cursor): AnimalEvaluation.UnitsEntry? {
+                val traitId = cursor.getInt("trait_${traitNumber}_id")
+                    .takeIf { it != 0 } ?: return null
+                val traitName = cursor.getOptString("trait_${traitNumber}_name")
+                    ?: "Unknown Trait: $traitId"
+                val traitScore = cursor.getFloat("trait_${traitNumber}_score")
+                val unitsId = cursor.getInt("trait_${traitNumber}_units_id")
+                val unitsAbbr = cursor.getOptString("trait_${traitNumber}_units_abbrev")
+                    ?: "???:$unitsId"
+                return AnimalEvaluation.UnitsEntry(traitId, traitName, traitScore, unitsId, unitsAbbr)
+            }
+
+            fun captureOptionTraitFor(traitNumber: Int, cursor: Cursor): AnimalEvaluation.OptionEntry? {
+                val traitId = cursor.getInt("trait_${traitNumber}_id")
+                    .takeIf { it != 0 } ?: return null
+                val traitName = cursor.getOptString("trait_${traitNumber}_name")
+                    ?: "Unknown Trait: $traitId"
+                val optionId = cursor.getInt("trait_${traitNumber}_option_id")
+                val optionName = cursor.getOptString("trait_${traitNumber}_option_name")
+                    ?: "Unknown Option: $optionId"
+                return AnimalEvaluation.OptionEntry(traitId, traitName, optionId, optionName)
+            }
+
+            for (traitNumber: Int in 1..10) {
+                entries.add(captureScoredTraitFor(traitNumber, cursor))
+            }
+            for (traitNumber: Int in 11..15) {
+                entries.add(captureUnitsTraitFor(traitNumber, cursor))
+            }
+            for (traitNumber: Int in 16..20) {
+                entries.add(captureOptionTraitFor(traitNumber, cursor))
+            }
+
+            return AnimalEvaluation(
+                id = cursor.getInt(AnimalEvaluationTable.Columns.ID),
+                animalId = cursor.getInt(AnimalEvaluationTable.Columns.ANIMAL_ID),
+                traits = entries.filterNotNull(),
+                rank = cursor.getInt(AnimalEvaluationTable.Columns.ANIMAL_RANK),
+                numberRanked = cursor.getInt(AnimalEvaluationTable.Columns.NUMBER_RANKED),
+                evalDate = cursor.getLocalDate(AnimalEvaluationTable.Columns.EVAL_DATE),
+                evalTime = cursor.getLocalTime(AnimalEvaluationTable.Columns.EVAL_TIME)
             )
         }
     }
