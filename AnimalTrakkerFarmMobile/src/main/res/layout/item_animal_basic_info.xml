@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:clickable="true"
     android:background="?selectableItemBackground">
-    <include layout="@layout/view_animal_basic_info"
+    <include layout="@layout/view_animal_info_basic"
         android:id="@+id/animal_basic_info"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>

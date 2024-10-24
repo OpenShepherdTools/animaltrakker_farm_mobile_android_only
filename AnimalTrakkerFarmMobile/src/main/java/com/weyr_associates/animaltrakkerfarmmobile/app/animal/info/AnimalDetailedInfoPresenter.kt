@@ -1,25 +1,32 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoBinding
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoDetailedBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 
-class AnimalDetailedInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
+class AnimalDetailedInfoPresenter(binding: ViewAnimalInfoDetailedBinding? = null) {
 
-    private val animalBasicInfoPresenter = AnimalBasicInfoPresenter(binding).apply {
-        displayAnimalDetailsButton = false
-        displayFlockAndBreed = true
-        displayAnimalLifetime = true
-        displayAnimalRearing = true
-        displayAnimalPedigree = true
-        displayAnimalBreeders = true
-        displayAnimalWeight = true
-        displayAnimalIdInfo = true
+    private val animalInfoHeaderPresenter = AnimalInfoHeaderPresenter(binding?.header).apply {
+        displayShowDetails = false
     }
+    private val animalFlockBreedPresenter = AnimalFlockBreedPresenter(binding?.animalFlockBreed)
+    private val animalLifetimePresenter = AnimalLifetimePresenter(binding?.animalLifetime)
+    private val animalRearingPresenter = AnimalRearingPresenter(binding?.animalRearing)
+    private val animalParentagePresenter = AnimalParentagePresenter(binding?.animalParentage)
+    private val animalWeightPresenter = AnimalWeightPresenter(binding?.animalWeight)
+    private val animalIdsPresenter = AnimalIdsPresenter(binding?.animalIds)
 
-    var binding: ViewAnimalBasicInfoBinding? = binding
+    var binding: ViewAnimalInfoDetailedBinding? = binding
         set(value) {
             field = value
-            animalBasicInfoPresenter.binding = value
+            animalInfoHeaderPresenter.binding = binding?.header
+            animalFlockBreedPresenter.binding = binding?.animalFlockBreed
+            animalLifetimePresenter.binding = binding?.animalLifetime
+            animalRearingPresenter.binding = binding?.animalRearing
+            animalParentagePresenter.binding = binding?.animalParentage
+            animalWeightPresenter.binding = binding?.animalWeight
+            animalIdsPresenter.binding = binding?.animalIds
+            spreadValues()
         }
 
     var animalDetails: AnimalDetails? = null
@@ -29,25 +36,19 @@ class AnimalDetailedInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
         }
 
     private fun spreadValues() {
-        val animalDetails = animalDetails
-        if (animalDetails != null) {
-            with(animalBasicInfoPresenter) {
-                animalBasicInfo = animalDetails.basicInfo
-                animalLifetime = animalDetails.lifetime
-                animalRearing = animalDetails.rearing
-                animalPedigree = animalDetails.pedigree
-                animalBreeders = animalDetails.breeders
-                animalWeight = animalDetails.weight
-            }
-        } else {
-            with(animalBasicInfoPresenter) {
-                animalBasicInfo = null
-                animalLifetime = null
-                animalRearing = null
-                animalPedigree = null
-                animalBreeders = null
-                animalWeight = null
-            }
-        }
+        animalInfoHeaderPresenter.animalBasicInfo = animalDetails?.basicInfo
+        animalFlockBreedPresenter.animalBasicInfo = animalDetails?.basicInfo
+        animalLifetimePresenter.animalLifetime = animalDetails?.lifetime
+        animalRearingPresenter.animalRearing = animalDetails?.rearing
+        animalParentagePresenter.animalParentage = animalDetails?.parentage
+        animalWeightPresenter.animalWeight = animalDetails?.weight
+        animalIdsPresenter.idBasicInfoItems = animalDetails?.basicInfo?.ids
+        val binding = binding ?: return
+        binding.textOwnerName.text = animalDetails?.basicInfo?.ownerName ?: ""
+        binding.textAnimalBreederName.text = animalDetails?.breeders?.breederName ?: ""
+        binding.textSireOwnerName.text = animalDetails?.parentage?.sireOwnerName ?: ""
+        binding.textSireBreederName.text = animalDetails?.breeders?.sireBreederName ?: ""
+        binding.textDamOwnerName.text = animalDetails?.parentage?.damOwnerName ?: ""
+        binding.textDamBreederName.text = animalDetails?.breeders?.damBreederName ?: ""
     }
 }

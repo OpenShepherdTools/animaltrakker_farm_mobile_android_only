@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalEvaluationPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
@@ -31,7 +32,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermi
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalEvaluationItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleEvaluationBinding
@@ -53,9 +53,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
 
         private const val EXTRA_SAVED_EVALUATION_ID = "EXTRA_SAVED_EVALUATION_ID"
         private const val EXTRA_ALLOW_LOAD_EVALUATION = "EXTRA_ALLOW_LOAD_EVALUATION"
-
-        private const val REQUEST_CODE_LOOKUP_ANIMAL = 200
-        private const val REQUEST_CODE_ADD_AND_SELECT_ANIMAL = 201
     }
 
     private val savedEvaluationId: Int by lazy {
@@ -87,13 +84,26 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
     }
 
+    private val selectAnimalLauncher = registerForActivityResult(SelectAnimal.Contract()) { animalId ->
+        animalId?.let { viewModel.lookupAnimalInfoById(animalId) }
+    }
+
+    private val addAnimalAlertLauncher = registerForActivityResult(AddAnimalAlert.Contract()) { result ->
+        if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
+    private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
+        result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
     private val animalEvaluationPresenter by lazy {
         AnimalEvaluationPresenter(binding.animalEvaluation).apply {
+            addAnimalAlertLauncher = this@SimpleEvaluationActivity.addAnimalAlertLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 AnimalDialogs.promptToAddAnimalWithEID(
                     this@SimpleEvaluationActivity,
                     eidNumber,
-                    REQUEST_CODE_ADD_AND_SELECT_ANIMAL
+                    addAndSelectAnimalLauncher
                 )
             }
         }
@@ -188,27 +198,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == REQUEST_CODE_LOOKUP_ANIMAL) {
-            if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
-                val selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1)
-                if (selectedAnimalId != -1) {
-                    viewModel.lookupAnimalInfoById(selectedAnimalId)
-                }
-            }
-        }
-        else if (requestCode == REQUEST_CODE_ADD_AND_SELECT_ANIMAL) {
-            if (resultCode == RESULT_OK && data != null && data.hasExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID)) {
-                val resultingAnimalId = data.getIntExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, -1)
-                if (resultingAnimalId != -1) {
-                    viewModel.lookupAnimalInfoById(resultingAnimalId)
-                }
-            }
-        } else {
-            super.onActivityResult(requestCode, resultCode, data)
-        }
-    }
-
     private fun setupTitle() {
         when (savedEvaluationId) {
             SavedEvaluation.ID_SIMPLE_SORT -> {
@@ -225,10 +214,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     }
 
     private fun onLookupAnimal() {
-        startActivityForResult(
-            Intent(this, SelectAnimalActivity::class.java),
-            REQUEST_CODE_LOOKUP_ANIMAL
-        )
+        selectAnimalLauncher.launch(null)
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {

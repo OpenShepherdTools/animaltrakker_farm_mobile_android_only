@@ -4,7 +4,7 @@ import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
-data class AnimalPedigree(
+data class AnimalParentage(
     val sireAnimalId: Int,
     val sireName: String,
     val sireOwnerType: Owner.Type,

@@ -35,6 +35,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.Animal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.MenuOption
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
@@ -99,6 +100,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
             displayAnimalWeight = true
             displayFlockAndBreed = false
+            addAnimalAlertLauncher = this@AdministerDrugsActivity.addAnimalAlertLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 addAndSelectAnimalLauncher.launch(AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber))
             }
@@ -115,6 +117,10 @@ class AdministerDrugsActivity : AppCompatActivity() {
 
     private val selectAnimalLauncher = registerForActivityResult(SelectAnimal.Contract()) { animalId ->
         animalId?.let { viewModel.lookupAnimalInfoById(animalId) }
+    }
+
+    private val addAnimalAlertLauncher = registerForActivityResult(AddAnimalAlert.Contract()) { result ->
+        if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
     private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->

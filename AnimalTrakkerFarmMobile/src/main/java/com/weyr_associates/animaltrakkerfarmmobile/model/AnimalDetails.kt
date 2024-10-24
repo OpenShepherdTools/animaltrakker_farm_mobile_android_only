@@ -8,7 +8,7 @@ data class AnimalDetails(
     val basicInfo: AnimalBasicInfo,
     val lifetime: AnimalLifetime,
     val rearing: AnimalRearing,
-    val pedigree: AnimalPedigree,
+    val parentage: AnimalParentage,
     val breeders: AnimalBreeders,
     val weight: AnimalWeight?
 ) : Parcelable, HasIdentity<Int> {

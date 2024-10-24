@@ -12,7 +12,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
-        <include layout="@layout/view_animal_basic_info"
+        <include layout="@layout/view_animal_info_detailed"
             android:id="@+id/animal_detailed_info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>

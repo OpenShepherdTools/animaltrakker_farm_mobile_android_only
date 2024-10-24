@@ -4,14 +4,14 @@ import android.view.LayoutInflater
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalBasicInfoIdBinding
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalIdsBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoSectionIdsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 
-class AnimalIdsPresenter(binding: ViewAnimalIdsBinding? = null) {
+class AnimalIdsPresenter(binding: ViewAnimalInfoSectionIdsBinding? = null) {
 
     private val idInfoViewCache = mutableListOf<ItemAnimalBasicInfoIdBinding>()
 
-    var binding: ViewAnimalIdsBinding? = binding
+    var binding: ViewAnimalInfoSectionIdsBinding? = binding
         set(value) {
             if (value != field) {
                 field?.let { removeIdViewsFrom(it) }
@@ -51,13 +51,13 @@ class AnimalIdsPresenter(binding: ViewAnimalIdsBinding? = null) {
         }
     }
 
-    private fun addIdViewsTo(binding: ViewAnimalIdsBinding) {
+    private fun addIdViewsTo(binding: ViewAnimalInfoSectionIdsBinding) {
         idInfoViewCache.forEach { idViewBinding ->
             binding.root.addView(idViewBinding.root)
         }
     }
 
-    private fun removeIdViewsFrom(binding: ViewAnimalIdsBinding) {
+    private fun removeIdViewsFrom(binding: ViewAnimalInfoSectionIdsBinding) {
         idInfoViewCache.forEach { idViewBinding ->
             binding.root.removeView(idViewBinding.root)
         }

@@ -2,12 +2,12 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalWeightBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoSectionWeightBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 
-class AnimalWeightPresenter(binding: ViewAnimalWeightBinding? = null) {
+class AnimalWeightPresenter(binding: ViewAnimalInfoSectionWeightBinding? = null) {
 
-    var binding: ViewAnimalWeightBinding? = binding
+    var binding: ViewAnimalInfoSectionWeightBinding? = binding
         set(value) {
             field = value
             bindViews()
