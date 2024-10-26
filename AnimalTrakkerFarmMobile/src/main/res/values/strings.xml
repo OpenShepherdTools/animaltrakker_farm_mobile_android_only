@@ -559,4 +559,7 @@
     <string name="title_activity_add_animal_alert">Add Animal Alert</string>
     <string name="text_hint_add_animal_alert">Enter Animal Alert</string>
     <string name="text_add_animal_alert_failed">Failed to add animal alert.</string>
+    <string name="text_no_evals_found">No evaluations found</string>
+    <string name="tab_title_animal_evaluation_history">Evaluations</string>
+    <string name="text_ranking">Ranking</string>
 </resources>

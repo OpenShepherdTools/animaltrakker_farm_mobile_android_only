@@ -5,6 +5,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
@@ -60,6 +61,8 @@ interface AnimalRepository {
     suspend fun queryAnimalTissueSampleHistory(animalId: Int): List<TissueSampleEvent>
 
     suspend fun queryAnimalTissueTestHistory(animalId: Int): List<TissueTestEvent>
+
+    suspend fun queryAnimalEvaluationHistory(animalId: Int): List<AnimalEvaluation>
 
     suspend fun addAnimal(
         animalName: String,

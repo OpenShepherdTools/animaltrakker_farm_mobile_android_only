@@ -14,6 +14,7 @@ interface AnimalHistoryFragmentFactory {
     fun createAnimalDrugHistoryFragment(): AnimalDrugHistoryFragment
     fun createAnimalTissueSampleHistoryFragment(): AnimalTissueSampleHistoryFragment
     fun createAnimalTissueTestSampleFragment(): AnimalTissueTestHistoryFragment
+    fun createAnimalEvaluationHistoryFragment(): AnimalEvaluationHistoryFragment
 }
 
 class AnimalHistoryTabsAdapter(
@@ -28,7 +29,7 @@ class AnimalHistoryTabsAdapter(
     constructor(fragment: Fragment, fragmentFactory: AnimalHistoryFragmentFactory)
             : this(fragment.childFragmentManager, fragment.lifecycle, fragmentFactory)
 
-    override fun getItemCount(): Int = 4
+    override fun getItemCount(): Int = 5
 
     override fun onConfigureTab(tab: TabLayout.Tab, position: Int) {
         tab.setText(
@@ -37,6 +38,7 @@ class AnimalHistoryTabsAdapter(
                 1 -> R.string.tab_title_animal_drug_history
                 2 -> R.string.tab_title_animal_tissue_sample_history
                 3 -> R.string.tab_title_animal_lab_test_history
+                4 -> R.string.tab_title_animal_evaluation_history
                 else -> throw IllegalStateException("Invalid position: $position")
             }
         )
@@ -48,6 +50,7 @@ class AnimalHistoryTabsAdapter(
             1 -> fragmentFactory.createAnimalDrugHistoryFragment()
             2 -> fragmentFactory.createAnimalTissueSampleHistoryFragment()
             3 -> fragmentFactory.createAnimalTissueTestSampleFragment()
+            4 -> fragmentFactory.createAnimalEvaluationHistoryFragment()
             else -> throw IllegalStateException("Invalid position: $position")
         }
     }

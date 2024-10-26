@@ -19,6 +19,8 @@ import com.google.android.material.tabs.TabLayoutMediator
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationHistoryFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationsHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryFragmentFactory
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryTabsAdapter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesFragment
@@ -167,6 +169,9 @@ class AnimalDetailsHistoryFragment : Fragment(R.layout.fragment_animal_details_h
         override fun createAnimalTissueTestSampleFragment(): AnimalTissueTestHistoryFragment {
             return AnimalDetailsTissueTestsFragment()
         }
+        override fun createAnimalEvaluationHistoryFragment(): AnimalEvaluationHistoryFragment {
+            return AnimalDetailsEvaluationsFragment()
+        }
     }
 
     private lateinit var animalHistoriesAdapter: AnimalHistoryTabsAdapter
@@ -224,6 +229,16 @@ class AnimalDetailsTissueSamplesFragment : AnimalTissueSampleHistoryFragment() {
 
 class AnimalDetailsTissueTestsFragment : AnimalTissueTestHistoryFragment() {
     override val viewModel: AnimalTissueTestHistoryViewModelContract
+        by activityViewModels<AnimalDetailsViewModel> {
+            ViewModelFactory(
+                requireContext(),
+                extractAnimalIdFrom(requireActivity())
+            )
+        }
+}
+
+class AnimalDetailsEvaluationsFragment : AnimalEvaluationHistoryFragment() {
+    override val viewModel: AnimalEvaluationsHistoryViewModelContract
         by activityViewModels<AnimalDetailsViewModel> {
             ViewModelFactory(
                 requireContext(),

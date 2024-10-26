@@ -3,12 +3,14 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.details
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationsHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueSampleHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueTestHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
@@ -25,7 +27,8 @@ class AnimalDetailsViewModel(
     AnimalNotesViewModelContract,
     AnimalDrugHistoryViewModelContract,
     AnimalTissueSampleHistoryViewModelContract,
-    AnimalTissueTestHistoryViewModelContract
+    AnimalTissueTestHistoryViewModelContract,
+    AnimalEvaluationsHistoryViewModelContract
 {
     sealed interface AnimalDetailsState
     data object AnimalDetailsLoading : AnimalDetailsState
@@ -53,6 +56,10 @@ class AnimalDetailsViewModel(
 
     override val tissueTestEventHistory: StateFlow<List<TissueTestEvent>?> = animalDetails.mapLatest { animalDetailsState ->
         mapFromAnimalDetailsState(animalDetailsState, animalRepository::queryAnimalTissueTestHistory)
+    }.stateIn(viewModelScope, SharingStarted.Lazily, null)
+
+    override val animalEvaluationsHistory: StateFlow<List<AnimalEvaluation>?> = animalDetails.mapLatest { animalDetailsState ->
+        mapFromAnimalDetailsState(animalDetailsState, animalRepository::queryAnimalEvaluationHistory)
     }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     private suspend fun <T> mapFromAnimalDetailsState(
