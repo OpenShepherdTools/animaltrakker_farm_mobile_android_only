@@ -14,7 +14,7 @@ object AnimalTable {
         const val BIRTH_WEIGHT = "birth_weight"
         const val BIRTH_WEIGH_UNITS_ID = "birth_weight_id_unitsid"
         const val BIRTH_ORDER = "birth_order"
-        const val REAR_TYPE = "rear_type"
+        const val REAR_TYPE_ID = "rear_type"
         const val WEANED_DATE = "weaned_date"
         const val DEATH_DATE = "death_date"
         const val DEATH_REASON_ID = "id_deathreasonid"

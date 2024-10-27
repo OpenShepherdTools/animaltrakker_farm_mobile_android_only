@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
@@ -14,19 +13,20 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelDataError
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
-import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
-import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
-import com.weyr_associates.animaltrakkerfarmmobile.model.Species
-import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
-import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
-import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.LaboratoryRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SpeciesRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueSampleContainerTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueSampleTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueTestRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
+import com.weyr_associates.animaltrakkerfarmmobile.model.Species
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -53,12 +53,12 @@ class TissueSampleViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val databaseHandler: DatabaseHandler,
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
-    private val speciesRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.SpeciesRepository,
-    private val animalRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
-    private val laboratoryRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.LaboratoryRepository,
-    private val tissueSampleTypeRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueSampleTypeRepository,
-    private val tissueTestRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueTestRepository,
-    private val tissueSampleContainerTypeRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueSampleContainerTypeRepository,
+    private val speciesRepo: SpeciesRepository,
+    private val animalRepo: AnimalRepository,
+    private val laboratoryRepository: LaboratoryRepository,
+    private val tissueSampleTypeRepository: TissueSampleTypeRepository,
+    private val tissueTestRepository: TissueTestRepository,
+    private val tissueSampleContainerTypeRepository: TissueSampleContainerTypeRepository,
     private val extractPrintLabelData: ExtractPrintLabelData
 ) : ViewModel(), LookupAnimalInfo {
 
@@ -307,12 +307,12 @@ class TissueSampleViewModel(
 
             _isUpdatingDatabase.update { true }
 
-            val selectedLaboratoryCompanyId = _selectedLaboratory.value?.companyId
+            val selectedLaboratoryId = _selectedLaboratory.value?.id
             val selectedSampleTypeId = _selectedTissueSampleType.value?.id
             val selectedTestTypeId = _selectedTissueTestType.value?.id
             val selectedContainerTypeId = _selectedSampleContainerType.value?.id
 
-            if (selectedLaboratoryCompanyId == null ||
+            if (selectedLaboratoryId == null ||
                 selectedSampleTypeId == null ||
                 selectedTestTypeId == null ||
                 selectedContainerTypeId == null
@@ -335,7 +335,7 @@ class TissueSampleViewModel(
                     containerId,
                     containerExpDate,
                     selectedTestTypeId,
-                    selectedLaboratoryCompanyId,
+                    selectedLaboratoryId,
                     LocalDateTime.now()
                 )
             }

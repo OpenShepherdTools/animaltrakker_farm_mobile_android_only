@@ -57,3 +57,7 @@ data class IdBasicInfo(
 fun List<IdBasicInfo>.mostRecentDateOnOfType(idTypeId: Int): IdBasicInfo? {
     return this.filter { it.typeId == idTypeId }.maxByOrNull { it.dateTimeOn }
 }
+
+fun List<IdBasicInfo>.oldestDateOnOfType(idTypeId: Int): IdBasicInfo? {
+    return this.filter { it.typeId == idTypeId }.minByOrNull { it.dateTimeOn }
+}

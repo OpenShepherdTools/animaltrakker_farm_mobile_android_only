@@ -24,6 +24,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.UpdateDatabaseEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AutoIncrementNextTrichIdFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdInputSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdValidationErrorDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdValidations
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
@@ -33,6 +34,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.BreedRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdColorRepositoryImpl
@@ -303,17 +305,35 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         ) { idType -> viewModel.selectIdType1(idType) }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType1)
         }
+        collectLatestOnStart(viewModel.selectedIdType1) { idType ->
+            with(binding.inputAnimalId1.inputIdNumber) {
+                isEnabled = idType != null
+                IdInputSettings.applyTo(this, idType?.id)
+            }
+        }
         idType2Presenter = optionalIdTypeSelectionPresenter(
             button = binding.inputAnimalId2.spinnerIdType,
             requestKey = REQUEST_SELECT_ID_TYPE_2
         ) { idType -> viewModel.selectIdType2(idType) }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType2)
         }
+        collectLatestOnStart(viewModel.selectedIdType2) { idType ->
+            with(binding.inputAnimalId2.inputIdNumber) {
+                isEnabled = idType != null
+                IdInputSettings.applyTo(this, idType?.id)
+            }
+        }
         idType3Presenter = optionalIdTypeSelectionPresenter(
             button = binding.inputAnimalId3.spinnerIdType,
             requestKey = REQUEST_SELECT_ID_TYPE_3
         ) { idType -> viewModel.selectIdType3(idType) }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType3)
+        }
+        collectLatestOnStart(viewModel.selectedIdType3) { idType ->
+            with(binding.inputAnimalId3.inputIdNumber) {
+                isEnabled = idType != null
+                IdInputSettings.applyTo(this, idType?.id)
+            }
         }
     }
 
@@ -411,6 +431,13 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
     private fun handleValidationError(validationError: ValidationError) {
         when (validationError) {
+            is ValidationError.ScannedEIDAlreadyUsed -> {
+                IdValidationErrorDialog.showEIDAlreadyInUseError(
+                    this,
+                    validationError.error
+                )
+            }
+
             ValidationError.IncompleteAnimalEntry -> {
                 showIncompleteAnimalEntryError()
             }
@@ -490,10 +517,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     activeDefaultSettings = activeDefSettings,
                     defSettingsRepo
                 )
-                val animalRepo =
-                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                        dbh
-                    )
+                val animalRepo = AnimalRepositoryImpl(dbh)
                 @Suppress("UNCHECKED_CAST")
                 return SimpleAddAnimalViewModel(
                     savedStateHandle = extras.createSavedStateHandle(),

@@ -136,7 +136,13 @@
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize"/>
         <activity
-            android:name=".app.animal.care.VaccineDewormerActivity"
+            android:name=".app.animal.care.drugs.AddDrugActivity"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:label="@string/title_activity_add_drug"/>
+        <activity
+            android:name=".app.animal.care.drugs.AdministerDrugsActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_vaccine_deworm"
             android:screenOrientation="sensorPortrait"
@@ -201,6 +207,30 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.evaluation.configuration.ConfigureEvaluationActivity"
+            android:label="@string/title_activity_configure_evaluation"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden"/>
+        <activity
+            android:name=".app.animal.history.AnimalHistoryActivity"
+            android:label="@string/title_activity_animal_history"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.details.AnimalDetailsActivity"
+            android:label="@string/title_activity_animal_details"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.alert.AddAnimalAlertActivity"
+            android:label="@string/title_activity_add_animal_alert"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="adjustResize|stateAlwaysVisible"/>
         <service
             android:name=".app.device.eid.EIDReaderService"
             android:exported="false" >

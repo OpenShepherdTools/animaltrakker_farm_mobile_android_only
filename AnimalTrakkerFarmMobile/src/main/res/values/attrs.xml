@@ -6,6 +6,7 @@
     <attr name="atrkkrActionButtonStyle" format="reference"/>
     <attr name="atrkkrActionImageButtonStyle" format="reference"/>
     <attr name="atrkkrTopButtonStyle" format="reference"/>
+    <attr name="atrkkrSectionLabelStyle" format="reference"/>
     <attr name="atrkkrInputLabelStyle" format="reference"/>
     <attr name="atrkkrInputFieldStyle" format="reference"/>
     <attr name="atrkkrSpinnerButtonStyle" format="reference"/>
@@ -16,4 +17,5 @@
     <attr name="atrkkrItemTitleStyle" format="reference"/>
     <attr name="atrkkrItemSubtitleStyle" format="reference"/>
     <attr name="atrkkrItemCaptionStyle" format="reference"/>
+    <attr name="atrkkrSwitchStyle" format="reference"/>
 </resources>

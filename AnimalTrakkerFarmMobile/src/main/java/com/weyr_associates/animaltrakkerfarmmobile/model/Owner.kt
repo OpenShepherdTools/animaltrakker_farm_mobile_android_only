@@ -15,10 +15,15 @@ data class Owner(
     val order: Int
 ) : Parcelable, HasName {
     enum class Type(val id: Int) {
+
         CONTACT(0),
         COMPANY(1);
 
         companion object {
+
+            const val TYPE_ID_CONTACT = 0
+            const val TYPE_ID_COMPANY = 1
+
             fun fromId(id: Int): Type = when(id) {
                 CONTACT.id -> CONTACT
                 COMPANY.id -> COMPANY

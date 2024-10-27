@@ -1,7 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation
 
+import androidx.activity.result.ActivityResultLauncher
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalEvaluationBinding
@@ -28,6 +30,10 @@ class AnimalEvaluationPresenter(binding: ViewAnimalEvaluationBinding? = null) {
             field = value
             lookupAnimalInfoPresenter.onAddAnimalWithEIDClicked = value
         }
+
+    var addAnimalAlertLauncher: ActivityResultLauncher<AddAnimalAlert.Request>?
+        get() = lookupAnimalInfoPresenter.addAnimalAlertLauncher
+        set(value) { lookupAnimalInfoPresenter.addAnimalAlertLauncher = value }
 
     private fun bindViews() {
         val binding = binding ?: return

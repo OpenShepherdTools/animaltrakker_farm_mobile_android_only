@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
@@ -51,6 +52,10 @@ class AnimalDeathActivity : AppCompatActivity() {
     private lateinit var requiredPermissionsWatcher: RequiredPermissionsWatcher
     private lateinit var eidReaderConnection: EIDReaderConnection
 
+    private val addAnimalAlertLauncher = registerForActivityResult(AddAnimalAlert.Contract()) { result ->
+        if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
     private val takeNotesButtonPresenter by lazy {
         TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
     }
@@ -61,6 +66,7 @@ class AnimalDeathActivity : AppCompatActivity() {
 
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
+            addAnimalAlertLauncher = this@AnimalDeathActivity.addAnimalAlertLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 addScannedAnimalLauncher.launch(
                     AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber)

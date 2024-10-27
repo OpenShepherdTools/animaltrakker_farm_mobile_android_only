@@ -4,12 +4,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,8 +24,10 @@ import java.time.LocalDateTime
 
 class EditAnimalIdViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val animalRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
-    private val idValidations: IdValidations
+    private val animalRepository: AnimalRepository,
+    private val idTypeRepository: IdTypeRepository,
+    private val idValidations: IdValidations,
+    private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : ViewModel() {
 
     sealed interface Event
@@ -36,6 +39,10 @@ class EditAnimalIdViewModel(
     sealed interface ValidationError : Event {
         data object IdEntryRequired : ValidationError
         data object PartialIdEntry : ValidationError
+
+        data class ScannedEIDAlreadyUsed(
+            val error: EIDNumberAlreadyInUse
+        ) : ValidationError
 
         data class InvalidIdNumberFormat(
             val idEntry: IdEntry
@@ -88,11 +95,19 @@ class EditAnimalIdViewModel(
     val events = _eventsChannel.receiveAsFlow()
 
     init {
+        viewModelScope.launch {
+            autoUpdateTrichId.configureFromSettings()
+        }
         resetToOriginalIdInfo()
     }
 
     fun selectIdType(idType: IdType) {
         _selectedIdType.update { idType }
+        idNumber = ""
+        if (autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
+            idNumber = autoUpdateTrichId.nextTrichNumber.toString()
+        }
+        viewModelScope.launch { _eventsChannel.send(IdNumberChanged) }
     }
 
     fun selectIdColor(idColor: IdColor) {
@@ -116,17 +131,34 @@ class EditAnimalIdViewModel(
     }
 
     fun onEIDScanned(eidNumber: String) {
-        idNumber = eidNumber
-        viewModelScope.launch {
+        val acceptScannedEID = suspend {
+            selectIdType(requireNotNull(idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_EID)))
+            idNumber = eidNumber
             _eventsChannel.send(IdNumberChanged)
+        }
+        val matchesOriginalId = originalId.typeId == IdType.ID_TYPE_ID_EID &&
+                originalId.number == eidNumber
+        viewModelScope.launch {
+            if (matchesOriginalId) {
+                acceptScannedEID()
+            } else {
+                val eidExists = idValidations.checkEIDsNotDuplicated.isEIDInUse(eidNumber)
+                if (eidExists is Result.Failure<Unit, EIDNumberAlreadyInUse>) {
+                    _eventsChannel.send(
+                        ValidationError.ScannedEIDAlreadyUsed(eidExists.error)
+                    )
+                } else {
+                    acceptScannedEID()
+                }
+            }
         }
     }
 
     private fun resetToOriginalIdInfo() {
-        idNumber = originalId.number
         selectIdType(IdType(originalId.typeId, originalId.typeName, originalId.typeAbbreviation, 0))
         selectIdColor(IdColor(originalId.colorId, originalId.colorName, originalId.colorAbbreviation, 0))
         selectIdLocation(IdLocation(originalId.locationId, originalId.locationName, originalId.locationAbbreviation, 0))
+        idNumber = originalId.number
         viewModelScope.launch { _eventsChannel.send(IdNumberChanged) }
     }
 
@@ -138,7 +170,7 @@ class EditAnimalIdViewModel(
             location = selectedIdLocation.value
         )
 
-        var idEntry = idInput.toEntry()
+        var idEntry = idInput.toEntry(id = originalId.id)
 
         val formatCheck = idValidations.checkIdNumberFormat(idEntry)
 
@@ -154,7 +186,7 @@ class EditAnimalIdViewModel(
         idEntry = idEntry.copy(isOfficial = idValidations.checkIdEntryIsOfficial(idEntry))
 
         val idEntryDuplicateEIDCheck = idValidations.checkEIDsNotDuplicated
-            .withAdditionOf(idEntry)
+            .withUpdateOf(idEntry)
 
         if (idEntryDuplicateEIDCheck is Result.Failure) {
             _eventsChannel.send(
@@ -185,6 +217,9 @@ class EditAnimalIdViewModel(
             number = idEntry.number,
             LocalDateTime.now()
         )
+        if (success) {
+            autoUpdateTrichId.autoIncrementIfRequired(idEntry)
+        }
         _eventsChannel.send(
             if (success) IdUpdateSucceeded
             else IdUpdateFailed

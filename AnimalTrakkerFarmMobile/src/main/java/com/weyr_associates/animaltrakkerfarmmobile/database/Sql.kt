@@ -22,6 +22,7 @@ object Sql {
      * manipulations.
      */
     const val NULLISH = ""
+    const val ID_NULL = 0
 
     const val ESCAPE_CHAR = '\\'
     const val ESCAPE_CLAUSE = "ESCAPE '$ESCAPE_CHAR'"
@@ -31,6 +32,8 @@ object Sql {
     val FORMAT_DATETIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
     val DEFAULT_TIME = LocalTime.of(0, 0, 0)
+
+    const val FLOAT_PRECISION_FOR_TRAITS = 2
 
     /**
      * Escapes SQLite LIKE wildcard characters and
@@ -75,4 +78,11 @@ object Sql {
     fun formatDateTime(dateTime: LocalDateTime): String {
         return dateTime.format(FORMAT_DATETIME)
     }
+
+    fun floatWithPrecision(value: Float, places: Int): String {
+        require(0 < places)
+        return String.format("%.${places}f" ,value)
+    }
+
+    fun floatForUnitEvalTrait(value: Float) = floatWithPrecision(value, FLOAT_PRECISION_FOR_TRAITS)
 }

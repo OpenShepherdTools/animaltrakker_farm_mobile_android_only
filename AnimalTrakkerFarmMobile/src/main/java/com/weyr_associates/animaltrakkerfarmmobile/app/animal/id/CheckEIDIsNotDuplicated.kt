@@ -1,13 +1,19 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+
+data class EIDNumberAlreadyInUse(val eidNumber: String) : IdsValidationError
 
 data class DuplicationOfEIDs(val duplicates: List<IdEntry>) : IdsValidationError
 
-class CheckEIDsNotDuplicated(private val animalRepository: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository) {
+class CheckEIDsNotDuplicated(private val animalRepository: AnimalRepository) {
+
+    suspend fun isEIDInUse(eidNumber: String): Result<Unit, EIDNumberAlreadyInUse> {
+        return if(!animalRepository.queryEIDExistence(eidNumber))
+            Result.Success(Unit) else Result.Failure(EIDNumberAlreadyInUse(eidNumber))
+    }
 
     suspend fun withAdditionOf(idEntry: IdEntry): Result<Unit, DuplicationOfEIDs> {
         return if (!animalRepository.queryEIDExistence(idEntry.number))

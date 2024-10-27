@@ -1,10 +1,11 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
 data class SavedEvaluation(
-    val id: Int,
-    val name: String,
+    override val id: Int,
+    override val name: String,
     val userId: Int,
     val userType: UserType,
+    val summarizeInAlert: Boolean = false,
     val trait01: BasicEvalTrait = BasicEvalTrait.EMPTY,
     val trait02: BasicEvalTrait = BasicEvalTrait.EMPTY,
     val trait03: BasicEvalTrait = BasicEvalTrait.EMPTY,
@@ -25,7 +26,7 @@ data class SavedEvaluation(
     val trait18: CustomEvalTrait = CustomEvalTrait.EMPTY,
     val trait19: CustomEvalTrait = CustomEvalTrait.EMPTY,
     val trait20: CustomEvalTrait = CustomEvalTrait.EMPTY,
-) {
+): HasIdentity<Int>, HasName {
     companion object {
         const val ID_SIMPLE_LAMBING = 1
         const val ID_SIMPLE_SORT = 2

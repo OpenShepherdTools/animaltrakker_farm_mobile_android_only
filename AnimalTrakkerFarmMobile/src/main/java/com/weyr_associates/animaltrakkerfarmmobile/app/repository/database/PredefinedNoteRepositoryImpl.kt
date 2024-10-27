@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PredefinedNoteRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable.Sql.QUERY_PREDEFINED_NOTES_DEFAULTS_ONLY
@@ -10,13 +11,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PredefinedNoteRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class PredefinedNoteRepositoryImpl(
-    private val databaseHandler: DatabaseHandler
-) : com.weyr_associates.animaltrakkerfarmmobile.app.repository.PredefinedNoteRepository {
+class PredefinedNoteRepositoryImpl(private val databaseHandler: DatabaseHandler) : PredefinedNoteRepository {
 
     override suspend fun queryPredefinedNotesDefaultsOnly(): List<PredefinedNote> {
         return withContext(Dispatchers.IO) {

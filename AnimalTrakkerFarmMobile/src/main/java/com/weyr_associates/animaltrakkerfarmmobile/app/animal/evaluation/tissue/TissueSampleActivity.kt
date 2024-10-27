@@ -25,6 +25,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.AnimalSpeciesMismatch
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.IncompleteDataEntry
@@ -46,8 +47,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConne
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabel
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
-import com.weyr_associates.animaltrakkerfarmmobile.app.label.StartMenu
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.LaboratoryRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
@@ -55,7 +56,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Tissu
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueSampleTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueTestRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.laboratorySelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueSampleContainerTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueSampleTypeSelectionPresenter
@@ -88,14 +88,9 @@ class TissueSampleActivity : AppCompatActivity() {
                 defaultLabCompanyId?.let { putExtra(TissueSample.EXTRA_DEFAULT_LAB_COMPANY_ID, it) }
                 printLabelData?.let { putExtra(TissueSample.EXTRA_PRINT_LABEL_DATA, it) }
             }
-
-        private const val REQUEST_CODE_LOOKUP_ANIMAL = 200
-        private const val REQUEST_CODE_ADD_AND_SELECT_ANIMAL = 201
-        private const val REQUEST_CODE_PRINT_LABEL = 999
     }
 
     private var autoPrint = false
-    private var readyToPrint = false
 
     private var mIsBAABound: Boolean = false
     private var mBaaCodeService: Messenger? = null
@@ -116,13 +111,30 @@ class TissueSampleActivity : AppCompatActivity() {
         ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
     }
 
+    private val selectAnimalLauncher = registerForActivityResult(SelectAnimal.Contract()) { animalId ->
+        animalId?.let { viewModel.lookupAnimalInfoById(animalId) }
+    }
+
+    private val addAnimalAlertLauncher = registerForActivityResult(AddAnimalAlert.Contract()) { result ->
+        if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
+    private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
+        result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
+    private val printLabelLauncher = registerForActivityResult(PrintLabel.Contract()) { success ->
+        if (success) {
+            startActivity(PrintLabel.newIntentToPrint(this, autoPrint))
+        }
+    }
+
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
+            addAnimalAlertLauncher = this@TissueSampleActivity.addAnimalAlertLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 AnimalDialogs.promptToAddAnimalWithEID(
-                    this@TissueSampleActivity,
-                    eidNumber,
-                    REQUEST_CODE_ADD_AND_SELECT_ANIMAL
+                    this@TissueSampleActivity, eidNumber, addAndSelectAnimalLauncher
                 )
             }
         }
@@ -257,7 +269,6 @@ class TissueSampleActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         checkIfServiceIsRunning()
-        checkForPrint()
     }
 
     public override fun onPause() {
@@ -266,41 +277,12 @@ class TissueSampleActivity : AppCompatActivity() {
         doUnbindbaacodeService()
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == REQUEST_CODE_LOOKUP_ANIMAL) {
-            if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
-                val selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1)
-                if (selectedAnimalId != -1) {
-                    viewModel.lookupAnimalInfoById(selectedAnimalId)
-                }
-            }
-        }
-        else if (requestCode == REQUEST_CODE_ADD_AND_SELECT_ANIMAL) {
-            if (resultCode == RESULT_OK && data != null && data.hasExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID)) {
-                val resultingAnimalId = data.getIntExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, -1)
-                if (resultingAnimalId != -1) {
-                    viewModel.lookupAnimalInfoById(resultingAnimalId)
-                }
-            }
-        }
-        else if (requestCode == 999) {
-            if (resultCode == 444) {
-                readyToPrint = true
-            }
-        } else {
-            super.onActivityResult(requestCode, resultCode, data)
-        }
-    }
-
     private fun onScanEID() {
         eidReaderConnection.toggleScanningEID()
     }
 
     private fun onLookupAnimal() {
-        startActivityForResult(
-            Intent(this, SelectAnimalActivity::class.java),
-            REQUEST_CODE_LOOKUP_ANIMAL
-        )
+        selectAnimalLauncher.launch(null)
     }
 
     //  Really should be check if services are running...
@@ -323,25 +305,8 @@ class TissueSampleActivity : AppCompatActivity() {
         lookupAnimalInfoPresenter.animalInfoState = animalInfoState
     }
 
-    private fun checkForPrint() {
-        if (readyToPrint) {
-            val print = Intent(this@TissueSampleActivity, StartMenu::class.java)
-            print.putExtra(Intent.EXTRA_STREAM, StartMenu.tempFileForBarcodePrinting(this))
-            print.setType("image/png")
-            if (autoPrint) {
-                print.addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION)
-            }
-            startActivity(print)
-            readyToPrint = false
-            val btn = binding.printLabelBtn
-            btn.isEnabled = false
-            return
-        }
-    }
-
     private fun handlePrintLabelRequestedEvent(event: PrintLabelRequestedEvent) {
-        val encodeIntent = PrintLabel.newIntentToEncode(event.printLabelData, autoPrint)
-        startActivityForResult(encodeIntent, REQUEST_CODE_PRINT_LABEL)
+        printLabelLauncher.launch(PrintLabel.Request(event.printLabelData, autoPrint))
     }
 
     private fun loadPreferences() {
@@ -593,10 +558,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     defSettingsRepo
                 )
                 val loadDefaultIdTypeIds = LoadDefaultIdTypeIds(loadActiveDefaults)
-                val animalRepo =
-                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                        databaseHandler
-                    )
+                val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 TissueSampleViewModel(

@@ -1,12 +1,16 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
+@Parcelize
 data class UnitOfMeasure(
-    val id: Int,
-    val name: String,
-    val abbreviation: String,
+    override val id: Int,
+    override val name: String,
+    override val abbreviation: String,
     val type: Type,
     val order: Int = Int.MAX_VALUE
-) {
+) : Parcelable, HasIdentity<Int>, HasName, HasAbbreviation {
     companion object {
 
         const val SALE_PRICE_US_DOLLARS = 8
@@ -27,17 +31,26 @@ data class UnitOfMeasure(
         )
     }
 
+    @Parcelize
     data class Type(
         val id: Int,
         val name: String,
         val order: Int = Int.MAX_VALUE
-    ) {
+    ) : Parcelable {
         companion object {
             val NONE = Type(
                 id = 0,
                 name = "None",
                 order = Int.MAX_VALUE
             )
+            const val ID_WEIGHT = 1
+            const val ID_CURRENCY = 3
+            const val ID_TIME = 4
         }
+        val isWeight: Boolean
+            get() = when (id) {
+                ID_WEIGHT -> true
+                else -> false
+            }
     }
 }

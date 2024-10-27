@@ -3,6 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 import android.content.ContentValues
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.awaitAll
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
@@ -19,16 +20,27 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalRegistrationTa
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueSampleTakenTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueTestRequestTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.BirthTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.CustomEvalTraitsTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.DeathReasonTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.EvalTraitTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.FlockPrefixTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdColorTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.OwnerUnion
+import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SpeciesTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
+import com.weyr_associates.animaltrakkerfarmmobile.database.TissueSampleTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.TissueTestTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.UnitsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getFloat
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
@@ -43,8 +55,19 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDeath
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
+import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
+import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
@@ -54,9 +77,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TransferReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -141,7 +167,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun queryAnimalByAnimalId(animalId: Int): AnimalBasicInfo? {
+    override suspend fun queryAnimalBasicInfoByAnimalId(animalId: Int): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID,
@@ -152,13 +178,83 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun queryAnimalByEID(eidNumber: String): AnimalBasicInfo? {
+    override suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID,
                 arrayOf(eidNumber)
             )?.use { cursor ->
                 cursor.readFirstItem(::animalBasicInfoFrom)
+            }
+        }
+    }
+
+    override suspend fun queryAnimalDetailsByAnimalId(animalId: Int): AnimalDetails? {
+        return withContext(Dispatchers.IO) {
+            val basicInfoDeferred = async { queryAnimalBasicInfoByAnimalId(animalId) }
+            val lifetimeDeferred = async { queryAnimalLifetime(animalId) }
+            val rearingDeferred = async { queryAnimalRearing(animalId) }
+            val parentageDeferred = async { queryAnimalParentage(animalId) }
+            val breedersDeferred = async { queryAnimalBreeders(animalId) }
+            val weightDeferred = async { queryAnimalLastEvaluationWeight(animalId) }
+            awaitAll(
+                basicInfoDeferred,
+                lifetimeDeferred,
+                rearingDeferred,
+                parentageDeferred,
+                breedersDeferred,
+                weightDeferred
+            ) { basicInfo, lifetime, rearing, parentage, breeders, weight ->
+                when {
+                    basicInfo != null && lifetime != null && rearing != null && parentage != null && breeders != null -> {
+                        AnimalDetails(basicInfo, lifetime, rearing, parentage, breeders, weight)
+                    }
+                    else -> null
+                }
+            }
+        }
+    }
+
+    override suspend fun queryAnimalLifetime(animalId: Int): AnimalLifetime? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_LIFETIME,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readFirstItem(::animalLifetimeFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryAnimalRearing(animalId: Int): AnimalRearing? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_REARING,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readFirstItem(::animalRearingFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryAnimalParentage(animalId: Int): AnimalParentage? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_PARENTAGE,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readFirstItem(::animalParentageFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryAnimalBreeders(animalId: Int): AnimalBreeders? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_BREEDERS,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readFirstItem(::animalBreedersFromCursor)
             }
         }
     }
@@ -171,6 +267,61 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             )?.use { cursor ->
                 cursor.takeIf { it.moveToFirst() }?.readFirstItem(::animalWeightFromCursor)
             }
+        }
+    }
+
+    override suspend fun queryAnimalNoteHistory(animalId: Int): List<AnimalNote> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_NOTE_HISTORY,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::animalNoteFromCursor)
+            } ?: emptyList()
+        }
+    }
+
+    override suspend fun queryAnimalDrugHistory(animalId: Int): List<AnimalDrugEvent> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_DRUG_HISTORY,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::animalDrugEventFromCursor)
+            } ?: emptyList()
+        }
+    }
+
+    override suspend fun queryAnimalTissueSampleHistory(animalId: Int): List<TissueSampleEvent> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_TISSUE_SAMPLE_HISTORY,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::tissueSampleEventFromCursor)
+            } ?: emptyList()
+        }
+    }
+
+    override suspend fun queryAnimalTissueTestHistory(animalId: Int): List<TissueTestEvent> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_TISSUE_TEST_HISTORY,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::tissueTestEventFromCursor)
+            } ?: emptyList()
+        }
+    }
+
+    override suspend fun queryAnimalEvaluationHistory(animalId: Int): List<AnimalEvaluation> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_EVALUATIONS,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::animalEvaluationFromCursor)
+            } ?: emptyList()
         }
     }
 
@@ -205,7 +356,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTable.Columns.BIRTH_WEIGHT, Sql.NULLISH)
                         put(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID, Sql.NULLISH)
                         put(AnimalTable.Columns.BIRTH_ORDER, 0)
-                        put(AnimalTable.Columns.REAR_TYPE, rearTypeId)
+                        put(AnimalTable.Columns.REAR_TYPE_ID, rearTypeId)
                         put(AnimalTable.Columns.WEANED_DATE, Sql.NULLISH)
                         put(AnimalTable.Columns.DEATH_DATE, Sql.NULLISH)
                         put(AnimalTable.Columns.DEATH_REASON_ID, 0)
@@ -555,11 +706,26 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_08, trait08Score)
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_09, trait09Score)
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_10, trait10Score)
-                    put(AnimalEvaluationTable.Columns.TRAIT_SCORE_11, trait11Score)
-                    put(AnimalEvaluationTable.Columns.TRAIT_SCORE_12, trait12Score)
-                    put(AnimalEvaluationTable.Columns.TRAIT_SCORE_13, trait13Score)
-                    put(AnimalEvaluationTable.Columns.TRAIT_SCORE_14, trait14Score)
-                    put(AnimalEvaluationTable.Columns.TRAIT_SCORE_15, trait15Score)
+                    put(
+                        AnimalEvaluationTable.Columns.TRAIT_SCORE_11,
+                        Sql.floatForUnitEvalTrait(trait11Score)
+                    )
+                    put(
+                        AnimalEvaluationTable.Columns.TRAIT_SCORE_12,
+                        Sql.floatForUnitEvalTrait(trait12Score)
+                    )
+                    put(
+                        AnimalEvaluationTable.Columns.TRAIT_SCORE_13,
+                        Sql.floatForUnitEvalTrait(trait13Score)
+                    )
+                    put(
+                        AnimalEvaluationTable.Columns.TRAIT_SCORE_14,
+                        Sql.floatForUnitEvalTrait(trait14Score)
+                    )
+                    put(
+                        AnimalEvaluationTable.Columns.TRAIT_SCORE_15,
+                        Sql.floatForUnitEvalTrait(trait15Score)
+                    )
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_16, trait16OptionId)
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_17, trait17OptionId)
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_18, trait18OptionId)
@@ -582,7 +748,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         tissueSampleContainerId: String,
         tissueSampleContainerExpDate: String,
         tissueTestId: Int,
-        laboratoryCompanyId: Int,
+        laboratoryId: Int,
         timeStampOn: LocalDateTime
     ): Long {
         return databaseHandler.writableDatabase.run {
@@ -610,7 +776,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalTissueTestRequestTable.Columns.SAMPLE_TAKEN_ID, tissueSampleTakenId)
                         put(AnimalTissueTestRequestTable.Columns.TEST_ID, tissueTestId)
-                        put(AnimalTissueTestRequestTable.Columns.LABORATORY_COMPANY_ID, laboratoryCompanyId)
+                        put(AnimalTissueTestRequestTable.Columns.LABORATORY_ID, laboratoryId)
                         put(AnimalTissueTestRequestTable.Columns.LABORATORY_ACCESSION_ID, Sql.NULLISH)
                         put(AnimalTissueTestRequestTable.Columns.TEST_RESULTS, Sql.NULLISH)
                         put(AnimalTissueTestRequestTable.Columns.TEST_RESULTS_DATE, Sql.NULLISH)
@@ -677,8 +843,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         val timeStampString = Sql.formatDateTime(timeStamp)
         val dateString = Sql.formatDate(timeStamp)
         val timeString = Sql.formatTime(timeStamp)
+
         val completedDrugActions = actions.vaccines.filter { it.isComplete } +
-                actions.dewormers.filter { it.isComplete }
+                actions.dewormers.filter { it.isComplete } +
+                actions.otherDrugs.filter { it.isComplete }
+
         val weightAction = actions.weight
 
         val hasCompletedActions = completedDrugActions.isNotEmpty() ||
@@ -701,7 +870,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                 )
                                 meatWithdrawalAlerts.add(
                                     generateWithdrawalAlert(
-                                        type = "Slaughter",
+                                        type = "Meat",
                                         drug = drug,
                                         timeStamp = timeStamp,
                                         withdrawalDate = withdrawalDate,
@@ -710,7 +879,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                     )
                                 )
                             }
-                            if (drugAction.configuration.drug.userMilkWithdrawal != 0) {
+                            if (0 < drugAction.configuration.drug.userMilkWithdrawal) {
                                 val withdrawalDate = computeWithdrawalDate(
                                     timeStamp = timeStamp,
                                     withdrawal = drug.userMilkWithdrawal,
@@ -750,7 +919,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             addAlertForAnimal(animalId, withdrawalAlert, timeStamp)
                         }
                     }
-                    if (weightAction.isComplete) {
+                    if (weightAction.isComplete && weightAction.weight != null) {
                         insertOrThrow(
                             AnimalEvaluationTable.NAME,
                             null,
@@ -793,7 +962,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_08, 0)
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_09, 0)
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_10, 0)
-                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_11, weightAction.weight)
+                                put(AnimalEvaluationTable.Columns.TRAIT_SCORE_11,
+                                    Sql.floatForUnitEvalTrait(weightAction.weight)
+                                )
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_12, 0)
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_13, 0)
                                 put(AnimalEvaluationTable.Columns.TRAIT_SCORE_14, 0)
@@ -881,6 +1052,525 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     AND ${AnimalIdInfoTable.Columns.ID} != ?
                 ) AS ${COLUMN_NAME_EID_EXISTS}"""
 
+        private const val SQL_QUERY_ANIMAL_NOTE_HISTORY =
+            """SELECT
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.ID},
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.ANIMAL_ID},
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_TEXT},
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_DATE},
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_TIME},
+                ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.PREDEFINED_NOTE_ID},
+                ${PredefinedNoteTable.NAME}.${PredefinedNoteTable.Columns.NOTE_TEXT}
+                FROM ${AnimalNoteTable.NAME}
+                LEFT OUTER JOIN ${PredefinedNoteTable.NAME}
+                ON ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.PREDEFINED_NOTE_ID} =
+                    ${PredefinedNoteTable.NAME}.${PredefinedNoteTable.Columns.ID}
+                WHERE ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_DATE} DESC,
+                    ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_TIME} DESC"""
+
+        private const val SQL_QUERY_ANIMAL_DRUG_HISTORY =
+            """SELECT
+                ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.ID},
+                ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.ANIMAL_ID},
+                ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DRUG_ID},
+                ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DATE_ON},
+                ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.TIME_ON},
+                COALESCE(${DrugTable.NAME}.${DrugTable.Columns.OFFICIAL_NAME}, "Unknown Drug")
+                    AS ${DrugTable.Columns.OFFICIAL_NAME},
+                COALESCE(${DrugTable.NAME}.${DrugTable.Columns.LOT}, "Unknown Lot")
+                    AS ${DrugTable.Columns.LOT}
+                FROM ${AnimalDrugTable.NAME}
+                LEFT OUTER JOIN ${DrugTable.NAME}
+                ON ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DRUG_ID} =
+                    ${DrugTable.NAME}.${DrugTable.Columns.ID}
+                WHERE ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DATE_ON} DESC,
+                    ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.TIME_ON} DESC"""
+
+        private const val SQL_QUERY_ANIMAL_TISSUE_SAMPLE_HISTORY =
+            """SELECT
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ID},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ANIMAL_ID},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TYPE_ID},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME},
+                COALESCE(${TissueSampleTypeTable.NAME}.${TissueSampleTypeTable.Columns.NAME}, "Unknown Tissue Sample Type") 
+                    AS ${TissueSampleTypeTable.Columns.NAME}
+                FROM ${AnimalTissueSampleTakenTable.NAME}
+                LEFT OUTER JOIN ${TissueSampleTypeTable.NAME}
+                ON ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TYPE_ID} =
+                    ${TissueSampleTypeTable.NAME}.${TissueSampleTypeTable.Columns.ID}
+                WHERE ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE} DESC,
+                    ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME} DESC"""
+
+        private const val SQL_QUERY_ANIMAL_TISSUE_TEST_HISTORY =
+            """SELECT
+                ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.ID},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ANIMAL_ID},
+                ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.TEST_ID},
+                COALESCE(${CompanyTable.NAME}.${CompanyTable.Columns.NAME}, "Unknown Laboratory")
+                    AS ${CompanyTable.Columns.NAME},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE},
+                ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME},
+                COALESCE(${TissueTestTable.NAME}.${TissueTestTable.Columns.NAME}, "Unknown Tissue Test")
+                    AS ${TissueTestTable.Columns.NAME}
+                FROM ${AnimalTissueTestRequestTable.NAME}
+                JOIN ${AnimalTissueSampleTakenTable.NAME}
+                ON ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.SAMPLE_TAKEN_ID} =
+                    ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ID}
+                LEFT OUTER JOIN ${TissueTestTable.NAME} 
+                ON ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.TEST_ID} =
+                    ${TissueTestTable.NAME}.${TissueTestTable.Columns.ID}
+                LEFT OUTER JOIN ${CompanyLaboratoryTable.NAME}
+                ON ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.LABORATORY_ID} =
+                    ${CompanyLaboratoryTable.NAME}.${CompanyLaboratoryTable.Columns.ID}
+                LEFT OUTER JOIN ${CompanyTable.NAME}
+                ON ${CompanyLaboratoryTable.NAME}.${CompanyLaboratoryTable.Columns.COMPANY_ID} =
+                    ${CompanyTable.NAME}.${CompanyTable.Columns.ID}
+                WHERE ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE} DESC,
+                    ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME} DESC"""
+
+        private const val SQL_QUERY_ANIMAL_PARENTAGE =
+            """WITH
+                cte_animal_trait_ids AS (
+                    SELECT 
+                        ${AnimalTable.Columns.SIRE_ID}, 
+                        ${AnimalTable.Columns.DAM_ID}, 
+                        ${SexTable.Columns.SPECIES_ID}
+                    FROM ${AnimalTable.NAME}
+                    JOIN ${SexTable.NAME} ON ${AnimalTable.NAME}.${AnimalTable.Columns.SEX_ID} = 
+                        ${SexTable.NAME}.${SexTable.Columns.ID}
+                    WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ? 
+                    LIMIT 1
+                ),
+                cte_animal_default_parent_ids AS (
+                    SELECT 
+                    CASE
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 1 THEN 14754
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 2 THEN 14854
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 3 THEN 14856
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 4 THEN 14858
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 5 THEN 14860
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 6 THEN 14862
+                        ELSE 0
+                    END AS _DEFAULT_${AnimalTable.Columns.SIRE_ID},
+                    CASE
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 1 THEN 14755
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 2 THEN 14855
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 3 THEN 14857
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 4 THEN 14859
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 5 THEN 14861
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 6 THEN 14863
+                        ELSE 0
+                    END	AS _DEFAULT_${AnimalTable.Columns.DAM_ID}
+                    FROM cte_animal_trait_ids
+                    LIMIT 1
+                ),
+                cte_lookup_parent_ids AS (
+                    SELECT
+                        CASE 
+                            WHEN ${AnimalTable.Columns.SIRE_ID} == 0 OR ${AnimalTable.Columns.SIRE_ID} == '' 
+                                THEN (SELECT _DEFAULT_${AnimalTable.Columns.SIRE_ID} FROM cte_animal_default_parent_ids)
+                            ELSE ${AnimalTable.Columns.SIRE_ID}
+                        END AS _LOOKUP_${AnimalTable.Columns.SIRE_ID},
+                        CASE
+                            WHEN ${AnimalTable.Columns.DAM_ID} == 0 OR ${AnimalTable.Columns.DAM_ID} == ''
+                                THEN (SELECT _DEFAULT_${AnimalTable.Columns.DAM_ID} FROM cte_animal_default_parent_ids)
+                            ELSE ${AnimalTable.Columns.DAM_ID}
+                        END AS _LOOKUP_${AnimalTable.Columns.DAM_ID}
+                    FROM cte_animal_trait_ids
+                    LIMIT 1
+                ),
+                cte_sire_flock_info AS (
+                    SELECT
+                        ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.ID} AS _SIRE_${FlockPrefixTable.Columns.ID}, 
+                        ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.PREFIX} AS _SIRE_${FlockPrefixTable.Columns.PREFIX}
+                    FROM ${FlockPrefixTable.NAME}
+                    JOIN ${AnimalFlockPrefixTable.NAME}
+                    ON ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.ID} = 
+                        ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.FLOCK_PREFIX_ID}
+                    WHERE ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.ANIMAL_ID} = 
+                        (SELECT ${AnimalTable.Columns.SIRE_ID} FROM cte_animal_trait_ids)
+                    LIMIT 1
+                ),
+                cte_dam_flock_info AS (
+                    SELECT
+                        ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.ID} AS _DAM_${FlockPrefixTable.Columns.ID}, 
+                        ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.PREFIX} AS _DAM_${FlockPrefixTable.Columns.PREFIX}
+                    FROM ${FlockPrefixTable.NAME}
+                    JOIN ${AnimalFlockPrefixTable.NAME}
+                    ON ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.ID} =
+                        ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.FLOCK_PREFIX_ID}
+                    WHERE ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.ANIMAL_ID} = 
+                        (SELECT ${AnimalTable.Columns.DAM_ID} FROM cte_animal_trait_ids)
+                    LIMIT 1
+                ),
+                cte_sire_owner_ids AS (
+                    SELECT
+                        ${AnimalOwnershipHistoryTable.Columns.ID},
+                        CASE
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != 0
+                                AND ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != ''
+                            THEN ${Owner.Type.TYPE_ID_CONTACT}
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != 0
+                                AND ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != ''
+                            THEN ${Owner.Type.TYPE_ID_COMPANY}
+                            ELSE -1
+                        END AS _SIRE_${OwnerUnion.Columns.TYPE},
+                        CASE
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != 0
+                                AND ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != ''
+                            THEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID}
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != 0
+                                AND ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != ''
+                            THEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID}
+                            ELSE -1
+                        END AS _SIRE_${OwnerUnion.Columns.ID}
+                    FROM ${AnimalOwnershipHistoryTable.NAME} 
+                    WHERE ${AnimalOwnershipHistoryTable.Columns.ANIMAL_ID} = 
+                        (SELECT ${AnimalTable.Columns.SIRE_ID} FROM cte_animal_trait_ids) 
+                    ORDER BY ${AnimalOwnershipHistoryTable.Columns.TRANSFER_DATE} DESC
+                    LIMIT 1
+                ),
+                cte_dam_owner_ids AS (
+                    SELECT
+                        ${AnimalOwnershipHistoryTable.Columns.ID},
+                        CASE
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != 0
+                                AND ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != ''
+                            THEN ${Owner.Type.TYPE_ID_CONTACT}
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != 0
+                                AND ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != ''
+                            THEN ${Owner.Type.TYPE_ID_COMPANY}
+                            ELSE -1
+                        END AS _DAM_${OwnerUnion.Columns.TYPE},
+                        CASE
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != 0
+                                AND ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != ''
+                            THEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID}
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != 0
+                                AND ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != ''
+                            THEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID}
+                            ELSE -1
+                        END AS _DAM_${OwnerUnion.Columns.ID}
+                    FROM ${AnimalOwnershipHistoryTable.NAME} 
+                    WHERE ${AnimalOwnershipHistoryTable.Columns.ANIMAL_ID} = 
+                        (SELECT ${AnimalTable.Columns.DAM_ID} FROM cte_animal_trait_ids) 
+                    ORDER BY ${AnimalOwnershipHistoryTable.Columns.TRANSFER_DATE} DESC
+                    LIMIT 1
+                )
+                SELECT
+                    ${AnimalTable.Columns.SIRE_ID},
+                    ${AnimalTable.Columns.DAM_ID},
+                    _LOOKUP_${AnimalTable.Columns.SIRE_ID},
+                    _LOOKUP_${AnimalTable.Columns.DAM_ID},
+                    COALESCE(
+                        (
+                            SELECT ${AnimalTable.Columns.NAME}
+                            FROM ${AnimalTable.NAME}
+                            WHERE ${AnimalTable.Columns.ID} =
+                                (SELECT _LOOKUP_${AnimalTable.Columns.SIRE_ID}
+                                    FROM cte_lookup_parent_ids)
+                        ),
+                        CASE
+                            WHEN ${AnimalTable.Columns.SIRE_ID} != 0
+                                AND ${AnimalTable.Columns.SIRE_ID} != ''
+                            THEN 'Missing Sire (' || ${AnimalTable.Columns.SIRE_ID} || ')'
+                            ELSE 'Unspecified Sire'
+                        END
+                    ) AS _SIRE_${AnimalTable.Columns.NAME},
+                    COALESCE(
+                        (
+                            SELECT ${AnimalTable.Columns.NAME}
+                            FROM ${AnimalTable.NAME}
+                            WHERE ${AnimalTable.Columns.ID} = 
+                                (SELECT _LOOKUP_${AnimalTable.Columns.DAM_ID} 
+                                    FROM cte_lookup_parent_ids)
+                        ),
+                        CASE 
+                            WHEN ${AnimalTable.Columns.DAM_ID} != 0
+                                AND ${AnimalTable.Columns.DAM_ID} != '' 
+                            THEN 'Missing Dam (' || ${AnimalTable.Columns.DAM_ID} || ')' 
+                            ELSE 'Unspecified Dam' 
+                        END
+                    ) AS _DAM_${AnimalTable.Columns.NAME},
+                    _SIRE_${OwnerUnion.Columns.TYPE},
+                    _SIRE_${OwnerUnion.Columns.ID},
+                    CASE
+                        WHEN _SIRE_${OwnerUnion.Columns.TYPE} == 0 
+                        THEN (
+                            SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
+                                AS _SIRE_${OwnerUnion.Columns.NAME}
+                            FROM ${ContactTable.NAME} 
+                            WHERE ${ContactTable.Columns.ID} = _SIRE_${OwnerUnion.Columns.ID}
+                        )
+                        WHEN _SIRE_${OwnerUnion.Columns.TYPE} == 1
+                        THEN (
+                            SELECT ${CompanyTable.Columns.NAME} 
+                            FROM ${CompanyTable.NAME} 
+                            WHERE ${CompanyTable.Columns.ID} = _SIRE_${OwnerUnion.Columns.ID})
+                        ELSE 'Unknown Sire Owner'
+                    END AS _SIRE_${OwnerUnion.Columns.NAME},
+                    _DAM_${OwnerUnion.Columns.TYPE},
+                    _DAM_${OwnerUnion.Columns.ID},
+                    CASE 
+                        WHEN _DAM_${OwnerUnion.Columns.TYPE} == 0 
+                        THEN (
+                            SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME} 
+                            FROM ${ContactTable.NAME} 
+                            WHERE ${ContactTable.Columns.ID} = _DAM_${OwnerUnion.Columns.ID})
+                        WHEN _DAM_${OwnerUnion.Columns.TYPE} == 1 
+                        THEN (
+                            SELECT ${CompanyTable.Columns.NAME}
+                            FROM ${CompanyTable.NAME} 
+                            WHERE ${CompanyTable.Columns.ID} = _DAM_${OwnerUnion.Columns.ID})
+                        ELSE 'Unknown Dam Owner'
+                    END AS _DAM_${OwnerUnion.Columns.NAME},
+                    _SIRE_${FlockPrefixTable.Columns.ID},
+                    _SIRE_${FlockPrefixTable.Columns.PREFIX},
+                    _DAM_${FlockPrefixTable.Columns.ID},
+                    _DAM_${FlockPrefixTable.Columns.PREFIX}
+                    FROM cte_animal_trait_ids
+                    JOIN cte_lookup_parent_ids 
+                    JOIN cte_sire_flock_info
+                    JOIN cte_dam_flock_info
+                    JOIN cte_sire_owner_ids
+                    JOIN cte_dam_owner_ids"""
+
+        private const val SQL_QUERY_ANIMAL_BREEDERS =
+            """WITH
+                cte_animal_trait_ids AS (
+                    SELECT
+                        ${AnimalTable.Columns.ID},
+                        ${AnimalTable.Columns.SIRE_ID}, 
+                        ${AnimalTable.Columns.DAM_ID}, 
+                        ${SexTable.Columns.SPECIES_ID}
+                    FROM ${AnimalTable.NAME}
+                    JOIN ${SexTable.NAME} ON ${AnimalTable.NAME}.${AnimalTable.Columns.SEX_ID} = 
+                        ${SexTable.NAME}.${SexTable.Columns.ID}
+                    WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ? 
+                    LIMIT 1
+                ),
+                cte_animal_default_parent_ids AS (
+                    SELECT 
+                    CASE
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 1 THEN 14754
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 2 THEN 14854
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 3 THEN 14856
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 4 THEN 14858
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 5 THEN 14860
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 6 THEN 14862
+                        ELSE 0
+                    END AS _DEFAULT_${AnimalTable.Columns.SIRE_ID},
+                    CASE
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 1 THEN 14755
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 2 THEN 14855
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 3 THEN 14857
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 4 THEN 14859
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 5 THEN 14861
+                        WHEN ${SexTable.Columns.SPECIES_ID} == 6 THEN 14863
+                        ELSE 0
+                    END	AS _DEFAULT_${AnimalTable.Columns.DAM_ID}
+                    FROM cte_animal_trait_ids
+                    LIMIT 1
+                ),
+                cte_lookup_parent_ids AS (
+                    SELECT
+                        CASE 
+                            WHEN ${AnimalTable.Columns.SIRE_ID} == 0 OR ${AnimalTable.Columns.SIRE_ID} == '' 
+                                THEN (SELECT _DEFAULT_${AnimalTable.Columns.SIRE_ID} FROM cte_animal_default_parent_ids)
+                            ELSE ${AnimalTable.Columns.SIRE_ID}
+                        END AS _LOOKUP_${AnimalTable.Columns.SIRE_ID},
+                        CASE
+                            WHEN ${AnimalTable.Columns.DAM_ID} == 0 OR ${AnimalTable.Columns.DAM_ID} == ''
+                                THEN (SELECT _DEFAULT_${AnimalTable.Columns.DAM_ID} FROM cte_animal_default_parent_ids)
+                            ELSE ${AnimalTable.Columns.DAM_ID}
+                        END AS _LOOKUP_${AnimalTable.Columns.DAM_ID}
+                    FROM cte_animal_trait_ids
+                    LIMIT 1
+                ),
+                cte_animal_breeder_ids AS (
+                    SELECT
+                        ${AnimalRegistrationTable.Columns.ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            ELSE -1
+                        END AS ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID}
+                            ELSE -1
+                        END AS ${AnimalRegistrationTable.Columns.BREEDER_ID}
+                    FROM ${AnimalRegistrationTable.NAME} 
+                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = 
+                        (SELECT ${AnimalTable.Columns.ID} FROM cte_animal_trait_ids)
+                            AND (
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                                    )
+                                    OR
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''                                
+                                    )
+                                )
+                    ORDER BY ${AnimalRegistrationTable.Columns.REGISTRATION_DATE} DESC
+                    LIMIT 1
+                ),
+                cte_sire_breeder_ids AS (
+                    SELECT
+                        ${AnimalRegistrationTable.Columns.ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            ELSE -1
+                        END AS _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID}
+                            ELSE -1
+                        END AS _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}
+                    FROM ${AnimalRegistrationTable.NAME} 
+                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = 
+                        (SELECT ${AnimalTable.Columns.SIRE_ID} FROM cte_animal_trait_ids)
+                            AND (
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                                    )
+                                    OR
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''                                
+                                    )
+                                )
+                    ORDER BY ${AnimalRegistrationTable.Columns.REGISTRATION_DATE} DESC
+                    LIMIT 1
+                ),
+                cte_dam_breeder_ids AS (
+                    SELECT
+                        ${AnimalRegistrationTable.Columns.ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            ELSE -1
+                        END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                        CASE
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID}
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
+                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            THEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID}
+                            ELSE -1
+                        END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID}
+                    FROM ${AnimalRegistrationTable.NAME} 
+                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = 
+                        (SELECT ${AnimalTable.Columns.DAM_ID} FROM cte_animal_trait_ids)
+                            AND (
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                                    )
+                                    OR
+                                    (
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0 AND
+                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''                                
+                                    )
+                                )
+                    ORDER BY ${AnimalRegistrationTable.Columns.REGISTRATION_DATE} DESC
+                    LIMIT 1
+                )
+                SELECT
+                    ${AnimalTable.Columns.ID},
+                    ${AnimalTable.Columns.SIRE_ID},
+                    ${AnimalTable.Columns.DAM_ID},
+                    _LOOKUP_${AnimalTable.Columns.SIRE_ID},
+                    _LOOKUP_${AnimalTable.Columns.DAM_ID},
+                    ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                    ${AnimalRegistrationTable.Columns.BREEDER_ID},
+                    CASE
+                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 0 
+                        THEN (
+                            SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
+                            FROM ${ContactTable.NAME} 
+                            WHERE ${ContactTable.Columns.ID} = ${AnimalRegistrationTable.Columns.BREEDER_ID}
+                        )
+                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 1
+                        THEN (
+                            SELECT ${CompanyTable.Columns.NAME} 
+                            FROM ${CompanyTable.NAME} 
+                            WHERE ${CompanyTable.Columns.ID} = ${AnimalRegistrationTable.Columns.BREEDER_ID})
+                        ELSE 'Unknown Breeder'
+                    END AS ${AnimalRegistrationTable.Columns.BREEDER_NAME},
+                    _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                    _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID},
+                    CASE
+                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 0 
+                        THEN (
+                            SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
+                            FROM ${ContactTable.NAME} 
+                            WHERE ${ContactTable.Columns.ID} = _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}
+                        )
+                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 1
+                        THEN (
+                            SELECT ${CompanyTable.Columns.NAME} 
+                            FROM ${CompanyTable.NAME} 
+                            WHERE ${CompanyTable.Columns.ID} = _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID})
+                        ELSE 'Unknown Sire Breeder'
+                    END AS _SIRE_${AnimalRegistrationTable.Columns.BREEDER_NAME},
+                    _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
+                    _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID},
+                    CASE 
+                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 0 
+                        THEN (
+                            SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME} 
+                            FROM ${ContactTable.NAME} 
+                            WHERE ${ContactTable.Columns.ID} = _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID})
+                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 1 
+                        THEN (
+                            SELECT ${CompanyTable.Columns.NAME}
+                            FROM ${CompanyTable.NAME} 
+                            WHERE ${CompanyTable.Columns.ID} = _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID})
+                        ELSE 'Unknown Dam Breeder'
+                    END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_NAME}
+                    FROM cte_animal_trait_ids
+                    JOIN cte_lookup_parent_ids
+                    JOIN cte_animal_breeder_ids
+                    JOIN cte_sire_breeder_ids
+                    JOIN cte_dam_breeder_ids"""
+
         /**
          * Uses of this base query for animal basic info MUST
          * include [QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS]
@@ -899,7 +1589,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 				    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.NUMBER}, 
     				${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.PREFIX},
 				    ${CompanyTable.NAME}.${CompanyTable.Columns.NAME},
-				    ${ContactTable.Columns.LAST_NAME} as ${ContactTable.Columns.FULL_NAME_ALIAS},
+				    ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME} 
+                        AS ${ContactTable.Columns.FULL_NAME_ALIAS},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID},
                     ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID},
 				    ${IdTypeTable.NAME}.${IdTypeTable.Columns.NAME},
@@ -1058,6 +1749,192 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${AnimalTable.Columns.MODIFIED} = ?3
                 WHERE ${AnimalTable.Columns.ID} = ?1"""
 
+        private const val SQL_QUERY_ANIMAL_LIFETIME =
+            """SELECT
+                ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE},
+                ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE},
+                ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID},
+                COALESCE(${DeathReasonTable.NAME}.${DeathReasonTable.Columns.REASON}, '${DeathReason.DEATH_REASON_MISSING}')
+                    AS ${DeathReasonTable.Columns.REASON}
+                FROM ${AnimalTable.NAME}
+                LEFT OUTER JOIN ${DeathReasonTable.NAME}
+                ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE} != ''
+                            AND ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID} == ''
+                        THEN ${DeathReason.ID_DEATH_REASON_UNKNOWN}
+                        ELSE ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID}
+                        END = ${DeathReasonTable.NAME}.${DeathReasonTable.Columns.ID}
+                WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
+
+        private const val SQL_QUERY_ANIMAL_REARING =
+            """SELECT
+                ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_ORDER},
+                ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID},
+                COALESCE(TABLE_BIRTH_TYPE.${BirthTypeTable.Columns.NAME}, '${BirthType.BIRTH_TYPE_MISSING}')
+                    AS ${BirthTypeTable.Columns.NAME},
+                ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID},
+                COALESCE(TABLE_REAR_TYPE.${BirthTypeTable.Columns.NAME}, '${BirthType.REAR_TYPE_MISSING}')
+                    AS ${BirthTypeTable.Columns.REAR_TYPE_NAME}
+                FROM ${AnimalTable.NAME}
+                LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_BIRTH_TYPE
+                    ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID} != 0
+                        THEN ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID}
+                        ELSE ${BirthType.ID_UNKNOWN}
+                        END = TABLE_BIRTH_TYPE.${BirthTypeTable.Columns.ID}
+                LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_REAR_TYPE
+                    ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID} != 0
+                        THEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID}
+                        ELSE ${BirthType.ID_UNKNOWN}
+                        END = TABLE_REAR_TYPE.${BirthTypeTable.Columns.ID}
+                WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
+
+        private const val SQL_QUERY_ANIMAL_EVALUATIONS = """
+            SELECT
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ID},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ANIMAL_ID},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ANIMAL_RANK},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.NUMBER_RANKED},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_DATE},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_TIME},
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_01} AS trait_1_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_01} AS trait_1_score,
+                trait_1_name_table.${EvalTraitTable.Columns.NAME} AS trait_1_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_02} AS trait_2_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_02} AS trait_2_score,
+                trait_2_name_table.${EvalTraitTable.Columns.NAME} AS trait_2_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_03} AS trait_3_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_03} AS trait_3_score,
+                trait_3_name_table.${EvalTraitTable.Columns.NAME} AS trait_3_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_04} AS trait_4_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_04} AS trait_4_score,
+                trait_4_name_table.${EvalTraitTable.Columns.NAME} AS trait_4_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_05} AS trait_5_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_05} AS trait_5_score,
+                trait_5_name_table.${EvalTraitTable.Columns.NAME} AS trait_5_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_06} AS trait_6_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_06} AS trait_6_score,
+                trait_6_name_table.${EvalTraitTable.Columns.NAME} AS trait_6_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_07} AS trait_7_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_07} AS trait_7_score,
+                trait_7_name_table.${EvalTraitTable.Columns.NAME} AS trait_7_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_08} AS trait_8_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_08} AS trait_8_score,
+                trait_8_name_table.${EvalTraitTable.Columns.NAME} AS trait_8_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_09} AS trait_9_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_09} AS trait_9_score,
+                trait_9_name_table.${EvalTraitTable.Columns.NAME} AS trait_9_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_10} AS trait_10_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_10} AS trait_10_score,
+                trait_10_name_table.${EvalTraitTable.Columns.NAME} AS trait_10_name, 
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_11} AS trait_11_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_11} AS trait_11_score,
+                trait_11_name_table.${EvalTraitTable.Columns.NAME} AS trait_11_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11} AS trait_11_units_id,
+                trait_11_units_table.${UnitsTable.Columns.ABBREVIATION} AS trait_11_units_abbrev,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_12} AS trait_12_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_12} AS trait_12_score,
+                trait_12_name_table.${EvalTraitTable.Columns.NAME} AS trait_12_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_12} AS trait_12_units_id,
+                trait_12_units_table.${UnitsTable.Columns.ABBREVIATION} AS trait_12_units_abbrev,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_13} AS trait_13_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_13} AS trait_13_score,
+                trait_13_name_table.${EvalTraitTable.Columns.NAME} AS trait_13_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_13} AS trait_13_units_id,
+                trait_13_units_table.${UnitsTable.Columns.ABBREVIATION} AS trait_13_units_abbrev,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_14} AS trait_14_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_14} AS trait_14_score,
+                trait_14_name_table.${EvalTraitTable.Columns.NAME} AS trait_14_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14} AS trait_14_units_id,
+                trait_14_units_table.${UnitsTable.Columns.ABBREVIATION} AS trait_14_units_abbrev,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_15} AS trait_15_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_15} AS trait_15_score,
+                trait_15_name_table.${EvalTraitTable.Columns.NAME} AS trait_15_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15} AS trait_15_units_id,
+                trait_15_units_table.${UnitsTable.Columns.ABBREVIATION} AS trait_15_units_abbrev,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_16} AS trait_16_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_16} AS trait_16_option_id,
+                trait_16_name_table.${EvalTraitTable.Columns.NAME} AS trait_16_name,
+                trait_16_option_table.${CustomEvalTraitsTable.Columns.ITEM} AS trait_16_option_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_17} AS trait_17_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_17} AS trait_17_option_id,
+                trait_17_name_table.${EvalTraitTable.Columns.NAME} AS trait_17_name,
+                trait_17_option_table.${CustomEvalTraitsTable.Columns.ITEM} AS trait_17_option_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_18} AS trait_18_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_18} AS trait_18_option_id,
+                trait_18_name_table.${EvalTraitTable.Columns.NAME} AS trait_18_name,
+                trait_18_option_table.${CustomEvalTraitsTable.Columns.ITEM} AS trait_18_option_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_19} AS trait_19_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_19} AS trait_19_option_id,
+                trait_19_name_table.${EvalTraitTable.Columns.NAME} AS trait_19_name,
+                trait_19_option_table.${CustomEvalTraitsTable.Columns.ITEM} AS trait_19_option_name,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_20} AS trait_20_id,
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_20} AS trait_20_option_id,
+                trait_20_name_table.${EvalTraitTable.Columns.NAME} AS trait_20_name,
+                trait_20_option_table.${CustomEvalTraitsTable.Columns.ITEM} AS trait_20_option_name
+            FROM ${AnimalEvaluationTable.NAME}
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_1_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_01} = trait_1_name_table.${EvalTraitTable.Columns.ID}
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_2_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_02} = trait_2_name_table.${EvalTraitTable.Columns.ID}     
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_3_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_03} = trait_3_name_table.${EvalTraitTable.Columns.ID}     
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_4_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_04} = trait_4_name_table.${EvalTraitTable.Columns.ID}
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_5_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_05} = trait_5_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_6_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_06} = trait_6_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_7_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_07} = trait_7_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_8_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_08} = trait_8_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_9_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_09} = trait_9_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_10_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_10} = trait_10_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_11_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_11} = trait_11_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${UnitsTable.NAME} AS trait_11_units_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11} = trait_11_units_table.${UnitsTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_12_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_12} = trait_12_name_table.${EvalTraitTable.Columns.ID}       
+            LEFT OUTER JOIN ${UnitsTable.NAME} AS trait_12_units_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_12} = trait_12_units_table.${UnitsTable.Columns.ID}       
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_13_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_13} = trait_13_name_table.${EvalTraitTable.Columns.ID}       
+            LEFT OUTER JOIN ${UnitsTable.NAME} AS trait_13_units_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_13} = trait_13_units_table.${UnitsTable.Columns.ID}       
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_14_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_14} = trait_14_name_table.${EvalTraitTable.Columns.ID}       
+            LEFT OUTER JOIN ${UnitsTable.NAME} AS trait_14_units_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14} = trait_14_units_table.${UnitsTable.Columns.ID}       
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_15_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_15} = trait_15_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${UnitsTable.NAME} AS trait_15_units_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15} = trait_15_units_table.${UnitsTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_16_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_16} = trait_16_name_table.${EvalTraitTable.Columns.ID}               
+            LEFT OUTER JOIN ${CustomEvalTraitsTable.NAME} AS trait_16_option_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_16} = trait_16_option_table.${CustomEvalTraitsTable.Columns.ID}       
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_17_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_17} = trait_17_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${CustomEvalTraitsTable.NAME} AS trait_17_option_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_17} = trait_17_option_table.${CustomEvalTraitsTable.Columns.ID}
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_18_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_18} = trait_18_name_table.${EvalTraitTable.Columns.ID}              
+            LEFT OUTER JOIN ${CustomEvalTraitsTable.NAME} AS trait_18_option_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_18} = trait_18_option_table.${CustomEvalTraitsTable.Columns.ID}        
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_19_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_19} = trait_19_name_table.${EvalTraitTable.Columns.ID}             
+            LEFT OUTER JOIN ${CustomEvalTraitsTable.NAME} AS trait_19_option_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_19} = trait_19_option_table.${CustomEvalTraitsTable.Columns.ID}       
+            LEFT OUTER JOIN ${EvalTraitTable.NAME} AS trait_20_name_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_ID_20} = trait_20_name_table.${EvalTraitTable.Columns.ID}        
+            LEFT OUTER JOIN ${CustomEvalTraitsTable.NAME} AS trait_20_option_table
+            ON ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.TRAIT_SCORE_20} = trait_20_option_table.${CustomEvalTraitsTable.Columns.ID}        
+            WHERE ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ANIMAL_ID} = ?
+            ORDER BY ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_DATE} DESC, 
+                ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_TIME} DESC"""
+        
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
             val animalBasicInfo = AnimalBasicInfo(
                 id = cursor.getInt(AnimalTable.Columns.ID),
@@ -1148,6 +2025,176 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 unitsName = cursor.getString(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_NAME),
                 unitsAbbreviation = cursor.getString(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_ABBREV),
                 weighedOn = cursor.getLocalDate(AnimalLastEvaluationOfTrait.Columns.TRAIT_EVAL_DATE)
+            )
+        }
+
+        private fun animalNoteFromCursor(cursor: Cursor): AnimalNote {
+            val noteText = cursor.getString(AnimalNoteTable.Columns.NOTE_TEXT)
+            val predefinedNoteId = cursor.getInt(AnimalNoteTable.Columns.PREDEFINED_NOTE_ID)
+            val predefinedNoteText = cursor.getOptString(PredefinedNoteTable.Columns.NOTE_TEXT)
+            return AnimalNote(
+                id = cursor.getInt(AnimalNoteTable.Columns.ID),
+                animalId = cursor.getInt(AnimalNoteTable.Columns.ANIMAL_ID),
+                noteText = when {
+                    predefinedNoteId != 0 && predefinedNoteText != null -> predefinedNoteText
+                    else -> noteText
+                },
+                noteDate = cursor.getLocalDate(AnimalNoteTable.Columns.NOTE_DATE),
+                noteTime = cursor.getLocalTime(AnimalNoteTable.Columns.NOTE_TIME),
+                predefinedNoteId = predefinedNoteId
+            )
+        }
+
+        private fun animalDrugEventFromCursor(cursor: Cursor): AnimalDrugEvent {
+            return AnimalDrugEvent(
+                id = cursor.getInt(AnimalDrugTable.Columns.ID),
+                animalId = cursor.getInt(AnimalDrugTable.Columns.ANIMAL_ID),
+                drugId = cursor.getInt(AnimalDrugTable.Columns.DRUG_ID),
+                eventDate = cursor.getLocalDate(AnimalDrugTable.Columns.DATE_ON),
+                eventTime = cursor.getLocalTime(AnimalDrugTable.Columns.TIME_ON),
+                officialDrugName = cursor.getString(DrugTable.Columns.OFFICIAL_NAME),
+                drugLot = cursor.getString(DrugTable.Columns.LOT)
+            )
+        }
+
+        private fun tissueSampleEventFromCursor(cursor: Cursor): TissueSampleEvent {
+            return TissueSampleEvent(
+                id = cursor.getInt(AnimalTissueSampleTakenTable.Columns.ID),
+                animalId = cursor.getInt(AnimalTissueSampleTakenTable.Columns.ANIMAL_ID),
+                tissueSampleTypeId = cursor.getInt(AnimalTissueSampleTakenTable.Columns.SAMPLE_TYPE_ID),
+                tissueSampleName = cursor.getString(TissueSampleTypeTable.Columns.NAME),
+                eventDate = cursor.getLocalDate(AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE),
+                eventTime = cursor.getLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME)
+            )
+        }
+
+        private fun tissueTestEventFromCursor(cursor: Cursor): TissueTestEvent {
+            return TissueTestEvent(
+                id = cursor.getInt(AnimalTissueTestRequestTable.Columns.ID),
+                animalId = cursor.getInt(AnimalTissueSampleTakenTable.Columns.ANIMAL_ID),
+                tissueTestTypeId = cursor.getInt(AnimalTissueTestRequestTable.Columns.TEST_ID),
+                tissueTestName = cursor.getString(TissueTestTable.Columns.NAME),
+                labCompanyName = cursor.getString(CompanyTable.Columns.NAME),
+                eventDate = cursor.getLocalDate(AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE),
+                eventTime = cursor.getLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME)
+            )
+        }
+
+        private fun animalLifetimeFromCursor(cursor: Cursor): AnimalLifetime {
+            val deathDate = cursor.getOptLocalDate(AnimalTable.Columns.DEATH_DATE)
+            return AnimalLifetime(
+                birthDate = cursor.getLocalDate(AnimalTable.Columns.BIRTH_DATE),
+                death = when (deathDate) {
+                    null -> null
+                    else -> AnimalDeath(
+                        date = deathDate,
+                        reasonId = cursor.getInt(AnimalTable.Columns.DEATH_REASON_ID),
+                        reason = cursor.getString(DeathReasonTable.Columns.REASON)
+                    )
+                }
+            )
+        }
+
+        private fun animalRearingFromCursor(cursor: Cursor): AnimalRearing {
+            return AnimalRearing(
+                birthOrder = cursor.getInt(AnimalTable.Columns.BIRTH_ORDER),
+                birthTypeId = cursor.getInt(AnimalTable.Columns.BIRTH_TYPE_ID),
+                birthType = cursor.getString(BirthTypeTable.Columns.NAME),
+                rearTypeId = cursor.getInt(AnimalTable.Columns.REAR_TYPE_ID),
+                rearType = cursor.getOptString(BirthTypeTable.Columns.REAR_TYPE_NAME)
+            )
+        }
+
+        private fun animalParentageFromCursor(cursor: Cursor): AnimalParentage {
+            return AnimalParentage(
+                sireAnimalId = cursor.getInt(AnimalTable.Columns.SIRE_ID),
+                sireName = cursor.getString("_SIRE_${AnimalTable.Columns.NAME}"),
+                sireOwnerType = Owner.Type.fromId(cursor.getInt("_SIRE_${OwnerUnion.Columns.TYPE}")),
+                sireOwnerId = cursor.getInt("_SIRE_${OwnerUnion.Columns.ID}"),
+                sireOwnerName = cursor.getString("_SIRE_${OwnerUnion.Columns.NAME}"),
+                sireFlockPrefixId = cursor.getInt("_SIRE_${FlockPrefixTable.Columns.ID}"),
+                sireFlockPrefix = cursor.getString("_SIRE_${FlockPrefixTable.Columns.PREFIX}"),
+                damAnimalId = cursor.getInt(AnimalTable.Columns.DAM_ID),
+                damName = cursor.getString("_DAM_${AnimalTable.Columns.NAME}"),
+                damOwnerType = Owner.Type.fromId(cursor.getInt("_DAM_${OwnerUnion.Columns.TYPE}")),
+                damOwnerId = cursor.getInt("_DAM_${OwnerUnion.Columns.ID}"),
+                damOwnerName = cursor.getString("_DAM_${OwnerUnion.Columns.NAME}"),
+                damFlockPrefixId = cursor.getInt("_DAM_${FlockPrefixTable.Columns.ID}"),
+                damFlockPrefix = cursor.getString("_DAM_${FlockPrefixTable.Columns.PREFIX}")
+            )
+        }
+
+        private fun animalBreedersFromCursor(cursor: Cursor): AnimalBreeders {
+            return AnimalBreeders(
+                animalId = cursor.getInt(AnimalTable.Columns.ID),
+                breederId = cursor.getInt(AnimalRegistrationTable.Columns.BREEDER_ID),
+                breederType = Breeder.Type.fromId(cursor.getInt(AnimalRegistrationTable.Columns.BREEDER_TYPE_ID)),
+                breederName = cursor.getString(AnimalRegistrationTable.Columns.BREEDER_NAME),
+                sireId = cursor.getInt(AnimalTable.Columns.SIRE_ID),
+                sireBreederId = cursor.getInt("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}"),
+                sireBreederType = Breeder.Type.fromId(cursor.getInt("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID}")),
+                sireBreederName = cursor.getString("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_NAME}"),
+                damId = cursor.getInt(AnimalTable.Columns.DAM_ID),
+                damBreederId = cursor.getInt("_DAM_${AnimalRegistrationTable.Columns.BREEDER_ID}"),
+                damBreederType = Breeder.Type.fromId(cursor.getInt("_DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID}")),
+                damBreederName = cursor.getString("_DAM_${AnimalRegistrationTable.Columns.BREEDER_NAME}"),
+            )
+        }
+
+        private fun animalEvaluationFromCursor(cursor: Cursor): AnimalEvaluation {
+
+            val entries = mutableListOf<AnimalEvaluation.Entry?>()
+
+            fun captureScoredTraitFor(traitNumber: Int, cursor: Cursor): AnimalEvaluation.ScoreEntry? {
+                val traitId = cursor.getInt("trait_${traitNumber}_id")
+                    .takeIf { it != 0 } ?: return null
+                val traitName = cursor.getOptString("trait_${traitNumber}_name")
+                    ?: "Unknown Trait: $traitId"
+                val traitScore = cursor.getInt("trait_${traitNumber}_score")
+                return AnimalEvaluation.ScoreEntry(traitId, traitName, traitScore)
+            }
+
+            fun captureUnitsTraitFor(traitNumber: Int, cursor: Cursor): AnimalEvaluation.UnitsEntry? {
+                val traitId = cursor.getInt("trait_${traitNumber}_id")
+                    .takeIf { it != 0 } ?: return null
+                val traitName = cursor.getOptString("trait_${traitNumber}_name")
+                    ?: "Unknown Trait: $traitId"
+                val traitScore = cursor.getFloat("trait_${traitNumber}_score")
+                val unitsId = cursor.getInt("trait_${traitNumber}_units_id")
+                val unitsAbbr = cursor.getOptString("trait_${traitNumber}_units_abbrev")
+                    ?: "???:$unitsId"
+                return AnimalEvaluation.UnitsEntry(traitId, traitName, traitScore, unitsId, unitsAbbr)
+            }
+
+            fun captureOptionTraitFor(traitNumber: Int, cursor: Cursor): AnimalEvaluation.OptionEntry? {
+                val traitId = cursor.getInt("trait_${traitNumber}_id")
+                    .takeIf { it != 0 } ?: return null
+                val traitName = cursor.getOptString("trait_${traitNumber}_name")
+                    ?: "Unknown Trait: $traitId"
+                val optionId = cursor.getInt("trait_${traitNumber}_option_id")
+                val optionName = cursor.getOptString("trait_${traitNumber}_option_name")
+                    ?: "Unknown Option: $optionId"
+                return AnimalEvaluation.OptionEntry(traitId, traitName, optionId, optionName)
+            }
+
+            for (traitNumber: Int in 1..10) {
+                entries.add(captureScoredTraitFor(traitNumber, cursor))
+            }
+            for (traitNumber: Int in 11..15) {
+                entries.add(captureUnitsTraitFor(traitNumber, cursor))
+            }
+            for (traitNumber: Int in 16..20) {
+                entries.add(captureOptionTraitFor(traitNumber, cursor))
+            }
+
+            return AnimalEvaluation(
+                id = cursor.getInt(AnimalEvaluationTable.Columns.ID),
+                animalId = cursor.getInt(AnimalEvaluationTable.Columns.ANIMAL_ID),
+                traits = entries.filterNotNull(),
+                rank = cursor.getInt(AnimalEvaluationTable.Columns.ANIMAL_RANK),
+                numberRanked = cursor.getInt(AnimalEvaluationTable.Columns.NUMBER_RANKED),
+                evalDate = cursor.getLocalDate(AnimalEvaluationTable.Columns.EVAL_DATE),
+                evalTime = cursor.getLocalTime(AnimalEvaluationTable.Columns.EVAL_TIME)
             )
         }
     }

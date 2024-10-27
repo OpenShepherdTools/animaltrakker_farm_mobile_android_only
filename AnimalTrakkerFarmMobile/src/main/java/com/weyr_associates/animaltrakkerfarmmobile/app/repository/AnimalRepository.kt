@@ -2,9 +2,19 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -22,9 +32,11 @@ interface AnimalRepository {
         sexStandard: SexStandard? = null
     ): List<AnimalBasicInfo>
 
-    suspend fun queryAnimalByAnimalId(animalId: Int): AnimalBasicInfo?
+    suspend fun queryAnimalBasicInfoByAnimalId(animalId: Int): AnimalBasicInfo?
 
-    suspend fun queryAnimalByEID(eidNumber: String): AnimalBasicInfo?
+    suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo?
+
+    suspend fun queryAnimalDetailsByAnimalId(animalId: Int): AnimalDetails?
 
     suspend fun queryEIDExistence(eidNumber: String): Boolean
 
@@ -32,7 +44,25 @@ interface AnimalRepository {
 
     suspend fun queryAnimalCurrentPremise(animalId: Int): Int
 
+    suspend fun queryAnimalLifetime(animalId: Int): AnimalLifetime?
+
+    suspend fun queryAnimalRearing(animalId: Int): AnimalRearing?
+
+    suspend fun queryAnimalParentage(animalId: Int): AnimalParentage?
+
+    suspend fun queryAnimalBreeders(animalId: Int): AnimalBreeders?
+
     suspend fun queryAnimalLastEvaluationWeight(animalId: Int): AnimalWeight?
+
+    suspend fun queryAnimalNoteHistory(animalId: Int): List<AnimalNote>
+
+    suspend fun queryAnimalDrugHistory(animalId: Int): List<AnimalDrugEvent>
+
+    suspend fun queryAnimalTissueSampleHistory(animalId: Int): List<TissueSampleEvent>
+
+    suspend fun queryAnimalTissueTestHistory(animalId: Int): List<TissueTestEvent>
+
+    suspend fun queryAnimalEvaluationHistory(animalId: Int): List<AnimalEvaluation>
 
     suspend fun addAnimal(
         animalName: String,
@@ -145,7 +175,7 @@ interface AnimalRepository {
         tissueSampleContainerId: String,
         tissueSampleContainerExpDate: String,
         tissueTestId: Int,
-        laboratoryCompanyId: Int,
+        laboratoryId: Int,
         timeStampOn: LocalDateTime
     ): Long
 

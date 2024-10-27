@@ -4,15 +4,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.InvalidIdCombination
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.InvalidIdNumberFormat
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.ScannedEIDAlreadyUsed
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,7 +31,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 class ManageAnimalIdsViewModel(
-    private val animalRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository,
+    private val animalRepo: AnimalRepository,
+    private val idTypeRepo: IdTypeRepository,
     private val idValidations: IdValidations,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : ViewModel(), LookupAnimalInfo {
@@ -51,6 +54,10 @@ class ManageAnimalIdsViewModel(
     sealed interface ValidationError : Event {
         data object IdEntryRequired : ValidationError
         data object PartialIdEntry : ValidationError
+
+        data class ScannedEIDAlreadyUsed(
+            val error: EIDNumberAlreadyInUse
+        ) : ValidationError
 
         data class InvalidIdNumberFormat(
             val idEntry: IdEntry
@@ -110,14 +117,6 @@ class ManageAnimalIdsViewModel(
             autoUpdateTrichId.configureFromSettings()
         }
         viewModelScope.launch {
-            selectedIdType.collectLatest { idType ->
-                if (idType != null && autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
-                    idNumber = autoUpdateTrichId.nextTrichNumber.toString()
-                    _eventChannel.send(IdNumberChanged)
-                }
-            }
-        }
-        viewModelScope.launch {
             animalInfoLookup.animalInfoState.filterIsInstance<AnimalInfoState.Loaded>()
                 .map { it.animalBasicInfo }
                 .collectLatest {
@@ -127,8 +126,14 @@ class ManageAnimalIdsViewModel(
                 }
         }
     }
+
     fun selectIdType(idType: IdType) {
         _selectedIdType.update { idType }
+        idNumber = ""
+        if (autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
+            idNumber = autoUpdateTrichId.nextTrichNumber.toString()
+        }
+        viewModelScope.launch { _eventChannel.send(IdNumberChanged) }
     }
 
     fun selectIdLocation(idLocation: IdLocation) {
@@ -163,9 +168,15 @@ class ManageAnimalIdsViewModel(
 
     fun setIdNumberFromEIDScan(eidNumber: String) {
         if (animalInfoState.value is AnimalInfoState.Loaded) {
-            idNumber = eidNumber
             viewModelScope.launch {
-                _eventChannel.send(IdNumberChanged)
+                val eidExists = idValidations.checkEIDsNotDuplicated.isEIDInUse(eidNumber)
+                if (eidExists is Result.Failure<Unit, EIDNumberAlreadyInUse>) {
+                    _eventChannel.send(ScannedEIDAlreadyUsed(eidExists.error))
+                } else {
+                    selectIdType(requireNotNull(idTypeRepo.queryForIdType(IdType.ID_TYPE_ID_EID)))
+                    idNumber = eidNumber
+                    _eventChannel.send(IdNumberChanged)
+                }
             }
         }
     }

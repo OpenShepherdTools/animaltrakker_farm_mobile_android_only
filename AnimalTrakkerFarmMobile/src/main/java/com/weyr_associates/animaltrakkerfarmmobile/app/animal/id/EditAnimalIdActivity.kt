@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
@@ -20,9 +21,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityEditAnimalIdBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -100,7 +105,12 @@ class EditAnimalIdActivity : AppCompatActivity() {
         }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType)
         }
-
+        collectLatestOnStart(viewModel.selectedIdType) { idType ->
+            with(binding.inputAnimalId.inputIdNumber) {
+                isEnabled = idType != null
+                IdInputSettings.applyTo(this, idType?.id)
+            }
+        }
         idColorPresenter = idColorSelectionPresenter(
             button = binding.inputAnimalId.spinnerIdColor
         ) { idColor ->
@@ -153,6 +163,9 @@ class EditAnimalIdActivity : AppCompatActivity() {
             EditAnimalIdViewModel.IdNumberChanged -> {
                 binding.inputAnimalId.inputIdNumber.setText(viewModel.idNumber)
             }
+            is EditAnimalIdViewModel.ValidationError.ScannedEIDAlreadyUsed -> {
+                IdValidationErrorDialog.showEIDAlreadyInUseError(this, event.error)
+            }
             EditAnimalIdViewModel.IdUpdateSucceeded -> {
                 setResult(RESULT_OK)
                 finish()
@@ -189,12 +202,26 @@ private class EditAnimalIdViewModelFactory(context: Context) : ViewModelProvider
         return when (modelClass) {
             EditAnimalIdViewModel::class.java -> {
                 val databaseHandler = DatabaseHandler.create(appContext)
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                val activeDefaultSettings = ActiveDefaultSettings(
+                    PreferenceManager.getDefaultSharedPreferences(appContext)
+                )
+                val loadActiveDefaultSettings = LoadActiveDefaultSettings(
+                    activeDefaultSettings = activeDefaultSettings,
+                    defaultSettingsRepo = defSettingsRepo
+                )
                 val animalRepository = AnimalRepositoryImpl(databaseHandler)
+                val idTypeRepository = IdTypeRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 EditAnimalIdViewModel(
                     extras.createSavedStateHandle(),
                     animalRepository,
-                    IdValidations(animalRepository)
+                    idTypeRepository,
+                    IdValidations(animalRepository),
+                    AutoIncrementNextTrichIdFeature(
+                        loadActiveDefaultSettings = loadActiveDefaultSettings,
+                        defaultSettingsRepository = defSettingsRepo
+                    )
                 ) as T
             }
             else -> {

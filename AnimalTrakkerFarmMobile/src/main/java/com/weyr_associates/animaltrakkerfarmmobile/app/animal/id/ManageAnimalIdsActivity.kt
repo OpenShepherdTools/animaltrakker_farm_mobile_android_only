@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
@@ -38,9 +39,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdRemoveReasonDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectionPresenter
@@ -62,9 +64,6 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_SELECTED_ID = "EXTRA_SELECTED_ANIMAL_ID"
         private const val TAG_FRAGMENT_SELECT_ID_REMOVE_REASON = "TAG_FRAGMENT_SELECT_ID_REMOVE_REASON"
-        private const val REQUEST_CODE_LOOKUP_ANIMAL = 200
-        private const val REQUEST_CODE_ADD_AND_SELECT_ANIMAL = 201
-        private const val REQUEST_CODE_EDIT_ANIMAL_ID = 202
     }
 
     private val viewModel: ManageAnimalIdsViewModel
@@ -82,14 +81,31 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
     }
 
+    private val selectAnimalLauncher = registerForActivityResult(SelectAnimal.Contract()) { animalId ->
+        animalId?.let { viewModel.lookupAnimalInfoById(animalId) }
+    }
+
+    private val addAnimalAlertLauncher = registerForActivityResult(AddAnimalAlert.Contract()) { result ->
+        if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
+    private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
+        result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
+    private val editAnimalIdLauncher = registerForActivityResult(EditAnimalId.Contract()) { success ->
+        if (success) { viewModel.onIdEdited() }
+    }
+
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
             displayAnimalIdInfo = false
+            addAnimalAlertLauncher = this@ManageAnimalIdsActivity.addAnimalAlertLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 AnimalDialogs.promptToAddAnimalWithEID(
                     this@ManageAnimalIdsActivity,
                     eidNumber,
-                    REQUEST_CODE_ADD_AND_SELECT_ANIMAL
+                    addAndSelectAnimalLauncher
                 )
             }
         }
@@ -130,7 +146,12 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType)
         }
-
+        collectLatestOnStart(viewModel.selectedIdType) { idType ->
+            with(binding.inputAnimalId.inputIdNumber) {
+                isEnabled = idType != null
+                IdInputSettings.applyTo(this, idType?.id)
+            }
+        }
         idLocationPresenter = idLocationSelectionPresenter(
             button = binding.inputAnimalId.spinnerIdLocation
         ) { idLocation ->
@@ -210,36 +231,8 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == REQUEST_CODE_LOOKUP_ANIMAL) {
-            if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
-                val selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1)
-                if (selectedAnimalId != -1) {
-                    viewModel.lookupAnimalInfoById(selectedAnimalId)
-                }
-            }
-        } else if (requestCode == REQUEST_CODE_ADD_AND_SELECT_ANIMAL) {
-            if (resultCode == RESULT_OK && data != null && data.hasExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID)) {
-                val resultingAnimalId = data.getIntExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, -1)
-                if (resultingAnimalId != -1) {
-                    viewModel.lookupAnimalInfoById(resultingAnimalId)
-                }
-            }
-        }
-        else if (requestCode == REQUEST_CODE_EDIT_ANIMAL_ID) {
-            if (resultCode == RESULT_OK) {
-                viewModel.onIdEdited()
-            }
-        } else {
-            super.onActivityResult(requestCode, resultCode, data)
-        }
-    }
-
     private fun onLookupAnimal() {
-        startActivityForResult(
-            Intent(this, SelectAnimalActivity::class.java),
-            REQUEST_CODE_LOOKUP_ANIMAL
-        )
+        selectAnimalLauncher.launch(null)
     }
 
     private fun onScanEID() {
@@ -254,13 +247,11 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         val animalInfo = viewModel.animalInfoState.value.takeAs<AnimalInfoState.Loaded>()
             ?.animalBasicInfo
             ?: return
-        startActivityForResult(
-            EditAnimalIdActivity.newIntent(
-                this,
-                idBasicInfo,
-                animalInfo
-            ),
-            REQUEST_CODE_EDIT_ANIMAL_ID
+        editAnimalIdLauncher.launch(
+            EditAnimalId.Request(
+                animalIdToEdit = idBasicInfo,
+                animalBasicInfo = animalInfo
+            )
         )
     }
 
@@ -326,6 +317,9 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             }
             is ManageAnimalIdsViewModel.PromptForEIDUsage -> {
                 promptForEIDUsage(event.eidNumber)
+            }
+            is ManageAnimalIdsViewModel.ValidationError.ScannedEIDAlreadyUsed -> {
+                IdValidationErrorDialog.showEIDAlreadyInUseError(this, event.error)
             }
             ManageAnimalIdsViewModel.IdAdditionFailed -> {
                 showIdAdditionFailed()
@@ -397,13 +391,12 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
                     activeDefaultSettings = activeDefaultSettings,
                     defaultSettingsRepo = defSettingsRepo
                 )
-                val animalRepo =
-                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                        databaseHandler
-                    )
+                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 ManageAnimalIdsViewModel(
                     animalRepo = animalRepo,
+                    idTypeRepo = idTypeRepo,
                     idValidations = IdValidations(animalRepo),
                     autoUpdateTrichId = AutoIncrementNextTrichIdFeature(
                         loadActiveDefaultSettings = loadActiveDefaultSettings,
