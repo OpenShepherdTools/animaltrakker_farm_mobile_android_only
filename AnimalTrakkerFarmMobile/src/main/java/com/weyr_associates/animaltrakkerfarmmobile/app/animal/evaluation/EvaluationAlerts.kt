@@ -1,10 +1,12 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation
 
 import android.annotation.SuppressLint
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationAlerts.addAlertLineItemFor
 import com.weyr_associates.animaltrakkerfarmmobile.model.BasicEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.CustomEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitsEvalTrait
 
@@ -84,6 +86,82 @@ object EvaluationAlerts {
             addAlertLineItemFor(evaluation.trait18, evaluationEntries.trait18OptionId)
             addAlertLineItemFor(evaluation.trait19, evaluationEntries.trait19OptionId)
             addAlertLineItemFor(evaluation.trait20, evaluationEntries.trait20OptionId)
+        }
+    }
+
+    fun evaluationSummaryFor(
+        animalEvaluationId: Long,
+        evaluation: SavedEvaluation,
+        evaluationEntries: EvaluationEntries
+    ): EvaluationSummary? {
+        if (!evaluation.summarizeInAlert) return null
+        val traits = mutableListOf<EvaluationSummary.Trait>().apply {
+            addTraitFor(evaluation.trait01, evaluationEntries.trait01Score)
+            addTraitFor(evaluation.trait02, evaluationEntries.trait02Score)
+            addTraitFor(evaluation.trait03, evaluationEntries.trait03Score)
+            addTraitFor(evaluation.trait04, evaluationEntries.trait04Score)
+            addTraitFor(evaluation.trait05, evaluationEntries.trait05Score)
+            addTraitFor(evaluation.trait06, evaluationEntries.trait06Score)
+            addTraitFor(evaluation.trait07, evaluationEntries.trait07Score)
+            addTraitFor(evaluation.trait08, evaluationEntries.trait08Score)
+            addTraitFor(evaluation.trait09, evaluationEntries.trait09Score)
+            addTraitFor(evaluation.trait10, evaluationEntries.trait10Score)
+            addTraitFor(evaluation.trait11, evaluationEntries.trait11Score)
+            addTraitFor(evaluation.trait12, evaluationEntries.trait12Score)
+            addTraitFor(evaluation.trait13, evaluationEntries.trait13Score)
+            addTraitFor(evaluation.trait14, evaluationEntries.trait14Score)
+            addTraitFor(evaluation.trait15, evaluationEntries.trait15Score)
+            addTraitFor(evaluation.trait16, evaluationEntries.trait16OptionId)
+            addTraitFor(evaluation.trait17, evaluationEntries.trait17OptionId)
+            addTraitFor(evaluation.trait18, evaluationEntries.trait18OptionId)
+            addTraitFor(evaluation.trait19, evaluationEntries.trait19OptionId)
+            addTraitFor(evaluation.trait20, evaluationEntries.trait20OptionId)
+        }
+        return EvaluationSummary(
+            animalEvaluationId = animalEvaluationId,
+            evaluationId = evaluation.id,
+            evaluationName = evaluation.name,
+            evaluationTraits = traits
+        )
+    }
+
+    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(basicEvalTrait: BasicEvalTrait, traitScore: Int) {
+        if (shouldWriteAlertLineItem(basicEvalTrait)) {
+            add(
+                EvaluationSummary.Trait(
+                    basicEvalTrait.id,
+                    basicEvalTrait.typeId,
+                    basicEvalTrait.name,
+                    traitScore.toString()
+                )
+            )
+        }
+    }
+
+    @SuppressLint("DefaultLocale")
+    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(unitsEvalTrait: UnitsEvalTrait, traitScore: Float) {
+        if (shouldWriteAlertLineItem(unitsEvalTrait)) {
+            add(
+                EvaluationSummary.Trait(
+                    unitsEvalTrait.id,
+                    unitsEvalTrait.typeId,
+                    unitsEvalTrait.name,
+                    "${String.format("%.2f", traitScore)} ${unitsEvalTrait.units.abbreviation}"
+                )
+            )
+        }
+    }
+
+    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(optionEvalTrait: CustomEvalTrait, traitOptionId: Int) {
+        if (shouldWriteAlertLineItem(optionEvalTrait)) {
+            add(
+                EvaluationSummary.Trait(
+                    optionEvalTrait.id,
+                    optionEvalTrait.typeId,
+                    optionEvalTrait.name,
+                    optionEvalTrait.options.firstOrNull { it.id == traitOptionId }?.name ?: ""
+                )
+            )
         }
     }
 

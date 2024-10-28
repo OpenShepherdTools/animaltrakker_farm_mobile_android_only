@@ -1,0 +1,43 @@
+package com.weyr_associates.animaltrakkerfarmmobile.model
+
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import java.time.LocalDate
+
+class DrugWithdrawalTypeSerializer : KSerializer<DrugWithdrawal.Type> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor(
+        "DrugWithdrawalType", PrimitiveKind.STRING
+    )
+    override fun serialize(encoder: Encoder, value: DrugWithdrawal.Type) {
+        encoder.encodeString(value.name.lowercase())
+    }
+    override fun deserialize(decoder: Decoder): DrugWithdrawal.Type {
+        val decodedValue = decoder.decodeString().lowercase()
+        return DrugWithdrawal.Type.entries.first { it.name.lowercase() ==  decodedValue }
+    }
+}
+
+@Parcelize
+@Serializable
+data class DrugWithdrawal(
+    val type: Type,
+    val drugId: Int,
+    val drugName: String,
+    val drugLot: String,
+    val withdrawalUnitsId: Int,
+    @Serializable(with = LocalDateSerializer::class)
+    val withdrawalDate: LocalDate,
+) : Parcelable {
+    @Serializable(with = DrugWithdrawalTypeSerializer::class)
+    enum class Type {
+        MEAT,
+        MILK
+    }
+}

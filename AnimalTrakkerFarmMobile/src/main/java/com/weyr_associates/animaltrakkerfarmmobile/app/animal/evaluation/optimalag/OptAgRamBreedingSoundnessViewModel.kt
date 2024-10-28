@@ -192,7 +192,7 @@ class OptAgRamBreedingSoundnessViewModel(
             val timeStamp = LocalDateTime.now()
 
             withContext(Dispatchers.IO) {
-                animalRepo.addEvaluationForAnimal(
+                val animalEvaluationId = animalRepo.addEvaluationForAnimal(
                     animalId = animalInfo.id,
                     ageInDays = ageInDays,
                     timeStamp = timeStamp,
@@ -242,18 +242,19 @@ class OptAgRamBreedingSoundnessViewModel(
                     trait14UnitsId = evaluationEntry.trait14UnitsId,
                     trait15UnitsId = evaluationEntry.trait15UnitsId
                 )
-            }
-            val alert = EvaluationAlerts.alertForEvaluation(
-                loadedEvaluation,
-                evaluationEntry
-            )
-            if (alert != null) {
-                animalRepo.addAlertForAnimal(
-                    animalInfo.id,
-                    alert,
-                    timeStamp
+                val evaluationSummary = EvaluationAlerts.evaluationSummaryFor(
+                    animalEvaluationId,
+                    loadedEvaluation,
+                    evaluationEntry
                 )
-                animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
+                if (evaluationSummary != null) {
+                    animalRepo.addEvaluationSummaryForAnimal(
+                        animalInfo.id,
+                        evaluationSummary,
+                        timeStamp
+                    )
+                    animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
+                }
             }
             val printLabelDataResult = extractPrintLabelData.forOptimalAgRamBSETissueSamples(
                 animalInfoLoaded.eidNumber,

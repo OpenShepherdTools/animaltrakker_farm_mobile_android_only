@@ -11,6 +11,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
@@ -89,6 +91,18 @@ interface AnimalRepository {
     suspend fun addAlertForAnimal(
         animalId: Int,
         alert: String,
+        timeStamp: LocalDateTime
+    )
+
+    suspend fun addDrugWithdrawalForAnimal(
+        animalId: Int,
+        drugWithdrawal: DrugWithdrawal,
+        timeStamp: LocalDateTime
+    )
+
+    suspend fun addEvaluationSummaryForAnimal(
+        animalId: Int,
+        evaluationSummary: EvaluationSummary,
         timeStamp: LocalDateTime
     )
 

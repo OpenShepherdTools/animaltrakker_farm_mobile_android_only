@@ -256,7 +256,7 @@ class SimpleEvaluationViewModel(
             _isUpdatingDatabase.update { true }
 
             withContext(Dispatchers.IO) {
-                animalRepo.addEvaluationForAnimal(
+                val animalEvaluationId = animalRepo.addEvaluationForAnimal(
                     animalId = animalInfo.id,
                     ageInDays = ageInDays,
                     timeStamp = timeStamp,
@@ -307,15 +307,16 @@ class SimpleEvaluationViewModel(
                     trait15UnitsId = evaluationEntry.trait15UnitsId
                 )
 
-                val alert = EvaluationAlerts.alertForEvaluation(
+                val evaluationSummary = EvaluationAlerts.evaluationSummaryFor(
+                    animalEvaluationId,
                     loadedEvaluation,
                     evaluationEntry
                 )
 
-                if (alert != null) {
-                    animalRepo.addAlertForAnimal(
+                if (evaluationSummary != null) {
+                    animalRepo.addEvaluationSummaryForAnimal(
                         animalInfo.id,
-                        alert,
+                        evaluationSummary,
                         timeStamp
                     )
                     animalInfoLookup.lookupAnimalInfoById(animalInfo.id)

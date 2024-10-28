@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.awaitA
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalAlertTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalBreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalDrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalEvaluationTable
@@ -54,6 +55,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.putOrNullish
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDeath
@@ -69,7 +71,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -84,6 +88,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -528,9 +534,62 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         timeStamp: LocalDateTime
     ) {
         return databaseHandler.writableDatabase.run {
-            execSQL(
-                SQL_PREPEND_ALERT_TO_EXISTING_ALERTS,
-                arrayOf(animalId, alert, Sql.formatDateTime(timeStamp))
+            insert(
+                AnimalAlertTable.NAME,
+                null,
+                ContentValues().apply {
+                    put(AnimalAlertTable.Columns.ANIMAL_ID, animalId)
+                    put(AnimalAlertTable.Columns.ALERT_TYPE_ID, AnimalAlert.Type.USER_DEFINED.typeId)
+                    put(AnimalAlertTable.Columns.ALERT_CONTENT, alert)
+                    put(AnimalAlertTable.Columns.ALERT_DATE, Sql.formatDate(timeStamp))
+                    put(AnimalAlertTable.Columns.ALERT_TIME, Sql.formatTime(timeStamp))
+                    put(AnimalAlertTable.Columns.CREATED, Sql.formatDateTime(timeStamp))
+                    put(AnimalAlertTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
+                }
+            )
+        }
+    }
+
+    override suspend fun addDrugWithdrawalForAnimal(
+        animalId: Int,
+        drugWithdrawal: DrugWithdrawal,
+        timeStamp: LocalDateTime
+    ) {
+        return databaseHandler.writableDatabase.run {
+            insert(
+                AnimalAlertTable.NAME,
+                null,
+                ContentValues().apply {
+                    put(AnimalAlertTable.Columns.ANIMAL_ID, animalId)
+                    put(AnimalAlertTable.Columns.ALERT_TYPE_ID, AnimalAlert.Type.DRUG_WITHDRAWAL.typeId)
+                    put(AnimalAlertTable.Columns.ALERT_CONTENT, Json.encodeToString(drugWithdrawal))
+                    put(AnimalAlertTable.Columns.ALERT_DATE, Sql.formatDate(timeStamp))
+                    put(AnimalAlertTable.Columns.ALERT_TIME, Sql.formatTime(timeStamp))
+                    put(AnimalAlertTable.Columns.CREATED, Sql.formatDateTime(timeStamp))
+                    put(AnimalAlertTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
+                }
+            )
+        }
+    }
+
+    override suspend fun addEvaluationSummaryForAnimal(
+        animalId: Int,
+        evaluationSummary: EvaluationSummary,
+        timeStamp: LocalDateTime
+    ) {
+        return databaseHandler.writableDatabase.run {
+            insert(
+                AnimalAlertTable.NAME,
+                null,
+                ContentValues().apply {
+                    put(AnimalAlertTable.Columns.ANIMAL_ID, animalId)
+                    put(AnimalAlertTable.Columns.ALERT_TYPE_ID, AnimalAlert.Type.EVALUATION_SUMMARY.typeId)
+                    put(AnimalAlertTable.Columns.ALERT_CONTENT, Json.encodeToString(evaluationSummary))
+                    put(AnimalAlertTable.Columns.ALERT_DATE, Sql.formatDate(timeStamp))
+                    put(AnimalAlertTable.Columns.ALERT_TIME, Sql.formatTime(timeStamp))
+                    put(AnimalAlertTable.Columns.CREATED, Sql.formatDateTime(timeStamp))
+                    put(AnimalAlertTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
+                }
             )
         }
     }
@@ -858,8 +917,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 beginTransaction()
                 try {
                     if (completedDrugActions.isNotEmpty()) {
-                        val meatWithdrawalAlerts = mutableListOf<String>()
-                        val milkWithdrawalAlerts = mutableListOf<String>()
+                        val drugWithdrawals = mutableListOf<DrugWithdrawal>()
                         completedDrugActions.forEach { drugAction ->
                             val drug = drugAction.configuration.drug
                             if (0 < drugAction.configuration.drug.userMeatWithdrawal) {
@@ -868,16 +926,18 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                     withdrawal = drug.userMeatWithdrawal,
                                     withdrawalTimeUnitsId = drug.meatWithdrawalUnitsId
                                 )
-                                meatWithdrawalAlerts.add(
-                                    generateWithdrawalAlert(
-                                        type = "Meat",
-                                        drug = drug,
-                                        timeStamp = timeStamp,
-                                        withdrawalDate = withdrawalDate,
-                                        withdrawal = drug.userMeatWithdrawal,
-                                        withdrawalTimeUnitsId = drug.meatWithdrawalUnitsId
+                                if (withdrawalDate != null) {
+                                    drugWithdrawals.add(
+                                        DrugWithdrawal(
+                                            type = DrugWithdrawal.Type.MEAT,
+                                            drugId = drug.id,
+                                            drugName = drug.name,
+                                            drugLot = drug.lot,
+                                            withdrawalDate = withdrawalDate,
+                                            withdrawalUnitsId = drug.meatWithdrawalUnitsId
+                                        )
                                     )
-                                )
+                                }
                             }
                             if (0 < drugAction.configuration.drug.userMilkWithdrawal) {
                                 val withdrawalDate = computeWithdrawalDate(
@@ -885,16 +945,18 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                     withdrawal = drug.userMilkWithdrawal,
                                     withdrawalTimeUnitsId = drug.milkWithdrawalUnitsId
                                 )
-                                milkWithdrawalAlerts.add(
-                                    generateWithdrawalAlert(
-                                        type = "Milk",
-                                        drug = drug,
-                                        timeStamp = timeStamp,
-                                        withdrawalDate = withdrawalDate,
-                                        withdrawal = drug.userMilkWithdrawal,
-                                        withdrawalTimeUnitsId = drug.milkWithdrawalUnitsId
+                                if (withdrawalDate != null) {
+                                    drugWithdrawals.add(
+                                        DrugWithdrawal(
+                                            type = DrugWithdrawal.Type.MILK,
+                                            drugId = drug.id,
+                                            drugName = drug.name,
+                                            drugLot = drug.lot,
+                                            withdrawalDate = withdrawalDate,
+                                            withdrawalUnitsId = drug.milkWithdrawalUnitsId
+                                        )
                                     )
-                                )
+                                }
                             }
                             insertOrThrow(
                                 AnimalDrugTable.NAME,
@@ -913,10 +975,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                 }
                             )
                         }
-                        val withdrawalAlerts = meatWithdrawalAlerts + milkWithdrawalAlerts
-                        if (withdrawalAlerts.isNotEmpty()) {
-                            val withdrawalAlert = withdrawalAlerts.joinToString("\n")
-                            addAlertForAnimal(animalId, withdrawalAlert, timeStamp)
+                        drugWithdrawals.forEach { drugWithdrawal ->
+                            addDrugWithdrawalForAnimal(animalId, drugWithdrawal, timeStamp)
                         }
                     }
                     if (weightAction.isComplete && weightAction.weight != null) {
@@ -1741,13 +1801,6 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
                 AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID}
                 ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
-
-        private const val SQL_PREPEND_ALERT_TO_EXISTING_ALERTS =
-            """UPDATE ${AnimalTable.NAME}
-                SET
-                    ${AnimalTable.Columns.ALERT} = ?3 || char(10) || ?2 || char(10) || char(10) || ${AnimalTable.Columns.ALERT},
-                    ${AnimalTable.Columns.MODIFIED} = ?3
-                WHERE ${AnimalTable.Columns.ID} = ?1"""
 
         private const val SQL_QUERY_ANIMAL_LIFETIME =
             """SELECT
