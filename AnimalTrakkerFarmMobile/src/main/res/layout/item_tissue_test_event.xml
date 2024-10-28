@@ -17,7 +17,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/text_event_time"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/text_event_description"
+        app:layout_constraintBottom_toTopOf="@id/text_tissue_test_name"
         tools:text="Event Date"/>
     <TextView
         style="?atrkkrBasicInfoLabelStyle"
