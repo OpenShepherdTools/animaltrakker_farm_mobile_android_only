@@ -563,4 +563,19 @@
     <string name="text_no_evals_found">No evaluations found</string>
     <string name="tab_title_animal_evaluation_history">Evaluations</string>
     <string name="text_ranking">Ranking</string>
+    <string name="text_none">None</string>
+    <string name="text_all">All</string>
+    <string name="text_front_left">Front Left</string>
+    <string name="text_front_right">Front Right</string>
+    <string name="text_hind_left">Hind Left</string>
+    <string name="text_hind_right">Hind Right</string>
+    <string name="text_done">Done</string>
+    <string name="title_activity_hoof_check">Hoof Check</string>
+    <string name="text_observed_foot_scald">Observed Foot Scald</string>
+    <string name="text_observed_foot_rot">Observed Foot Rot</string>
+    <string name="text_hooves_trimmed">Hooves Trimmed</string>
+    <string name="text_hoof_check">Hoof Check</string>
+    <string name="text_rot">Rot</string>
+    <string name="text_trimmed">Trimmed</string>
+    <string name="text_scald">Scald</string>
 </resources>

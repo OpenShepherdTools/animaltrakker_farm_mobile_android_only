@@ -927,7 +927,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         val weightAction = actions.weight
 
         val hasCompletedActions = completedDrugActions.isNotEmpty() ||
-                weightAction.isComplete
+                weightAction?.isComplete ?: false
 
         if (hasCompletedActions) {
             with(databaseHandler.writableDatabase) {
@@ -992,7 +992,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             addDrugWithdrawalForAnimal(animalId, drugWithdrawal, timeStamp)
                         }
                     }
-                    if (weightAction.isComplete && weightAction.weight != null) {
+                    if (weightAction != null && weightAction.isComplete && weightAction.weight != null) {
                         insertOrThrow(
                             AnimalEvaluationTable.NAME,
                             null,

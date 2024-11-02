@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertEvent
@@ -17,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalReposito
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.UnitOfMeasureRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
+import com.weyr_associates.animaltrakkerfarmmobile.model.HoofCheck
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -214,7 +216,13 @@ class AdministerDrugsViewModel(
 
     fun onWeightValueEntered(weight: Float?) {
         _actions.update {
-            it?.copy(weight = it.weight.copy(weight = weight))
+            it?.copy(weight = it.weight?.copy(weight = weight))
+        }
+    }
+
+    fun onHoofCheckCompleted(result: HoofCheck) {
+        _actions.update {
+            it?.copy(hoofCheck = it.hoofCheck?.copy(hoofCheck = result))
         }
     }
 
@@ -234,6 +242,7 @@ class AdministerDrugsViewModel(
 
     private suspend fun initializeActionSet(): ActionSet {
         return ActionSet(
+            hoofCheck = HoofCheckAction(),
             weight = WeightAction(
                 units = requireNotNull(
                     unitsRepository.queryUnitOfMeasureById(

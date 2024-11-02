@@ -1,6 +1,7 @@
 <resources>
     <!-- Default screen margins, per the Android Design guidelines. -->
     <dimen name="activity_margin">16dp</dimen>
+    <dimen name="activity_inset_margin">32dp</dimen>
     <dimen name="activity_horizontal_margin">@dimen/activity_margin</dimen>
     <dimen name="activity_vertical_margin">@dimen/activity_margin</dimen>
     <dimen name="interior_spacing_margin">8dp</dimen>

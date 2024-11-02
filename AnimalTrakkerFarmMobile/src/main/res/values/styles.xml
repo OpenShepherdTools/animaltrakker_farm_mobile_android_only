@@ -129,4 +129,9 @@
         <item name="android:switchTextAppearance">@style/Widget.AnimalTrakker.InputLabel</item>
         <item name="android:thumb">@drawable/switch_thumb</item>
     </style>
+    <style name="Widget.AnimalTrakker.CheckBox" parent="Widget.AppCompat.CompoundButton.CheckBox">
+        <item name="android:textAppearance">@style/Widget.AnimalTrakker.InputLabel</item>
+        <item name="android:drawablePadding">@dimen/interior_spacing_margin</item>
+        <item name="android:button">@drawable/ic_check_box_large</item>
+    </style>
 </resources>

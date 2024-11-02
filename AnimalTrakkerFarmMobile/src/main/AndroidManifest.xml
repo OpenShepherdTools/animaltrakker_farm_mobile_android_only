@@ -231,6 +231,12 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="adjustResize|stateAlwaysVisible"/>
+        <activity
+            android:name=".app.animal.action.care.hooves.EditHoofCheckActivity"
+            android:label="@string/title_activity_hoof_check"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
         <service
             android:name=".app.device.eid.EIDReaderService"
             android:exported="false" >

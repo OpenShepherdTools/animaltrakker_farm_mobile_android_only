@@ -20,6 +20,7 @@
         <item name="atrkkrItemSubtitleStyle">@style/Widget.AnimalTrakker.Item.Subtitle</item>
         <item name="atrkkrItemCaptionStyle">@style/Widget.AnimalTrakker.Item.Caption</item>
         <item name="atrkkrSwitchStyle">@style/Widget.AnimalTrakker.Switch</item>
+        <item name="atrkkrCheckBoxStyle">@style/Widget.AnimalTrakker.CheckBox</item>
     </style>
     <style name="Theme.AnimalTrakkerMobile.Modal">
         <item name="homeAsUpIndicator">@drawable/ic_home_as_up_close</item>

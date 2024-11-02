@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
@@ -10,7 +11,8 @@ data class ActionSet(
     val dewormers: List<DrugAction> = emptyList(),
     val vaccines: List<DrugAction> = emptyList(),
     val otherDrugs: List<DrugAction> = emptyList(),
-    val weight: WeightAction
+    val weight: WeightAction? = null,
+    val hoofCheck: HoofCheckAction? = null
 ) {
     companion object {
         const val MAX_NUM_DEWORMERS = 4
@@ -18,6 +20,13 @@ data class ActionSet(
     }
 
     val isConfigured: Boolean
+        get() = dewormers.isNotEmpty() ||
+                vaccines.isNotEmpty() ||
+                otherDrugs.isNotEmpty() ||
+                weight != null ||
+                hoofCheck != null
+
+    val areDrugsConfigured: Boolean
         get() = dewormers.isNotEmpty() ||
                 vaccines.isNotEmpty() ||
                 otherDrugs.isNotEmpty()
@@ -86,7 +95,8 @@ data class ActionSet(
             vaccines = vaccines.map { it.reset() },
             dewormers = dewormers.map { it.reset() },
             otherDrugs = otherDrugs.map { it.reset() },
-            weight = weight.copy(weight = null)
+            weight = weight?.copy(weight = null),
+            hoofCheck = hoofCheck?.copy(hoofCheck = null)
         )
     }
 
