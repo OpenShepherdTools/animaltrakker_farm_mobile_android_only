@@ -286,7 +286,10 @@ class SimpleEvaluationViewModel(
                     trait15UnitsId = evaluationEntry.trait15UnitsId
                 )
 
-                val alert = alertForEvaluation(loadedEvaluation, evaluationEntry)
+                val alert = EvaluationAlerts.alertForEvaluation(
+                    loadedEvaluation,
+                    evaluationEntry
+                )
 
                 if (alert != null) {
                     animalRepo.addAlertForAnimal(
@@ -303,21 +306,6 @@ class SimpleEvaluationViewModel(
             _eventChannel.send(UpdateDatabaseError)
         } finally {
             _isUpdatingDatabase.update { false }
-        }
-    }
-
-    private fun alertForEvaluation(evaluation: SavedEvaluation, evaluationEntries: EvaluationEntries): String? {
-        return when {
-            evaluation.id == SavedEvaluation.ID_SIMPLE_SORT -> {
-                EvaluationAlerts.simpleSort(evaluationEntries)
-            }
-            evaluation.id == SavedEvaluation.ID_SIMPLE_LAMBING -> {
-                EvaluationAlerts.simpleLambing(evaluationEntries)
-            }
-            evaluation.summarizeInAlert -> {
-                EvaluationAlerts.summarizeEvaluation(evaluation, evaluationEntries)
-            }
-            else -> null
         }
     }
 }
