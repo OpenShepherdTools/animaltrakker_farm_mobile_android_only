@@ -209,6 +209,9 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             SavedEvaluation.ID_SIMPLE_BIRTHS -> {
                 setTitle(R.string.title_activity_simple_evaluation_simple_births)
             }
+            SavedEvaluation.ID_OPTIMAL_LIVESTOCK_EWE_ULTRASOUND -> {
+                setTitle(R.string.title_activity_opt_livestock_ewe_ultrasound)
+            }
             else -> Unit
         }
     }

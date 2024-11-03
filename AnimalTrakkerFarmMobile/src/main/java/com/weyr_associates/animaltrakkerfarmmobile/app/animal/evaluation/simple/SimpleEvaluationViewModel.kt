@@ -182,7 +182,8 @@ class SimpleEvaluationViewModel(
 
     private fun checkAnimalCanBeEvaluated(animalBasicInfo: AnimalBasicInfo): Boolean {
         when (savedEvaluationId) {
-            SavedEvaluation.ID_SIMPLE_SORT, SavedEvaluation.ID_SUCK_REFLEX -> {
+            SavedEvaluation.ID_SIMPLE_SORT,
+            SavedEvaluation.ID_SUCK_REFLEX -> {
                 if (animalBasicInfo.isDead) {
                     viewModelScope.launch {
                         _eventChannel.send(AnimalRequiredToBeAlive)
@@ -205,6 +206,26 @@ class SimpleEvaluationViewModel(
             }
             SavedEvaluation.ID_SIMPLE_LAMBING -> {
                 if (Sex.ID_SHEEP_EWE != animalBasicInfo.sexId) {
+                    viewModelScope.launch {
+                        _eventChannel.send(
+                            AnimalSpeciesOrSexMismatch(
+                                Sex.ID_SHEEP_EWE,
+                                animalBasicInfo.speciesCommonName,
+                                animalBasicInfo.sexName
+                            )
+                        )
+                    }
+                    return false
+                }
+            }
+            SavedEvaluation.ID_OPTIMAL_LIVESTOCK_EWE_ULTRASOUND -> {
+                if (animalBasicInfo.isDead) {
+                    viewModelScope.launch {
+                        _eventChannel.send(AnimalRequiredToBeAlive)
+                    }
+                    return false
+                }
+                else if (Sex.ID_SHEEP_EWE != animalBasicInfo.sexId) {
                     viewModelScope.launch {
                         _eventChannel.send(
                             AnimalSpeciesOrSexMismatch(
