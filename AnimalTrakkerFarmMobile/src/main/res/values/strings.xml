@@ -61,6 +61,7 @@
     <string name="title_activity_drug_action_configuration">Configure Drug Action</string>
     <string name="title_activity_drug_action_configuration_format">Configure %s</string>
     <string name="title_activity_drug_action_edit_configuration_format">Edit %s</string>
+    <string name="title_activity_opt_livestock_ewe_ultrasound">Optimal Livestock Ewe Ultrasound</string>
 
     <!-- Main Menu Options -->
 

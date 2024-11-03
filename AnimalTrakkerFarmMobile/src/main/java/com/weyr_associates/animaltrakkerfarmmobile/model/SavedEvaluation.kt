@@ -31,6 +31,7 @@ data class SavedEvaluation(
         const val ID_SIMPLE_LAMBING = 1
         const val ID_SIMPLE_SORT = 2
         const val ID_OPTIMAL_AG_RAM_TEST = 4
+        const val ID_OPTIMAL_LIVESTOCK_EWE_ULTRASOUND = 5
         const val ID_SUCK_REFLEX = 6
         const val ID_SIMPLE_BIRTHS = 7
     }

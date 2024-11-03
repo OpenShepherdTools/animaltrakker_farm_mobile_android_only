@@ -14,6 +14,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectEvaluationDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuAnimalEvaluationBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
+import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 
 class AnimalEvaluationMenuFragment : Fragment(R.layout.fragment_menu_animal_evaluation) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -43,6 +44,14 @@ class AnimalEvaluationMenuFragment : Fragment(R.layout.fragment_menu_animal_eval
                     startActivity(Intent(requireActivity(), OptAgRamBreedingSoundnessActivity::class.java))
                 }
             }
+            btnOptimalAgEweUltrasound.setOnClickListener {
+                startActivity(
+                    SimpleEvaluationActivity.newIntent(
+                        requireContext(),
+                        SavedEvaluation.ID_OPTIMAL_LIVESTOCK_EWE_ULTRASOUND
+                    )
+                )
+            }
             btnEvaluateAnimal.setOnClickListener {
                 checkDatabaseIsPresentThen {
                     SelectEvaluationDialogFragment.newInstance()
@@ -55,8 +64,7 @@ class AnimalEvaluationMenuFragment : Fragment(R.layout.fragment_menu_animal_eval
                 }
             }
             listOf(
-                btnMaleBreedingSoundness,
-                btnOptimalAgEweUltrasound
+                btnMaleBreedingSoundness
             ).forEach { it.deactivate() }
         }
     }

@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.optima
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationAlerts
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
@@ -161,6 +162,7 @@ class OptAgRamBreedingSoundnessViewModel(
 
     private suspend fun executeUpdateDatabase() {
         val animalInfoLoaded = animalInfoState.value.takeAs<AnimalInfoState.Loaded>() ?: return
+        val loadedEvaluation = evaluationManager.loadedEvaluation.value ?: return
         val animalInfo = animalInfoLoaded.animalBasicInfo
         val evaluationEntry = evaluationManager.extractEvaluationEntry() ?: return
         val ageInDays = animalInfo.ageInDays()
@@ -169,11 +171,13 @@ class OptAgRamBreedingSoundnessViewModel(
 
             _isUpdatingDatabase.update { true }
 
+            val timeStamp = LocalDateTime.now()
+
             withContext(Dispatchers.IO) {
                 animalRepo.addEvaluationForAnimal(
                     animalId = animalInfo.id,
                     ageInDays = ageInDays,
-                    timeStamp = LocalDateTime.now(),
+                    timeStamp = timeStamp,
                     trait01Id = evaluationEntry.trait01Id,
                     trait02Id = evaluationEntry.trait02Id,
                     trait03Id = evaluationEntry.trait03Id,
@@ -220,6 +224,18 @@ class OptAgRamBreedingSoundnessViewModel(
                     trait14UnitsId = evaluationEntry.trait14UnitsId,
                     trait15UnitsId = evaluationEntry.trait15UnitsId
                 )
+            }
+            val alert = EvaluationAlerts.alertForEvaluation(
+                loadedEvaluation,
+                evaluationEntry
+            )
+            if (alert != null) {
+                animalRepo.addAlertForAnimal(
+                    animalInfo.id,
+                    alert,
+                    timeStamp
+                )
+                animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
             }
             val printLabelDataResult = extractPrintLabelData.forOptimalAgRamBSETissueSamples(
                 animalInfoLoaded.eidNumber,

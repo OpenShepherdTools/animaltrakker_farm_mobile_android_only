@@ -9,6 +9,22 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitsEvalTrait
 
 object EvaluationAlerts {
+
+    fun alertForEvaluation(evaluation: SavedEvaluation, evaluationEntries: EvaluationEntries): String? {
+        return when {
+            evaluation.id == SavedEvaluation.ID_SIMPLE_SORT -> {
+                simpleSort(evaluationEntries)
+            }
+            evaluation.id == SavedEvaluation.ID_SIMPLE_LAMBING -> {
+                simpleLambing(evaluationEntries)
+            }
+            evaluation.summarizeInAlert -> {
+                summarizeEvaluation(evaluation, evaluationEntries)
+            }
+            else -> null
+        }
+    }
+
     fun simpleSort(evaluationEntries: EvaluationEntries): String {
         val sortOptionId = evaluationEntries.extractOptionIdForOptionTraitId(
             EvalTrait.OPTION_TRAIT_ID_SIMPLE_SORT
@@ -72,12 +88,14 @@ object EvaluationAlerts {
     }
 
     private fun StringBuilder.addAlertLineItemFor(basicEvalTrait: BasicEvalTrait, traitScore: Int) {
-        if (!basicEvalTrait.isEmpty) { appendLine("${basicEvalTrait.name}: $traitScore") }
+        if (shouldWriteAlertLineItem(basicEvalTrait)) {
+            appendLine("${basicEvalTrait.name}: $traitScore")
+        }
     }
 
     @SuppressLint("DefaultLocale")
     private fun StringBuilder.addAlertLineItemFor(unitsEvalTrait: UnitsEvalTrait, traitScore: Float) {
-        if (!unitsEvalTrait.isEmpty) {
+        if (shouldWriteAlertLineItem(unitsEvalTrait)) {
             val traitScoreFormatted = String.format("%.2f", traitScore)
             appendLine(
                 "${unitsEvalTrait.name}: $traitScoreFormatted ${unitsEvalTrait.units.abbreviation}"
@@ -86,9 +104,12 @@ object EvaluationAlerts {
     }
 
     private fun StringBuilder.addAlertLineItemFor(optionEvalTrait: CustomEvalTrait, traitOptionId: Int) {
-        if (!optionEvalTrait.isEmpty) {
+        if (shouldWriteAlertLineItem(optionEvalTrait)) {
             val optionName = optionEvalTrait.options.firstOrNull { it.id == traitOptionId }?.name ?: ""
             appendLine("${optionEvalTrait.name}: $optionName")
         }
     }
+
+    private fun shouldWriteAlertLineItem(evalTrait: EvalTrait): Boolean =
+        !evalTrait.isEmpty && !evalTrait.isDeferred
 }
