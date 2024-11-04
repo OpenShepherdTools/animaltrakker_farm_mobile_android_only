@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -106,9 +107,28 @@ class OptAgRamBreedingSoundnessViewModel(
             )
         }
         viewModelScope.launch {
+            animalInfoState.collectLatest { state ->
+                when (state) {
+                    is AnimalInfoState.Loaded -> {
+                        _tissueSamplesInfo.value?.let { currentTissueSamplesInfo ->
+                            if (currentTissueSamplesInfo.animalBasicInfo.id == state.animalBasicInfo.id) {
+                                _tissueSamplesInfo.update { it?.copy(animalBasicInfo = state.animalBasicInfo) }
+                            } else {
+                                _tissueSamplesInfo.update { null }
+                            }
+                        }
+                    }
+                    else -> {
+                        _tissueSamplesInfo.update { null }
+                    }
+                }
+            }
+        }
+        viewModelScope.launch {
             animalInfoState.filter { it is AnimalInfoState.Loaded }
                 .map { it.requireAs<AnimalInfoState.Loaded>().animalBasicInfo }
                 .collectLatest {
+                    clearData()
                     if (it.sexId != Sex.ID_SHEEP_RAM) {
                         _eventChannel.send(
                             AnimalSpeciesOrSexMismatch(
@@ -123,8 +143,6 @@ class OptAgRamBreedingSoundnessViewModel(
                             }
                         }
                     }
-                    clearData()
-                    _tissueSamplesInfo.update { null }
                 }
         }
     }
