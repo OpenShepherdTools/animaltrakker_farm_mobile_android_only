@@ -198,8 +198,8 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
                     Toast.LENGTH_LONG
                 ).show()
             }
-            is OptAgRamBreedingSoundnessViewModel.AnimalAlert -> {
-                AnimalDialogs.showAnimalAlert(this, event.alertText)
+            is OptAgRamBreedingSoundnessViewModel.AnimalAlertEvent -> {
+                AnimalDialogs.showAnimalAlert(this, event.alerts)
             }
         }
     }

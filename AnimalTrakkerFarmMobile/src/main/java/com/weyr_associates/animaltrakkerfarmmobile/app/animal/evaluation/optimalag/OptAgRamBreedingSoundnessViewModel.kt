@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
@@ -51,8 +52,8 @@ class OptAgRamBreedingSoundnessViewModel(
 
     sealed interface Event
 
-    data class AnimalAlert(
-        val alertText: String
+    data class AnimalAlertEvent(
+        val alerts: List<AnimalAlert>
     ) : Event
 
     data object UpdateDatabaseSuccess : Event
@@ -137,10 +138,8 @@ class OptAgRamBreedingSoundnessViewModel(
                             )
                         )
                     } else {
-                        it.alert?.let { alertText ->
-                            if (alertText.isNotBlank()) {
-                                _eventChannel.send(AnimalAlert(alertText))
-                            }
+                        if (it.alerts.isNotEmpty()) {
+                            _eventChannel.send(AnimalAlertEvent(it.alerts))
                         }
                     }
                 }
@@ -192,7 +191,7 @@ class OptAgRamBreedingSoundnessViewModel(
             val timeStamp = LocalDateTime.now()
 
             withContext(Dispatchers.IO) {
-                animalRepo.addEvaluationForAnimal(
+                val animalEvaluationId = animalRepo.addEvaluationForAnimal(
                     animalId = animalInfo.id,
                     ageInDays = ageInDays,
                     timeStamp = timeStamp,
@@ -242,18 +241,19 @@ class OptAgRamBreedingSoundnessViewModel(
                     trait14UnitsId = evaluationEntry.trait14UnitsId,
                     trait15UnitsId = evaluationEntry.trait15UnitsId
                 )
-            }
-            val alert = EvaluationAlerts.alertForEvaluation(
-                loadedEvaluation,
-                evaluationEntry
-            )
-            if (alert != null) {
-                animalRepo.addAlertForAnimal(
-                    animalInfo.id,
-                    alert,
-                    timeStamp
+                val evaluationSummary = EvaluationAlerts.evaluationSummaryFor(
+                    animalEvaluationId,
+                    loadedEvaluation,
+                    evaluationEntry
                 )
-                animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
+                if (evaluationSummary != null) {
+                    animalRepo.addEvaluationSummaryForAnimal(
+                        animalInfo.id,
+                        evaluationSummary,
+                        timeStamp
+                    )
+                    animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
+                }
             }
             val printLabelDataResult = extractPrintLabelData.forOptimalAgRamBSETissueSamples(
                 animalInfoLoaded.eidNumber,

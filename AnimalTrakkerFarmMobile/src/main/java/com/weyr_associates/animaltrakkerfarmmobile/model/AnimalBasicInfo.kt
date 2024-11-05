@@ -10,7 +10,6 @@ import java.time.temporal.ChronoUnit
 data class AnimalBasicInfo(
     override val id: Int,
     override val name: String,
-    val alert: String?,
     val flockPrefix: String?,
     val ownerName: String?,
     val ids: List<IdBasicInfo> = emptyList(),
@@ -25,7 +24,8 @@ data class AnimalBasicInfo(
     val sexStandardName: String,
     val sexStandardAbbreviation: String,
     val birthDate: LocalDate,
-    val deathDate: LocalDate? = null
+    val deathDate: LocalDate? = null,
+    val alerts: List<AnimalAlert> = emptyList()
 ) : Parcelable, HasIdentity<Int>, HasName {
 
     @IgnoredOnParcel

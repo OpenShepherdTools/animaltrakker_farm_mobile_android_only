@@ -231,7 +231,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
             viewModel.onWeightValueEntered(scanResult.weight)
         }
         observeOneTimeEventsOnStart(viewModel.animalAlertsEvent) { event ->
-            AnimalDialogs.showAnimalAlert(this, event.alertText)
+            AnimalDialogs.showAnimalAlert(this, event.alerts)
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
 

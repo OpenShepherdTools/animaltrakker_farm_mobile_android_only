@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
@@ -11,6 +12,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
@@ -64,6 +67,8 @@ interface AnimalRepository {
 
     suspend fun queryAnimalEvaluationHistory(animalId: Int): List<AnimalEvaluation>
 
+    suspend fun queryAnimalAlerts(animalId: Int): List<AnimalAlert>
+
     suspend fun addAnimal(
         animalName: String,
         breedId: Int,
@@ -89,6 +94,18 @@ interface AnimalRepository {
     suspend fun addAlertForAnimal(
         animalId: Int,
         alert: String,
+        timeStamp: LocalDateTime
+    )
+
+    suspend fun addDrugWithdrawalForAnimal(
+        animalId: Int,
+        drugWithdrawal: DrugWithdrawal,
+        timeStamp: LocalDateTime
+    )
+
+    suspend fun addEvaluationSummaryForAnimal(
+        animalId: Int,
+        evaluationSummary: EvaluationSummary,
         timeStamp: LocalDateTime
     )
 

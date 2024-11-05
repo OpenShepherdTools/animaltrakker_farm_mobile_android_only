@@ -14,6 +14,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
@@ -47,8 +48,8 @@ class SimpleEvaluationViewModel(
 
     sealed interface Event
 
-    data class AnimalAlert(
-        val alertText: String
+    data class AnimalAlertEvent(
+        val alerts: List<AnimalAlert>
     ) : Event
 
     data object UpdateDatabaseSuccess : Event
@@ -120,10 +121,8 @@ class SimpleEvaluationViewModel(
                 .collectLatest {
                     clearData()
                     if(checkAnimalCanBeEvaluated(it)) {
-                        it.alert?.let { alertText ->
-                            if (alertText.isNotBlank()) {
-                                _eventChannel.send(AnimalAlert(alertText))
-                            }
+                        if (it.alerts.isNotEmpty()) {
+                            _eventChannel.send(AnimalAlertEvent(it.alerts))
                         }
                     }
                 }
@@ -256,7 +255,7 @@ class SimpleEvaluationViewModel(
             _isUpdatingDatabase.update { true }
 
             withContext(Dispatchers.IO) {
-                animalRepo.addEvaluationForAnimal(
+                val animalEvaluationId = animalRepo.addEvaluationForAnimal(
                     animalId = animalInfo.id,
                     ageInDays = ageInDays,
                     timeStamp = timeStamp,
@@ -307,15 +306,16 @@ class SimpleEvaluationViewModel(
                     trait15UnitsId = evaluationEntry.trait15UnitsId
                 )
 
-                val alert = EvaluationAlerts.alertForEvaluation(
+                val evaluationSummary = EvaluationAlerts.evaluationSummaryFor(
+                    animalEvaluationId,
                     loadedEvaluation,
                     evaluationEntry
                 )
 
-                if (alert != null) {
-                    animalRepo.addAlertForAnimal(
+                if (evaluationSummary != null) {
+                    animalRepo.addEvaluationSummaryForAnimal(
                         animalInfo.id,
-                        alert,
+                        evaluationSummary,
                         timeStamp
                     )
                     animalInfoLookup.lookupAnimalInfoById(animalInfo.id)

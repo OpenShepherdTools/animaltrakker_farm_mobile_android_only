@@ -166,8 +166,8 @@ class AnimalDeathActivity : AppCompatActivity() {
 
     private fun handleEvent(event: AnimalDeathViewModel.Event) {
         when (event) {
-            is AnimalDeathViewModel.AnimalAlert -> {
-                AnimalDialogs.showAnimalAlert(this, event.alertText)
+            is AnimalDeathViewModel.AnimalAlertEvent -> {
+                AnimalDialogs.showAnimalAlert(this, event.alerts)
             }
             AnimalDeathViewModel.UpdateDatabaseSuccess -> {
                 Toast.makeText(

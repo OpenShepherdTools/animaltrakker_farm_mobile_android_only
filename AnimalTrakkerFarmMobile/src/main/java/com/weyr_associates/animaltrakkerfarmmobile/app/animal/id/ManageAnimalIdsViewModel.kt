@@ -12,6 +12,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -41,8 +42,8 @@ class ManageAnimalIdsViewModel(
 
     sealed interface Event
 
-    data class AnimalAlert(
-        val alertText: String
+    data class AnimalAlertEvent(
+        val alerts: List<AnimalAlert>
     ) : Event
 
     data class PromptForEIDUsage(val eidNumber: String) : Event
@@ -120,8 +121,8 @@ class ManageAnimalIdsViewModel(
             animalInfoLookup.animalInfoState.filterIsInstance<AnimalInfoState.Loaded>()
                 .map { it.animalBasicInfo }
                 .collectLatest {
-                    it.alert?.let { alertText ->
-                        if (alertText.isNotBlank()) { _eventChannel.send(AnimalAlert(alertText)) }
+                    if (it.alerts.isNotEmpty()) {
+                        _eventChannel.send(AnimalAlertEvent(it.alerts))
                     }
                 }
         }

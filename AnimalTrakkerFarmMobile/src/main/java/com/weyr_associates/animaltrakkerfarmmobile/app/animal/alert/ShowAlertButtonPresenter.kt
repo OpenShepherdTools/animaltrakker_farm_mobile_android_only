@@ -26,9 +26,9 @@ class ShowAlertButtonPresenter(private val context: Context, button: Button? = n
         val button = button ?: return
         when (val animalInfoState = animalInfoState) {
             is LookupAnimalInfo.AnimalInfoState.Loaded -> {
-                val alertText = animalInfoState.animalBasicInfo.alert
+                val alerts = animalInfoState.animalBasicInfo.alerts
                 when {
-                    alertText.isNullOrBlank() -> {
+                    alerts.isEmpty() -> {
                         button.isEnabled = false
                         button.setOnClickListener(null)
                     }
@@ -36,7 +36,7 @@ class ShowAlertButtonPresenter(private val context: Context, button: Button? = n
                         button.isEnabled = true
                         button.setOnClickListener {
                             onShowAlertClicked?.invoke(animalInfoState.animalBasicInfo)
-                                ?: AnimalDialogs.showAnimalAlert(context, alertText)
+                                ?: AnimalDialogs.showAnimalAlert(context, alerts)
                         }
                     }
                 }

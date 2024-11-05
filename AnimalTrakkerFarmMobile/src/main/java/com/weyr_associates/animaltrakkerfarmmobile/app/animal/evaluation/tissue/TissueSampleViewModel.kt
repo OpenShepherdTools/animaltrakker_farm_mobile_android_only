@@ -21,6 +21,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueSampleTy
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueTestRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
@@ -73,8 +74,8 @@ class TissueSampleViewModel(
 
     data object IncompleteDataEntry : Event
 
-    data class AnimalAlert(
-        val alertText: String
+    data class AnimalAlertEvent(
+        val alerts: List<AnimalAlert>
     ) : Event
 
     data class AnimalSpeciesMismatch(
@@ -189,10 +190,8 @@ class TissueSampleViewModel(
                                 )
                             )
                         } else {
-                            it.alert?.let { alertText ->
-                                if (alertText.isNotBlank()) {
-                                    postEvent(AnimalAlert(alertText))
-                                }
+                            if (it.alerts.isNotEmpty()) {
+                                postEvent(AnimalAlertEvent(it.alerts))
                             }
                         }
                     }

@@ -339,8 +339,8 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             is ManageAnimalIdsViewModel.ValidationError.InvalidIdCombination -> {
                 IdValidationErrorDialog.showIdCombinationError(this, event.error)
             }
-            is ManageAnimalIdsViewModel.AnimalAlert -> {
-                AnimalDialogs.showAnimalAlert(this, event.alertText)
+            is ManageAnimalIdsViewModel.AnimalAlertEvent -> {
+                AnimalDialogs.showAnimalAlert(this, event.alerts)
             }
         }
     }

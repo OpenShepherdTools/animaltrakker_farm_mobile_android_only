@@ -3,7 +3,9 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.Lookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,6 +15,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicInteger
 
 class AnimalInfoLookup(
@@ -54,8 +57,14 @@ class AnimalInfoLookup(
                     }
                 }
                 animalInfo?.let {
+                    val nowDate = LocalDate.now()
+                    val prunedAlerts = animalRepo.queryAnimalAlerts(it.id)
+                        .filter { alert ->
+                            alert !is DrugWithdrawalAlert ||
+                                    alert.drugWithdrawal.withdrawalDate.isAfter(nowDate)
+                        }
                     AnimalInfoState.Loaded(
-                        it,
+                        it.copy(alerts = prunedAlerts),
                         scannedEID,
                         loadOccurrence.incrementAndGet()
                     )
