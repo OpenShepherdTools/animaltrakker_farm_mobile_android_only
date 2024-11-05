@@ -148,7 +148,7 @@ class AnimalHistoryActivity : AppCompatActivity() {
             viewModel.lookupAnimalInfoByEIDNumber(eidNumber)
         }
         observeOneTimeEventsOnStart(viewModel.animalAlertsEvent) { event ->
-            AnimalDialogs.showAnimalAlert(this, event.alertText)
+            AnimalDialogs.showAnimalAlert(this, event.alerts)
         }
     }
 

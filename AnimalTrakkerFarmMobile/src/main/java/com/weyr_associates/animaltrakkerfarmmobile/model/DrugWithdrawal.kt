@@ -38,6 +38,10 @@ data class DrugWithdrawal(
     @Serializable(with = DrugWithdrawalTypeSerializer::class)
     enum class Type {
         MEAT,
-        MILK
+        MILK;
+        val displayName: String get() = when (this) {
+            MEAT -> "Meat"
+            MILK -> "Milk"
+        }
     }
 }

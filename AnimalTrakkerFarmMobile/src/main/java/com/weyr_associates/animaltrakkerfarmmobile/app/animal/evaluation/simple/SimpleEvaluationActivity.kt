@@ -264,8 +264,8 @@ class SimpleEvaluationActivity : AppCompatActivity() {
                     Toast.LENGTH_LONG
                 ).show()
             }
-            is SimpleEvaluationViewModel.AnimalAlert -> {
-                AnimalDialogs.showAnimalAlert(this, event.alertText)
+            is SimpleEvaluationViewModel.AnimalAlertEvent -> {
+                AnimalDialogs.showAnimalAlert(this, event.alerts)
             }
         }
     }

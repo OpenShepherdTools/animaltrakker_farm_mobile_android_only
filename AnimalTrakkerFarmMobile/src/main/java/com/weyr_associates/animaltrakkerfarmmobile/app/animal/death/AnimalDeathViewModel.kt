@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -31,8 +32,8 @@ class AnimalDeathViewModel(
 
     sealed interface Event
 
-    data class AnimalAlert(
-        val alertText: String
+    data class AnimalAlertEvent(
+        val alerts: List<AnimalAlert>
     ) : Event
 
     data object UpdateDatabaseSuccess : Event
@@ -94,11 +95,9 @@ class AnimalDeathViewModel(
             animalInfoState.filter { it is LookupAnimalInfo.AnimalInfoState.Loaded }
                 .map { it.requireAs<LookupAnimalInfo.AnimalInfoState.Loaded>().animalBasicInfo }
                 .collectLatest {
-                    it.alert?.let { alertText ->
-                        if (alertText.isNotBlank()) {
-                            viewModelScope.launch {
-                                eventChannel.send(AnimalAlert(alertText))
-                            }
+                    if (it.alerts.isNotEmpty()) {
+                        viewModelScope.launch {
+                            eventChannel.send(AnimalAlertEvent(it.alerts))
                         }
                     }
                 }

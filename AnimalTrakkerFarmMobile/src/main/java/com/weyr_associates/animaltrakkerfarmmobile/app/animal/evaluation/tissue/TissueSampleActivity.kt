@@ -351,8 +351,8 @@ class TissueSampleActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            is TissueSampleViewModel.AnimalAlert -> {
-                AnimalDialogs.showAnimalAlert(this, event.alertText)
+            is TissueSampleViewModel.AnimalAlertEvent -> {
+                AnimalDialogs.showAnimalAlert(this, event.alerts)
             }
         }
     }

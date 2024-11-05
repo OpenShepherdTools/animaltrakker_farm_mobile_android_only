@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
@@ -51,8 +52,8 @@ class OptAgRamBreedingSoundnessViewModel(
 
     sealed interface Event
 
-    data class AnimalAlert(
-        val alertText: String
+    data class AnimalAlertEvent(
+        val alerts: List<AnimalAlert>
     ) : Event
 
     data object UpdateDatabaseSuccess : Event
@@ -137,10 +138,8 @@ class OptAgRamBreedingSoundnessViewModel(
                             )
                         )
                     } else {
-                        it.alert?.let { alertText ->
-                            if (alertText.isNotBlank()) {
-                                _eventChannel.send(AnimalAlert(alertText))
-                            }
+                        if (it.alerts.isNotEmpty()) {
+                            _eventChannel.send(AnimalAlertEvent(it.alerts))
                         }
                     }
                 }

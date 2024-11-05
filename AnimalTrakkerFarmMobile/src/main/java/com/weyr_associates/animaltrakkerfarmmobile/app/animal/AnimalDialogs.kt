@@ -8,16 +8,27 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.app.AlertDialog
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertItem
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsAdapter
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.DialogAnimalAlertsBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 
 object AnimalDialogs {
-    fun showAnimalAlert(context: Context, alertText: String) {
+    fun showAnimalAlert(context: Context, alerts: List<AnimalAlert>) {
+        val binding = DialogAnimalAlertsBinding.inflate(LayoutInflater.from(context))
+        with(binding.recyclerAnimalAlerts) {
+            layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
+            adapter = AnimalAlertsAdapter(alerts.map { AnimalAlertItem(it) })
+        }
         AlertDialog.Builder(context)
             .setTitle(R.string.alert_warning)
-            .setMessage(alertText)
+            .setView(binding.root)
             .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
             .create()
             .show()
@@ -82,3 +93,4 @@ object AnimalDialogs {
         dialog.show()
     }
 }
+
