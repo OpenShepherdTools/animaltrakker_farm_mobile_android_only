@@ -428,7 +428,6 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTable.Columns.SURROGATE_DAM_ID, Sql.NULLISH)
                         put(AnimalTable.Columns.IS_HAND_REARED, Sql.NULLISH)
                         put(AnimalTable.Columns.MANAGEMENT_GROUP_ID, Sql.NULLISH)
-                        put(AnimalTable.Columns.ALERT, Sql.NULLISH)
                         put(AnimalTable.Columns.CREATED, createdAtDateTimeString)
                         put(AnimalTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
@@ -914,7 +913,6 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalTable.Columns.DEATH_REASON_ID, deathReasonId)
                         put(AnimalTable.Columns.DEATH_DATE, deathDateString)
-                        put(AnimalTable.Columns.ALERT, "")
                         put(AnimalTable.Columns.MODIFIED, timeStampString)
                     },
                     "${AnimalTable.Columns.ID} = ?",
