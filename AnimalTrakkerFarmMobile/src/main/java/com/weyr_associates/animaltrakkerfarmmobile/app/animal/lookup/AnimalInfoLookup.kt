@@ -55,7 +55,9 @@ class AnimalInfoLookup(
                 }
                 animalInfo?.let {
                     AnimalInfoState.Loaded(
-                        it,
+                        it.copy(
+                            alerts = animalRepo.queryAnimalAlerts(it.id)
+                        ),
                         scannedEID,
                         loadOccurrence.incrementAndGet()
                     )

@@ -72,8 +72,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummaryAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -85,6 +87,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TransferReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
+import com.weyr_associates.animaltrakkerfarmmobile.model.UserDefinedAlert
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
@@ -327,6 +330,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 arrayOf(animalId.toString())
             )?.use { cursor ->
                 cursor.readAllItems(::animalEvaluationFromCursor)
+            } ?: emptyList()
+        }
+    }
+
+    override suspend fun queryAnimalAlerts(animalId: Int): List<AnimalAlert> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_ALERTS,
+                arrayOf(animalId.toString())
+            )?.use { cursor ->
+                cursor.readAllItems(::animalAlertFromCursor)
             } ?: emptyList()
         }
     }
@@ -1631,6 +1645,12 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     JOIN cte_sire_breeder_ids
                     JOIN cte_dam_breeder_ids"""
 
+        const val SQL_QUERY_ANIMAL_ALERTS =
+            """SELECT * FROM ${AnimalAlertTable.NAME}
+                WHERE ${AnimalAlertTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalAlertTable.Columns.ALERT_DATE} DESC,
+                    ${AnimalAlertTable.Columns.ALERT_TIME} DESC"""
+
         /**
          * Uses of this base query for animal basic info MUST
          * include [QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS]
@@ -2249,6 +2269,44 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 evalDate = cursor.getLocalDate(AnimalEvaluationTable.Columns.EVAL_DATE),
                 evalTime = cursor.getLocalTime(AnimalEvaluationTable.Columns.EVAL_TIME)
             )
+        }
+
+        private fun animalAlertFromCursor(cursor: Cursor): AnimalAlert {
+            val id = cursor.getInt(AnimalAlertTable.Columns.ID)
+            val animalId = cursor.getInt(AnimalAlertTable.Columns.ANIMAL_ID)
+            val alertDate = cursor.getLocalDate(AnimalAlertTable.Columns.ALERT_DATE)
+            val alertTime = cursor.getLocalTime(AnimalAlertTable.Columns.ALERT_TIME)
+            val alertContent = cursor.getString(AnimalAlertTable.Columns.ALERT_CONTENT)
+            return when (val alertTypeId = cursor.getInt(AnimalAlertTable.Columns.ALERT_TYPE_ID)) {
+                AnimalAlert.Type.USER_DEFINED.typeId -> {
+                    UserDefinedAlert(
+                        id = id,
+                        animalId = animalId,
+                        eventDate = alertDate,
+                        eventTime = alertTime,
+                        content = alertContent
+                    )
+                }
+                AnimalAlert.Type.DRUG_WITHDRAWAL.typeId -> {
+                    DrugWithdrawalAlert(
+                        id = id,
+                        animalId = animalId,
+                        eventDate = alertDate,
+                        eventTime = alertTime,
+                        drugWithdrawal = Json.decodeFromString(alertContent)
+                    )
+                }
+                AnimalAlert.Type.EVALUATION_SUMMARY.typeId -> {
+                    EvaluationSummaryAlert(
+                        id = id,
+                        animalId = animalId,
+                        eventDate = alertDate,
+                        eventTime = alertTime,
+                        evaluationSummary = Json.decodeFromString(alertContent)
+                    )
+                }
+                else -> throw IllegalStateException("Unknown alert type id: $alertTypeId")
+            }
         }
     }
 }

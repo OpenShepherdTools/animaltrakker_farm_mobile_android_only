@@ -159,7 +159,8 @@ object EvaluationAlerts {
                     optionEvalTrait.id,
                     optionEvalTrait.typeId,
                     optionEvalTrait.name,
-                    optionEvalTrait.options.firstOrNull { it.id == traitOptionId }?.name ?: ""
+                    optionEvalTrait.options.firstOrNull { it.id == traitOptionId }?.name
+                        ?: "OptionId=$traitOptionId"
                 )
             )
         }
