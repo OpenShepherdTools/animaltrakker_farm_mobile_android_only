@@ -18,9 +18,12 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsViewModel
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.EditHoofCheck
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.EditHornCheck
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.ConfigureDrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.AnimalActionMenuBottomSheetDialog
@@ -76,7 +79,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
         ActivityAdministerDrugsBinding.inflate(layoutInflater)
     }
 
-    private val viewModel by viewModels<AdministerDrugsViewModel> {
+    private val viewModel by viewModels<AnimalActionsViewModel> {
         ViewModelFactory(this)
     }
 
@@ -127,6 +130,10 @@ class AdministerDrugsActivity : AppCompatActivity() {
 
     private val editHoofCheckLauncher = registerForActivityResult(EditHoofCheck.Contract()) { result ->
         if (result != null) { viewModel.onHoofCheckCompleted(result) }
+    }
+
+    private val editHornCheckLauncher = registerForActivityResult(EditHornCheck.Contract()) { result ->
+        if (result != null) { viewModel.onHornCheckCompleted(result) }
     }
 
     private lateinit var eidReaderConnection: EIDReaderConnection
@@ -272,6 +279,9 @@ class AdministerDrugsActivity : AppCompatActivity() {
             is HoofCheckAction -> {
                 editHoofCheckLauncher.launch(action.hoofCheck)
             }
+            is HornCheckAction -> {
+                editHornCheckLauncher.launch(action.hornCheck)
+            }
         }
     }
 
@@ -318,9 +328,9 @@ class AdministerDrugsActivity : AppCompatActivity() {
         }
     }
 
-    private fun handleEvent(event: AdministerDrugsViewModel.Event) {
+    private fun handleEvent(event: AnimalActionsViewModel.Event) {
         when (event) {
-            is AdministerDrugsViewModel.AddDrugConfigurationEvent -> {
+            is AnimalActionsViewModel.AddDrugConfigurationEvent -> {
                 configureDrugActionLauncher.launch(
                     ConfigureDrugAction.ConfigureRequest(
                         event.drugTypeId,
@@ -328,7 +338,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
                     )
                 )
             }
-            is AdministerDrugsViewModel.EditDrugConfigurationEvent -> {
+            is AnimalActionsViewModel.EditDrugConfigurationEvent -> {
                 editDrugActionLauncher.launch(
                     ConfigureDrugAction.EditRequest(
                         event.actionId,
@@ -337,7 +347,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
                     )
                 )
             }
-            AdministerDrugsViewModel.UpdateDatabaseEvent.Success -> {
+            AnimalActionsViewModel.UpdateDatabaseEvent.Success -> {
                 Toast.makeText(
                     this,
                     if (isVaccineAndDeworm) R.string.toast_administer_vaccine_dewormer_success
@@ -345,7 +355,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            AdministerDrugsViewModel.UpdateDatabaseEvent.Error -> {
+            AnimalActionsViewModel.UpdateDatabaseEvent.Error -> {
                 Toast.makeText(
                     this,
                     if (isVaccineAndDeworm) R.string.toast_administer_vaccine_dewormer_error
@@ -375,7 +385,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
 
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
             return when (modelClass) {
-                AdministerDrugsViewModel::class.java -> {
+                AnimalActionsViewModel::class.java -> {
                     val databaseHandler = DatabaseHandler.create(appContext)
                     val animalRepo = AnimalRepositoryImpl(databaseHandler)
                     val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
@@ -388,7 +398,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
                         defaultSettingsRepo = defaultSettingsRepo
                     )
                     @Suppress("UNCHECKED_CAST")
-                    AdministerDrugsViewModel(
+                    AnimalActionsViewModel(
                         animalRepo = animalRepo,
                         loadDefaultSettings = loadDefaultSettings,
                         unitsRepository = unitsRepository

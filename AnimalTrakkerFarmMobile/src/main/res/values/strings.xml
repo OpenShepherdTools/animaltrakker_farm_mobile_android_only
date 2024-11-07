@@ -578,4 +578,13 @@
     <string name="text_rot">Rot</string>
     <string name="text_trimmed">Trimmed</string>
     <string name="text_scald">Scald</string>
+    <string name="text_left">Left</string>
+    <string name="text_right">Right</string>
+    <string name="text_bad_horns">Bad Horns</string>
+    <string name="text_sawed_horns">Sawed Horns</string>
+    <string name="text_both">Both</string>
+    <string name="text_horn_check">Horn Check</string>
+    <string name="text_bad">Bad</string>
+    <string name="text_sawed">Sawed</string>
+    <string name="title_activity_horn_check">Horn Check</string>
 </resources>

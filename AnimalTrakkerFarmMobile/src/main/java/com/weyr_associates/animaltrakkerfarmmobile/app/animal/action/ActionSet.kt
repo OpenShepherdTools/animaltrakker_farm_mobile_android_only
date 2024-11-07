@@ -1,5 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.ShearAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.ShoeAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
@@ -12,7 +16,11 @@ data class ActionSet(
     val vaccines: List<DrugAction> = emptyList(),
     val otherDrugs: List<DrugAction> = emptyList(),
     val weight: WeightAction? = null,
-    val hoofCheck: HoofCheckAction? = null
+    val hoofCheck: HoofCheckAction? = null,
+    val hornCheck: HornCheckAction? = null,
+    val shoeing: ShoeAction? = null,
+    val weaning: WeanAction? = null,
+    val shearing: ShearAction? = null
 ) {
     companion object {
         const val MAX_NUM_DEWORMERS = 4
@@ -96,7 +104,8 @@ data class ActionSet(
             dewormers = dewormers.map { it.reset() },
             otherDrugs = otherDrugs.map { it.reset() },
             weight = weight?.copy(weight = null),
-            hoofCheck = hoofCheck?.copy(hoofCheck = null)
+            hoofCheck = hoofCheck?.copy(hoofCheck = null),
+            hornCheck = hornCheck?.copy(hornCheck = null)
         )
     }
 

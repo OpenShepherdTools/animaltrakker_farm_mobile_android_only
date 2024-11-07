@@ -1,10 +1,9 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertEvent
@@ -19,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.UnitOfMeasureR
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.HoofCheck
+import com.weyr_associates.animaltrakkerfarmmobile.model.HornCheck
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.util.UUID
 
-class AdministerDrugsViewModel(
+class AnimalActionsViewModel(
     private val animalRepo: AnimalRepository,
     private val loadDefaultSettings: LoadActiveDefaultSettings,
     private val unitsRepository: UnitOfMeasureRepository
@@ -226,6 +226,12 @@ class AdministerDrugsViewModel(
         }
     }
 
+    fun onHornCheckCompleted(result: HornCheck) {
+        _actions.update {
+            it?.copy(hornCheck = it.hornCheck?.copy(hornCheck = result))
+        }
+    }
+
     fun clearData() {
         if (canClearData.value) {
             executeClearData()
@@ -243,6 +249,7 @@ class AdministerDrugsViewModel(
     private suspend fun initializeActionSet(): ActionSet {
         return ActionSet(
             hoofCheck = HoofCheckAction(),
+            hornCheck = HornCheckAction(),
             weight = WeightAction(
                 units = requireNotNull(
                     unitsRepository.queryUnitOfMeasureById(
