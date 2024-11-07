@@ -32,7 +32,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.Weig
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.AnimalActionAdapter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionAdapter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart

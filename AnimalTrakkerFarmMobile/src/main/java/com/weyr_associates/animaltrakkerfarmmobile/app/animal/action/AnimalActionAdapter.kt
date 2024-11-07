@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
@@ -6,8 +6,6 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.AsyncListDiffer
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction

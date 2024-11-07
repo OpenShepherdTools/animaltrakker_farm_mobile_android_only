@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
 import android.annotation.SuppressLint
 import android.graphics.drawable.Drawable
