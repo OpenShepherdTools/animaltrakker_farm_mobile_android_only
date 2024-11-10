@@ -2,8 +2,12 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.AnimalCareConfiguration
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.ShearAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.ShoeAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertEvent
@@ -11,7 +15,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.EmitsAnimalA
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.extractAnimalAlertEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState.Loaded
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channel.eventEmitter
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.UnitOfMeasureRepository
@@ -19,6 +25,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.HoofCheck
 import com.weyr_associates.animaltrakkerfarmmobile.model.HornCheck
+import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -26,8 +33,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
@@ -42,12 +51,19 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 class AnimalActionsViewModel(
+    private val animalActionsFeature: AnimalActionsFeature,
     private val animalRepo: AnimalRepository,
     private val loadDefaultSettings: LoadActiveDefaultSettings,
     private val unitsRepository: UnitOfMeasureRepository
 ) : ViewModel(), LookupAnimalInfo, EmitsAnimalAlerts {
 
     sealed interface Event
+
+    data object AnimalRequiredToBeAlive : Event
+
+    data class ConfigureAnimalCareEvent(
+        val configuration: AnimalCareConfiguration
+    ) : Event
 
     data class AddDrugConfigurationEvent(
         val drugTypeId: Int,
@@ -65,6 +81,8 @@ class AnimalActionsViewModel(
         data object Error : UpdateDatabaseEvent
     }
 
+    private var weightUnits: UnitOfMeasure? = null
+
     private val animalInfoLookup = AnimalInfoLookup(viewModelScope, animalRepo)
     private val animalAlertEventEmitter = eventEmitter<AnimalAlertEvent>()
     private val internalEventsFlow = MutableSharedFlow<Event>()
@@ -81,7 +99,7 @@ class AnimalActionsViewModel(
     val animalWeight = animalInfoState.flatMapConcat {
         flow {
             emit(null)
-            if (it is LookupAnimalInfo.AnimalInfoState.Loaded) {
+            if (it is Loaded) {
                 emit(animalRepo.queryAnimalLastEvaluationWeight(it.animalBasicInfo.id))
             }
         }
@@ -90,8 +108,19 @@ class AnimalActionsViewModel(
     private val _actions = MutableStateFlow<ActionSet?>(null)
     val actions = _actions.asStateFlow()
 
-    val isConfigured = actions.map { it?.isConfigured ?: false }
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val isConfigured = actions.map {
+        it?.let { actionSet ->
+            when (animalActionsFeature) {
+                AnimalActionsFeature.GENERAL_ANIMAL_CARE -> {
+                    actionSet.isAnimalCareConfigured
+                }
+                AnimalActionsFeature.ADMINISTER_DRUGS,
+                    AnimalActionsFeature.VACCINES_AND_DEWORMERS -> {
+                        actionSet.areDrugsConfigured
+                }
+            }
+        } ?: false
+    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val canAddDewormer = actions.map { it?.canAddDewormers ?: false }
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
@@ -109,13 +138,20 @@ class AnimalActionsViewModel(
             ?.any { it.isComplete != it.configuration.autoComplete } ?: false
         val canClearAnyDrugs = canClearVaccines || canClearDewormers || canClearOtherDrugs
         val canClearWeight = actionSet?.weight?.isComplete ?: false
-        val canClearAnyData = canClearAnyDrugs || canClearWeight
+        val canClearHooves = actionSet?.hoofCheck?.isComplete ?: false
+        val canClearHorns = actionSet?.hornCheck?.isComplete ?: false
+        val canClearShoeing = actionSet?.shoeing?.isComplete ?: false
+        val canClearShearing = actionSet?.shearing?.isComplete ?: false
+        val canClearWeaning = actionSet?.weaning?.isComplete ?: false
+        val canClearAnyData = canClearAnyDrugs || canClearWeight ||
+                canClearHooves || canClearHorns || canClearShoeing ||
+                canClearShearing || canClearWeaning
         actionSetIsConfigured && canClearAnyData
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val dataSaved = merge(
         internalEventsFlow.filterIsInstance<UpdateDatabaseEvent.Success>(),
-        animalInfoState.filterIsInstance<LookupAnimalInfo.AnimalInfoState.Loaded>()
+        animalInfoState.filterIsInstance<Loaded>()
             .map { it.animalBasicInfo.id }.distinctUntilChanged(),
         actions
     ).map {
@@ -131,18 +167,42 @@ class AnimalActionsViewModel(
         dataSaved,
         actions
     ) { animalInfoState, isUpdatingDatabase, dataSaved, actionSet ->
-        val actionSetIsConfigured = actionSet?.isConfigured ?: false
-        val animalInfoLoaded = animalInfoState is LookupAnimalInfo.AnimalInfoState.Loaded
+        val actionSetIsConfigured = actionSet?.isAnimalCareConfigured ?: false
+        val animalInfoLoaded = animalInfoState is Loaded
         val hasCompletedVaccines = actionSet?.vaccines?.any { it.isComplete } ?: false
         val hasCompletedDewormers = actionSet?.dewormers?.any { it.isComplete } ?: false
         val hasCompletedOtherDrugs = actionSet?.otherDrugs?.any { it.isComplete } ?: false
+        val hasCompletedHoofCheck = actionSet?.hoofCheck?.isComplete ?: false
+        val hasCompletedHornCheck = actionSet?.hornCheck?.isComplete ?: false
+        val hasCompletedShoeing = actionSet?.shoeing?.isComplete ?: false
+        val hasCompletedShearing = actionSet?.shearing?.isComplete ?: false
+        val hasCompletedWeaning = actionSet?.weaning?.isComplete ?: false
+        val hasCompletedWeight = actionSet?.weight?.isComplete ?: false
+        val hasCompletedAnimalCare = hasCompletedHoofCheck || hasCompletedHornCheck ||
+                hasCompletedShoeing || hasCompletedShearing || hasCompletedWeaning ||
+                hasCompletedWeight
         !dataSaved && !isUpdatingDatabase && animalInfoLoaded && actionSetIsConfigured &&
-                (hasCompletedVaccines || hasCompletedDewormers || hasCompletedOtherDrugs)
+                (hasCompletedVaccines || hasCompletedDewormers || hasCompletedOtherDrugs || hasCompletedAnimalCare)
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     init {
         viewModelScope.launch {
             _actions.update { initializeActionSet() }
+        }
+        viewModelScope.launch {
+            combine(animalInfoState, actions) { animalInfoState, _ -> animalInfoState }
+                .collectLatest { animalInfoState -> updateWeaningActionability(animalInfoState) }
+        }
+        viewModelScope.launch {
+            animalInfoState.filter { it is Loaded }
+                .map { it.requireAs<Loaded>().animalBasicInfo }
+                .collectLatest {
+                    if (it.isDead) {
+                        viewModelScope.launch {
+                            eventsChannel.send(AnimalRequiredToBeAlive)
+                        }
+                    }
+                }
         }
         animalAlertEventEmitter.forwardFrom(
             animalInfoState.extractAnimalAlertEvents()
@@ -159,6 +219,48 @@ class AnimalActionsViewModel(
 
     override fun resetAnimalInfo() {
         animalInfoLookup.resetAnimalInfo()
+    }
+
+    fun onConfigureAnimalCare() {
+        _actions.value?.let { actionSet ->
+            viewModelScope.launch {
+                eventsChannel.send(
+                    ConfigureAnimalCareEvent(
+                        AnimalCareConfiguration(
+                            hooves = actionSet.hoofCheck != null,
+                            horns = actionSet.hornCheck != null,
+                            shoe = actionSet.shoeing != null,
+                            shear = actionSet.shearing != null,
+                            wean = actionSet.weaning != null,
+                            weight = actionSet.weight != null
+                        )
+                    )
+                )
+            }
+        }
+    }
+
+    fun onAnimalCareConfigured(configuration: AnimalCareConfiguration) {
+        viewModelScope.launch {
+            _actions.update { actionSet ->
+                (actionSet ?: ActionSet()).let {
+                    it.copy(
+                        hoofCheck = if (configuration.hooves)
+                            it.hoofCheck?.copy() ?: HoofCheckAction() else null,
+                        hornCheck = if (configuration.horns)
+                            it.hornCheck?.copy() ?: HornCheckAction() else null,
+                        shoeing = if (configuration.shoe)
+                            it.shoeing?.copy() ?: ShoeAction() else null,
+                        shearing = if (configuration.shear)
+                            it.shearing?.copy() ?: ShearAction() else null,
+                        weaning = if (configuration.wean)
+                            it.weaning?.copy() ?: WeanAction() else null,
+                        weight = if (configuration.weight)
+                            it.weight?.copy() ?: WeightAction(units = queryWeightUnits()) else null
+                    )
+                }
+            }
+        }
     }
 
     fun onConfigureDrugAction(drugTypeId: Int) {
@@ -211,6 +313,27 @@ class AnimalActionsViewModel(
                     actionSet?.markDrugActionComplete(action, !action.isComplete)
                 }
             }
+            is ShoeAction -> {
+                _actions.update { actionSet ->
+                    actionSet?.copy(
+                        shoeing = action.copy(isComplete = !action.isComplete)
+                    )
+                }
+            }
+            is ShearAction -> {
+                _actions.update { actionSet ->
+                    actionSet?.copy(
+                        shearing = action.copy(isComplete = !action.isComplete)
+                    )
+                }
+            }
+            is WeanAction -> {
+                _actions.update { actionSet ->
+                    actionSet?.copy(
+                        weaning = action.copy(isComplete = !action.isComplete)
+                    )
+                }
+            }
         }
     }
 
@@ -232,6 +355,86 @@ class AnimalActionsViewModel(
         }
     }
 
+    fun onClearAction(action: AnimalAction) {
+        when (action) {
+            is DrugAction -> {
+                _actions.update {
+                    it?.markDrugActionComplete(action, action.configuration.autoComplete)
+                }
+            }
+            is HoofCheckAction -> {
+                _actions.update {
+                    it?.copy(hoofCheck = it.hoofCheck?.copy(hoofCheck = null))
+                }
+            }
+            is HornCheckAction -> {
+                _actions.update {
+                    it?.copy(hornCheck = it.hornCheck?.copy(hornCheck = null))
+                }
+            }
+            is ShoeAction -> {
+                _actions.update {
+                    it?.copy(shoeing = it.shoeing?.copy(isComplete = false))
+                }
+            }
+            is ShearAction -> {
+                _actions.update {
+                    it?.copy(shearing = it.shearing?.copy(isComplete = false))
+                }
+            }
+            is WeanAction -> {
+                _actions.update {
+                    it?.copy(weaning = it.weaning?.copy(isComplete = false))
+                }
+            }
+            is WeightAction -> {
+                _actions.update {
+                    it?.copy(weight = it.weight?.copy(weight = null))
+                }
+            }
+        }
+    }
+
+    fun onRemoveAction(action: AnimalAction) {
+        when (action) {
+            is DrugAction -> {
+                _actions.update {
+                    it?.removeDrugAction(action)
+                }
+            }
+            is HoofCheckAction -> {
+                _actions.update {
+                    it?.copy(hoofCheck = null)
+                }
+            }
+            is HornCheckAction -> {
+                _actions.update {
+                    it?.copy(hornCheck = null)
+                }
+            }
+            is ShoeAction -> {
+                _actions.update {
+                    it?.copy(shoeing = null)
+                }
+            }
+            is ShearAction -> {
+                _actions.update {
+                    it?.copy(shearing = null)
+                }
+            }
+            is WeanAction -> {
+                _actions.update {
+                    it?.copy(weaning = null)
+                }
+            }
+            is WeightAction -> {
+                _actions.update {
+                    it?.copy(weight = null)
+                }
+            }
+        }
+    }
+
     fun clearData() {
         if (canClearData.value) {
             executeClearData()
@@ -247,17 +450,44 @@ class AnimalActionsViewModel(
     }
 
     private suspend fun initializeActionSet(): ActionSet {
-        return ActionSet(
-            hoofCheck = HoofCheckAction(),
-            hornCheck = HornCheckAction(),
-            weight = WeightAction(
-                units = requireNotNull(
-                    unitsRepository.queryUnitOfMeasureById(
-                        loadDefaultSettings().weightUnitsId
+        return when (animalActionsFeature) {
+            AnimalActionsFeature.VACCINES_AND_DEWORMERS,
+                AnimalActionsFeature.ADMINISTER_DRUGS -> {
+                    ActionSet(
+                        weight = WeightAction(
+                            isFixedInConfiguration = true,
+                            units = queryWeightUnits()
+                        )
+                    )
+                }
+            else -> ActionSet()
+        }
+    }
+
+    private suspend fun queryWeightUnits(): UnitOfMeasure {
+        return weightUnits ?: requireNotNull(
+            unitsRepository.queryUnitOfMeasureById(
+                loadDefaultSettings().weightUnitsId
+            ).also { weightUnits = it }
+        )
+    }
+
+    private fun updateWeaningActionability(animalInfoState: LookupAnimalInfo.AnimalInfoState) {
+        if (animalInfoState is Loaded) {
+            val isWeaned = animalInfoState.animalBasicInfo.isWeaned
+            _actions.update {
+                it?.copy(
+                    weaning = it.weaning?.copy(
+                        isActionable = !isWeaned,
+                        isComplete = it.weaning.isComplete && !isWeaned
                     )
                 )
-            )
-        )
+            }
+        } else {
+            _actions.update {
+                it?.copy(weaning = it.weaning?.copy(isActionable = true))
+            }
+        }
     }
 
     private fun collectExcludedDrugIdsForDrugType(drugTypeId: Int): Set<Int> {
@@ -282,7 +512,7 @@ class AnimalActionsViewModel(
             isUpdatingDatabase.value = true
 
             val animalInfo = animalInfoLookup.animalInfoState.value
-                .takeAs<LookupAnimalInfo.AnimalInfoState.Loaded>()
+                .takeAs<Loaded>()
                 ?.animalBasicInfo ?: return
 
             val actionSet = actions.value ?: return

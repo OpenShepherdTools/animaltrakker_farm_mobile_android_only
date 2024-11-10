@@ -1,9 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
-import android.graphics.drawable.Drawable
-import androidx.core.content.ContextCompat
 import androidx.core.view.isInvisible
-import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionHornCheckBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Horn
@@ -17,28 +14,6 @@ class HornCheckActionViewHolder(
     private val onActionActivated: (HornCheckAction) -> Unit,
     private val onActionMenuActivated: (HornCheckAction) -> Unit
 ) : AnimalActionViewHolder(binding.root) {
-
-    private val checkBoxDrawableComplete: Drawable
-    private val checkBoxDrawableIncomplete: Drawable
-    private val backgroundDrawableComplete: Drawable
-    private val backgroundDrawableIncomplete: Drawable
-
-    init {
-        with(binding.root.context) {
-            checkBoxDrawableComplete = requireNotNull(
-                ContextCompat.getDrawable(this, R.drawable.ic_check_box_checked)
-            )
-            checkBoxDrawableIncomplete = requireNotNull(
-                ContextCompat.getDrawable(this, R.drawable.ic_check_box_outline_blank)
-            )
-            backgroundDrawableComplete = requireNotNull(
-                ContextCompat.getDrawable(this, R.drawable.background_action_item_complete)
-            )
-            backgroundDrawableIncomplete = requireNotNull(
-                ContextCompat.getDrawable(this, R.drawable.background_action_item_incomplete)
-            )
-        }
-    }
 
     fun bind(hornCheckAction: HornCheckAction) {
         binding.root.background = if (hornCheckAction.isComplete)

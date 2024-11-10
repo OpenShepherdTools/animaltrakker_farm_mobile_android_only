@@ -74,10 +74,15 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummaryAlert
+import com.weyr_associates.animaltrakkerfarmmobile.model.Hoof
+import com.weyr_associates.animaltrakkerfarmmobile.model.Hooves
+import com.weyr_associates.animaltrakkerfarmmobile.model.Horn
+import com.weyr_associates.animaltrakkerfarmmobile.model.Horns
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
+import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
@@ -86,6 +91,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TransferReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserDefinedAlert
+import com.weyr_associates.animaltrakkerfarmmobile.model.hasAll
+import com.weyr_associates.animaltrakkerfarmmobile.model.hasNone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
@@ -925,9 +932,19 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 actions.otherDrugs.filter { it.isComplete }
 
         val weightAction = actions.weight
+        val hoovesAction = actions.hoofCheck
+        val hornsAction = actions.hornCheck
+        val shoeAction = actions.shoeing
+        val shearAction = actions.shearing
+        val weanAction = actions.weaning
 
         val hasCompletedActions = completedDrugActions.isNotEmpty() ||
-                weightAction?.isComplete ?: false
+                weightAction?.isComplete ?: false ||
+                hoovesAction?.isComplete ?: false ||
+                hornsAction?.isComplete ?: false ||
+                shoeAction?.isComplete ?: false ||
+                shearAction?.isComplete ?: false ||
+                weanAction?.isComplete ?: false
 
         if (hasCompletedActions) {
             with(databaseHandler.writableDatabase) {
@@ -1055,6 +1072,41 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             }
                         )
                     }
+                    if (hoovesAction != null && hoovesAction.isComplete && hoovesAction.hoofCheck != null) {
+                        val hoofTrimmingNotes = hoovesAction.hoofCheck.trimmed.mapToTrimmingNotes()
+                        val hoofRotNotes = hoovesAction.hoofCheck.withFootRotObserved.mapToFootRotNotes()
+                        val hoofScaldNotes = hoovesAction.hoofCheck.withFootScaldObserved.mapToFootScaldNotes()
+                        val allHoofNotes = hoofTrimmingNotes + hoofRotNotes + hoofScaldNotes
+                        if (allHoofNotes.isNotEmpty()) {
+                            addNotesToAnimal(animalId, customNote = null, allHoofNotes, timeStamp)
+                        }
+                    }
+                    if (hornsAction != null && hornsAction.isComplete && hornsAction.hornCheck != null) {
+                        val hornQualityNotes = hornsAction.hornCheck.badHorns.mapToHornQualityNotes()
+                        val hornSawNotes = hornsAction.hornCheck.sawedHorns.mapToHornSawedNotes()
+                        val allHornNotes = hornQualityNotes + hornSawNotes
+                        if (allHornNotes.isNotEmpty()) {
+                            addNotesToAnimal(animalId, customNote = null, allHornNotes, timeStamp)
+                        }
+                    }
+                    if (shoeAction != null && shoeAction.isComplete) {
+                        addNotesToAnimal(animalId, customNote = null, listOf(PredefinedNote.ID_SHOD), timeStamp)
+                    }
+                    if (shearAction != null && shearAction.isComplete) {
+                        addNotesToAnimal(animalId, customNote = null, listOf(PredefinedNote.ID_SHORN), timeStamp)
+                    }
+                    if (weanAction != null && weanAction.isActionable && weanAction.isComplete) {
+                        addNotesToAnimal(animalId, customNote = null, listOf(PredefinedNote.ID_WEANED), timeStamp)
+                        update(
+                            AnimalTable.NAME,
+                            ContentValues().apply {
+                                put(AnimalTable.Columns.WEANED_DATE, dateString)
+                                put(AnimalTable.Columns.MODIFIED, timeStampString)
+                            },
+                            "${AnimalTable.Columns.ID} = ?",
+                            arrayOf(animalId.toString())
+                        )
+                    }
                     setTransactionSuccessful()
                 } finally {
                     endTransaction()
@@ -1091,6 +1143,90 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             return timeStampDate.plusDays(1)
         }
         return withdrawalDate
+    }
+
+    private fun Hooves.mapToTrimmingNotes(): List<Int> {
+        return when {
+            hasNone() -> emptyList()
+            hasAll() -> listOf(PredefinedNote.ID_TRIMMED_HOOVES_ALL)
+            else -> map { it.mapToTrimmingNote() }
+        }
+    }
+
+    private fun Hoof.mapToTrimmingNote(): Int {
+        return when (this) {
+            Hoof.FRONT_LEFT -> PredefinedNote.ID_TRIMMED_HOOF_FRONT_LEFT
+            Hoof.FRONT_RIGHT -> PredefinedNote.ID_TRIMMED_HOOF_FRONT_RIGHT
+            Hoof.BACK_LEFT -> PredefinedNote.ID_TRIMMED_HOOF_HIND_LEFT
+            Hoof.BACK_RIGHT -> PredefinedNote.ID_TRIMMED_HOOF_HIND_RIGHT
+        }
+    }
+
+    private fun Hooves.mapToFootRotNotes(): List<Int> {
+        return when {
+            hasNone() -> emptyList()
+            hasAll() -> listOf(PredefinedNote.ID_FOOT_ROT_HOOVES_ALL)
+            else -> map { it.mapToFootRotNote() }
+        }
+    }
+
+    private fun Hoof.mapToFootRotNote(): Int {
+        return when (this) {
+            Hoof.FRONT_LEFT -> PredefinedNote.ID_FOOT_ROT_HOOF_FRONT_LEFT
+            Hoof.FRONT_RIGHT -> PredefinedNote.ID_FOOT_ROT_HOOF_FRONT_RIGHT
+            Hoof.BACK_LEFT -> PredefinedNote.ID_FOOT_ROT_HOOF_HIND_LEFT
+            Hoof.BACK_RIGHT -> PredefinedNote.ID_FOOT_ROT_HOOF_HIND_RIGHT
+        }
+    }
+
+    private fun Hooves.mapToFootScaldNotes(): List<Int> {
+        return when {
+            hasNone() -> emptyList()
+            hasAll() -> listOf(PredefinedNote.ID_FOOT_SCALD_HOOVES_ALL)
+            else -> map { it.mapToFootScaldNote() }
+        }
+    }
+
+    private fun Hoof.mapToFootScaldNote(): Int {
+        return when (this) {
+            Hoof.FRONT_LEFT -> PredefinedNote.ID_FOOT_SCALD_HOOF_FRONT_LEFT
+            Hoof.FRONT_RIGHT -> PredefinedNote.ID_FOOT_SCALD_HOOF_FRONT_RIGHT
+            Hoof.BACK_LEFT -> PredefinedNote.ID_FOOT_SCALD_HOOF_HIND_LEFT
+            Hoof.BACK_RIGHT -> PredefinedNote.ID_FOOT_SCALD_HOOF_HIND_RIGHT
+        }
+    }
+
+    private fun Horns.mapToHornQualityNotes(): List<Int> {
+        return when {
+            hasNone() -> listOf(PredefinedNote.ID_HORN_QUALITY_GOOD_ALL)
+            hasAll() -> listOf(PredefinedNote.ID_HORN_QUALITY_BAD_ALL)
+            else -> map { it.mapToHornQualityNote() }
+        }
+    }
+
+    private fun Horn.mapToHornQualityNote(): Int {
+        return when(this) {
+            Horn.LEFT -> PredefinedNote.ID_HORN_QUALITY_BAD_LEFT
+            Horn.RIGHT -> PredefinedNote.ID_HORN_QUALITY_BAD_RIGHT
+        }
+    }
+
+    private fun Horns.mapToHornSawedNotes(): List<Int> {
+        return when {
+            hasNone() -> emptyList()
+            hasAll() -> listOf(
+                PredefinedNote.ID_HORN_SAWED_LEFT,
+                PredefinedNote.ID_HORN_SAWED_RIGHT
+            )
+            else -> map { it.mapToHornSawedNote() }
+        }
+    }
+
+    private fun Horn.mapToHornSawedNote(): Int {
+        return when(this) {
+            Horn.LEFT -> PredefinedNote.ID_HORN_SAWED_LEFT
+            Horn.RIGHT -> PredefinedNote.ID_HORN_SAWED_RIGHT
+        }
     }
 
     companion object {
@@ -1650,6 +1786,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             """SELECT ${AnimalTable.NAME}.${AnimalTable.Columns.ID},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.NAME},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE},
+                    ${AnimalTable.NAME}.${AnimalTable.Columns.WEANED_DATE},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE},
 				    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.NUMBER}, 
     				${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.PREFIX},
@@ -2018,13 +2155,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 sexStandardName = cursor.getString(SexTable.Columns.STANDARD),
                 sexStandardAbbreviation = cursor.getString(SexTable.Columns.STANDARD_ABBREVIATION),
                 birthDate = cursor.getLocalDate(AnimalTable.Columns.BIRTH_DATE),
-                deathDate = cursor.getOptLocalDate(AnimalTable.Columns.DEATH_DATE)
+                deathDate = cursor.getOptLocalDate(AnimalTable.Columns.DEATH_DATE),
+                weanedDate = cursor.getOptLocalDate(AnimalTable.Columns.WEANED_DATE)
             )
             val ids = mutableListOf<IdBasicInfo>().also {
-                if (hasIdBasicInfoIn(
-                        cursor
-                    )
-                ) {
+                if (hasIdBasicInfoIn(cursor)) {
                     it.add(cursor.readItem(::idBasicInfoFrom))
                 }
                 while (cursor.moveToNext()) {

@@ -1,9 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.ShearAction
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.ShoeAction
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.WeanAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.ShearAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.ShoeAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
@@ -32,7 +32,19 @@ data class ActionSet(
                 vaccines.isNotEmpty() ||
                 otherDrugs.isNotEmpty() ||
                 weight != null ||
-                hoofCheck != null
+                hoofCheck != null ||
+                hornCheck != null ||
+                shoeing != null ||
+                shearing != null ||
+                weaning != null
+
+    val isAnimalCareConfigured: Boolean
+        get() = weight != null ||
+                hoofCheck != null ||
+                hornCheck != null ||
+                shoeing != null ||
+                shearing != null ||
+                weaning != null
 
     val areDrugsConfigured: Boolean
         get() = dewormers.isNotEmpty() ||
@@ -105,7 +117,10 @@ data class ActionSet(
             otherDrugs = otherDrugs.map { it.reset() },
             weight = weight?.copy(weight = null),
             hoofCheck = hoofCheck?.copy(hoofCheck = null),
-            hornCheck = hornCheck?.copy(hornCheck = null)
+            hornCheck = hornCheck?.copy(hornCheck = null),
+            shoeing = shoeing?.copy(isComplete = false),
+            shearing = shearing?.copy(isComplete = false),
+            weaning = weaning?.copy(isComplete = false)
         )
     }
 

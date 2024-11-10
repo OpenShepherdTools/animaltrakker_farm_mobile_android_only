@@ -24,9 +24,13 @@ data class AnimalBasicInfo(
     val sexStandardName: String,
     val sexStandardAbbreviation: String,
     val birthDate: LocalDate,
+    val weanedDate: LocalDate? = null,
     val deathDate: LocalDate? = null,
     val alerts: List<AnimalAlert> = emptyList()
 ) : Parcelable, HasIdentity<Int>, HasName {
+
+    @IgnoredOnParcel
+    val isWeaned: Boolean get() = weanedDate != null
 
     @IgnoredOnParcel
     val isDead: Boolean get() = deathDate != null
