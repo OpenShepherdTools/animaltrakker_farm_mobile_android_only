@@ -10,6 +10,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalAlertTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalBreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalDrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalEvaluationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFemaleBreedingTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFlockPrefixTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalIdInfoTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLastEvaluationOfTrait
@@ -46,6 +47,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getFloat
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalDate
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalTime
+import com.weyr_associates.animaltrakkerfarmmobile.database.getOptInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalDate
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
@@ -1106,6 +1108,40 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             "${AnimalTable.Columns.ID} = ?",
                             arrayOf(animalId.toString())
                         )
+                        val weanedDamId = rawQuery(
+                            SQL_QUERY_DAM_ID_FOR_WEANING,
+                            arrayOf(animalId.toString())
+                        ).use { cursor ->
+                            cursor.readFirstItem(::weanFromDamIdFromCursor)
+                        }
+                        if (weanedDamId != null && weanedDamId != 0 && !Species.isUnknownAnimal(weanedDamId)) {
+                            val femaleBreedingExists = rawQuery(
+                                SQL_QUERY_EXISTENCE_OF_FEMALE_BREEDING,
+                                arrayOf(weanedDamId.toString())
+                            ).use { it.moveToFirst() && it.getBoolean(COLUMN_FEMALE_BREEDING_EXISTS) }
+                            if (!femaleBreedingExists) {
+                                insert(
+                                    AnimalFemaleBreedingTable.NAME,
+                                    null,
+                                    ContentValues().apply {
+                                        put(AnimalFemaleBreedingTable.Columns.ANIMAL_ID, weanedDamId)
+                                        put(AnimalFemaleBreedingTable.Columns.MALE_BREEDING_ID, Sql.ID_NULL)
+                                        put(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES, Sql.NULLISH)
+                                        put(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE, Sql.NULLISH)
+                                        put(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME, Sql.NULLISH)
+                                        put(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH, Sql.NULLISH)
+                                        put(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN, Sql.NULLISH)
+                                        put(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED, 0)
+                                        put(AnimalFemaleBreedingTable.Columns.CREATED, timeStampString)
+                                        put(AnimalFemaleBreedingTable.Columns.MODIFIED, timeStampString)
+                                    }
+                                )
+                            }
+                            execSQL(
+                                SQL_INCREMENT_FEMALE_BREEDING_NUMBER_WEANED,
+                                arrayOf(weanedDamId.toString(), timeStampString)
+                            )
+                        }
                     }
                     setTransactionSuccessful()
                 } finally {
@@ -1232,6 +1268,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
     companion object {
 
         private const val COLUMN_NAME_EID_EXISTS = "eid_exists"
+        private const val COLUMN_FEMALE_BREEDING_EXISTS = "female_breeding_exists"
 
         private const val SQL_QUERY_EXISTENCE_OF_EID =
             """SELECT EXISTS (
@@ -1247,6 +1284,45 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
                     AND ${AnimalIdInfoTable.Columns.ID} != ?
                 ) AS ${COLUMN_NAME_EID_EXISTS}"""
+
+        private const val SQL_QUERY_EXISTENCE_OF_FEMALE_BREEDING =
+            """SELECT EXISTS (
+                SELECT 1 FROM ${AnimalFemaleBreedingTable.NAME}
+                WHERE ${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?)
+                AS ${COLUMN_FEMALE_BREEDING_EXISTS}"""
+
+        private const val SQL_INCREMENT_FEMALE_BREEDING_NUMBER_WEANED =
+            """UPDATE ${AnimalFemaleBreedingTable.NAME}
+                SET ${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED} =
+                ${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED} + 1,
+                ${AnimalFemaleBreedingTable.Columns.MODIFIED} = ?2
+                WHERE ${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?1"""
+
+        private const val SQL_QUERY_DAM_ID_FOR_WEANING =
+            """SELECT
+                COALESCE(
+                    CASE
+                        WHEN ${AnimalTable.Columns.FOSTER_DAM_ID} = 0 THEN NULL
+                        WHEN ${AnimalTable.Columns.FOSTER_DAM_ID} = '' THEN NULL
+                        WHEN ${AnimalTable.Columns.FOSTER_DAM_ID} = ' ' THEN NULL
+                        ELSE ${AnimalTable.Columns.FOSTER_DAM_ID}
+                    END,
+                    CASE
+                        WHEN ${AnimalTable.Columns.SURROGATE_DAM_ID} = 0 THEN NULL
+                        WHEN ${AnimalTable.Columns.SURROGATE_DAM_ID} = '' THEN NULL
+                        WHEN ${AnimalTable.Columns.SURROGATE_DAM_ID} = ' ' THEN NULL
+                        ELSE ${AnimalTable.Columns.SURROGATE_DAM_ID}
+                    END,
+                    CASE
+                        WHEN ${AnimalTable.Columns.DAM_ID} = 0 THEN NULL
+                        WHEN ${AnimalTable.Columns.DAM_ID} = '' THEN NULL
+                        WHEN ${AnimalTable.Columns.DAM_ID} = ' ' THEN NULL
+                        ELSE ${AnimalTable.Columns.DAM_ID}
+                    END,
+                    0
+                ) AS ${AnimalTable.Columns.DAM_ID}
+                FROM ${AnimalTable.NAME}
+                WHERE ${AnimalTable.Columns.ID} = ?"""
 
         private const val SQL_QUERY_ANIMAL_NOTE_HISTORY =
             """SELECT
@@ -2426,6 +2502,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 }
                 else -> throw IllegalStateException("Unknown alert type id: $alertTypeId")
             }
+        }
+
+        private fun weanFromDamIdFromCursor(cursor: Cursor): Int {
+            return cursor.getOptInt(AnimalTable.Columns.DAM_ID) ?: 0
         }
     }
 }
