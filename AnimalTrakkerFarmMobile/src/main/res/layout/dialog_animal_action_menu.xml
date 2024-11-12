@@ -73,14 +73,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/divider"
             app:layout_constraintBottom_toBottomOf="parent">
-            <include layout="@layout/item_animal_action_menu_option"
-                android:id="@+id/menu_option_edit"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
-            <include layout="@layout/item_animal_action_menu_option"
-                android:id="@+id/menu_option_delete"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
     <!-- Hack to expand the custom bottom sheet layout to the width of the screen -->

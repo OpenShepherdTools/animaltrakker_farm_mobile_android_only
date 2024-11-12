@@ -46,5 +46,23 @@ data class Species(
             ID_PIG -> ANIMAL_ID_UNKNOWN_DAM_PIG
             else -> 0
         }
+
+        fun isUnknownAnimal(animalId: Int): Boolean {
+            return when (animalId) {
+                ANIMAL_ID_UNKNOWN_SIRE_SHEEP,
+                ANIMAL_ID_UNKNOWN_SIRE_GOAT,
+                ANIMAL_ID_UNKNOWN_SIRE_CATTLE,
+                ANIMAL_ID_UNKNOWN_SIRE_HORSE,
+                ANIMAL_ID_UNKNOWN_SIRE_DONKEY,
+                ANIMAL_ID_UNKNOWN_SIRE_PIG,
+                ANIMAL_ID_UNKNOWN_DAM_SHEEP,
+                ANIMAL_ID_UNKNOWN_DAM_GOAT,
+                ANIMAL_ID_UNKNOWN_DAM_CATTLE,
+                ANIMAL_ID_UNKNOWN_DAM_HORSE,
+                ANIMAL_ID_UNKNOWN_DAM_DONKEY,
+                ANIMAL_ID_UNKNOWN_DAM_PIG -> true
+                else -> false
+            }
+        }
     }
 }

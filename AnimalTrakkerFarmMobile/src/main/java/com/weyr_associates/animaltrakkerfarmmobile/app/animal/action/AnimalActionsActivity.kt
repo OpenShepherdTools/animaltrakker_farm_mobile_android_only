@@ -1,34 +1,33 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.os.Parcelable
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import androidx.core.view.isGone
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.preference.PreferenceManager
-import androidx.recyclerview.widget.AsyncListDiffer
-import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.ADMINISTER_DRUGS
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.GENERAL_ANIMAL_CARE
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.VACCINES_AND_DEWORMERS
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.ConfigureAnimalCare
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.EditHoofCheck
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.EditHornCheck
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.ShearAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.ShoeAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.ConfigureDrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.AnimalActionMenuBottomSheetDialog
@@ -37,11 +36,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.Weig
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.GridSpacerItemDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
@@ -55,39 +54,43 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionP
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAdministerDrugsBinding
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionDrugBinding
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionWeightBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalActionsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import kotlinx.coroutines.flow.combine
 
-class AdministerDrugsActivity : AppCompatActivity() {
+class AnimalActionsActivity : AppCompatActivity() {
 
     companion object {
         fun newIntentToAdministerDrugs(context: Context) =
-            Intent(context, AdministerDrugsActivity::class.java).apply {
-                action = AdministerDrugs.ACTION_ADMINISTER_DRUGS
+            Intent(context, AnimalActionsActivity::class.java).apply {
+                putExtra(EXTRA_ANIMAL_ACTIONS_FEATURE, ADMINISTER_DRUGS as Parcelable)
             }
 
         fun newIntentToVaccinateAndDeworm(context: Context) =
-            Intent(context, AdministerDrugsActivity::class.java).apply {
-                action = AdministerDrugs.ACTION_VACCINATE_AND_DEWORM
+            Intent(context, AnimalActionsActivity::class.java).apply {
+                putExtra(EXTRA_ANIMAL_ACTIONS_FEATURE, VACCINES_AND_DEWORMERS as Parcelable)
             }
 
+        fun newIntentForGeneralAnimalCare(context: Context) =
+            Intent(context, AnimalActionsActivity::class.java).apply {
+                putExtra(EXTRA_ANIMAL_ACTIONS_FEATURE, GENERAL_ANIMAL_CARE as Parcelable)
+            }
+
+        private const val EXTRA_ANIMAL_ACTIONS_FEATURE = "EXTRA_ANIMAL_ACTIONS_FEATURE"
         private const val REASON_SCAN_WEIGHT_FOR_ACTION_SET = "REASON_SCAN_WEIGHT_FOR_ACTION_SET"
     }
 
-    private val isVaccineAndDeworm by lazy {
-        intent?.action == AdministerDrugs.ACTION_VACCINATE_AND_DEWORM
+    private val animalActionsFeature: AnimalActionsFeature by lazy {
+        requireNotNull(intent.getParcelableExtra(EXTRA_ANIMAL_ACTIONS_FEATURE))
     }
 
     private val binding by lazy {
-        ActivityAdministerDrugsBinding.inflate(layoutInflater)
+        ActivityAnimalActionsBinding.inflate(layoutInflater)
     }
 
-    private val viewModel by viewModels<AdministerDrugsViewModel> {
-        ViewModelFactory(this)
+    private val viewModel by viewModels<AnimalActionsViewModel> {
+        ViewModelFactory(this, animalActionsFeature)
     }
 
     private val backConfirmationHandler = object : OnBackPressedCallback(true) {
@@ -100,7 +103,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
             displayAnimalWeight = true
             displayFlockAndBreed = false
-            addAnimalAlertLauncher = this@AdministerDrugsActivity.addAnimalAlertLauncher
+            addAnimalAlertLauncher = this@AnimalActionsActivity.addAnimalAlertLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 addAndSelectAnimalLauncher.launch(AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber))
             }
@@ -127,12 +130,24 @@ class AdministerDrugsActivity : AppCompatActivity() {
         result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
+    private val configureAnimalCareLauncher = registerForActivityResult(ConfigureAnimalCare.Contract()) { result ->
+        result?.let { viewModel.onAnimalCareConfigured(result) }
+    }
+
     private val configureDrugActionLauncher = registerForActivityResult(ConfigureDrugAction.ConfigureContract()) { result ->
         result?.let { viewModel.onDrugActionConfigured(result) }
     }
 
     private val editDrugActionLauncher = registerForActivityResult(ConfigureDrugAction.EditContract()) { result ->
         result?.let { viewModel.onDrugActionConfigurationEdited(it.actionId, it.configuration) }
+    }
+
+    private val editHoofCheckLauncher = registerForActivityResult(EditHoofCheck.Contract()) { result ->
+        if (result != null) { viewModel.onHoofCheckCompleted(result) }
+    }
+
+    private val editHornCheckLauncher = registerForActivityResult(EditHornCheck.Contract()) { result ->
+        if (result != null) { viewModel.onHornCheckCompleted(result) }
     }
 
     private lateinit var eidReaderConnection: EIDReaderConnection
@@ -179,15 +194,16 @@ class AdministerDrugsActivity : AppCompatActivity() {
         }
         actionsAdapter = AnimalActionAdapter(
             onActionActivated = ::onAnimalActionActivated,
-            onActionMenuActivated = ::onAnimalActionMenuActivated
+            onActionMenuActivated = ::onAnimalActionMenuActivated,
+            onActionMenuOptionTriggered = ::onAnimalActionMenuOptionTriggered
         )
         with(binding.recyclerActionItems) {
             layoutManager = GridLayoutManager(
-                this@AdministerDrugsActivity, 2
+                this@AnimalActionsActivity, 2
             )
             addItemDecoration(
                 GridSpacerItemDecoration(
-                    this@AdministerDrugsActivity, 2
+                    this@AnimalActionsActivity, 2
                 )
             )
             adapter = actionsAdapter
@@ -249,39 +265,75 @@ class AdministerDrugsActivity : AppCompatActivity() {
             }
         }
 
+        binding.buttonConfigureAnimalCare.setOnClickListener {
+            viewModel.onConfigureAnimalCare()
+        }
+
         onBackPressedDispatcher.addCallback(this, backConfirmationHandler)
 
         configureDisplayForAction()
     }
 
     private fun configureDisplayForAction() {
-        title = getString(
-            if (isVaccineAndDeworm) R.string.title_activity_vaccine_deworm
-            else R.string.title_activity_give_drugs
-        )
-        binding.textConfigurationRequired.text = getString(
-            if (isVaccineAndDeworm) R.string.text_vaccine_dewormer_configuration_required
-            else R.string.text_administer_drugs_configuration_required
-        )
-        binding.containerAddOtherDrugs.isGone = isVaccineAndDeworm
-        binding.containerAddVaccinesDewormers.isVisible = isVaccineAndDeworm
+        when (animalActionsFeature) {
+            VACCINES_AND_DEWORMERS -> {
+                title = getString(R.string.title_activity_vaccine_deworm)
+                binding.textConfigurationRequired.text = getString(
+                    R.string.text_vaccine_dewormer_configuration_required
+                )
+                binding.containerAnimalCare.isVisible = false
+                binding.containerAddOtherDrugs.isVisible = false
+                binding.containerAddVaccinesDewormers.isVisible = true
+            }
+            ADMINISTER_DRUGS -> {
+                title = getString(R.string.title_activity_give_drugs)
+                binding.textConfigurationRequired.text = getString(
+                    R.string.text_administer_drugs_configuration_required
+                )
+                binding.containerAnimalCare.isVisible = false
+                binding.containerAddOtherDrugs.isVisible = true
+                binding.containerAddVaccinesDewormers.isVisible = false
+            }
+            GENERAL_ANIMAL_CARE -> {
+                title = getString(R.string.title_activity_general_animal_care)
+                binding.textConfigurationRequired.text = getString(
+                    R.string.text_animal_care_configuration_required
+                )
+                binding.containerAnimalCare.isVisible = true
+                binding.containerAddOtherDrugs.isVisible = false
+                binding.containerAddVaccinesDewormers.isVisible = false
+            }
+        }
     }
 
     private fun onAnimalActionActivated(action: AnimalAction) {
         when (action) {
-            is DrugAction -> {
-                viewModel.onAnimalActionActivated(action)
-            }
             is WeightAction -> {
                 scaleDeviceConnection.scanWeight(REASON_SCAN_WEIGHT_FOR_ACTION_SET)
             }
+            is HoofCheckAction -> {
+                editHoofCheckLauncher.launch(action.hoofCheck)
+            }
+            is HornCheckAction -> {
+                editHornCheckLauncher.launch(action.hornCheck)
+            }
+            else -> viewModel.onAnimalActionActivated(action)
         }
     }
 
     private fun onAnimalActionMenuActivated(action: AnimalAction) {
         when (action) {
             is DrugAction -> showDrugActionMenuBottomSheet(action)
-            is WeightAction -> showManualWeightEntryDialog(action)
+            is WeightAction -> showWeightActionMenuBottomSheet(action)
+            is HoofCheckAction -> showHoofCheckActionMenuBottomSheet(action)
+            is HornCheckAction -> showHornCheckActionMenuBottomSheet(action)
+            else -> showGeneralActionMenuBottomSheet(action)
+        }
+    }
+
+    private fun onAnimalActionMenuOptionTriggered(action: AnimalAction, menuOption: MenuOption) {
+        if (action is WeightAction && menuOption == MenuOption.EDIT) {
+            showManualWeightEntryDialog(action)
         }
     }
 
@@ -289,7 +341,8 @@ class AdministerDrugsActivity : AppCompatActivity() {
         AnimalActionMenuBottomSheetDialog(
             this,
             title = drugAction.configuration.drug.nameAndLot,
-            subtitle = drugAction.configuration.location.name
+            subtitle = drugAction.configuration.location.name,
+            menuOptions = listOf(MenuOption.EDIT, MenuOption.DELETE)
         ) { menuOption ->
             when (menuOption) {
                 MenuOption.EDIT -> {
@@ -297,6 +350,31 @@ class AdministerDrugsActivity : AppCompatActivity() {
                 }
                 MenuOption.DELETE -> {
                     viewModel.onRemoveDrugAction(drugAction)
+                }
+                else -> Unit
+            }
+        }.show()
+    }
+
+    private fun showWeightActionMenuBottomSheet(weightAction: WeightAction) {
+        val menuOptions = if (weightAction.isFixedInConfiguration)
+            listOf(MenuOption.EDIT, MenuOption.CLEAR) else
+                listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = getString(R.string.text_weight),
+            subtitle = "",
+            menuOptions = menuOptions
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.EDIT -> {
+                    showManualWeightEntryDialog(weightAction)
+                }
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(weightAction)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(weightAction)
                 }
             }
         }.show()
@@ -308,6 +386,80 @@ class AdministerDrugsActivity : AppCompatActivity() {
         }
     }
 
+    private fun showHoofCheckActionMenuBottomSheet(hoofCheckAction: HoofCheckAction) {
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = getString(R.string.text_hoof_check),
+            subtitle = "",
+            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.EDIT -> {
+                    editHoofCheckLauncher.launch(hoofCheckAction.hoofCheck)
+                }
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(hoofCheckAction)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(hoofCheckAction)
+                }
+            }
+        }.show()
+    }
+
+    private fun showHornCheckActionMenuBottomSheet(action: HornCheckAction) {
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = getString(R.string.text_horn_check),
+            subtitle = "",
+            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.EDIT -> {
+                    editHornCheckLauncher.launch(action.hornCheck)
+                }
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(action)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(action)
+                }
+            }
+        }.show()
+    }
+
+    private fun showGeneralActionMenuBottomSheet(action: AnimalAction) {
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = nameForAnimalAction(action),
+            subtitle = "",
+            menuOptions = listOf(MenuOption.CLEAR, MenuOption.DELETE)
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(action)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(action)
+                }
+                else -> Unit
+            }
+        }.show()
+    }
+
+    private fun nameForAnimalAction(action: AnimalAction): String {
+        return when (action) {
+            is DrugAction -> { action.configuration.drug.nameAndLot }
+            is HoofCheckAction -> { getString(R.string.text_hoof_check) }
+            is HornCheckAction -> { getString(R.string.text_horn_check) }
+            is ShoeAction -> { getString(R.string.text_shoe) }
+            is ShearAction -> { getString(R.string.text_shear) }
+            is WeanAction -> { getString(R.string.text_wean) }
+            is WeightAction -> { getString(R.string.text_weight) }
+            else -> { getString(R.string.text_action) }
+        }
+    }
+
     private fun updateActionsDisplay(actionsUpdate: ActionsUpdate) {
         binding.containerConfigurationRequired.isVisible = !actionsUpdate.isConfigured
         binding.recyclerActionItems.isVisible = actionsUpdate.isConfigured
@@ -316,9 +468,15 @@ class AdministerDrugsActivity : AppCompatActivity() {
         }
     }
 
-    private fun handleEvent(event: AdministerDrugsViewModel.Event) {
+    private fun handleEvent(event: AnimalActionsViewModel.Event) {
         when (event) {
-            is AdministerDrugsViewModel.AddDrugConfigurationEvent -> {
+            AnimalActionsViewModel.AnimalRequiredToBeAlive -> {
+                LookupAnimalInfo.Dialogs.showAnimalRequiredToBeAlive(this, viewModel)
+            }
+            is AnimalActionsViewModel.ConfigureAnimalCareEvent -> {
+                configureAnimalCareLauncher.launch(event.configuration)
+            }
+            is AnimalActionsViewModel.AddDrugConfigurationEvent -> {
                 configureDrugActionLauncher.launch(
                     ConfigureDrugAction.ConfigureRequest(
                         event.drugTypeId,
@@ -326,7 +484,7 @@ class AdministerDrugsActivity : AppCompatActivity() {
                     )
                 )
             }
-            is AdministerDrugsViewModel.EditDrugConfigurationEvent -> {
+            is AnimalActionsViewModel.EditDrugConfigurationEvent -> {
                 editDrugActionLauncher.launch(
                     ConfigureDrugAction.EditRequest(
                         event.actionId,
@@ -335,19 +493,25 @@ class AdministerDrugsActivity : AppCompatActivity() {
                     )
                 )
             }
-            AdministerDrugsViewModel.UpdateDatabaseEvent.Success -> {
+            AnimalActionsViewModel.UpdateDatabaseEvent.Success -> {
                 Toast.makeText(
                     this,
-                    if (isVaccineAndDeworm) R.string.toast_administer_vaccine_dewormer_success
-                    else R.string.toast_administer_drugs_success,
+                    when (animalActionsFeature) {
+                        VACCINES_AND_DEWORMERS -> R.string.toast_administer_vaccine_dewormer_success
+                        ADMINISTER_DRUGS -> R.string.toast_administer_drugs_success
+                        GENERAL_ANIMAL_CARE -> R.string.toast_general_animal_care_success
+                    },
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            AdministerDrugsViewModel.UpdateDatabaseEvent.Error -> {
+            AnimalActionsViewModel.UpdateDatabaseEvent.Error -> {
                 Toast.makeText(
                     this,
-                    if (isVaccineAndDeworm) R.string.toast_administer_vaccine_dewormer_error
-                    else R.string.toast_administer_drugs_error,
+                    when (animalActionsFeature) {
+                        VACCINES_AND_DEWORMERS -> R.string.toast_administer_vaccine_dewormer_error
+                        ADMINISTER_DRUGS -> R.string.toast_administer_drugs_error
+                        GENERAL_ANIMAL_CARE -> R.string.toast_general_animal_care_error
+                    },
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -367,175 +531,16 @@ class AdministerDrugsActivity : AppCompatActivity() {
             .show()
     }
 
-    private abstract class AnimalActionViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
-
-    private class DrugActionViewHolder(
-        private val binding: ItemAnimalActionDrugBinding,
-        private val onActionActivated: (DrugAction) -> Unit,
-        private val onActionMenuActivated: (DrugAction) -> Unit
-    ) : AnimalActionViewHolder(binding.root) {
-
-        private val checkBoxDrawableComplete: Drawable
-        private val checkBoxDrawableIncomplete: Drawable
-        private val backgroundDrawableComplete: Drawable
-        private val backgroundDrawableIncomplete: Drawable
-
-        init {
-            with(binding.root.context) {
-                checkBoxDrawableComplete = requireNotNull(
-                    ContextCompat.getDrawable(this, R.drawable.ic_check_box_checked)
-                )
-                checkBoxDrawableIncomplete = requireNotNull(
-                    ContextCompat.getDrawable(this, R.drawable.ic_check_box_outline_blank)
-                )
-                backgroundDrawableComplete = requireNotNull(
-                    ContextCompat.getDrawable(this, R.drawable.background_action_item_complete)
-                )
-                backgroundDrawableIncomplete= requireNotNull(
-                    ContextCompat.getDrawable(this, R.drawable.background_action_item_incomplete)
-                )
-            }
-        }
-
-        fun bind(drugAction: DrugAction) {
-            binding.root.background = if (drugAction.isComplete)
-                backgroundDrawableComplete else backgroundDrawableIncomplete
-            binding.imageCompleteness.setImageDrawable(
-                if (drugAction.isComplete) checkBoxDrawableComplete
-                else checkBoxDrawableIncomplete
-            )
-            binding.textDrugName.text = drugAction.configuration.drug.genericName
-            binding.textDrugLocation.text = drugAction.configuration.location.abbreviation
-            binding.textLot.text = drugAction.configuration.drug.lot
-            binding.root.setOnClickListener {
-                onActionActivated.invoke(drugAction)
-            }
-            binding.imageMoreOptions.setOnClickListener {
-                onActionMenuActivated.invoke(drugAction)
-            }
-        }
-    }
-
-    private class WeightActionViewHolder(
-        private val binding: ItemAnimalActionWeightBinding,
-        private val onActionActivated: (WeightAction) -> Unit,
-        private val onActionMenuActivated: (WeightAction) -> Unit
-    ) : AnimalActionViewHolder(binding.root) {
-
-        private val backgroundDrawableComplete: Drawable
-        private val backgroundDrawableIncomplete: Drawable
-
-        init {
-            with(binding.root.context) {
-                backgroundDrawableComplete = requireNotNull(
-                    ContextCompat.getDrawable(this, R.drawable.background_action_item_complete)
-                )
-                backgroundDrawableIncomplete = requireNotNull(
-                    ContextCompat.getDrawable(this, R.drawable.background_action_item_incomplete)
-                )
-            }
-        }
-
-        @SuppressLint("DefaultLocale")
-        fun bind(weightAction: WeightAction) {
-            binding.root.background = if (weightAction.isComplete)
-                backgroundDrawableComplete else backgroundDrawableIncomplete
-            binding.root.setOnClickListener {
-                onActionActivated.invoke(weightAction)
-            }
-            binding.buttonEdit.setOnClickListener {
-                onActionMenuActivated.invoke(weightAction)
-            }
-            binding.textTapToScanWeight.isInvisible = weightAction.weight != null
-            binding.textWeight.isGone = weightAction.weight == null
-            binding.textWeight.text = weightAction.weight?.let {
-                "${String.format("%.2f", it)} ${weightAction.units.abbreviation}"
-            }
-        }
-    }
-
-    private class AnimalActionAdapter(
-        private val onActionActivated: (AnimalAction) -> Unit,
-        private val onActionMenuActivated: (AnimalAction) -> Unit,
-    ) : RecyclerView.Adapter<AnimalActionViewHolder>() {
-
-        companion object {
-
-            private const val VIEW_TYPE_DRUG_ACTION = 0
-            private const val VIEW_TYPE_WEIGHT_ACTION = 1
-
-            private val ITEM_CALLBACK = object : DiffUtil.ItemCallback<AnimalAction>() {
-                override fun areItemsTheSame(oldItem: AnimalAction, newItem: AnimalAction): Boolean {
-                    return oldItem.actionId == newItem.actionId
-                }
-
-                @SuppressLint("DiffUtilEquals")
-                override fun areContentsTheSame(oldItem: AnimalAction, newItem: AnimalAction): Boolean {
-                    return oldItem == newItem
-                }
-            }
-        }
-
-        private val asyncListDiffer = AsyncListDiffer(this, ITEM_CALLBACK)
-
-        fun updateActionSet(actionSet: ActionSet?, callback: () -> Unit = {}) {
-            val listToSubmit = actionSet?.let {
-                it.vaccines + it.dewormers + it.otherDrugs + it.weight
-            } ?: emptyList()
-            asyncListDiffer.submitList(listToSubmit, callback)
-        }
-
-        override fun getItemCount(): Int {
-            return asyncListDiffer.currentList.size
-        }
-
-        override fun getItemViewType(position: Int): Int {
-            return when (position) {
-                asyncListDiffer.currentList.size - 1 -> VIEW_TYPE_WEIGHT_ACTION
-                else -> VIEW_TYPE_DRUG_ACTION
-            }
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AnimalActionViewHolder {
-            val layoutInflater = LayoutInflater.from(parent.context)
-            return when (viewType) {
-                VIEW_TYPE_DRUG_ACTION -> DrugActionViewHolder(
-                    binding = ItemAnimalActionDrugBinding.inflate(layoutInflater),
-                    onActionActivated = onActionActivated,
-                    onActionMenuActivated = onActionMenuActivated
-                )
-                VIEW_TYPE_WEIGHT_ACTION -> WeightActionViewHolder(
-                    binding = ItemAnimalActionWeightBinding.inflate(layoutInflater),
-                    onActionActivated = onActionActivated,
-                    onActionMenuActivated = onActionMenuActivated
-                )
-                else -> throw IllegalStateException("Unknown View Type")
-            }
-        }
-
-        override fun onBindViewHolder(holder: AnimalActionViewHolder, position: Int) {
-            when (getItemViewType(position)) {
-                VIEW_TYPE_DRUG_ACTION -> holder.takeAs<DrugActionViewHolder>()?.let { drugActionVH ->
-                    asyncListDiffer.currentList[position].takeAs<DrugAction>()?.let { drugAction ->
-                        drugActionVH.bind(drugAction)
-                    }
-                }
-                VIEW_TYPE_WEIGHT_ACTION -> holder.takeAs<WeightActionViewHolder>()?.let { weightActionVH ->
-                    asyncListDiffer.currentList[position]?.takeAs<WeightAction>()?.let { weightAction ->
-                        weightActionVH.bind(weightAction)
-                    }
-                }
-            }
-        }
-    }
-
-    private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
+    private class ViewModelFactory(
+        context: Context,
+        private val animalActionsFeature: AnimalActionsFeature
+    ) : ViewModelProvider.Factory {
 
         private val appContext = context.applicationContext
 
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
             return when (modelClass) {
-                AdministerDrugsViewModel::class.java -> {
+                AnimalActionsViewModel::class.java -> {
                     val databaseHandler = DatabaseHandler.create(appContext)
                     val animalRepo = AnimalRepositoryImpl(databaseHandler)
                     val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
@@ -548,7 +553,8 @@ class AdministerDrugsActivity : AppCompatActivity() {
                         defaultSettingsRepo = defaultSettingsRepo
                     )
                     @Suppress("UNCHECKED_CAST")
-                    AdministerDrugsViewModel(
+                    AnimalActionsViewModel(
+                        animalActionsFeature = animalActionsFeature,
                         animalRepo = animalRepo,
                         loadDefaultSettings = loadDefaultSettings,
                         unitsRepository = unitsRepository
