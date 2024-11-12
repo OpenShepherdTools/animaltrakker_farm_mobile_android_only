@@ -51,4 +51,7 @@
     <!-- Select Animal Top Bar Dimensions -->
     <dimen name="width_min_select_animal_input_search_animal">200dp</dimen>
     <dimen name="width_min_select_animal_spinner_id_type">200dp</dimen>
+
+    <dimen name="inset_navigation_group_header">16dp</dimen>
+    <dimen name="inset_navigation_item_title">32dp</dimen>
 </resources>

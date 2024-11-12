@@ -603,4 +603,21 @@
     <string name="text_clear">Clear</string>
     <string name="text_action">Action</string>
     <string name="text_already_weaned">Already Weaned</string>
+    <string name="text_drawer">Drawer</string>
+    <string name="text_no_alerts_found">No alerts found</string>
+    <string name="text_title_general_info">General Info</string>
+    <string name="text_title_alerts">Alerts</string>
+    <string name="text_title_note_history">Note History</string>
+    <string name="text_title_drug_history">Drug History</string>
+    <string name="text_title_tissue_sample_history">Tissue Sample History</string>
+    <string name="text_title_tissue_test_history">Tissue Test History</string>
+    <string name="text_title_evaluation_history">Evaluation History</string>
+    <string name="text_title_info">Info</string>
+    <string name="text_title_notes">Notes</string>
+    <string name="text_title_drugs">Drugs</string>
+    <string name="text_title_tissue_samples">Tissue Samples</string>
+    <string name="text_title_tissue_tests">Tissue Tests</string>
+    <string name="text_title_evaluations">Evaluations</string>
+    <string name="text_title_history">History</string>
+    <string name="text_title_general">General</string>
 </resources>

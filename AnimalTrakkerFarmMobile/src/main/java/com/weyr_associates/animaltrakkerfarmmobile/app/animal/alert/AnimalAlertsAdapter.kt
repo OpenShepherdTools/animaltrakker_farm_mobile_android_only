@@ -2,15 +2,14 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.ListAdapter
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOnlyIdentity
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalAlertBinding
 
-class AnimalAlertsAdapter(
-    private val alertItems: List<AnimalAlertItem>
-) : RecyclerView.Adapter<AnimalAlertViewHolder>() {
+class AnimalAlertsAdapter : ListAdapter<AnimalAlertItem, AnimalAlertViewHolder>(itemCallbackUsingOnlyIdentity()) {
 
     override fun getItemCount(): Int {
-        return alertItems.size
+        return currentList.size
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AnimalAlertViewHolder {
@@ -24,6 +23,6 @@ class AnimalAlertsAdapter(
     }
 
     override fun onBindViewHolder(holder: AnimalAlertViewHolder, position: Int) {
-        holder.bind(alertItems[position])
+        holder.bind(currentList[position])
     }
 }
