@@ -2,12 +2,14 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationsHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueSampleHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueTestHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
@@ -24,6 +26,7 @@ class AnimalDetailsViewModel(
     private val animalId: Int,
     private val animalRepository: AnimalRepository
 ) : ViewModel(),
+    AnimalAlertsViewModelContract,
     AnimalNotesViewModelContract,
     AnimalDrugHistoryViewModelContract,
     AnimalTissueSampleHistoryViewModelContract,
@@ -41,6 +44,10 @@ class AnimalDetailsViewModel(
             emit(AnimalDetailsLoaded(animalDetails))
         } ?: emit(AnimalDetailsNotFound)
     }.stateIn(viewModelScope, SharingStarted.Lazily, AnimalDetailsLoading)
+
+    override val animalAlerts: StateFlow<List<AnimalAlert>?> = animalDetails.mapLatest { animalDetailsState ->
+        mapFromAnimalDetailsState(animalDetailsState, animalRepository::queryAnimalAlerts)
+    }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     override val animalNoteHistory: StateFlow<List<AnimalNote>?> = animalDetails.mapLatest { animalDetailsState ->
         mapFromAnimalDetailsState(animalDetailsState, animalRepository::queryAnimalNoteHistory)

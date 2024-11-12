@@ -7,9 +7,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummaryAlert
+import com.weyr_associates.animaltrakkerfarmmobile.model.HasIdentity
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserDefinedAlert
 
-data class AnimalAlertItem(private val animalAlert: AnimalAlert) {
+data class AnimalAlertItem(private val animalAlert: AnimalAlert) : HasIdentity<Int> {
+
+    override val id: Int
+        get() = animalAlert.id
 
     val header: String by lazy {
         "${animalAlert.eventDate.formatForDisplay()} ${animalAlert.eventTime.formatForDisplay()}"

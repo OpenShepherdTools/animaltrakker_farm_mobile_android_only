@@ -24,7 +24,7 @@ object AnimalDialogs {
         val binding = DialogAnimalAlertsBinding.inflate(LayoutInflater.from(context))
         with(binding.recyclerAnimalAlerts) {
             layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
-            adapter = AnimalAlertsAdapter(alerts.map { AnimalAlertItem(it) })
+            adapter = AnimalAlertsAdapter().apply { submitList(alerts.map { AnimalAlertItem(it) }) }
         }
         AlertDialog.Builder(context)
             .setTitle(R.string.alert_warning)
