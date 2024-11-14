@@ -137,7 +137,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ),
                     sexStandard
                 )
-            )?.use { it.readAllItems(::animalBasicInfoFrom) } ?: emptyList()
+            ).use { it.readAllItems(::animalBasicInfoFrom) }
         }
     }
 
@@ -157,7 +157,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ),
                     sexStandard
                 )
-            )?.use { it.readAllItems(::animalBasicInfoFrom) } ?: emptyList()
+            ).use { it.readAllItems(::animalBasicInfoFrom) }
         }
     }
 
@@ -166,9 +166,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_EXISTENCE_OF_EID,
                 arrayOf(eidNumber)
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.moveToFirst() && cursor.getBoolean(COLUMN_NAME_EID_EXISTS)
-            } ?: false
+            }
         }
     }
 
@@ -177,9 +177,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID,
                 arrayOf(eidNumber, idToUpdate.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.moveToFirst() && cursor.getBoolean(COLUMN_NAME_EID_EXISTS)
-            } ?: false
+            }
         }
     }
 
@@ -188,11 +188,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 AnimalLocationHistoryTable.Sql.QUERY_ANIMAL_CURRENT_LOCATION_PREMISE_ID,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.takeIf { it.moveToFirst() }?.getInt(
                     AnimalLocationHistoryTable.Columns.TO_PREMISE_ID
                 ) ?: 0
-            } ?: 0
+            }
         }
     }
 
@@ -201,7 +201,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalBasicInfoFrom)
             }
         }
@@ -212,7 +212,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID,
                 arrayOf(eidNumber)
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalBasicInfoFrom)
             }
         }
@@ -249,7 +249,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_LIFETIME,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalLifetimeFromCursor)
             }
         }
@@ -260,7 +260,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_REARING,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalRearingFromCursor)
             }
         }
@@ -271,7 +271,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_PARENTAGE,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalParentageFromCursor)
             }
         }
@@ -282,7 +282,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BREEDERS,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalBreedersFromCursor)
             }
         }
@@ -293,7 +293,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 AnimalLastEvaluationOfTrait.SQL_QUERY_ANIMAL_LAST_EVALUATION_OF_UNIT_TRAIT,
                 arrayOf(animalId.toString(), EvalTrait.UNIT_TRAIT_ID_WEIGHT.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.takeIf { it.moveToFirst() }?.readFirstItem(::animalWeightFromCursor)
             }
         }
@@ -304,9 +304,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_NOTE_HISTORY,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::animalNoteFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -315,9 +315,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_DRUG_HISTORY,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::animalDrugEventFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -326,9 +326,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_TISSUE_SAMPLE_HISTORY,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::tissueSampleEventFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -337,9 +337,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_TISSUE_TEST_HISTORY,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::tissueTestEventFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -348,9 +348,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_EVALUATIONS,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::animalEvaluationFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -359,9 +359,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_ALERTS,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::animalAlertFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
