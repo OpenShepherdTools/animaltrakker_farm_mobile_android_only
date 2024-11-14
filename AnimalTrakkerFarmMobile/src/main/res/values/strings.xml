@@ -620,4 +620,6 @@
     <string name="text_title_evaluations">Evaluations</string>
     <string name="text_title_history">History</string>
     <string name="text_title_general">General</string>
+    <string name="text_title_genetics">Genetics</string>
+    <string name="text_no_genetic_characteristics_found">No genetic characteristics found</string>
 </resources>
