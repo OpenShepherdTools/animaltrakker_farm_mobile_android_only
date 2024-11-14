@@ -12,6 +12,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalDrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalEvaluationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFemaleBreedingTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFlockPrefixTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalGeneticCharacteristicTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalIdInfoTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLastEvaluationOfTrait
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLocationHistoryTable
@@ -31,6 +32,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.DeathReasonTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.EvalTraitTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.FlockPrefixTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.GeneticCharacteristicCalculationMethodTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.GeneticCharacteristicTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.GeneticCoatColorTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.GeneticCodonTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.GeneticHornTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdColorTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
@@ -63,6 +69,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDeath
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
@@ -70,15 +78,20 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
+import com.weyr_associates.animaltrakkerfarmmobile.model.CoatColorCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummaryAlert
+import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Hoof
 import com.weyr_associates.animaltrakkerfarmmobile.model.Hooves
 import com.weyr_associates.animaltrakkerfarmmobile.model.Horn
+import com.weyr_associates.animaltrakkerfarmmobile.model.HornTypeCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Horns
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
@@ -124,7 +137,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ),
                     sexStandard
                 )
-            )?.use { it.readAllItems(::animalBasicInfoFrom) } ?: emptyList()
+            ).use { it.readAllItems(::animalBasicInfoFrom) }
         }
     }
 
@@ -144,7 +157,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ),
                     sexStandard
                 )
-            )?.use { it.readAllItems(::animalBasicInfoFrom) } ?: emptyList()
+            ).use { it.readAllItems(::animalBasicInfoFrom) }
         }
     }
 
@@ -153,9 +166,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_EXISTENCE_OF_EID,
                 arrayOf(eidNumber)
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.moveToFirst() && cursor.getBoolean(COLUMN_NAME_EID_EXISTS)
-            } ?: false
+            }
         }
     }
 
@@ -164,9 +177,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID,
                 arrayOf(eidNumber, idToUpdate.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.moveToFirst() && cursor.getBoolean(COLUMN_NAME_EID_EXISTS)
-            } ?: false
+            }
         }
     }
 
@@ -175,11 +188,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 AnimalLocationHistoryTable.Sql.QUERY_ANIMAL_CURRENT_LOCATION_PREMISE_ID,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.takeIf { it.moveToFirst() }?.getInt(
                     AnimalLocationHistoryTable.Columns.TO_PREMISE_ID
                 ) ?: 0
-            } ?: 0
+            }
         }
     }
 
@@ -188,7 +201,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalBasicInfoFrom)
             }
         }
@@ -199,7 +212,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID,
                 arrayOf(eidNumber)
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalBasicInfoFrom)
             }
         }
@@ -222,7 +235,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 weightDeferred
             ) { basicInfo, lifetime, rearing, parentage, breeders, weight ->
                 when {
-                    basicInfo != null && lifetime != null && rearing != null && parentage != null && breeders != null -> {
+                    basicInfo != null && lifetime != null && rearing != null -> {
                         AnimalDetails(basicInfo, lifetime, rearing, parentage, breeders, weight)
                     }
                     else -> null
@@ -236,7 +249,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_LIFETIME,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalLifetimeFromCursor)
             }
         }
@@ -247,7 +260,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_REARING,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalRearingFromCursor)
             }
         }
@@ -258,7 +271,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_PARENTAGE,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalParentageFromCursor)
             }
         }
@@ -269,7 +282,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_BREEDERS,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(::animalBreedersFromCursor)
             }
         }
@@ -280,7 +293,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 AnimalLastEvaluationOfTrait.SQL_QUERY_ANIMAL_LAST_EVALUATION_OF_UNIT_TRAIT,
                 arrayOf(animalId.toString(), EvalTrait.UNIT_TRAIT_ID_WEIGHT.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.takeIf { it.moveToFirst() }?.readFirstItem(::animalWeightFromCursor)
             }
         }
@@ -291,9 +304,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_NOTE_HISTORY,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::animalNoteFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -302,9 +315,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_DRUG_HISTORY,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::animalDrugEventFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -313,9 +326,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_TISSUE_SAMPLE_HISTORY,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::tissueSampleEventFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -324,9 +337,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_TISSUE_TEST_HISTORY,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::tissueTestEventFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -335,9 +348,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_EVALUATIONS,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::animalEvaluationFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -346,9 +359,21 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_ANIMAL_ALERTS,
                 arrayOf(animalId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::animalAlertFromCursor)
-            } ?: emptyList()
+            }
+        }
+    }
+
+    override suspend fun queryGeneticCharacteristics(animalId: Int): AnimalGeneticCharacteristics {
+        return withContext(Dispatchers.IO) {
+            val geneticCharacteristics = databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_GENETIC_CHARACTERISTICS,
+                arrayOf(animalId.toString())
+            ).use { cursor ->
+                cursor.readAllItems(::animalCharacteristicFromCursor)
+            }.filterNotNull()
+            AnimalGeneticCharacteristics(animalId, geneticCharacteristics)
         }
     }
 
@@ -1265,6 +1290,93 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    private fun animalCharacteristicFromCursor(cursor: Cursor): AnimalGeneticCharacteristic? {
+        val animalGeneticCharacteristicId = cursor.getInt(AnimalGeneticCharacteristicTable.Columns.ID)
+        val characteristicId = cursor.getInt(AnimalGeneticCharacteristicTable.Columns.TABLE_ID)
+        val characteristicName = cursor.getString(GeneticCharacteristicTable.Columns.TABLE_DISPLAY_NAME)
+        val characteristicValueId = cursor.getInt(AnimalGeneticCharacteristicTable.Columns.VALUE_ID)
+        val calculationMethodId = cursor.getInt(GeneticCharacteristicCalculationMethodTable.Columns.ID)
+        val calculationMethodName = cursor.getString(GeneticCharacteristicCalculationMethodTable.Columns.NAME)
+        val date = cursor.getLocalDate(AnimalGeneticCharacteristicTable.Columns.DATE)
+        val time = cursor.getLocalTime(AnimalGeneticCharacteristicTable.Columns.TIME)
+        val codonFromId = Codon.fromId(characteristicId)
+        val characteristic: GeneticCharacteristic? = when {
+            codonFromId != null -> {
+                queryCodonCharacteristic(codonFromId, characteristicValueId, characteristicName)
+            }
+            characteristicId == GeneticCharacteristic.ID_COAT_COLOR -> {
+                queryCoatColorCharacteristic(characteristicValueId, characteristicName)
+            }
+            characteristicId == GeneticCharacteristic.ID_HORN_TYPE -> {
+                queryHornTypeCharacteristic(characteristicValueId, characteristicName)
+            }
+            else -> null
+        }
+        return characteristic?.let {
+            AnimalGeneticCharacteristic(
+                id = animalGeneticCharacteristicId,
+                geneticCharacteristicId = characteristicId,
+                geneticCharacteristicValueId = characteristicValueId,
+                geneticCharacteristic = it,
+                calculationMethod = GeneticCharacteristic.CalculationMethod(
+                    id = calculationMethodId,
+                    name = calculationMethodName
+                ),
+                date = date,
+                time = time
+            )
+        }
+    }
+
+    private fun queryCodonCharacteristic(codon: Codon, id: Int, name: String): CodonCharacteristic? {
+        val codonTable = GeneticCodonTable.from(codon)
+        return databaseHandler.readableDatabase.rawQuery(
+            sqlQueryForCodonCharacteristic(codonTable),
+            arrayOf(id.toString())
+        ).use { cursor ->
+            cursor.readFirstItem {
+                CodonCharacteristic(
+                    id = cursor.getInt(codonTable.Columns.ID),
+                    name = name,
+                    codon = codon,
+                    alleles = cursor.getString(codonTable.Columns.ALLELES)
+                )
+            }
+        }
+    }
+
+    private fun queryCoatColorCharacteristic(id: Int, name: String): CoatColorCharacteristic? {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_COAT_COLOR_CHARACTERISTIC,
+            arrayOf(id.toString())
+        ).use { cursor ->
+            cursor.readFirstItem {
+                CoatColorCharacteristic(
+                    id = cursor.getInt(GeneticCoatColorTable.Columns.ID),
+                    name = name,
+                    coatColor = cursor.getString(GeneticCoatColorTable.Columns.COLOR),
+                    coatColorAbbreviation = cursor.getString(GeneticCoatColorTable.Columns.ABBREVIATION)
+                )
+            }
+        }
+    }
+
+    private fun queryHornTypeCharacteristic(id: Int, name: String): HornTypeCharacteristic? {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_HORN_TYPE_CHARACTERISTIC,
+            arrayOf(id.toString())
+        ).use { cursor ->
+            cursor.readFirstItem {
+                HornTypeCharacteristic(
+                    id = cursor.getInt(GeneticHornTypeTable.Columns.ID),
+                    name = name,
+                    hornType = cursor.getString(GeneticHornTypeTable.Columns.HORN_TYPE),
+                    hornTypeAbbreviation = cursor.getString(GeneticHornTypeTable.Columns.HORN_TYPE_ABBREVIATION)
+                )
+            }
+        }
+    }
+
     companion object {
 
         private const val COLUMN_NAME_EID_EXISTS = "eid_exists"
@@ -1848,6 +1960,32 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 WHERE ${AnimalAlertTable.Columns.ANIMAL_ID} = ?
                 ORDER BY ${AnimalAlertTable.Columns.ALERT_DATE} DESC,
                     ${AnimalAlertTable.Columns.ALERT_TIME} DESC"""
+
+        const val SQL_QUERY_GENETIC_CHARACTERISTICS =
+            """SELECT * FROM ${AnimalGeneticCharacteristicTable.NAME}
+                JOIN ${GeneticCharacteristicCalculationMethodTable.NAME}
+                ON ${AnimalGeneticCharacteristicTable.NAME}.${AnimalGeneticCharacteristicTable.Columns.CALCULATION_ID} =
+                    ${GeneticCharacteristicCalculationMethodTable.NAME}.${GeneticCharacteristicCalculationMethodTable.Columns.ID}
+                JOIN ${GeneticCharacteristicTable.NAME}
+                ON ${AnimalGeneticCharacteristicTable.NAME}.${AnimalGeneticCharacteristicTable.Columns.TABLE_ID} =
+                    ${GeneticCharacteristicTable.NAME}.${GeneticCharacteristicTable.Columns.ID}
+                WHERE ${AnimalGeneticCharacteristicTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalGeneticCharacteristicTable.Columns.TABLE_ID},
+                ${AnimalGeneticCharacteristicTable.Columns.DATE} DESC,
+                ${AnimalGeneticCharacteristicTable.Columns.TIME} DESC"""
+
+        private fun sqlQueryForCodonCharacteristic(codonTable: GeneticCodonTable): String {
+            return """SELECT * FROM ${codonTable.NAME}
+                WHERE ${codonTable.Columns.ID} = ?"""
+        }
+
+        private const val SQL_QUERY_HORN_TYPE_CHARACTERISTIC =
+            """SELECT * FROM ${GeneticHornTypeTable.NAME}
+                WHERE ${GeneticHornTypeTable.Columns.ID} = ?"""
+
+        private const val SQL_QUERY_COAT_COLOR_CHARACTERISTIC =
+            """SELECT * FROM ${GeneticCoatColorTable.NAME}
+                WHERE ${GeneticCoatColorTable.Columns.ID} = ?"""
 
         /**
          * Uses of this base query for animal basic info MUST

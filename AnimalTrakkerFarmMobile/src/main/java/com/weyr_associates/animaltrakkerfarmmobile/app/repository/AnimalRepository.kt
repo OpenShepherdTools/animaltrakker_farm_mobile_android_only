@@ -7,6 +7,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
@@ -68,6 +70,8 @@ interface AnimalRepository {
     suspend fun queryAnimalEvaluationHistory(animalId: Int): List<AnimalEvaluation>
 
     suspend fun queryAnimalAlerts(animalId: Int): List<AnimalAlert>
+
+    suspend fun queryGeneticCharacteristics(animalId: Int): AnimalGeneticCharacteristics
 
     suspend fun addAnimal(
         animalName: String,

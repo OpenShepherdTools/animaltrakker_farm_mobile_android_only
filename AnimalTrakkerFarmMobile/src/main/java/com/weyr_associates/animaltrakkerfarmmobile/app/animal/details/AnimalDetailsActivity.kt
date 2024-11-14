@@ -28,6 +28,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrug
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationHistoryFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationsHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueSampleHistoryFragment
@@ -182,6 +184,16 @@ class AnimalDetailsInfoFragment : Fragment(R.layout.fragment_animal_details_info
         super.onDestroyView()
         animalDetailsInfoPresenter.binding = null
     }
+}
+
+class AnimalDetailsGeneticsFragment : AnimalGeneticsFragment() {
+    override val viewModel: AnimalGeneticsViewModelContract
+        by activityViewModels<AnimalDetailsViewModel> {
+            ViewModelFactory(
+                requireContext(),
+                extractAnimalIdFrom(requireActivity())
+            )
+        }
 }
 
 class AnimalDetailsAlertsFragment : AnimalAlertsFragment() {
