@@ -235,7 +235,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 weightDeferred
             ) { basicInfo, lifetime, rearing, parentage, breeders, weight ->
                 when {
-                    basicInfo != null && lifetime != null && rearing != null && parentage != null && breeders != null -> {
+                    basicInfo != null && lifetime != null && rearing != null -> {
                         AnimalDetails(basicInfo, lifetime, rearing, parentage, breeders, weight)
                     }
                     else -> null
