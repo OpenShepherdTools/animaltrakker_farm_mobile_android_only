@@ -8,7 +8,7 @@ data class DrugApplicationInfo(
     val drugLotId: Int,
     val drugId: Int,
     val drugTypeId: Int,
-    val officialDrugName: String,
+    val tradeDrugName: String,
     val genericDrugName: String,
     val lot: String?,
     val isGone: Boolean,
@@ -19,5 +19,5 @@ data class DrugApplicationInfo(
         get() = drugLotId
 
     override val name: String
-        get() = "$genericDrugName Lot $lot"
+        get() = "$tradeDrugName Lot $lot"
 }

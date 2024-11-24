@@ -38,6 +38,17 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
         }
     }
 
+    override suspend fun queryAllDrugs(): List<Drug> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                DrugTable.Sql.QUERY_ALL_DRUGS,
+                emptyArray()
+            ).use { cursor ->
+                cursor.readAllItems(DrugTable::drugFromCursor)
+            }
+        }
+    }
+
     override suspend fun queryDrugsByType(drugTypeId: Int): List<Drug> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
@@ -45,6 +56,17 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 arrayOf(drugTypeId.toString())
             ).use { cursor ->
                 cursor.readAllItems(DrugTable::drugFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryDrugById(drugId: Long): Drug? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                DrugTable.Sql.QUERY_DRUG_BY_ID,
+                arrayOf(drugId.toString())
+            ).use { cursor ->
+                cursor.readFirstItem(DrugTable::drugFromCursor)
             }
         }
     }
@@ -78,36 +100,29 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
         drugTypeId: Int,
         officialDrugName: String,
         genericDrugName: String,
-        drugLot: String,
+        isRemovable: Boolean,
         speciesId: Int,
         officialDrugDose: String,
         userDrugDose: String,
-        expirationDate: LocalDate,
-        isRemovable: Boolean,
-        isOffLabel: Boolean,
-        offLabelVetContactId: Int?,
         meatWithdrawalSpec: DrugWithdrawalSpec?,
         milkWithdrawalSpec: DrugWithdrawalSpec?,
-        cost: Float?,
-        currencyUnitsId: Int?,
-        amountPurchased: String,
-        purchaseDate: LocalDate?,
+        isOffLabel: Boolean,
+        offLabelVetContactId: Int?,
         timeStamp: LocalDateTime
     ): Long {
         return databaseHandler.writableDatabase.run {
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
-            val drugLotId: Long
             try {
                 val drugId = insertOrThrow(
                     DrugTable.NAME,
                     null,
                     ContentValues().apply {
                         put(DrugTable.Columns.TYPE_ID, drugTypeId)
-                        put(DrugTable.Columns.OFFICIAL_NAME, officialDrugName)
+                        put(DrugTable.Columns.TRADE_NAME, officialDrugName)
                         put(DrugTable.Columns.GENERIC_NAME, genericDrugName)
                         put(DrugTable.Columns.IS_REMOVABLE, Sql.booleanValue(isRemovable))
-                        put(DrugTable.Columns.USER_TASK_NAME, Sql.NULLISH)
+                        put("user_task_name", Sql.NULLISH)
                         put(DrugTable.Columns.CREATED, timeStampString)
                         put(DrugTable.Columns.MODIFIED, timeStampString)
                     }
@@ -123,7 +138,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                         put(DrugWithdrawalTable.Columns.OFF_LABEL, Sql.booleanValue(isOffLabel))
                         offLabelVetContactId?.let {
                             put(DrugWithdrawalTable.Columns.OFF_LABEL_VET_CONTACT_ID, it)
-                        } ?: put(DrugWithdrawalTable.Columns.OFF_LABEL_VET_CONTACT_ID, Sql.NULLISH)
+                        } ?: putNull(DrugWithdrawalTable.Columns.OFF_LABEL_VET_CONTACT_ID)
                         if (meatWithdrawalSpec != null) {
                             put(DrugWithdrawalTable.Columns.MEAT_WITHDRAWAL, meatWithdrawalSpec.withdrawal)
                             put(DrugWithdrawalTable.Columns.USER_MEAT_WITHDRAWAL, meatWithdrawalSpec.userWithdrawal)
@@ -142,9 +157,33 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                             putNull(DrugWithdrawalTable.Columns.USER_MILK_WITHDRAWAL)
                             putNull(DrugWithdrawalTable.Columns.MILK_WITHDRAWAL_UNITS_ID)
                         }
+                        put(DrugWithdrawalTable.Columns.CREATED, timeStampString)
+                        put(DrugWithdrawalTable.Columns.MODIFIED, timeStampString)
                     }
                 )
-                drugLotId = insertOrThrow(
+                setTransactionSuccessful()
+                drugId
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override suspend fun addDrugLot(
+        drugId: Int,
+        drugLot: String,
+        expirationDate: LocalDate,
+        cost: Float?,
+        currencyUnitsId: Int?,
+        amountPurchased: String?,
+        purchaseDate: LocalDate?,
+        timeStamp: LocalDateTime
+    ): Long {
+        return databaseHandler.writableDatabase.run {
+            val timeStampString = Sql.formatDateTime(timeStamp)
+            beginTransaction()
+            try {
+                insertOrThrow(
                     DrugLotTable.NAME,
                     null,
                     ContentValues().apply {
@@ -153,23 +192,25 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                         put(DrugLotTable.Columns.EXPIRATION_DATE, Sql.formatDate(expirationDate))
                         cost?.let {
                             put(DrugLotTable.Columns.COST, it)
-                        } ?: put(DrugLotTable.Columns.COST, Sql.NULLISH)
+                        } ?: putNull(DrugLotTable.Columns.COST)
                         currencyUnitsId?.let {
                             put(DrugLotTable.Columns.COST_UNITS_ID, it)
-                        } ?: put(DrugLotTable.Columns.COST_UNITS_ID, Sql.NULLISH)
-                        put(DrugLotTable.Columns.AMOUNT_PURCHASED, amountPurchased)
+                        } ?: putNull(DrugLotTable.Columns.COST_UNITS_ID)
+                        amountPurchased?.let {
+                            put(DrugLotTable.Columns.AMOUNT_PURCHASED, it)
+                        } ?: putNull(DrugLotTable.Columns.AMOUNT_PURCHASED)
                         purchaseDate?.let {
                             put(DrugLotTable.Columns.PURCHASE_DATE, Sql.formatDate(it))
-                        } ?: put(DrugLotTable.Columns.PURCHASE_DATE, Sql.NULLISH)
-                        put(DrugLotTable.Columns.DISPOSE_DATE, Sql.NULLISH)
+                        } ?: putNull(DrugLotTable.Columns.PURCHASE_DATE)
+                        putNull(DrugLotTable.Columns.DISPOSE_DATE)
                         put(DrugLotTable.Columns.IS_GONE, Sql.booleanValue(false))
+                        put(DrugLotTable.Columns.CREATED, timeStampString)
+                        put(DrugLotTable.Columns.MODIFIED, timeStampString)
                     }
-                )
-                setTransactionSuccessful()
+                ).also { setTransactionSuccessful() }
             } finally {
                 endTransaction()
             }
-            drugLotId
         }
     }
 
@@ -207,7 +248,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             return DrugApplicationInfo(
                 drugId = cursor.getInt(DrugLotTable.Columns.DRUG_ID),
                 drugTypeId = cursor.getInt(DrugTable.Columns.TYPE_ID),
-                officialDrugName = cursor.getString(DrugTable.Columns.OFFICIAL_NAME),
+                tradeDrugName = cursor.getString(DrugTable.Columns.TRADE_NAME),
                 genericDrugName = cursor.getString(DrugTable.Columns.GENERIC_NAME),
                 drugLotId = cursor.getInt(DrugLotTable.Columns.ID),
                 lot = cursor.getOptString(DrugLotTable.Columns.LOT),

@@ -1,9 +1,18 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
+import android.os.Parcelable
+import kotlinx.parcelize.IgnoredOnParcel
+import kotlinx.parcelize.Parcelize
+
+@Parcelize
 data class Species(
-    val id: Int,
+    override val id: Int,
     val commonName: String
-) {
+) : Parcelable, HasIdentity<Int>, HasName {
+
+    @IgnoredOnParcel
+    override val name: String = commonName
+
     companion object {
 
         const val ID_SHEEP = 1

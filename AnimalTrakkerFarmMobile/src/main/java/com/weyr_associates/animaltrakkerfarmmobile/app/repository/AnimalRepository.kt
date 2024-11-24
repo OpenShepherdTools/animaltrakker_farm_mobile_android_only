@@ -222,6 +222,7 @@ interface AnimalRepository {
         animalId: Int,
         drugLotId: Int,
         drugLocationId: Int,
+        drugDosage: String,
         timeStamp: LocalDateTime
     )
 

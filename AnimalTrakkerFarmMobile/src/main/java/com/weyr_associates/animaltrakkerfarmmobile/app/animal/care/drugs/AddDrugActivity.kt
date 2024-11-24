@@ -1,6 +1,8 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -18,29 +20,31 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.ob
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectContactType
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.contactSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.dateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalUnitsSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.unitsSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.speciesSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpeciesId
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAddDrugBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
+import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.flow.map
-import java.time.LocalDate
 
 class AddDrugActivity : AppCompatActivity() {
 
     companion object {
-        private const val REQUEST_KEY_CURRENCY_SELECTION = "REQUEST_KEY_CURRENCY_SELECTION"
-        private const val REQUEST_KEY_PURCHASE_DATE_SELECTION = "REQUEST_KEY_PURCHASE_DATE_SELECTION"
-        private const val REQUEST_KEY_EXPIRATION_DATE_SELECTION = "REQUEST_KEY_EXPIRATION_DATE_SELECTION"
+        fun newIntentToAdd(context: Context) = Intent(context, AddDrugActivity::class.java)
+        fun newIntentToAddAndSelect(context: Context) = Intent(context, AddDrugActivity::class.java).apply {
+            action = AddDrug.ACTION_ADD_DRUG_AND_SELECT
+        }
         private const val REQUEST_KEY_MEAT_WITHDRAWAL_UNITS_SELECTION = "REQUEST_KEY_MEAT_WITHDRAWAL_UNITS_SELECTION"
         private const val REQUEST_KEY_MILK_WITHDRAWAL_UNITS_SELECTION = "REQUEST_KEY_MILK_WITHDRAWAL_UNITS_SELECTION"
     }
@@ -54,9 +58,7 @@ class AddDrugActivity : AppCompatActivity() {
     }
 
     private lateinit var drugTypeSelectionPresenter: ItemSelectionPresenter<DrugType>
-    private lateinit var currencySelectionPresenter: ItemSelectionPresenter<UnitOfMeasure>
-    private lateinit var purchaseDateSelectionPresenter: ItemSelectionPresenter<LocalDate>
-    private lateinit var expirationDateSelectionPresenter: ItemSelectionPresenter<LocalDate>
+    private lateinit var speciesForDosagePresenter: ItemSelectionPresenter<Species>
     private lateinit var meatWithdrawalUnitsPresenter: ItemSelectionPresenter<UnitOfMeasure>
     private lateinit var milkWithdrawalUnitsPresenter: ItemSelectionPresenter<UnitOfMeasure>
     private lateinit var vetContactSelectionPresenter: ItemSelectionPresenter<Contact>
@@ -72,15 +74,6 @@ class AddDrugActivity : AppCompatActivity() {
         }
         binding.inputGenericName.addTextChangedListener {
             viewModel.genericDrugName = it.toString()
-        }
-        binding.inputDrugLot.addTextChangedListener {
-            viewModel.drugLot = it.toString()
-        }
-        binding.inputAmountPurchased.addTextChangedListener {
-            viewModel.amountPurchased = it.toString()
-        }
-        binding.inputCost.addTextChangedListener {
-            viewModel.drugCost = it.toString().toFloatOrNull()
         }
         binding.inputOfficialDose.addTextChangedListener {
             viewModel.officialDrugDose = it.toString()
@@ -113,30 +106,12 @@ class AddDrugActivity : AppCompatActivity() {
         }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedDrugType)
         }
-        currencySelectionPresenter = unitsSelectionPresenter(
-            button = binding.spinnerCurrencySelection,
-            requestKey = REQUEST_KEY_CURRENCY_SELECTION,
-            unitsTypeId = UnitOfMeasure.Type.ID_CURRENCY
-        ) { currency ->
-            viewModel.selectCurrency(currency)
+        speciesForDosagePresenter = speciesSelectionPresenter(
+            button = binding.spinnerSpinnerSpeciesForDosage
+        ) { species ->
+            viewModel.selectSpeciesForDosage(species)
         }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedCurrency)
-        }
-        purchaseDateSelectionPresenter = dateSelectionPresenter(
-            button = binding.spinnerPurchaseDate,
-            requestKey = REQUEST_KEY_PURCHASE_DATE_SELECTION
-        ) { purchaseDate ->
-            viewModel.selectPurchaseDate(purchaseDate)
-        }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedPurchaseDate)
-        }
-        expirationDateSelectionPresenter = dateSelectionPresenter(
-            button = binding.spinnerExpirationDate,
-            requestKey = REQUEST_KEY_EXPIRATION_DATE_SELECTION
-        ) { expirationDate ->
-            viewModel.selectExpirationDate(expirationDate)
-        }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedExpirationDate)
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedSpeciesForDosage)
         }
         meatWithdrawalUnitsPresenter = optionalUnitsSelectionPresenter(
             button = binding.spinnerMeatWithdrawalUnitsSelection,
@@ -188,13 +163,20 @@ class AddDrugActivity : AppCompatActivity() {
     private fun handleEvent(event: AddDrugViewModel.Event) {
         when (event) {
             is AddDrugViewModel.FieldValueChanged -> handleFieldValueChanged(event)
-            AddDrugViewModel.SaveSucceededEvent -> {
+            is AddDrugViewModel.SaveSucceededEvent -> {
                 Toast.makeText(
                     this,
                     R.string.toast_add_drug_succeeded,
                     Toast.LENGTH_SHORT
                 ).show()
-                binding.containerContentScroll.fullScroll(View.FOCUS_UP)
+                if (intent.action == AddDrug.ACTION_ADD_DRUG_AND_SELECT) {
+                    setResult(Activity.RESULT_OK, Intent().apply {
+                        putExtra(AddDrug.EXTRA_RESULTING_DRUG, event.drug)
+                    })
+                    finish()
+                } else {
+                    binding.containerContentScroll.fullScroll(View.FOCUS_UP)
+                }
             }
             AddDrugViewModel.SaveFailedEvent -> {
                 Toast.makeText(
@@ -212,15 +194,6 @@ class AddDrugActivity : AppCompatActivity() {
         }
         if (event.isAffected(Field.GENERIC_NAME)) {
             binding.inputGenericName.setText(viewModel.genericDrugName)
-        }
-        if (event.isAffected(Field.LOT)) {
-            binding.inputDrugLot.setText(viewModel.drugLot)
-        }
-        if (event.isAffected(Field.COST)) {
-            binding.inputCost.setText(viewModel.drugCost?.toString() ?: "")
-        }
-        if (event.isAffected(Field.AMOUNT_PURCHASED)) {
-            binding.inputAmountPurchased.setText(viewModel.amountPurchased)
         }
         if (event.isAffected(Field.OFFICIAL_DOSE)) {
             binding.inputOfficialDose.setText(viewModel.officialDrugDose)
@@ -257,11 +230,16 @@ class AddDrugActivity : AppCompatActivity() {
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
             val databaseHandler = DatabaseHandler.create(appContext)
             val drugRepository = DrugRepositoryImpl(databaseHandler)
-            val loadDefaultSpecies = LoadDefaultSpecies(
+            val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
+            val loadDefaultSpeciesId = LoadDefaultSpeciesId(
                 LoadActiveDefaultSettings(
                     ActiveDefaultSettings.from(appContext),
                     DefaultSettingsRepositoryImpl(databaseHandler)
                 )
+            )
+            val loadDefaultSpecies = LoadDefaultSpecies(
+                loadDefaultSpeciesId = loadDefaultSpeciesId,
+                speciesRepository = speciesRepo
             )
             @Suppress("UNCHECKED_CAST")
             return AddDrugViewModel(

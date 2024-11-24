@@ -31,6 +31,10 @@ object SpeciesTable {
     }
 
     object Sql {
+        const val SQL_QUERY_ALL_SPECIES =
+            """SELECT * FROM ${SpeciesTable.NAME}
+                ORDER BY ${SpeciesTable.Columns.COMMON_NAME}"""
+
         const val SQL_QUERY_SPECIES_BY_ID =
             """SELECT * FROM ${SpeciesTable.NAME}
                 WHERE ${SpeciesTable.Columns.ID} = ?"""

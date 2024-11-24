@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
 import android.os.Parcelable
+import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
@@ -12,4 +13,8 @@ data class DrugDosageSpec(
     val userDrugDosage: String?,
     val meatWithdrawalSpec: DrugWithdrawalSpec?,
     val milkWithdrawalSpec: DrugWithdrawalSpec?
-) : Parcelable, HasIdentity<Int>
+) : Parcelable, HasIdentity<Int> {
+    @IgnoredOnParcel
+    val effectiveDrugDosage: String =
+        userDrugDosage ?: officialDrugDosage
+}

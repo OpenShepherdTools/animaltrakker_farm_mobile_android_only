@@ -11,7 +11,9 @@ import java.time.LocalDateTime
 interface DrugRepository {
 
     suspend fun queryDrugTypes(): List<DrugType>
+    suspend fun queryAllDrugs(): List<Drug>
     suspend fun queryDrugsByType(drugTypeId: Int): List<Drug>
+    suspend fun queryDrugById(drugId: Long): Drug?
     suspend fun queryAvailableDrugsByType(drugTypeId: Int): List<DrugApplicationInfo>
     suspend fun queryDrugDosageSpecForSpecies(drugId: Int, speciesId: Int): DrugDosageSpec?
 
@@ -19,19 +21,24 @@ interface DrugRepository {
         drugTypeId: Int,
         officialDrugName: String,
         genericDrugName: String,
-        drugLot: String,
+        isRemovable: Boolean,
         speciesId: Int,
         officialDrugDose: String,
         userDrugDose: String,
-        expirationDate: LocalDate,
-        isRemovable: Boolean,
-        isOffLabel: Boolean,
-        offLabelVetContactId: Int?,
         meatWithdrawalSpec: DrugWithdrawalSpec?,
         milkWithdrawalSpec: DrugWithdrawalSpec?,
+        isOffLabel: Boolean,
+        offLabelVetContactId: Int?,
+        timeStamp: LocalDateTime
+    ): Long
+
+    suspend fun addDrugLot(
+        drugId: Int,
+        drugLot: String,
+        expirationDate: LocalDate,
         cost: Float?,
         currencyUnitsId: Int?,
-        amountPurchased: String,
+        amountPurchased: String?,
         purchaseDate: LocalDate?,
         timeStamp: LocalDateTime
     ): Long

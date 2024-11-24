@@ -1036,6 +1036,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         animalId: Int,
         drugLotId: Int,
         drugLocationId: Int,
+        drugDosage: String,
         timeStamp: LocalDateTime
     ) {
         with(databaseHandler.writableDatabase) {
@@ -1051,10 +1052,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalDrugTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalDrugTable.Columns.DRUG_LOT_ID, drugLotId)
                         put(AnimalDrugTable.Columns.LOCATION_ID, drugLocationId)
+                        put(AnimalDrugTable.Columns.DOSAGE, drugDosage)
                         put(AnimalDrugTable.Columns.DATE_ON, dateString)
                         put(AnimalDrugTable.Columns.TIME_ON, timeString)
-                        put(AnimalDrugTable.Columns.DATE_OFF, Sql.NULLISH)
-                        put(AnimalDrugTable.Columns.TIME_OFF, Sql.NULLISH)
+                        putNull(AnimalDrugTable.Columns.DATE_OFF)
+                        putNull(AnimalDrugTable.Columns.TIME_OFF)
                         put(AnimalDrugTable.Columns.CREATED, timeStampString)
                         put(AnimalDrugTable.Columns.MODIFIED, timeStampString)
                     }
@@ -1312,8 +1314,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DRUG_LOT_ID},
                 ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DATE_ON},
                 ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.TIME_ON},
-                COALESCE(${DrugTable.NAME}.${DrugTable.Columns.OFFICIAL_NAME}, "Unknown Drug")
-                    AS ${DrugTable.Columns.OFFICIAL_NAME},
+                COALESCE(${DrugTable.NAME}.${DrugTable.Columns.TRADE_NAME}, "Unknown Drug")
+                    AS ${DrugTable.Columns.TRADE_NAME},
                 COALESCE(${DrugLotTable.NAME}.${DrugLotTable.Columns.LOT}, "Unknown Lot")
                     AS ${DrugLotTable.Columns.LOT}
                 FROM ${AnimalDrugTable.NAME}
@@ -2313,7 +2315,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 drugId = cursor.getInt(AnimalDrugTable.Columns.DRUG_LOT_ID),
                 eventDate = cursor.getLocalDate(AnimalDrugTable.Columns.DATE_ON),
                 eventTime = cursor.getLocalTime(AnimalDrugTable.Columns.TIME_ON),
-                officialDrugName = cursor.getString(DrugTable.Columns.OFFICIAL_NAME),
+                officialDrugName = cursor.getString(DrugTable.Columns.TRADE_NAME),
                 drugLot = cursor.getString(DrugLotTable.Columns.LOT)
             )
         }

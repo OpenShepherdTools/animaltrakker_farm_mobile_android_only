@@ -11,28 +11,35 @@ object DrugTable {
         return Drug(
             id = cursor.getInt(Columns.ID),
             typeId = cursor.getInt(Columns.TYPE_ID),
-            officialName = cursor.getString(Columns.OFFICIAL_NAME),
+            tradeName = cursor.getString(Columns.TRADE_NAME),
             genericName = cursor.getString(Columns.GENERIC_NAME),
             isRemovable = cursor.getBoolean(Columns.IS_REMOVABLE),
-            userTaskName = cursor.getString(Columns.USER_TASK_NAME)
         )
     }
 
     object Columns {
         const val ID = "id_drugid"
         const val TYPE_ID = "id_drugtypeid"
-        const val OFFICIAL_NAME = "trade_drug_name"
+        const val TRADE_NAME = "trade_drug_name"
         const val GENERIC_NAME = "generic_drug_name"
         const val IS_REMOVABLE = "drug_removable"
-        const val USER_TASK_NAME = "user_task_name"
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
 
     object Sql {
+
+        const val QUERY_ALL_DRUGS =
+            """SELECT * FROM ${DrugTable.NAME}
+                ORDER BY LOWER(${DrugTable.Columns.TRADE_NAME})"""
+
         const val QUERY_DRUGS_BY_TYPE =
             """SELECT * FROM ${DrugTable.NAME}
                 WHERE ${DrugTable.Columns.TYPE_ID} = ?
-                ORDER BY ${DrugTable.Columns.GENERIC_NAME}"""
+                ORDER BY LOWER(${DrugTable.Columns.TRADE_NAME})"""
+
+        const val QUERY_DRUG_BY_ID =
+            """SELECT * FROM ${DrugTable.NAME}
+                WHERE ${DrugTable.Columns.ID} = ?"""
     }
 }

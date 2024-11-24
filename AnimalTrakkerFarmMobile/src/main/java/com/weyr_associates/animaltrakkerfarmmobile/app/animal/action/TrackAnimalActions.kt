@@ -133,6 +133,7 @@ class TrackAnimalActions(
                                 animalId,
                                 drugAction.configuration.drugApplicationInfo.id,
                                 drugAction.configuration.location.id,
+                                drugDosageSpec.effectiveDrugDosage,
                                 timeStamp
                             )
                         }

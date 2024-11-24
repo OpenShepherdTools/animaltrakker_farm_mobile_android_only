@@ -23,6 +23,7 @@ object Sql {
      */
     const val NULLISH = ""
     const val ID_NULL = 0
+    const val UNKNOWN = "Unknown"
 
     const val ESCAPE_CHAR = '\\'
     const val ESCAPE_CLAUSE = "ESCAPE '$ESCAPE_CHAR'"
