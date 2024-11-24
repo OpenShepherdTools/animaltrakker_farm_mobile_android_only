@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine19
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -22,7 +24,8 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class AddDrugViewModel(
-    private val drugRepository: DrugRepository
+    private val drugRepository: DrugRepository,
+    private val loadDefaultSpecies: LoadDefaultSpecies
 ) : ViewModel() {
 
     enum class Field {
@@ -291,6 +294,19 @@ class AddDrugViewModel(
         val isRemovable = isDrugRemovable.value
         val isOffLabel = isDrugOffLabel.value
         val vetContactId = selectedOffLabelVetContact.value?.id
+
+        val meatWithdrawalSpec = DrugWithdrawalSpec.create(
+            withdrawal = meatWithdrawal,
+            userWithdrawal = userMeatWithdrawal,
+            withdrawalUnitsId = selectedMeatWithdrawalUnits.value?.id
+        )
+
+        val milkWithdrawalSpec = DrugWithdrawalSpec.create(
+            withdrawal = milkWithdrawal,
+            userWithdrawal = userMilkWithdrawal,
+            withdrawalUnitsId = selectedMilkWithdrawalUnits.value?.id
+        )
+
         val meatWithdrawalUnitsId = selectedMeatWithdrawalUnits.value?.id
         val meatWithdrawal = meatWithdrawal ?: 0
         val userMeatWithdrawal = userMeatWithdrawal?.takeIf { meatWithdrawal < it } ?: meatWithdrawal
@@ -299,24 +315,22 @@ class AddDrugViewModel(
         val userMilkWithdrawal = userMilkWithdrawal?.takeIf { milkWithdrawal < it } ?: milkWithdrawal
 
         withContext(Dispatchers.IO) {
+            val defaultSpeciesId = loadDefaultSpecies()
             try {
                 drugRepository.addDrug(
                     drugTypeId = drugTypeId,
                     officialDrugName = officialName,
                     genericDrugName = genericName,
                     drugLot = drugLot,
+                    speciesId = defaultSpeciesId,
                     officialDrugDose = officialDose,
                     userDrugDose = userDose,
                     expirationDate = expirationDate,
                     isRemovable = isRemovable,
                     isOffLabel = isOffLabel,
                     offLabelVetContactId = vetContactId,
-                    meatWithdrawal = meatWithdrawal,
-                    userMeatWithdrawal = userMeatWithdrawal,
-                    meatWithdrawalUnitsId = meatWithdrawalUnitsId,
-                    milkWithdrawal = milkWithdrawal,
-                    userMilkWithdrawal = userMilkWithdrawal,
-                    milkWithdrawalUnitsId = milkWithdrawalUnitsId,
+                    meatWithdrawalSpec = meatWithdrawalSpec,
+                    milkWithdrawalSpec = milkWithdrawalSpec,
                     cost = drugCost,
                     currencyUnitsId = costCurrencyId,
                     amountPurchased = amountPurchased,

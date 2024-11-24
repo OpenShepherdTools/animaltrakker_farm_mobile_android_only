@@ -20,6 +20,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -42,6 +43,8 @@ interface AnimalRepository {
     suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo?
 
     suspend fun queryAnimalDetailsByAnimalId(animalId: Int): AnimalDetails?
+
+    suspend fun queryAnimalSpecies(animalId: Int): Int?
 
     suspend fun queryEIDExistence(eidNumber: String): Boolean
 
@@ -101,13 +104,13 @@ interface AnimalRepository {
         timeStamp: LocalDateTime
     )
 
-    suspend fun addDrugWithdrawalForAnimal(
+    suspend fun addDrugWithdrawalAlertForAnimal(
         animalId: Int,
         drugWithdrawal: DrugWithdrawal,
         timeStamp: LocalDateTime
     )
 
-    suspend fun addEvaluationSummaryForAnimal(
+    suspend fun addEvaluationSummaryAlertForAnimal(
         animalId: Int,
         evaluationSummary: EvaluationSummary,
         timeStamp: LocalDateTime
@@ -207,10 +210,23 @@ interface AnimalRepository {
         timeStamp: LocalDateTime
     )
 
-    suspend fun trackActionsForAnimal(
+    suspend fun recordAnimalWeight(
         animalId: Int,
+        weight: Float,
+        weightUnits: UnitOfMeasure,
         ageInDays: Long,
-        actions: ActionSet,
+        timeStamp: LocalDateTime
+    )
+
+    suspend fun recordDrugAdministeredToAnimal(
+        animalId: Int,
+        drugLotId: Int,
+        drugLocationId: Int,
+        timeStamp: LocalDateTime
+    )
+
+    suspend fun recordAnimalWeaned(
+        animalId: Int,
         timeStamp: LocalDateTime
     )
 }

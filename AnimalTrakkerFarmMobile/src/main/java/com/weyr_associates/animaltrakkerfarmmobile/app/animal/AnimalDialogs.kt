@@ -20,6 +20,16 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 
 object AnimalDialogs {
+
+    fun showAnimalNotFound(context: Context) {
+        AlertDialog.Builder(context)
+            .setTitle(R.string.dialog_title_animal_not_found)
+            .setMessage(R.string.dialog_message_animal_not_found)
+            .setPositiveButton(R.string.ok) { _, _ -> }
+            .create()
+            .show()
+    }
+
     fun showAnimalAlert(context: Context, alerts: List<AnimalAlert>) {
         val binding = DialogAnimalAlertsBinding.inflate(LayoutInflater.from(context))
         with(binding.recyclerAnimalAlerts) {

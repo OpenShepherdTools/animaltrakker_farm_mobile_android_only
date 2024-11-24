@@ -10,15 +10,21 @@ class DrugActionViewHolder(
 ) : AnimalActionViewHolder(binding.root) {
 
     fun bind(drugAction: DrugAction) {
+        binding.root.isEnabled = drugAction.isActionable
         binding.root.background = if (drugAction.isComplete)
             backgroundDrawableComplete else backgroundDrawableIncomplete
         binding.imageCompleteness.setImageDrawable(
             if (drugAction.isComplete) checkBoxDrawableComplete
             else checkBoxDrawableIncomplete
         )
-        binding.textDrugName.text = drugAction.configuration.drug.genericName
+        binding.root.background = when {
+            !drugAction.isActionable -> backgroundDrawableDisabled
+            drugAction.isComplete -> backgroundDrawableComplete
+            else -> backgroundDrawableIncomplete
+        }
+        binding.textDrugName.text = drugAction.configuration.drugApplicationInfo.genericDrugName
         binding.textDrugLocation.text = drugAction.configuration.location.abbreviation
-        binding.textLot.text = drugAction.configuration.drug.lot
+        binding.textLot.text = drugAction.configuration.drugApplicationInfo.lot
         binding.root.setOnClickListener {
             onActionActivated.invoke(drugAction)
         }

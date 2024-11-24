@@ -31,7 +31,7 @@ class SelectDrugDialogFragment : SelectItemDialogFragment<Drug> (
             drugTypeId: Int,
             excludeDrugIds: Set<Int> = emptySet(),
             requestKey: String = REQUEST_KEY_SELECT_DRUG
-        ) = SelectDrugDialogFragment().apply {
+        ) = SelectDrugToApplyDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
                     putInt(EXTRA_DRUG_TYPE_ID, drugTypeId)
@@ -85,7 +85,7 @@ class SelectDrugDialogFragment : SelectItemDialogFragment<Drug> (
         }
 
         override fun createDisplayTextProvider(): ItemDisplayTextProvider<Drug> {
-            return ItemDisplayTextProvider { item -> item.nameAndLot }
+            return ItemDisplayTextProvider { item -> item.name }
         }
     }
 }

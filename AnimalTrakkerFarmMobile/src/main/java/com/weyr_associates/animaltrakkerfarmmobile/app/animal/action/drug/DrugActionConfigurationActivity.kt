@@ -18,10 +18,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.ob
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugLocationSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugForApplicationSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityDrugActionConfigurationBinding
-import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugLocation
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import java.util.UUID
 
 class DrugActionConfigurationActivity : AppCompatActivity() {
@@ -41,7 +41,7 @@ class DrugActionConfigurationActivity : AppCompatActivity() {
             excludedDrugIds: Set<Int>
         ) = Intent(context, DrugActionConfigurationActivity::class.java).apply {
             action = ConfigureDrugAction.ACTION_EDIT
-            putExtra(ConfigureDrugAction.EXTRA_DRUG_TYPE_ID, configuration.drug.typeId)
+            putExtra(ConfigureDrugAction.EXTRA_DRUG_TYPE_ID, configuration.drugApplicationInfo.drugTypeId)
             putExtra(ConfigureDrugAction.EXTRA_EDIT_ACTION_ID, actionId)
             putExtra(ConfigureDrugAction.EXTRA_DRUG_ACTION_CONFIGURATION, configuration)
             putExtra(ConfigureDrugAction.EXTRA_EXCLUDED_DRUG_IDS, excludedDrugIds.toIntArray())
@@ -69,7 +69,7 @@ class DrugActionConfigurationActivity : AppCompatActivity() {
             ?.toSet() ?: emptySet()
     }
 
-    private lateinit var drugSelectionPresenter: ItemSelectionPresenter<Drug>
+    private lateinit var drugSelectionPresenter: ItemSelectionPresenter<DrugApplicationInfo>
     private lateinit var drugLocationSelectionPresenter: ItemSelectionPresenter<DrugLocation>
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,11 +79,11 @@ class DrugActionConfigurationActivity : AppCompatActivity() {
         title = resolveTitleFromAction(drugTypeName)
         binding.textDrugLabel.text = drugTypeName
         binding.buttonConfigureDrug.text = resolveConfigureButtonText()
-        drugSelectionPresenter = drugSelectionPresenter(
+        drugSelectionPresenter = drugForApplicationSelectionPresenter(
             drugTypeId = drugTypeId,
             excludedDrugIds = excludedDrugIds,
             button = binding.spinnerButtonSelectDrug,
-            itemDisplayTextProvider = { it.nameAndLot }
+            itemDisplayTextProvider = { it.name }
         ) { drug -> viewModel.updateDrugSelection(drug) }
             .also { it.bindToFlow(this, lifecycleScope, viewModel.drugSelection) }
         drugLocationSelectionPresenter = drugLocationSelectionPresenter(

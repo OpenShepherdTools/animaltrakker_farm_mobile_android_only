@@ -28,7 +28,8 @@ data class AnimalAlertItem(private val animalAlert: AnimalAlert) : HasIdentity<I
     }
 
     private fun DrugWithdrawal.contentForAlert(): String {
-        return "${type.displayName} withdrawal until ${withdrawalDate.formatForDisplay()} for $drugName Lot $drugLot"
+        val drugLotName = drugLot.takeIf { it.isNotBlank() } ?: "???"
+        return "${type.displayName} withdrawal until ${withdrawalDate.formatForDisplay()} for $drugName Lot $drugLotName"
     }
 
     private fun EvaluationSummary.contentForAlert(): String {

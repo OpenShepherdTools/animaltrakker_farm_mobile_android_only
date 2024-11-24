@@ -30,7 +30,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -247,7 +246,7 @@ class OptAgRamBreedingSoundnessViewModel(
                     evaluationEntry
                 )
                 if (evaluationSummary != null) {
-                    animalRepo.addEvaluationSummaryForAnimal(
+                    animalRepo.addEvaluationSummaryAlertForAnimal(
                         animalInfo.id,
                         evaluationSummary,
                         timeStamp

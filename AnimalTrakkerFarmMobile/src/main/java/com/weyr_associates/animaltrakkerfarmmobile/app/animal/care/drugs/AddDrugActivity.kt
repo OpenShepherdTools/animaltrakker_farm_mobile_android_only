@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.AddDrug
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectContactType
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.contactSelectionPresenter
@@ -23,6 +24,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.dateSelectionPrese
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalUnitsSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.unitsSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAddDrugBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
@@ -251,9 +255,19 @@ class AddDrugActivity : AppCompatActivity() {
         private val appContext = context.applicationContext
 
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
-            val drugRepository = DrugRepositoryImpl(DatabaseHandler.create(appContext))
+            val databaseHandler = DatabaseHandler.create(appContext)
+            val drugRepository = DrugRepositoryImpl(databaseHandler)
+            val loadDefaultSpecies = LoadDefaultSpecies(
+                LoadActiveDefaultSettings(
+                    ActiveDefaultSettings.from(appContext),
+                    DefaultSettingsRepositoryImpl(databaseHandler)
+                )
+            )
             @Suppress("UNCHECKED_CAST")
-            return AddDrugViewModel(drugRepository) as T
+            return AddDrugViewModel(
+                drugRepository,
+                loadDefaultSpecies
+            ) as T
         }
     }
 }
