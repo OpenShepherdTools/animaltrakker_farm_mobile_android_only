@@ -40,7 +40,7 @@ class SelectDrugLocationDialogFragment : SelectItemDialogFragment<DrugLocation>(
 
     private class Factory(
         context: Context
-    ) : EntityItemDelegateFactory<DrugLocation, Int>(context) {
+    ) : EntityItemDelegateFactory<DrugLocation>(context) {
         override fun createDataSource(): ItemDataSource<DrugLocation> {
             return object : EntityItemDataSource<DrugLocation>(appContext) {
                 override suspend fun queryItems(filterText: String): List<DrugLocation> {

@@ -25,6 +25,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultUserInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityConfigureEvaluationBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Trait
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.flow.map
@@ -416,7 +417,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                 units11Presenter = optionalUnitsSelectionPresenter(
                     button = spinnerUnitsSelection,
                     requestKey = REQUEST_KEY_SELECT_UNITS_11,
-                    unitsTypeIdFrom = { viewModel.trait11.value.trait?.unitsTypeId ?: -1 }
+                    unitsTypeIdFrom = { viewModel.trait11.value.trait?.unitsTypeId ?: EntityId.UNKNOWN }
                 ) { units -> viewModel.updateUnits11(units) }
                     .also { presenter ->
                         presenter.bindToFlow(
@@ -458,7 +459,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                 units12Presenter = optionalUnitsSelectionPresenter(
                     button = spinnerUnitsSelection,
                     requestKey = REQUEST_KEY_SELECT_UNITS_12,
-                    unitsTypeIdFrom = { viewModel.trait12.value.trait?.unitsTypeId ?: -1 }
+                    unitsTypeIdFrom = { viewModel.trait12.value.trait?.unitsTypeId ?: EntityId.UNKNOWN }
                 ) { units -> viewModel.updateUnits12(units) }
                     .also { presenter ->
                         presenter.bindToFlow(
@@ -500,7 +501,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                 units13Presenter = optionalUnitsSelectionPresenter(
                     button = spinnerUnitsSelection,
                     requestKey = REQUEST_KEY_SELECT_UNITS_13,
-                    unitsTypeIdFrom = { viewModel.trait13.value.trait?.unitsTypeId ?: -1 }
+                    unitsTypeIdFrom = { viewModel.trait13.value.trait?.unitsTypeId ?: EntityId.UNKNOWN }
                 ) { units -> viewModel.updateUnits13(units) }
                     .also { presenter ->
                         presenter.bindToFlow(
@@ -542,7 +543,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                 units14Presenter = optionalUnitsSelectionPresenter(
                     button = spinnerUnitsSelection,
                     requestKey = REQUEST_KEY_SELECT_UNITS_14,
-                    unitsTypeIdFrom = { viewModel.trait14.value.trait?.unitsTypeId ?: -1 }
+                    unitsTypeIdFrom = { viewModel.trait14.value.trait?.unitsTypeId ?: EntityId.UNKNOWN }
                 ) { units -> viewModel.updateUnits14(units) }
                     .also { presenter ->
                         presenter.bindToFlow(
@@ -584,7 +585,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                 units15Presenter = optionalUnitsSelectionPresenter(
                     button = spinnerUnitsSelection,
                     requestKey = REQUEST_KEY_SELECT_UNITS_15,
-                    unitsTypeIdFrom = { viewModel.trait15.value.trait?.unitsTypeId ?: -1 }
+                    unitsTypeIdFrom = { viewModel.trait15.value.trait?.unitsTypeId ?: EntityId.UNKNOWN }
                 ) { units -> viewModel.updateUnits15(units) }
                     .also { presenter ->
                         presenter.bindToFlow(

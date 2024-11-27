@@ -5,10 +5,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.LaboratoryRepo
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 
 class LaboratoryRepositoryImpl(private val databaseHandler: DatabaseHandler) : LaboratoryRepository {
@@ -38,7 +40,7 @@ class LaboratoryRepositoryImpl(private val databaseHandler: DatabaseHandler) : L
 
         fun laboratoryFrom(cursor: Cursor): Laboratory {
             return Laboratory(
-                id = cursor.getInt(CompanyLaboratoryTable.Columns.ID),
+                id = cursor.getEntityId(CompanyLaboratoryTable.Columns.ID),
                 companyId = cursor.getInt(CompanyLaboratoryTable.Columns.COMPANY_ID),
                 name = cursor.getString(CompanyTable.Columns.NAME),
                 licenseNumber = cursor.getString(CompanyLaboratoryTable.Columns.LICENSE_NUMBER),
@@ -51,25 +53,25 @@ class LaboratoryRepositoryImpl(private val databaseHandler: DatabaseHandler) : L
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_LABORATORIES,
             emptyArray()
-        )?.use { cursor ->
+        ).use { cursor ->
             return cursor.readAllItems(::laboratoryFrom)
-        } ?: emptyList()
+        }
     }
 
-    override fun queryLaboratoryById(id: Int): Laboratory? {
+    override fun queryLaboratoryById(id: EntityId): Laboratory? {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_LABORATORY_BY_ID,
             arrayOf(id.toString())
-        )?.use { cursor ->
+        ).use { cursor ->
             cursor.readFirstItem(::laboratoryFrom)
         }
     }
 
-    override fun queryLaboratoryByCompanyId(companyId: Int): Laboratory? {
+    override fun queryLaboratoryByCompanyId(companyId: EntityId): Laboratory? {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_LABORATORY_BY_COMPANY_ID,
             arrayOf(companyId.toString())
-        )?.use { cursor ->
+        ).use { cursor ->
             cursor.readFirstItem(::laboratoryFrom)
         }
     }

@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository
 
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationConfiguration
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Trait
@@ -8,12 +9,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
 import java.time.LocalDateTime
 
 interface EvaluationRepository {
-    suspend fun queryTraitsByType(typeId: Int): List<Trait>
-    suspend fun querySavedEvaluationsForUser(userId: Int, userType: UserType): List<ItemEntry>
-    suspend fun querySavedEvaluationById(id: Int): SavedEvaluation?
+    suspend fun queryTraitsByType(typeId: EntityId): List<Trait>
+    suspend fun querySavedEvaluationsForUser(userId: EntityId, userType: UserType): List<ItemEntry>
+    suspend fun querySavedEvaluationById(id: EntityId): SavedEvaluation?
 
     suspend fun saveEvaluationConfigurationForUser(
-        userId: Int,
+        userId: EntityId,
         userType: UserType,
         configuration: EvaluationConfiguration,
         timeStamp: LocalDateTime

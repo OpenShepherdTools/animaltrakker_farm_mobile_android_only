@@ -4,9 +4,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 data class IdEntry(
-    val id: Int = -1,
+    val id: EntityId = EntityId.UNKNOWN,
     val number: String,
     val type: IdType,
     val color: IdColor,

@@ -28,10 +28,10 @@ class DrugWithdrawalTypeSerializer : KSerializer<DrugWithdrawal.Type> {
 @Serializable
 data class DrugWithdrawal(
     val type: Type,
-    val drugId: Int,
+    val drugId: EntityId,
     val drugName: String,
     val drugLot: String,
-    val withdrawalUnitsId: Int,
+    val withdrawalUnitsId: EntityId,
     @Serializable(with = LocalDateSerializer::class)
     val withdrawalDate: LocalDate,
 ) : Parcelable {

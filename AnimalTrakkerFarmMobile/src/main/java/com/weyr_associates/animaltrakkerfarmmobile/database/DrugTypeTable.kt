@@ -9,7 +9,7 @@ object DrugTypeTable {
 
     fun drugTypeFromCursor(cursor: Cursor): DrugType {
         return DrugType(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             name = cursor.getString(Columns.NAME),
             order = cursor.getInt(Columns.ORDER)
         )

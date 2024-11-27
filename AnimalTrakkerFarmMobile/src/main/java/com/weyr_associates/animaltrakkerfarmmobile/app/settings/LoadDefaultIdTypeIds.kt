@@ -1,9 +1,11 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.settings
 
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+
 data class DefaultIdTypeIds(
-    val primaryIdTypeId: Int,
-    val secondaryIdTypeId: Int,
-    val tertiaryIdTypeId: Int
+    val primaryIdTypeId: EntityId,
+    val secondaryIdTypeId: EntityId,
+    val tertiaryIdTypeId: EntityId
 )
 
 class LoadDefaultIdTypeIds(

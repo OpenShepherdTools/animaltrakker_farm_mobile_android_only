@@ -66,6 +66,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTyp
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityTissueSampleBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
@@ -79,7 +80,7 @@ class TissueSampleActivity : AppCompatActivity() {
             context: Context,
             animalBasicInfo: AnimalBasicInfo,
             titleAddition: String? = null,
-            defaultLabCompanyId: Int? = null,
+            defaultLabCompanyId: EntityId? = null,
             printLabelData: PrintLabelData? = null
         ) = Intent(context, TissueSampleActivity::class.java).apply {
                 action = TissueSample.ACTION_TAKE_TISSUE_SAMPLE_FOR_ANIMAL

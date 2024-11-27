@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.DeathReasonTable.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.DeathReasonTable.Sql.QUERY_DEATH_REASONS_FOR_CONTACT_USER_AND_DEFAULTS
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
 import com.weyr_associates.animaltrakkerfarmmobile.repository.DeathReasonRepository
 import kotlinx.coroutines.Dispatchers
@@ -20,20 +21,20 @@ class DeathReasonRepositoryImpl(
             databaseHandler.readableDatabase.rawQuery(
                 QUERY_DEATH_REASONS_DEFAULTS_ONLY,
                 emptyArray()
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(DeathReasonTable::deathReasonFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
-    override suspend fun queryDeathReasonsByUser(userId: Int, userType: UserType): List<DeathReason> {
+    override suspend fun queryDeathReasonsByUser(userId: EntityId, userType: UserType): List<DeathReason> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 queryForDeathReasonsByUserIdForUserType(userType),
                 arrayOf(userId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(DeathReasonTable::deathReasonFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 

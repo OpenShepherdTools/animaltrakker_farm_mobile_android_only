@@ -30,10 +30,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
+import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
@@ -99,7 +101,7 @@ class SimpleAddAnimalViewModel(
     }
 
     sealed interface UpdateDatabaseEvent : Event {
-        data class Success(val animalName: String, val animalId: Long) : UpdateDatabaseEvent
+        data class Success(val animalName: String, val animalId: EntityId) : UpdateDatabaseEvent
         data class Error(val animalName: String) : UpdateDatabaseEvent
     }
 
@@ -112,11 +114,11 @@ class SimpleAddAnimalViewModel(
     private lateinit var eidIdType: IdType
     private var defaultOwner: Owner? = null
 
-    private var breederId = 0
+    private var breederId = EntityId.UNKNOWN
     private var breederTypeId = 0
-    private var birthTypeId = 0
-    private var rearTypeId = 0
-    private var ownerPremiseId = 0
+    private var birthTypeId = EntityId.UNKNOWN
+    private var rearTypeId = EntityId.UNKNOWN
+    private var ownerPremiseId = EntityId.UNKNOWN
 
     private val _animalName = MutableStateFlow("")
     var animalName: String
@@ -316,8 +318,8 @@ class SimpleAddAnimalViewModel(
 
         val defaults = loadActiveDefaultSettings()
 
-        breederId = defaults.breederId ?: 0
-        breederTypeId = defaults.breederType ?: 0
+        breederId = defaults.breederId ?: EntityId.UNKNOWN
+        breederTypeId = defaults.breederType ?: Breeder.Type.CONTACT.code
         birthTypeId = defaults.birthTypeId
         rearTypeId = defaults.rearTypeId
         ownerPremiseId = defaults.ownerPremiseId
@@ -647,14 +649,14 @@ class SimpleAddAnimalViewModel(
 
             //Look up the owner premise as the first physical or "both" premise for the selected owner
             //if it is not the default owner, otherwise use the default ownerPremiseId from active defaults.
-            val ownerPremiseId = ownerPremiseId.takeIf { it != 0 && selectedOwnerId == defaultOwner?.id }
+            val ownerPremiseId = ownerPremiseId.takeIf { it.isValid && selectedOwnerId == defaultOwner?.id }
                 ?: premiseRepo.queryPhysicalPremiseForOwner(selectedOwnerId, selectedOwnerTypeId)?.id
                 ?: Premise.ID_PREMISE_UNKNOWN
 
-            val birthTypeId = birthTypeId.takeIf { it != 0 } ?: BirthType.ID_UNKNOWN
+            val birthTypeId = birthTypeId.takeIf { it.isValid } ?: BirthType.ID_UNKNOWN
 
             //Setup a transaction and add the animal and its IDs
-            val animalId: Long = saveAnimalAndIdsToDatabase(
+            val animalId: EntityId = saveAnimalAndIdsToDatabase(
                 animalName,
                 selectedBreedId,
                 selectedSexId,
@@ -670,7 +672,7 @@ class SimpleAddAnimalViewModel(
                 todayDateTime
             )
 
-            val succeeded = animalId != -1L
+            val succeeded = animalId.isValid
 
             postEvent(
                 if (succeeded) UpdateDatabaseEvent.Success(animalName, animalId)
@@ -688,19 +690,19 @@ class SimpleAddAnimalViewModel(
 
     private suspend fun saveAnimalAndIdsToDatabase(
         animalName: String,
-        breedId: Int,
-        sexId: Int,
+        breedId: EntityId,
+        sexId: EntityId,
         birthDate: LocalDate,
-        birthTypeId: Int,
-        rearTypeId: Int,
-        ownerId: Int,
+        birthTypeId: EntityId,
+        rearTypeId: EntityId,
+        ownerId: EntityId,
         ownerType: Owner.Type,
-        ownerPremiseId: Int,
-        breederId: Int,
-        breederTypeId: Int,
+        ownerPremiseId: EntityId,
+        breederId: EntityId,
+        breederTypeCode: Int,
         idEntries: List<IdEntry>,
         timeStamp: LocalDateTime
-    ): Long {
+    ): EntityId {
         //Run the whole transaction from dispatch to IO thread to prevent
         // layered transactions from blocking each other.
         return withContext(Dispatchers.IO) {
@@ -718,7 +720,7 @@ class SimpleAddAnimalViewModel(
                     ownerType,
                     ownerPremiseId,
                     breederId,
-                    breederTypeId,
+                    breederTypeCode,
                     timeStamp
                 )
                 //Add its IDs
@@ -738,7 +740,7 @@ class SimpleAddAnimalViewModel(
                 databaseHandler.writableDatabase.setTransactionSuccessful()
                 animalId
             } catch (ex: Exception) {
-                -1
+                EntityId.UNKNOWN //TODO: UUID-CONVERSION, discuss this use of unknown
             } finally {
                 databaseHandler.writableDatabase.endTransaction()
             }

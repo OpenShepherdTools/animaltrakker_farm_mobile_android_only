@@ -23,6 +23,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
@@ -97,7 +98,7 @@ class TissueSampleViewModel(
     }
 
     private lateinit var defaultSpecies: Species
-    private var secondaryIdTypeId: Int = 0
+    private var secondaryIdTypeId: EntityId = EntityId.UNKNOWN
 
     private val _eventFlow = MutableSharedFlow<Event>()
     private val _eventChannel = Channel<Event>()
@@ -235,7 +236,7 @@ class TissueSampleViewModel(
         }
     }
 
-    override fun lookupAnimalInfoById(animalId: Int) {
+    override fun lookupAnimalInfoById(animalId: EntityId) {
         animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 

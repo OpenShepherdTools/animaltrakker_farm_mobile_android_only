@@ -7,10 +7,10 @@ import kotlinx.parcelize.Parcelize
 data class DrugWithdrawalSpec(
     val withdrawal: Int,
     val userWithdrawal: Int,
-    val withdrawalUnitsId: Int
+    val withdrawalUnitsId: EntityId
 ) : Parcelable {
     companion object {
-        fun create(withdrawal: Int?, userWithdrawal: Int?, withdrawalUnitsId: Int?): DrugWithdrawalSpec? {
+        fun create(withdrawal: Int?, userWithdrawal: Int?, withdrawalUnitsId: EntityId?): DrugWithdrawalSpec? {
             return if (withdrawal != null && userWithdrawal != null && withdrawalUnitsId != null) {
                 DrugWithdrawalSpec(
                     withdrawal = withdrawal,

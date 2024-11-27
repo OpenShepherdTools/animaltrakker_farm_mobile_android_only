@@ -146,7 +146,7 @@ class DatabaseManager(context: Context) {
         val appVersion = appContext.versionName
         val timeStamp = LocalDateTime.now().format(BACKUP_TIMESTAMP_FORMAT)
         val (dbVersion, serialNumber) = DatabaseHandler.create(appContext).use {
-            Pair(it.queryUserVersion(), it.querySerialNumber(activeDefaultSettingsId.toLong()))
+            Pair(it.queryUserVersion(), it.querySerialNumber(activeDefaultSettingsId))
         }
         return buildString {
             append(timeStamp)

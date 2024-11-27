@@ -6,8 +6,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 @Parcelize
-sealed interface AnimalAlert : Parcelable, HasIdentity<Int> {
-    override val id: Int
+sealed interface AnimalAlert : Parcelable, HasIdentity {
+    override val id: EntityId
     val alertType: Type
     val animalId: Int
     val eventDate: LocalDate
@@ -21,7 +21,7 @@ sealed interface AnimalAlert : Parcelable, HasIdentity<Int> {
 
 @Parcelize
 data class UserDefinedAlert(
-    override val id: Int,
+    override val id: EntityId,
     override val animalId: Int,
     override val eventDate: LocalDate,
     override val eventTime: LocalTime,
@@ -33,7 +33,7 @@ data class UserDefinedAlert(
 
 @Parcelize
 data class DrugWithdrawalAlert(
-    override val id: Int,
+    override val id: EntityId,
     override val animalId: Int,
     override val eventDate: LocalDate,
     override val eventTime: LocalTime,
@@ -45,7 +45,7 @@ data class DrugWithdrawalAlert(
 
 @Parcelize
 data class EvaluationSummaryAlert(
-    override val id: Int,
+    override val id: EntityId,
     override val animalId: Int,
     override val eventDate: LocalDate,
     override val eventTime: LocalTime,

@@ -9,7 +9,7 @@ object SavedEvaluationTable {
 
     fun itemEntryForSavedEvaluationFromCursor(cursor: Cursor): ItemEntry {
         return ItemEntry(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             name = cursor.getString(Columns.NAME)
         )
     }

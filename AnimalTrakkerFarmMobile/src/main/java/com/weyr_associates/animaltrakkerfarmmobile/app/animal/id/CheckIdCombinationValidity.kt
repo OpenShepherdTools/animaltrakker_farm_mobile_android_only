@@ -6,6 +6,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result.Failure
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result.Success
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 sealed interface IdsValidationError {
 
@@ -75,7 +76,7 @@ class CheckIdCombinationValidity {
         return null
     }
 
-    private fun List<IdEntry>.findIdType(idTypeId: Int): IdType {
+    private fun List<IdEntry>.findIdType(idTypeId: EntityId): IdType {
         return first { it.type.id == idTypeId }.type
     }
 }

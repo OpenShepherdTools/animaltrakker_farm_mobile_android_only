@@ -3,6 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 data class IdInput(
     val number: String?,
@@ -10,7 +11,7 @@ data class IdInput(
     val color: IdColor?,
     val location: IdLocation?
 ) {
-    fun toEntry(id: Int = -1): IdEntry {
+    fun toEntry(id: EntityId = EntityId.UNKNOWN): IdEntry {
         return IdEntry(
             id = id,
             number = requireNotNull(

@@ -50,7 +50,7 @@ class SelectIdColorDialogFragment : SelectItemDialogFragment<IdColor>(
 
     private class Factory(
         context: Context
-    ) : EntityItemDelegateFactory<IdColor, Int>(context) {
+    ) : EntityItemDelegateFactory<IdColor>(context) {
         override fun createDataSource(): ItemDataSource<IdColor> {
             return object : EntityItemDataSource<IdColor>(appContext) {
                 private val idColorRepo = IdColorRepositoryImpl(databaseHandler)

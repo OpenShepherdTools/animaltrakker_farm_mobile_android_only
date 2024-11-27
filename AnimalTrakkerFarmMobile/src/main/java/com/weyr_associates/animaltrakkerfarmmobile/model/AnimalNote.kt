@@ -7,10 +7,10 @@ import java.time.LocalTime
 
 @Parcelize
 data class AnimalNote(
-    override val id: Int,
+    override val id: EntityId,
     val animalId: Int,
     val noteText: String,
     val noteDate: LocalDate,
     val noteTime: LocalTime,
     val predefinedNoteId: Int = -1
-) : Parcelable, HasIdentity<Int>
+) : Parcelable, HasIdentity

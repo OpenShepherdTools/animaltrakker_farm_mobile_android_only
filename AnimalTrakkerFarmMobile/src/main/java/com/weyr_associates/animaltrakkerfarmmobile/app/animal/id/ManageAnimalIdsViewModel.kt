@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -145,7 +146,7 @@ class ManageAnimalIdsViewModel(
         _selectedIdColor.update { idColor }
     }
 
-    override fun lookupAnimalInfoById(animalId: Int) {
+    override fun lookupAnimalInfoById(animalId: EntityId) {
         animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 
@@ -210,7 +211,7 @@ class ManageAnimalIdsViewModel(
         }
     }
 
-    fun removeId(id: Int, removeReasonId: Int) {
+    fun removeId(id: EntityId, removeReasonId: EntityId) {
         val animalInfo = animalInfoState.value
             .takeAs<AnimalInfoState.Loaded>()
             ?.animalBasicInfo
@@ -262,7 +263,7 @@ class ManageAnimalIdsViewModel(
         }
 
         val resultingId = animalRepo.addIdToAnimal(
-            animalInfo.id.toLong(),
+            animalInfo.id,
             idEntry.type.id,
             idEntry.color.id,
             idEntry.location.id,
@@ -270,7 +271,7 @@ class ManageAnimalIdsViewModel(
             idEntry.isOfficial,
             LocalDateTime.now()
         )
-        if (resultingId != -1L) {
+        if (resultingId != EntityId.UNKNOWN) {
             autoUpdateTrichId.autoIncrementIfRequired(idEntry)
             animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
             clearData()
@@ -279,7 +280,7 @@ class ManageAnimalIdsViewModel(
         }
     }
 
-    private suspend fun executeRemoveId(animalId: Int, id: Int, removeReasonId: Int) {
+    private suspend fun executeRemoveId(animalId: EntityId, id: EntityId, removeReasonId: EntityId) {
         val success = animalRepo.removeIdFromAnimal(id, removeReasonId, LocalDateTime.now())
         if (success) {
             animalInfoLookup.lookupAnimalInfoById(animalId)

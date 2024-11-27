@@ -10,19 +10,19 @@ object DeathReasonTable {
     const val NAME = "death_reason_table"
 
     fun deathReasonFromCursor(cursor: Cursor): DeathReason {
-        val contactId = cursor.getInt(Columns.CONTACT_ID)
-        val companyId = cursor.getInt(Columns.COMPANY_ID)
+        val contactId = cursor.getEntityId(Columns.CONTACT_ID)
+        val companyId = cursor.getEntityId(Columns.COMPANY_ID)
         return DeathReason(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             reason = cursor.getString(Columns.REASON),
             userId = when {
-                contactId != 0 -> contactId
-                companyId != 0 -> companyId
+                contactId.isValid -> contactId
+                companyId.isValid -> companyId
                 else -> throw IllegalStateException("Unable to determine user id. Contact and company are both 0.")
             },
             userType = when {
-                contactId != 0 -> UserType.CONTACT
-                companyId != 0 -> UserType.COMPANY
+                contactId.isValid -> UserType.CONTACT
+                companyId.isValid -> UserType.COMPANY
                 else -> throw IllegalStateException("Unable to determine user type. Contact and company are both 0.")
             },
             order = cursor.getInt(Columns.ORDER)

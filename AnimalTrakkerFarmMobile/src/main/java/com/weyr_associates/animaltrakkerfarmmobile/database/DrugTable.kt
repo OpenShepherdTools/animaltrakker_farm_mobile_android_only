@@ -9,8 +9,8 @@ object DrugTable {
 
     fun drugFromCursor(cursor: Cursor): Drug {
         return Drug(
-            id = cursor.getInt(Columns.ID),
-            typeId = cursor.getInt(Columns.TYPE_ID),
+            id = cursor.getEntityId(Columns.ID),
+            typeId = cursor.getEntityId(Columns.TYPE_ID),
             tradeName = cursor.getString(Columns.TRADE_NAME),
             genericName = cursor.getString(Columns.GENERIC_NAME),
             isRemovable = cursor.getBoolean(Columns.IS_REMOVABLE),

@@ -9,6 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -56,14 +57,14 @@ class SelectAnimalViewModel(
     )
 
     private data class Defaults(
-        val speciesId: Int,
+        val speciesId: EntityId,
         val eidIdType: IdType
     )
 
     private data class Search(
         val searchTerm: String,
         val idType: IdType,
-        val speciesId: Int,
+        val speciesId: EntityId,
     )
 
     private data class SearchResults(

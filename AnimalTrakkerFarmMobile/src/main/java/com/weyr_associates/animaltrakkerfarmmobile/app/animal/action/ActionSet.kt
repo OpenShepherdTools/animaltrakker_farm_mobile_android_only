@@ -9,6 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAc
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import java.util.UUID
 
 data class ActionSet(
@@ -186,7 +187,7 @@ data class ActionSet(
         } else drugActions
     }
 
-    private fun drugActionsForDrug(drugTypeId: Int): List<DrugAction> = when (drugTypeId) {
+    private fun drugActionsForDrug(drugTypeId: EntityId): List<DrugAction> = when (drugTypeId) {
         DrugType.ID_VACCINE -> vaccines
         DrugType.ID_DEWORMER -> dewormers
         else -> otherDrugs

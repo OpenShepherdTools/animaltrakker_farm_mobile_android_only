@@ -9,7 +9,7 @@ object SpeciesTable {
 
     fun speciesFromCursor(cursor: Cursor): Species {
         return Species(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             commonName = cursor.getString(Columns.COMMON_NAME)
         )
     }

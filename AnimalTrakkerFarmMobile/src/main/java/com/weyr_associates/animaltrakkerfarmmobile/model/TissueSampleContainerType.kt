@@ -5,8 +5,8 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class TissueSampleContainerType(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
     override val abbreviation: String,
     val order: Int
-) : Parcelable, HasIdentity<Int>, HasName, HasAbbreviation
+) : Parcelable, HasIdentity, HasName, HasAbbreviation

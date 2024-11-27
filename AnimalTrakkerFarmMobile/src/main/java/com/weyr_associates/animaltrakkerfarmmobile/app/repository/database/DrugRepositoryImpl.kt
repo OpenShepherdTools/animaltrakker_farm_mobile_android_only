@@ -10,10 +10,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugWithdrawalTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
-import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
+import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.database.getOptEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
+import com.weyr_associates.animaltrakkerfarmmobile.database.put
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
@@ -21,6 +23,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugDosageSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalSpec
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -49,7 +52,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
         }
     }
 
-    override suspend fun queryDrugsByType(drugTypeId: Int): List<Drug> {
+    override suspend fun queryDrugsByType(drugTypeId: EntityId): List<Drug> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 DrugTable.Sql.QUERY_DRUGS_BY_TYPE,
@@ -60,7 +63,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
         }
     }
 
-    override suspend fun queryDrugById(drugId: Long): Drug? {
+    override suspend fun queryDrugById(drugId: EntityId): Drug? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 DrugTable.Sql.QUERY_DRUG_BY_ID,
@@ -71,7 +74,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
         }
     }
 
-    override suspend fun queryAvailableDrugsByType(drugTypeId: Int): List<DrugApplicationInfo> {
+    override suspend fun queryAvailableDrugsByType(drugTypeId: EntityId): List<DrugApplicationInfo> {
         return withContext(Dispatchers.IO) {
             val drugApplicationInfo = databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_AVAILABLE_DRUGS_BY_TYPE,
@@ -85,7 +88,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
         }
     }
 
-    override suspend fun queryDrugDosageSpecForSpecies(drugId: Int, speciesId: Int): DrugDosageSpec? {
+    override suspend fun queryDrugDosageSpecForSpecies(drugId: EntityId, speciesId: EntityId): DrugDosageSpec? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_DRUG_DOSAGE_SPEC_FOR_DRUG_FOR_SPECIES,
@@ -97,19 +100,19 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
     }
 
     override suspend fun addDrug(
-        drugTypeId: Int,
+        drugTypeId: EntityId,
         officialDrugName: String,
         genericDrugName: String,
         isRemovable: Boolean,
-        speciesId: Int,
+        speciesId: EntityId,
         officialDrugDose: String,
         userDrugDose: String,
         meatWithdrawalSpec: DrugWithdrawalSpec?,
         milkWithdrawalSpec: DrugWithdrawalSpec?,
         isOffLabel: Boolean,
-        offLabelVetContactId: Int?,
+        offLabelVetContactId: EntityId?,
         timeStamp: LocalDateTime
-    ): Long {
+    ): EntityId {
         return databaseHandler.writableDatabase.run {
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
@@ -162,7 +165,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     }
                 )
                 setTransactionSuccessful()
-                drugId
+                EntityId(drugId)
             } finally {
                 endTransaction()
             }
@@ -170,15 +173,15 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
     }
 
     override suspend fun addDrugLot(
-        drugId: Int,
+        drugId: EntityId,
         drugLot: String,
         expirationDate: LocalDate,
         cost: Float?,
-        currencyUnitsId: Int?,
+        currencyUnitsId: EntityId?,
         amountPurchased: String?,
         purchaseDate: LocalDate?,
         timeStamp: LocalDateTime
-    ): Long {
+    ): EntityId {
         return databaseHandler.writableDatabase.run {
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
@@ -207,14 +210,18 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                         put(DrugLotTable.Columns.CREATED, timeStampString)
                         put(DrugLotTable.Columns.MODIFIED, timeStampString)
                     }
-                ).also { setTransactionSuccessful() }
+                ).let {
+                    EntityId(it)
+                }.also {
+                    setTransactionSuccessful()
+                }
             } finally {
                 endTransaction()
             }
         }
     }
 
-    private suspend fun queryDrugDosageSpecs(drugId: Int): List<DrugDosageSpec> {
+    private suspend fun queryDrugDosageSpecs(drugId: EntityId): List<DrugDosageSpec> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_DRUG_DOSAGE_SPECS_FOR_DRUG,
@@ -246,11 +253,11 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
 
         fun drugApplicationInfoFromCursor(cursor: Cursor): DrugApplicationInfo {
             return DrugApplicationInfo(
-                drugId = cursor.getInt(DrugLotTable.Columns.DRUG_ID),
-                drugTypeId = cursor.getInt(DrugTable.Columns.TYPE_ID),
+                drugId = cursor.getEntityId(DrugLotTable.Columns.DRUG_ID),
+                drugTypeId = cursor.getEntityId(DrugTable.Columns.TYPE_ID),
                 tradeDrugName = cursor.getString(DrugTable.Columns.TRADE_NAME),
                 genericDrugName = cursor.getString(DrugTable.Columns.GENERIC_NAME),
-                drugLotId = cursor.getInt(DrugLotTable.Columns.ID),
+                drugLotId = cursor.getEntityId(DrugLotTable.Columns.ID),
                 lot = cursor.getOptString(DrugLotTable.Columns.LOT),
                 isGone = cursor.getBoolean(DrugLotTable.Columns.IS_GONE),
                 drugDosageSpecs = emptyList()
@@ -260,7 +267,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
         fun drugDosageSpecFromCursor(cursor: Cursor): DrugDosageSpec {
             val meatWithdrawal = cursor.getOptInt(DrugWithdrawalTable.Columns.MEAT_WITHDRAWAL)
             val userMeatWithdrawal = cursor.getOptInt(DrugWithdrawalTable.Columns.USER_MEAT_WITHDRAWAL)
-            val meatWithdrawalUnitsId = cursor.getOptInt(DrugWithdrawalTable.Columns.MEAT_WITHDRAWAL_UNITS_ID)
+            val meatWithdrawalUnitsId = cursor.getOptEntityId(DrugWithdrawalTable.Columns.MEAT_WITHDRAWAL_UNITS_ID)
 
             val meatWithdrawalSpec = DrugWithdrawalSpec.create(
                 withdrawal = meatWithdrawal,
@@ -270,7 +277,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
 
             val milkWithdrawal = cursor.getOptInt(DrugWithdrawalTable.Columns.MILK_WITHDRAWAL)
             val userMilkWithdrawal = cursor.getOptInt(DrugWithdrawalTable.Columns.USER_MILK_WITHDRAWAL)
-            val milkWithdrawalUnitsId = cursor.getOptInt(DrugWithdrawalTable.Columns.MILK_WITHDRAWAL_UNITS_ID)
+            val milkWithdrawalUnitsId = cursor.getOptEntityId(DrugWithdrawalTable.Columns.MILK_WITHDRAWAL_UNITS_ID)
 
             val milkWithdrawalSpec = DrugWithdrawalSpec.create(
                 withdrawal = milkWithdrawal,
@@ -279,9 +286,9 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             )
 
             return DrugDosageSpec(
-                id = cursor.getInt(DrugWithdrawalTable.Columns.ID),
-                drugId = cursor.getInt(DrugWithdrawalTable.Columns.DRUG_ID),
-                speciesId = cursor.getInt(DrugWithdrawalTable.Columns.SPECIES_ID),
+                id = cursor.getEntityId(DrugWithdrawalTable.Columns.ID),
+                drugId = cursor.getEntityId(DrugWithdrawalTable.Columns.DRUG_ID),
+                speciesId = cursor.getEntityId(DrugWithdrawalTable.Columns.SPECIES_ID),
                 officialDrugDosage = cursor.getString(DrugWithdrawalTable.Columns.OFFICIAL_DRUG_DOSAGE),
                 userDrugDosage = cursor.getOptString(DrugWithdrawalTable.Columns.USER_DRUG_DOSAGE),
                 meatWithdrawalSpec = meatWithdrawalSpec,
