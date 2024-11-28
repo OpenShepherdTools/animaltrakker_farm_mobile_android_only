@@ -6,14 +6,14 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class DrugDosageSpec(
-    override val id: Int,
-    val drugId: Int,
-    val speciesId: Int,
+    override val id: EntityId,
+    val drugId: EntityId,
+    val speciesId: EntityId,
     val officialDrugDosage: String,
     val userDrugDosage: String?,
     val meatWithdrawalSpec: DrugWithdrawalSpec?,
     val milkWithdrawalSpec: DrugWithdrawalSpec?
-) : Parcelable, HasIdentity<Int> {
+) : Parcelable, HasIdentity {
     @IgnoredOnParcel
     val effectiveDrugDosage: String =
         userDrugDosage ?: officialDrugDosage

@@ -11,7 +11,7 @@ data class AnimalDetails(
     val parentage: AnimalParentage?,
     val breeders: AnimalBreeders?,
     val weight: AnimalWeight?
-) : Parcelable, HasIdentity<Int> {
-    override val id: Int
+) : Parcelable, HasIdentity {
+    override val id: EntityId
         get() = basicInfo.id
 }

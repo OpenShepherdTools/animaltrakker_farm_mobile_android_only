@@ -50,7 +50,7 @@ class SelectIdLocationDialogFragment : SelectItemDialogFragment<IdLocation>(
 
     private class Factory(
         context: Context
-    ) : EntityItemDelegateFactory<IdLocation, Int>(context) {
+    ) : EntityItemDelegateFactory<IdLocation>(context) {
         override fun createDataSource(): ItemDataSource<IdLocation> {
             return object : EntityItemDataSource<IdLocation>(appContext) {
                 private val idLocationRepo = IdLocationRepositoryImpl(databaseHandler)

@@ -9,6 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,7 +52,7 @@ class AnimalDeathViewModel(
 
     private val _isUpdatingDatabase = MutableStateFlow(false)
 
-    override fun lookupAnimalInfoById(animalId: Int) {
+    override fun lookupAnimalInfoById(animalId: EntityId) {
         animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 

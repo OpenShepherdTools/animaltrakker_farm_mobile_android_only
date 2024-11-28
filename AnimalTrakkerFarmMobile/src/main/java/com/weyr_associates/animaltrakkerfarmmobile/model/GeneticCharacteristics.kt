@@ -9,15 +9,15 @@ import java.time.LocalTime
 
 @Parcelize
 data class AnimalGeneticCharacteristics(
-    val animalId: Int,
+    val animalId: EntityId,
     val geneticCharacteristics: List<AnimalGeneticCharacteristic>
 ) : Parcelable
 
 @Parcelize
 data class AnimalGeneticCharacteristic(
-    val id: Int,
-    val geneticCharacteristicId: Int,
-    val geneticCharacteristicValueId: Int,
+    val id: EntityId,
+    val geneticCharacteristicId: EntityId,
+    val geneticCharacteristicValueId: EntityId,
     val geneticCharacteristic: GeneticCharacteristic,
     val calculationMethod: GeneticCharacteristic.CalculationMethod,
     val date: LocalDate,
@@ -31,13 +31,13 @@ data class AnimalGeneticCharacteristic(
 
 sealed interface GeneticCharacteristic : Parcelable {
     companion object {
-        const val ID_CODON_112 = 1
-        const val ID_CODON_136 = 2
-        const val ID_CODON_141 = 3
-        const val ID_CODON_154 = 4
-        const val ID_CODON_171 = 5
-        const val ID_HORN_TYPE = 6
-        const val ID_COAT_COLOR = 7
+        val ID_CODON_112 = EntityId(1)
+        val ID_CODON_136 = EntityId(2)
+        val ID_CODON_141 = EntityId(3)
+        val ID_CODON_154 = EntityId(4)
+        val ID_CODON_171 = EntityId(5)
+        val ID_HORN_TYPE = EntityId(6)
+        val ID_COAT_COLOR = EntityId(7)
     }
 
     enum class Type(val id: Int) {
@@ -48,17 +48,17 @@ sealed interface GeneticCharacteristic : Parcelable {
 
     @Parcelize
     data class CalculationMethod(
-        val id: Int,
+        val id: EntityId,
         val name: String,
         val order: Int = -1
     ) : Parcelable
 
-    val id: Int
+    val id: EntityId
     val name: String
     val type: Type
 }
 
-enum class Codon(val id: Int, val code: String) {
+enum class Codon(val id: EntityId, val code: String) {
     CODE_112(GeneticCharacteristic.ID_CODON_112, "112"),
     CODE_136(GeneticCharacteristic.ID_CODON_136, "136"),
     CODE_141(GeneticCharacteristic.ID_CODON_141, "141"),
@@ -66,7 +66,7 @@ enum class Codon(val id: Int, val code: String) {
     CODE_171(GeneticCharacteristic.ID_CODON_171, "171");
 
     companion object {
-        fun fromId(id: Int): Codon? {
+        fun fromId(id: EntityId): Codon? {
             return entries.firstOrNull { it.id == id }
         }
     }
@@ -74,7 +74,7 @@ enum class Codon(val id: Int, val code: String) {
 
 @Parcelize
 data class CodonCharacteristic(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
     val codon: Codon,
     val alleles: String
@@ -86,7 +86,7 @@ data class CodonCharacteristic(
 
 @Parcelize
 data class CoatColorCharacteristic(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
     val coatColor: String,
     val coatColorAbbreviation: String
@@ -98,7 +98,7 @@ data class CoatColorCharacteristic(
 
 @Parcelize
 data class HornTypeCharacteristic(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
     val hornType: String,
     val hornTypeAbbreviation: String

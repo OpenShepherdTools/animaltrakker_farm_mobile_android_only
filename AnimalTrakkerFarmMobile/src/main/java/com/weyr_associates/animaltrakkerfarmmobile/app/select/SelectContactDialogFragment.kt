@@ -58,7 +58,7 @@ class SelectContactDialogFragment : SelectItemDialogFragment<Contact>(
     private class Factory(
         context: Context,
         private val contactType: SelectContactType
-    ) : EntityItemDelegateFactory<Contact, Int>(context) {
+    ) : EntityItemDelegateFactory<Contact>(context) {
         override fun createDataSource(): ItemDataSource<Contact> {
             return object : EntityItemDataSource<Contact>(appContext) {
                 private val repo = ContactRepositoryImpl(databaseHandler)

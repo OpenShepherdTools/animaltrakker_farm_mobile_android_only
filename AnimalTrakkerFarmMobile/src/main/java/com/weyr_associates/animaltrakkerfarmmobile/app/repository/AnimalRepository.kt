@@ -1,13 +1,11 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository
 
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.ActionSet
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
@@ -16,6 +14,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
@@ -27,191 +26,191 @@ import java.time.LocalDateTime
 interface AnimalRepository {
     suspend fun searchAnimalsByIdType(
         partialId: String,
-        idTypeId: Int,
-        speciesId: Int,
+        idTypeId: EntityId,
+        speciesId: EntityId,
         sexStandard: SexStandard? = null
     ): List<AnimalBasicInfo>
 
     suspend fun searchAnimalsByName(
         partialName: String,
-        speciesId: Int,
+        speciesId: EntityId,
         sexStandard: SexStandard? = null
     ): List<AnimalBasicInfo>
 
-    suspend fun queryAnimalBasicInfoByAnimalId(animalId: Int): AnimalBasicInfo?
+    suspend fun queryAnimalBasicInfoByAnimalId(animalId: EntityId): AnimalBasicInfo?
 
     suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo?
 
-    suspend fun queryAnimalDetailsByAnimalId(animalId: Int): AnimalDetails?
+    suspend fun queryAnimalDetailsByAnimalId(animalId: EntityId): AnimalDetails?
 
-    suspend fun queryAnimalSpecies(animalId: Int): Int?
+    suspend fun queryAnimalSpecies(animalId: EntityId): EntityId?
 
     suspend fun queryEIDExistence(eidNumber: String): Boolean
 
-    suspend fun queryEIDExistenceForUpdate(idToUpdate: Int, eidNumber: String): Boolean
+    suspend fun queryEIDExistenceForUpdate(idToUpdate: EntityId, eidNumber: String): Boolean
 
-    suspend fun queryAnimalCurrentPremise(animalId: Int): Int
+    suspend fun queryAnimalCurrentPremise(animalId: EntityId): EntityId
 
-    suspend fun queryAnimalLifetime(animalId: Int): AnimalLifetime?
+    suspend fun queryAnimalLifetime(animalId: EntityId): AnimalLifetime?
 
-    suspend fun queryAnimalRearing(animalId: Int): AnimalRearing?
+    suspend fun queryAnimalRearing(animalId: EntityId): AnimalRearing?
 
-    suspend fun queryAnimalParentage(animalId: Int): AnimalParentage?
+    suspend fun queryAnimalParentage(animalId: EntityId): AnimalParentage?
 
-    suspend fun queryAnimalBreeders(animalId: Int): AnimalBreeders?
+    suspend fun queryAnimalBreeders(animalId: EntityId): AnimalBreeders?
 
-    suspend fun queryAnimalLastEvaluationWeight(animalId: Int): AnimalWeight?
+    suspend fun queryAnimalLastEvaluationWeight(animalId: EntityId): AnimalWeight?
 
-    suspend fun queryAnimalNoteHistory(animalId: Int): List<AnimalNote>
+    suspend fun queryAnimalNoteHistory(animalId: EntityId): List<AnimalNote>
 
-    suspend fun queryAnimalDrugHistory(animalId: Int): List<AnimalDrugEvent>
+    suspend fun queryAnimalDrugHistory(animalId: EntityId): List<AnimalDrugEvent>
 
-    suspend fun queryAnimalTissueSampleHistory(animalId: Int): List<TissueSampleEvent>
+    suspend fun queryAnimalTissueSampleHistory(animalId: EntityId): List<TissueSampleEvent>
 
-    suspend fun queryAnimalTissueTestHistory(animalId: Int): List<TissueTestEvent>
+    suspend fun queryAnimalTissueTestHistory(animalId: EntityId): List<TissueTestEvent>
 
-    suspend fun queryAnimalEvaluationHistory(animalId: Int): List<AnimalEvaluation>
+    suspend fun queryAnimalEvaluationHistory(animalId: EntityId): List<AnimalEvaluation>
 
-    suspend fun queryAnimalAlerts(animalId: Int): List<AnimalAlert>
+    suspend fun queryAnimalAlerts(animalId: EntityId): List<AnimalAlert>
 
-    suspend fun queryGeneticCharacteristics(animalId: Int): AnimalGeneticCharacteristics
+    suspend fun queryGeneticCharacteristics(animalId: EntityId): AnimalGeneticCharacteristics
 
     suspend fun addAnimal(
         animalName: String,
-        breedId: Int,
-        sexId: Int,
+        breedId: EntityId,
+        sexId: EntityId,
         birthDate: LocalDate,
-        birthTypeId: Int,
-        rearTypeId: Int,
-        ownerId: Int,
+        birthTypeId: EntityId,
+        rearTypeId: EntityId,
+        ownerId: EntityId,
         ownerType: Owner.Type,
-        ownerPremiseId: Int,
-        breederId: Int,
-        breederTypeId: Int,
+        ownerPremiseId: EntityId,
+        breederId: EntityId,
+        breederTypeCode: Int,
         timeStampOn: LocalDateTime
-    ): Long
+    ): EntityId
 
     suspend fun addNotesToAnimal(
-        animalId: Int,
+        animalId: EntityId,
         customNote: String?,
-        predefinedNoteIds: List<Int>,
+        predefinedNoteIds: List<EntityId>,
         timeStamp: LocalDateTime
     )
 
     suspend fun addAlertForAnimal(
-        animalId: Int,
+        animalId: EntityId,
         alert: String,
         timeStamp: LocalDateTime
     )
 
     suspend fun addDrugWithdrawalAlertForAnimal(
-        animalId: Int,
+        animalId: EntityId,
         drugWithdrawal: DrugWithdrawal,
         timeStamp: LocalDateTime
     )
 
     suspend fun addEvaluationSummaryAlertForAnimal(
-        animalId: Int,
+        animalId: EntityId,
         evaluationSummary: EvaluationSummary,
         timeStamp: LocalDateTime
     )
 
     suspend fun addIdToAnimal(
-        animalId: Long,
-        idTypeId: Int,
-        idColorId: Int,
-        idLocationId: Int,
+        animalId: EntityId,
+        idTypeId: EntityId,
+        idColorId: EntityId,
+        idLocationId: EntityId,
         idNumber: String,
         isOfficial: Boolean,
         timeStampOn: LocalDateTime
-    ): Long
+    ): EntityId
 
     suspend fun updateIdOnAnimal(
-        id: Int,
-        typeId: Int,
-        colorId: Int,
-        locationId: Int,
+        id: EntityId,
+        typeId: EntityId,
+        colorId: EntityId,
+        locationId: EntityId,
         number: String,
         timeStamp: LocalDateTime
     ): Boolean
 
     suspend fun removeIdFromAnimal(
-        id: Int,
-        removeReasonId: Int,
+        id: EntityId,
+        removeReasonId: EntityId,
         timeStamp: LocalDateTime
     ): Boolean
 
     suspend fun addEvaluationForAnimal(
-        animalId: Int,
+        animalId: EntityId,
         ageInDays: Long,
         timeStamp: LocalDateTime,
-        trait01Id: Int,
+        trait01Id: EntityId,
         trait01Score: Int,
-        trait02Id: Int,
+        trait02Id: EntityId,
         trait02Score: Int,
-        trait03Id: Int,
+        trait03Id: EntityId,
         trait03Score: Int,
-        trait04Id: Int,
+        trait04Id: EntityId,
         trait04Score: Int,
-        trait05Id: Int,
+        trait05Id: EntityId,
         trait05Score: Int,
-        trait06Id: Int,
+        trait06Id: EntityId,
         trait06Score: Int,
-        trait07Id: Int,
+        trait07Id: EntityId,
         trait07Score: Int,
-        trait08Id: Int,
+        trait08Id: EntityId,
         trait08Score: Int,
-        trait09Id: Int,
+        trait09Id: EntityId,
         trait09Score: Int,
-        trait10Id: Int,
+        trait10Id: EntityId,
         trait10Score: Int,
-        trait11Id: Int,
+        trait11Id: EntityId,
         trait11Score: Float,
-        trait11UnitsId: Int,
-        trait12Id: Int,
+        trait11UnitsId: EntityId,
+        trait12Id: EntityId,
         trait12Score: Float,
-        trait12UnitsId: Int,
-        trait13Id: Int,
+        trait12UnitsId: EntityId,
+        trait13Id: EntityId,
         trait13Score: Float,
-        trait13UnitsId: Int,
-        trait14Id: Int,
+        trait13UnitsId: EntityId,
+        trait14Id: EntityId,
         trait14Score: Float,
-        trait14UnitsId: Int,
-        trait15Id: Int,
+        trait14UnitsId: EntityId,
+        trait15Id: EntityId,
         trait15Score: Float,
-        trait15UnitsId: Int,
-        trait16Id: Int,
-        trait16OptionId: Int,
-        trait17Id: Int,
-        trait17OptionId: Int,
-        trait18Id: Int,
-        trait18OptionId: Int,
-        trait19Id: Int,
-        trait19OptionId: Int,
-        trait20Id: Int,
-        trait20OptionId: Int
-    ): Long
+        trait15UnitsId: EntityId,
+        trait16Id: EntityId,
+        trait16OptionId: EntityId,
+        trait17Id: EntityId,
+        trait17OptionId: EntityId,
+        trait18Id: EntityId,
+        trait18OptionId: EntityId,
+        trait19Id: EntityId,
+        trait19OptionId: EntityId,
+        trait20Id: EntityId,
+        trait20OptionId: EntityId
+    ): EntityId
 
     suspend fun addTissueTestForAnimal(
-        animalId: Int,
-        tissueSampleTypeId: Int,
-        tissueSampleContainerTypeId: Int,
+        animalId: EntityId,
+        tissueSampleTypeId: EntityId,
+        tissueSampleContainerTypeId: EntityId,
         tissueSampleContainerId: String,
         tissueSampleContainerExpDate: String,
-        tissueTestId: Int,
-        laboratoryId: Int,
+        tissueTestId: EntityId,
+        laboratoryId: EntityId,
         timeStampOn: LocalDateTime
-    ): Long
+    ): EntityId
 
     suspend fun markAnimalDeceased(
-        animalId: Int,
-        deathReasonId: Int,
+        animalId: EntityId,
+        deathReasonId: EntityId,
         deathDate: LocalDate,
         timeStamp: LocalDateTime
     )
 
     suspend fun recordAnimalWeight(
-        animalId: Int,
+        animalId: EntityId,
         weight: Float,
         weightUnits: UnitOfMeasure,
         ageInDays: Long,
@@ -219,15 +218,15 @@ interface AnimalRepository {
     )
 
     suspend fun recordDrugAdministeredToAnimal(
-        animalId: Int,
-        drugLotId: Int,
-        drugLocationId: Int,
+        animalId: EntityId,
+        drugLotId: EntityId,
+        drugLocationId: EntityId,
         drugDosage: String,
         timeStamp: LocalDateTime
     )
 
     suspend fun recordAnimalWeaned(
-        animalId: Int,
+        animalId: EntityId,
         timeStamp: LocalDateTime
     )
 }

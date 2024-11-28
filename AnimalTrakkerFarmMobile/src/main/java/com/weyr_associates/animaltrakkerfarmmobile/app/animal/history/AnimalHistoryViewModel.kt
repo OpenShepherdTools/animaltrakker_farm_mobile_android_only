@@ -12,6 +12,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalReposito
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import kotlinx.coroutines.flow.Flow
@@ -89,7 +90,7 @@ class AnimalHistoryViewModel(
         )
     }
 
-    override fun lookupAnimalInfoById(animalId: Int) {
+    override fun lookupAnimalInfoById(animalId: EntityId) {
         animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 

@@ -8,6 +8,8 @@ import androidx.fragment.app.FragmentActivity
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.EntityItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
@@ -18,6 +20,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDia
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.optionalItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Trait
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 
@@ -26,10 +29,10 @@ class SelectTraitDialogFragment : SelectItemDialogFragment<Trait>(
     R.string.title_select_trait
 ) {
     companion object {
-        fun newInstance(traitTypeId: Int, requestKey: String = REQUEST_KEY_SELECT_TRAIT) =
+        fun newInstance(traitTypeId: EntityId, requestKey: String = REQUEST_KEY_SELECT_TRAIT) =
             SelectTraitDialogFragment().apply {
                 arguments = Bundle().apply {
-                    putInt(EXTRA_TRAIT_TYPE_ID, traitTypeId)
+                    putEntityId(EXTRA_TRAIT_TYPE_ID, traitTypeId)
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
                 }
             }
@@ -39,13 +42,13 @@ class SelectTraitDialogFragment : SelectItemDialogFragment<Trait>(
     }
 
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<Trait> {
-        return Factory(context, requireArguments().getInt(EXTRA_TRAIT_TYPE_ID))
+        return Factory(context, requireArguments().getEntityId(EXTRA_TRAIT_TYPE_ID))
     }
 
     private class Factory(
         context: Context,
-        private val traitTypeId: Int
-    ) : EntityItemDelegateFactory<Trait, Int>(context) {
+        private val traitTypeId: EntityId
+    ) : EntityItemDelegateFactory<Trait>(context) {
         override fun createDataSource(): ItemDataSource<Trait> {
             return object : EntityItemDataSource<Trait>(appContext) {
                 private val repo = EvaluationRepositoryImpl(databaseHandler)
@@ -60,7 +63,7 @@ class SelectTraitDialogFragment : SelectItemDialogFragment<Trait>(
 // region Launch Helpers
 
 fun FragmentActivity.traitSelectionPresenter(
-    traitTypeId: Int,
+    traitTypeId: EntityId,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -79,7 +82,7 @@ fun FragmentActivity.traitSelectionPresenter(
 }
 
 fun FragmentActivity.optionalTraitSelectionPresenter(
-    traitTypeId: Int,
+    traitTypeId: EntityId,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -98,7 +101,7 @@ fun FragmentActivity.optionalTraitSelectionPresenter(
 }
 
 fun Fragment.traitSelectionPresenter(
-    traitTypeId: Int,
+    traitTypeId: EntityId,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -117,7 +120,7 @@ fun Fragment.traitSelectionPresenter(
 }
 
 fun Fragment.optionalTraitSelectionPresenter(
-    traitTypeId: Int,
+    traitTypeId: EntityId,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -137,7 +140,7 @@ fun Fragment.optionalTraitSelectionPresenter(
 
 private fun traitSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    traitTypeId: Int,
+    traitTypeId: EntityId,
     button: Button?,
     requestKey: String?,
     hintText: String?,
@@ -157,7 +160,7 @@ private fun traitSelectionPresenter(
 
 private fun optionalTraitSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    traitTypeId: Int,
+    traitTypeId: EntityId,
     button: Button?,
     requestKey: String?,
     hintText: String?,

@@ -35,6 +35,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalEvaluationItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleEvaluationBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import kotlinx.coroutines.flow.map
@@ -44,7 +45,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     companion object {
 
         @JvmStatic
-        fun newIntent(context: Context, savedEvaluationId: Int, allowLoadEvaluation: Boolean = false): Intent {
+        fun newIntent(context: Context, savedEvaluationId: EntityId, allowLoadEvaluation: Boolean = false): Intent {
             return Intent(context, SimpleEvaluationActivity::class.java).apply {
                 putExtra(EXTRA_SAVED_EVALUATION_ID, savedEvaluationId)
                 putExtra(EXTRA_ALLOW_LOAD_EVALUATION, allowLoadEvaluation)
@@ -55,9 +56,10 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         private const val EXTRA_ALLOW_LOAD_EVALUATION = "EXTRA_ALLOW_LOAD_EVALUATION"
     }
 
-    private val savedEvaluationId: Int by lazy {
-        intent.getIntExtra(EXTRA_SAVED_EVALUATION_ID, -1).takeUnless { it == -1 }
-            ?: throw IllegalStateException("Saved evaluation ID must be provided.")
+    private val savedEvaluationId: EntityId by lazy {
+        intent?.getParcelableExtra<EntityId>(EXTRA_SAVED_EVALUATION_ID)
+            .takeIf { it != null && it.isValid }
+                ?: throw IllegalStateException("Saved evaluation ID must be provided.")
     }
 
     private val allowLoadEvaluation: Boolean by lazy {
@@ -293,7 +295,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     }
 }
 
-private class ViewModelFactory(context: Context, private val savedEvaluationId: Int) : ViewModelProvider.Factory {
+private class ViewModelFactory(context: Context, private val savedEvaluationId: EntityId) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
 

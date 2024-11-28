@@ -22,6 +22,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.SaveActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuSetupBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -105,7 +106,7 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
         }
     }
 
-    private fun onDefaultSettingsSelected(defaultSettingsId: Int) {
+    private fun onDefaultSettingsSelected(defaultSettingsId: EntityId) {
         saveActiveDefaultSettings(defaultSettingsId)
         lifecycleScope.launch { refreshDefaultsInfo() }
     }

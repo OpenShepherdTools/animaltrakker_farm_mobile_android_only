@@ -63,6 +63,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import kotlinx.coroutines.Job
@@ -76,7 +77,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
         fun newIntentToAddAndSelect(
             context: Context,
-            primaryIdType: Int,
+            primaryIdType: EntityId,
             primaryIdNumber: String
         ): Intent {
             return Intent(context, SimpleAddAnimalActivity::class.java).apply {
@@ -88,7 +89,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
         fun startToAddAndSelect(
             activity: Activity,
-            primaryIdType: Int,
+            primaryIdType: EntityId,
             primaryIdNumber: String,
             requestCode: Int
         ) {
@@ -466,7 +467,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 if (intent?.action == AddAnimal.ACTION_ADD_AND_SELECT) {
                     //TODO: Pass this animal id as a long and not an int once IDs are sorted out as longs.
                     setResult(RESULT_OK, Intent().apply {
-                        putExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, event.animalId.toInt())
+                        putExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, event.animalId)
                         putExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_NAME, event.animalName)
                     })
                     finish()

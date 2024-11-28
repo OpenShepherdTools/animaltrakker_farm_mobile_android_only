@@ -28,6 +28,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.HoofCheck
 import com.weyr_associates.animaltrakkerfarmmobile.model.HornCheck
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -70,14 +71,14 @@ class AnimalActionsViewModel(
     ) : Event
 
     data class AddDrugConfigurationEvent(
-        val drugTypeId: Int,
-        val excludedDrugIds: Set<Int>
+        val drugTypeId: EntityId,
+        val excludedDrugIds: Set<EntityId>
     ) : Event
 
     data class EditDrugConfigurationEvent(
         val actionId: UUID,
         val configuration: DrugAction.Configuration,
-        val excludedDrugIds: Set<Int>
+        val excludedDrugIds: Set<EntityId>
     ) : Event
 
     sealed interface UpdateDatabaseEvent : Event {
@@ -231,7 +232,7 @@ class AnimalActionsViewModel(
         )
     }
 
-    override fun lookupAnimalInfoById(animalId: Int) {
+    override fun lookupAnimalInfoById(animalId: EntityId) {
         animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 
@@ -286,7 +287,7 @@ class AnimalActionsViewModel(
         }
     }
 
-    fun onConfigureDrugAction(drugTypeId: Int) {
+    fun onConfigureDrugAction(drugTypeId: EntityId) {
         val excludedDrugIds = collectExcludedDrugIdsForDrugType(drugTypeId)
         viewModelScope.launch {
             eventsChannel.send(
@@ -533,7 +534,7 @@ class AnimalActionsViewModel(
         }
     }
 
-    private fun collectExcludedDrugIdsForDrugType(drugTypeId: Int): Set<Int> {
+    private fun collectExcludedDrugIdsForDrugType(drugTypeId: EntityId): Set<EntityId> {
         return when (drugTypeId) {
             DrugType.ID_VACCINE -> actions.value?.vaccines
             DrugType.ID_DEWORMER -> actions.value?.dewormers

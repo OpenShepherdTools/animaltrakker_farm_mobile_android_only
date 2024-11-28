@@ -9,6 +9,8 @@ import androidx.recyclerview.widget.DiffUtil
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityIdSet
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityIdSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.EntityItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
@@ -22,6 +24,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Defau
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.PredefinedNoteRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
 
@@ -33,12 +36,14 @@ class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNo
     companion object {
         @JvmStatic
         fun newInstance(
-            excludedNoteIds: Set<Int> = emptySet(),
+            excludedNoteIds: Set<EntityId> = emptySet(),
+            associatedData: Bundle? = null,
             requestKey: String = REQUEST_KEY_SELECT_PREDEFINED_NOTE
         ) = SelectPredefinedNoteDialogFragment().apply {
                 arguments = Bundle().apply {
-                    putIntArray(EXTRA_EXCLUDED_NOTE_IDS, excludedNoteIds.toIntArray())
+                    putEntityIdSet(EXTRA_EXCLUDED_NOTE_IDS, excludedNoteIds)
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
+                    putBundle(SelectItem.EXTRA_ASSOCIATED_DATA, associatedData)
                 }
             }
 
@@ -49,20 +54,20 @@ class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNo
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<PredefinedNote> {
         return Factory(
             context,
-            requireArguments().let { it.getIntArray(EXTRA_EXCLUDED_NOTE_IDS) ?: intArrayOf() }.toSet()
+            requireArguments().getEntityIdSet(EXTRA_EXCLUDED_NOTE_IDS)
         )
     }
 
     private class Factory(
         context: Context,
-        private val excludedNoteIds: Set<Int>
+        private val excludedNoteIds: Set<EntityId>
     ): ItemDelegateFactory<PredefinedNote> {
 
         private val appContext = context.applicationContext
 
         override fun createDataSource(): ItemDataSource<PredefinedNote> {
             return object : EntityItemDataSource<PredefinedNote>(appContext) {
-                private var userInfo: Pair<Int?, UserType?>? = null
+                private var userInfo: Pair<EntityId?, UserType?>? = null
                 private val repo = PredefinedNoteRepositoryImpl(databaseHandler)
                 private val loadActiveDefaultSettings: LoadActiveDefaultSettings = LoadActiveDefaultSettings(
                     activeDefaultSettings = ActiveDefaultSettings.from(appContext),
@@ -82,7 +87,7 @@ class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNo
                     }
                 }
 
-                private suspend fun loadUserInfo(): Pair<Int?, UserType?> {
+                private suspend fun loadUserInfo(): Pair<EntityId?, UserType?> {
                     userInfo?.let { return it }
                     val defaultSettings = loadActiveDefaultSettings()
                     return Pair(defaultSettings.userId, defaultSettings.userType)
@@ -104,7 +109,8 @@ class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNo
 // region Launch Helpers
 
 fun FragmentActivity.noteSelectionPresenter(
-    excludedNoteIds: Set<Int> = emptySet(),
+    excludedNoteIds: Set<EntityId> = emptySet(),
+    associatedData: Bundle? = null,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -114,6 +120,7 @@ fun FragmentActivity.noteSelectionPresenter(
     return noteSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
         excludedNoteIds,
+        associatedData,
         button,
         requestKey,
         hintText,
@@ -123,7 +130,8 @@ fun FragmentActivity.noteSelectionPresenter(
 }
 
 fun Fragment.noteSelectionPresenter(
-    excludedNoteIds: Set<Int> = emptySet(),
+    excludedNoteIds: Set<EntityId> = emptySet(),
+    associatedData: Bundle? = null,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -133,6 +141,7 @@ fun Fragment.noteSelectionPresenter(
     return noteSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
         excludedNoteIds,
+        associatedData,
         button,
         requestKey,
         hintText,
@@ -143,7 +152,8 @@ fun Fragment.noteSelectionPresenter(
 
 private fun noteSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    excludedNoteIds: Set<Int>,
+    excludedNoteIds: Set<EntityId>,
+    associatedData: Bundle?,
     button: Button?,
     requestKey: String?,
     hintText: String?,
@@ -158,7 +168,7 @@ private fun noteSelectionPresenter(
         hintText,
         itemDisplayTextProvider ?: ItemDisplayTextProvider { item -> item.text },
         onItemSelected
-    ) { SelectPredefinedNoteDialogFragment.newInstance(excludedNoteIds, requestKeyActual) }
+    ) { SelectPredefinedNoteDialogFragment.newInstance(excludedNoteIds, associatedData, requestKeyActual) }
 }
 
 // endregion

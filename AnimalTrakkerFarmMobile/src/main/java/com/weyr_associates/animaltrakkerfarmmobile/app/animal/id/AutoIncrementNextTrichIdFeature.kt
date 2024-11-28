@@ -4,6 +4,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DefaultSetting
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 class AutoIncrementNextTrichIdFeature(
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
@@ -15,7 +16,7 @@ class AutoIncrementNextTrichIdFeature(
     var nextTrichNumber = 0
         private set
 
-    private var activeDefaultSettingsId = 0
+    private var activeDefaultSettingsId = EntityId.UNKNOWN
 
     suspend fun configureFromSettings() {
         configureFromSettings(loadActiveDefaultSettings())

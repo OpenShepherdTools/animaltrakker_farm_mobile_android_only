@@ -46,7 +46,7 @@ class SelectEvaluationDialogFragment : SelectItemDialogFragment<ItemEntry>(
 
     private class Factory(
         context: Context
-    ) : EntityItemDelegateFactory<ItemEntry, Int>(context) {
+    ) : EntityItemDelegateFactory<ItemEntry>(context) {
         override fun createDataSource(): ItemDataSource<ItemEntry> {
             return object : EntityItemDataSource<ItemEntry>(appContext) {
                 private var userInfo: UserInfo? = null

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channel.EventEmitter
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,7 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
 class DrugActionConfigurationViewModel(
-    private val drugTypeId: Int,
+    private val drugTypeId: EntityId,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 

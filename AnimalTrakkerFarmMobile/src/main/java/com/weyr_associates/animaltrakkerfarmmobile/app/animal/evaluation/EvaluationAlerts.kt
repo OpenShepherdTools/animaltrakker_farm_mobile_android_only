@@ -5,13 +5,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.BasicEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.CustomEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitsEvalTrait
 
 object EvaluationAlerts {
 
     fun evaluationSummaryFor(
-        animalEvaluationId: Long,
+        animalEvaluationId: EntityId,
         evaluation: SavedEvaluation,
         evaluationEntries: EvaluationEntries
     ): EvaluationSummary? {
@@ -128,7 +129,7 @@ object EvaluationAlerts {
         }
     }
 
-    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(optionEvalTrait: CustomEvalTrait, traitOptionId: Int) {
+    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(optionEvalTrait: CustomEvalTrait, traitOptionId: EntityId) {
         if (shouldWriteAlertLineItem(optionEvalTrait)) {
             add(
                 EvaluationSummary.Trait(
@@ -145,7 +146,7 @@ object EvaluationAlerts {
     private fun shouldWriteAlertLineItem(evalTrait: EvalTrait): Boolean =
         !evalTrait.isEmpty && !evalTrait.isDeferred
 
-    private fun List<EvaluationSummary.Trait>.extractTraitValueFor(traitId: Int): String? {
+    private fun List<EvaluationSummary.Trait>.extractTraitValueFor(traitId: EntityId): String? {
         return firstOrNull { it.id == traitId }?.value
     }
 }

@@ -15,8 +15,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristic
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 
 class AnimalDetailsViewModel(
-    private val animalId: Int,
+    private val animalId: EntityId,
     private val animalRepository: AnimalRepository
 ) : ViewModel(),
     AnimalGeneticsViewModelContract,
@@ -79,7 +79,7 @@ class AnimalDetailsViewModel(
 
     private suspend fun <T> mapFromAnimalDetailsState(
         animalDetailsState: AnimalDetailsState,
-        producer: suspend (animalId:Int) -> List<T>
+        producer: suspend (animalId: EntityId) -> List<T>
     ): List<T>? {
         return when (animalDetailsState) {
             AnimalDetailsLoading -> null

@@ -72,26 +72,6 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
-        <activity
-            android:name=".app.settings.SetDefaults"
-            android:configChanges="orientation"
-            android:label="@string/title_activity_setup"
-            android:screenOrientation="sensorPortrait"
-            android:windowSoftInputMode="stateAlwaysHidden">
-        </activity>
-        <activity
-            android:name=".app.label.LoadAnimalList"
-            android:configChanges="orientation"
-            android:label="@string/title_activity_get_data"
-            android:screenOrientation="sensorPortrait" >
-        </activity>
-        <activity
-            android:name=".app.label.FileList"
-            android:configChanges="orientation"
-            android:label="@string/title_activity_load_animal_list"
-            android:screenOrientation="sensorPortrait" >
-        </activity>
-
 		<activity
             android:name=".app.label.StartMenu"
 			android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|fontScale"

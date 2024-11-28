@@ -3,6 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.add
 import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 object AddAnimal {
 
@@ -15,12 +16,12 @@ object AddAnimal {
     const val EXTRA_RESULTING_ANIMAL_ID = "EXTRA_RESULTING_ANIMAL_ID"
 
     data class Request(
-        val idTypeId: Int,
+        val idTypeId: EntityId,
         val idNumber: String
     )
 
     data class Result(
-        val animalId: Int,
+        val animalId: EntityId,
         val animalName: String
     )
 
@@ -34,11 +35,8 @@ object AddAnimal {
         }
 
         override fun parseResult(resultCode: Int, intent: Intent?): Result? {
-            return intent?.let {
-                val animalId = intent.getIntExtra(EXTRA_RESULTING_ANIMAL_ID, -1)
-                animalId.takeIf { it != -1 }?.let {
-                    Result(animalId, intent.getStringExtra(EXTRA_RESULTING_ANIMAL_NAME) ?: "")
-                }
+            return intent?.getParcelableExtra<EntityId>(EXTRA_RESULTING_ANIMAL_ID)?.let {
+                Result(it, intent.getStringExtra(EXTRA_RESULTING_ANIMAL_NAME) ?: "")
             }
         }
     }

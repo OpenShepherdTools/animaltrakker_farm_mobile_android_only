@@ -470,20 +470,20 @@ public class StartMenu extends AppCompatActivity {
 	}
 
 	//file select
-	public void fileSelectButton_click(View v) {
-		Intent fileList = new Intent(this, FileList.class);
-		selectedFile = (TextView)findViewById(R.id.selectedFile_id);
-		CharSequence fileList_label = selectedFile.getText();
-		String path = fileList_label.toString();
-		Log.i("Print", "p9 " + path );
-		if(path.equals(getString(R.string.selectedFile_label))){
-			fileList.putExtra("fileName", "");
-		}else{
-			fileList.putExtra("fileName", path);
-		}
-		startActivityForResult(fileList, FILE_LIST);
-		Log.i("Print", "p9a " + path );
-	}
+//	public void fileSelectButton_click(View v) {
+//		Intent fileList = new Intent(this, FileList.class);
+//		selectedFile = (TextView)findViewById(R.id.selectedFile_id);
+//		CharSequence fileList_label = selectedFile.getText();
+//		String path = fileList_label.toString();
+//		Log.i("Print", "p9 " + path );
+//		if(path.equals(getString(R.string.selectedFile_label))){
+//			fileList.putExtra("fileName", "");
+//		}else{
+//			fileList.putExtra("fileName", path);
+//		}
+//		startActivityForResult(fileList, FILE_LIST);
+//		Log.i("Print", "p9a " + path );
+//	}
 
 
 	//print

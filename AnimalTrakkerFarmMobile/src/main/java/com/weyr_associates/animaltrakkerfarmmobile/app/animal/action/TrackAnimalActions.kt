@@ -10,6 +10,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Hoof
 import com.weyr_associates.animaltrakkerfarmmobile.model.Hooves
 import com.weyr_associates.animaltrakkerfarmmobile.model.Horn
 import com.weyr_associates.animaltrakkerfarmmobile.model.Horns
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import com.weyr_associates.animaltrakkerfarmmobile.model.hasAll
@@ -24,9 +25,9 @@ sealed interface TrackAnimalActionsError
 data object AnimalDoesNotExist : TrackAnimalActionsError
 
 data class NoDrugDosageSpecForSpecies(
-    val drugId: Int,
+    val drugId: EntityId,
     val drugName: String,
-    val speciesId: Int,
+    val speciesId: EntityId,
     val speciesName: String
 ) : TrackAnimalActionsError
 
@@ -40,7 +41,7 @@ class TrackAnimalActions(
     private val drugRepository: DrugRepository
 ) {
     suspend operator fun invoke(
-        animalId: Int,
+        animalId: EntityId,
         ageInDays: Long,
         actions: ActionSet,
         timeStamp: LocalDateTime = LocalDateTime.now()
@@ -215,7 +216,7 @@ class TrackAnimalActions(
         return Result.Success(Unit)
     }
 
-    private fun computeWithdrawalDate(timeStamp: LocalDateTime, withdrawal: Int, withdrawalTimeUnitsId: Int): LocalDate? {
+    private fun computeWithdrawalDate(timeStamp: LocalDateTime, withdrawal: Int, withdrawalTimeUnitsId: EntityId): LocalDate? {
         return when (withdrawalTimeUnitsId) {
             UnitOfMeasure.TIME_UNIT_YEARS -> timeStamp.plusDays(365L * withdrawal.toLong()).toLocalDate()
             UnitOfMeasure.TIME_UNIT_MONTHS -> timeStamp.plusDays(30L * withdrawal.toLong()).toLocalDate()
@@ -239,7 +240,7 @@ class TrackAnimalActions(
         return withdrawalDate
     }
 
-    private fun Hooves.mapToTrimmingNotes(): List<Int> {
+    private fun Hooves.mapToTrimmingNotes(): List<EntityId> {
         return when {
             hasNone() -> emptyList()
             hasAll() -> listOf(PredefinedNote.ID_TRIMMED_HOOVES_ALL)
@@ -247,7 +248,7 @@ class TrackAnimalActions(
         }
     }
 
-    private fun Hoof.mapToTrimmingNote(): Int {
+    private fun Hoof.mapToTrimmingNote(): EntityId {
         return when (this) {
             Hoof.FRONT_LEFT -> PredefinedNote.ID_TRIMMED_HOOF_FRONT_LEFT
             Hoof.FRONT_RIGHT -> PredefinedNote.ID_TRIMMED_HOOF_FRONT_RIGHT
@@ -256,7 +257,7 @@ class TrackAnimalActions(
         }
     }
 
-    private fun Hooves.mapToFootRotNotes(): List<Int> {
+    private fun Hooves.mapToFootRotNotes(): List<EntityId> {
         return when {
             hasNone() -> emptyList()
             hasAll() -> listOf(PredefinedNote.ID_FOOT_ROT_HOOVES_ALL)
@@ -264,7 +265,7 @@ class TrackAnimalActions(
         }
     }
 
-    private fun Hoof.mapToFootRotNote(): Int {
+    private fun Hoof.mapToFootRotNote(): EntityId {
         return when (this) {
             Hoof.FRONT_LEFT -> PredefinedNote.ID_FOOT_ROT_HOOF_FRONT_LEFT
             Hoof.FRONT_RIGHT -> PredefinedNote.ID_FOOT_ROT_HOOF_FRONT_RIGHT
@@ -273,7 +274,7 @@ class TrackAnimalActions(
         }
     }
 
-    private fun Hooves.mapToFootScaldNotes(): List<Int> {
+    private fun Hooves.mapToFootScaldNotes(): List<EntityId> {
         return when {
             hasNone() -> emptyList()
             hasAll() -> listOf(PredefinedNote.ID_FOOT_SCALD_HOOVES_ALL)
@@ -281,7 +282,7 @@ class TrackAnimalActions(
         }
     }
 
-    private fun Hoof.mapToFootScaldNote(): Int {
+    private fun Hoof.mapToFootScaldNote(): EntityId {
         return when (this) {
             Hoof.FRONT_LEFT -> PredefinedNote.ID_FOOT_SCALD_HOOF_FRONT_LEFT
             Hoof.FRONT_RIGHT -> PredefinedNote.ID_FOOT_SCALD_HOOF_FRONT_RIGHT
@@ -290,7 +291,7 @@ class TrackAnimalActions(
         }
     }
 
-    private fun Horns.mapToHornQualityNotes(): List<Int> {
+    private fun Horns.mapToHornQualityNotes(): List<EntityId> {
         return when {
             hasNone() -> listOf(PredefinedNote.ID_HORN_QUALITY_GOOD_ALL)
             hasAll() -> listOf(PredefinedNote.ID_HORN_QUALITY_BAD_ALL)
@@ -298,14 +299,14 @@ class TrackAnimalActions(
         }
     }
 
-    private fun Horn.mapToHornQualityNote(): Int {
+    private fun Horn.mapToHornQualityNote(): EntityId {
         return when(this) {
             Horn.LEFT -> PredefinedNote.ID_HORN_QUALITY_BAD_LEFT
             Horn.RIGHT -> PredefinedNote.ID_HORN_QUALITY_BAD_RIGHT
         }
     }
 
-    private fun Horns.mapToHornSawedNotes(): List<Int> {
+    private fun Horns.mapToHornSawedNotes(): List<EntityId> {
         return when {
             hasNone() -> emptyList()
             hasAll() -> listOf(
@@ -316,7 +317,7 @@ class TrackAnimalActions(
         }
     }
 
-    private fun Horn.mapToHornSawedNote(): Int {
+    private fun Horn.mapToHornSawedNote(): EntityId {
         return when(this) {
             Horn.LEFT -> PredefinedNote.ID_HORN_SAWED_LEFT
             Horn.RIGHT -> PredefinedNote.ID_HORN_SAWED_RIGHT

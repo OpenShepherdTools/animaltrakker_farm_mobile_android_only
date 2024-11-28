@@ -15,6 +15,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepo
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
@@ -38,7 +39,7 @@ import java.time.LocalDateTime
 
 class SimpleEvaluationViewModel(
     private val databaseHandler: DatabaseHandler,
-    private val savedEvaluationId: Int,
+    private val savedEvaluationId: EntityId,
     private val animalRepo: AnimalRepository,
     private val evaluationRepo: EvaluationRepository
 ) : ViewModel(), LookupAnimalInfo {
@@ -62,7 +63,7 @@ class SimpleEvaluationViewModel(
     ) : Event
 
     data class AnimalSpeciesOrSexMismatch(
-        val requiredSexId: Int,
+        val requiredSexId: EntityId,
         val speciesName: String,
         val sexName: String
     ) : Event
@@ -128,7 +129,7 @@ class SimpleEvaluationViewModel(
         }
     }
 
-    override fun lookupAnimalInfoById(animalId: Int) {
+    override fun lookupAnimalInfoById(animalId: EntityId) {
         animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 

@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
 import android.content.ContentValues
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 fun ContentValues.putOrNullish(columnName: String, value: Int, shouldPutValue: Boolean) {
     if (shouldPutValue) {
@@ -12,4 +13,8 @@ fun ContentValues.putOrNullish(columnName: String, value: Int, shouldPutValue: B
 
 fun ContentValues.putOrNullish(columnName: String, value: Int, shouldPutValue: () -> Boolean) {
     putOrNullish(columnName, value, shouldPutValue())
+}
+
+fun ContentValues.put(key: String, value: EntityId) {
+    put(key, value.raw)
 }

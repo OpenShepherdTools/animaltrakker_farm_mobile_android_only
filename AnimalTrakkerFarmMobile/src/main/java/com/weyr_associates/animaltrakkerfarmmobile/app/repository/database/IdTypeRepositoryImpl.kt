@@ -6,14 +6,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
-class IdTypeRepositoryImpl(private val databaseHandler: DatabaseHandler) :
-    com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository {
+class IdTypeRepositoryImpl(private val databaseHandler: DatabaseHandler) : IdTypeRepository {
 
     companion object {
         const val SQL_QUERY_ID_TYPES =
             """SELECT * FROM ${IdTypeTable.NAME}
-                WHERE ${IdTypeTable.Columns.ID} != ${IdType.ID_TYPE_ID_NAME}
+                WHERE ${IdTypeTable.Columns.ID} != "${IdType.ID_TYPE_ID_NAME_RAW}"
                 ORDER BY ${IdTypeTable.Columns.ORDER}"""
 
         const val SQL_QUERY_ID_TYPES_FOR_SEARCH =
@@ -27,16 +27,16 @@ class IdTypeRepositoryImpl(private val databaseHandler: DatabaseHandler) :
 
     override fun queryIdTypes(): List<IdType> {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_ID_TYPES, null)
-            ?.use { it.readAllItems(itemReader = IdTypeTable::idTypeFromCursor) } ?: emptyList()
+            .use { it.readAllItems(itemReader = IdTypeTable::idTypeFromCursor) }
     }
 
     override fun queryIdTypesForSearch(): List<IdType> {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_ID_TYPES_FOR_SEARCH, null)
-            ?.use { it.readAllItems(itemReader = IdTypeTable::idTypeFromCursor) } ?: emptyList()
+            .use { it.readAllItems(itemReader = IdTypeTable::idTypeFromCursor) }
     }
 
-    override fun queryForIdType(id: Int): IdType? {
+    override fun queryForIdType(id: EntityId): IdType? {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_ID_TYPE_BY_ID, arrayOf(id.toString()))
-            ?.use { it.readFirstItem(itemReader = IdTypeTable::idTypeFromCursor) }
+            .use { it.readFirstItem(itemReader = IdTypeTable::idTypeFromCursor) }
     }
 }

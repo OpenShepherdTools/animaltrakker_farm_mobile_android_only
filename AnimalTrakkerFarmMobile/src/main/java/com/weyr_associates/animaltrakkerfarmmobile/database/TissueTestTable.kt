@@ -1,7 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
 import android.database.Cursor
-import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
 
 object TissueTestTable {
@@ -10,7 +9,7 @@ object TissueTestTable {
 
     fun tissueTestFrom(cursor: Cursor): TissueTest {
         return TissueTest(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             name = cursor.getString(Columns.NAME),
             abbreviation = cursor.getString(Columns.ABBREVIATION),
             order = cursor.getInt(Columns.ORDER)

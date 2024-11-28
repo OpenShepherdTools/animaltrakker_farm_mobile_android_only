@@ -68,7 +68,7 @@ class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
 
     private class Factory(
         context: Context, @SelectIdTypeAction private val action: String
-    ) : EntityItemDelegateFactory<IdType, Int>(context) {
+    ) : EntityItemDelegateFactory<IdType>(context) {
         override fun createDataSource(): ItemDataSource<IdType> {
             return createDataSource(
                 query = when (action) {

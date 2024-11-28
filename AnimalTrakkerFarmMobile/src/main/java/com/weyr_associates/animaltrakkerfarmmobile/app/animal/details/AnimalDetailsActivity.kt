@@ -46,13 +46,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Anima
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalDetailsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentAnimalDetailsInfoBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 private const val EXTRA_ANIMAL_ID = "EXTRA_ANIMAL_ID"
 
 class AnimalDetailsActivity : AppCompatActivity() {
 
     companion object {
-        fun newIntent(context: Context, animalId: Int) =
+        fun newIntent(context: Context, animalId: EntityId) =
             Intent(context, AnimalDetailsActivity::class.java).apply {
                 putExtra(EXTRA_ANIMAL_ID, animalId)
             }
@@ -141,9 +142,9 @@ class AnimalDetailsActivity : AppCompatActivity() {
 
 //Slightly hacky way to get animal id into VM factory
 //for child fragments.
-private fun extractAnimalIdFrom(activity: Activity): Int {
+private fun extractAnimalIdFrom(activity: Activity): EntityId {
     return activity.requireAs<AnimalDetailsActivity>().intent
-        .getIntExtra(EXTRA_ANIMAL_ID, -1)
+        .getParcelableExtra(EXTRA_ANIMAL_ID) ?: EntityId.UNKNOWN
 }
 
 class AnimalDetailsInfoFragment : Fragment(R.layout.fragment_animal_details_info) {
@@ -256,7 +257,7 @@ class AnimalDetailsEvaluationsFragment : AnimalEvaluationHistoryFragment() {
         }
 }
 
-private class ViewModelFactory(context: Context, private val animalId: Int) : ViewModelProvider.Factory {
+private class ViewModelFactory(context: Context, private val animalId: EntityId) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
 

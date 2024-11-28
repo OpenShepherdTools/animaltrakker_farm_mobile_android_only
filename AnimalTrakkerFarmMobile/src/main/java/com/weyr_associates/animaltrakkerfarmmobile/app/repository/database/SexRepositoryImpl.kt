@@ -6,9 +6,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
-class SexRepositoryImpl(private val databaseHandler: DatabaseHandler) :
-    com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository {
+class SexRepositoryImpl(private val databaseHandler: DatabaseHandler) : SexRepository {
 
     companion object {
         private const val SQL_QUERY_SEXES_BY_SPECIES_ID =
@@ -21,13 +21,13 @@ class SexRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 WHERE ${SexTable.Columns.ID} = ?"""
     }
 
-    override fun querySexes(speciesId: Int): List<Sex> {
+    override fun querySexes(speciesId: EntityId): List<Sex> {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_SEXES_BY_SPECIES_ID, arrayOf(speciesId.toString()))
-            ?.use { it.readAllItems(SexTable::sexFromCursor) } ?: emptyList()
+            .use { it.readAllItems(SexTable::sexFromCursor) }
     }
 
-    override fun querySex(id: Int): Sex? {
+    override fun querySex(id: EntityId): Sex? {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_SEXES_BY_ID, arrayOf(id.toString()))
-            ?.use { it.readFirstItem(SexTable::sexFromCursor) }
+            .use { it.readFirstItem(SexTable::sexFromCursor) }
     }
 }

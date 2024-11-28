@@ -3,9 +3,10 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 import android.text.InputType
 import android.widget.EditText
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 object IdInputSettings {
-    fun applyTo(editText: EditText, idType: Int?) {
+    fun applyTo(editText: EditText, idType: EntityId?) {
         with(editText) {
             when (idType) {
                 IdType.ID_TYPE_ID_EID -> {

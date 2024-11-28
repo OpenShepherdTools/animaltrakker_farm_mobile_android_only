@@ -22,6 +22,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Defau
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DeathReasonRepositoryImpl
 
@@ -50,7 +51,7 @@ class SelectDeathReasonDialogFragment : SelectItemDialogFragment<DeathReason>(
 
         override fun createDataSource(): ItemDataSource<DeathReason> {
             return object : EntityItemDataSource<DeathReason>(appContext) {
-                private var userInfo: Pair<Int?, UserType?>? = null
+                private var userInfo: Pair<EntityId?, UserType?>? = null
                 private val repo = DeathReasonRepositoryImpl(databaseHandler)
                 private val loadActiveDefaultSettings: LoadActiveDefaultSettings = LoadActiveDefaultSettings(
                     activeDefaultSettings = ActiveDefaultSettings.from(appContext),
@@ -70,7 +71,7 @@ class SelectDeathReasonDialogFragment : SelectItemDialogFragment<DeathReason>(
                     }
                 }
 
-                private suspend fun loadUserInfo(): Pair<Int?, UserType?> {
+                private suspend fun loadUserInfo(): Pair<EntityId?, UserType?> {
                     userInfo?.let { return it }
                     val defaultSettings = loadActiveDefaultSettings()
                     return Pair(defaultSettings.userId, defaultSettings.userType)

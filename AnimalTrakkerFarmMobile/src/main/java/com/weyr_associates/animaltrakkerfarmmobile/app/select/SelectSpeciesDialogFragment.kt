@@ -40,7 +40,7 @@ class SelectSpeciesDialogFragment : SelectItemDialogFragment<Species>(
         return Factory(context)
     }
 
-    private class Factory(context: Context) : EntityItemDelegateFactory<Species, Int>(context) {
+    private class Factory(context: Context) : EntityItemDelegateFactory<Species>(context) {
         override fun createDataSource(): ItemDataSource<Species> {
             return object : EntityItemDataSource<Species>(appContext) {
                 private val speciesRepository = SpeciesRepositoryImpl(databaseHandler)

@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.Button
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 class TakeNotesButtonPresenter(private val context: Context, button: Button? = null) {
 
@@ -40,7 +41,7 @@ class TakeNotesButtonPresenter(private val context: Context, button: Button? = n
         }
     }
 
-    private fun startTakeNotesActivity(animalId: Int) {
+    private fun startTakeNotesActivity(animalId: EntityId) {
         context.startActivity(TakeNotesActivity.newIntent(context, animalId))
     }
 }

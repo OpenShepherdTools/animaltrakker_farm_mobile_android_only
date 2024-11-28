@@ -5,6 +5,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugDosageSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalSpec
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -12,34 +13,34 @@ interface DrugRepository {
 
     suspend fun queryDrugTypes(): List<DrugType>
     suspend fun queryAllDrugs(): List<Drug>
-    suspend fun queryDrugsByType(drugTypeId: Int): List<Drug>
-    suspend fun queryDrugById(drugId: Long): Drug?
-    suspend fun queryAvailableDrugsByType(drugTypeId: Int): List<DrugApplicationInfo>
-    suspend fun queryDrugDosageSpecForSpecies(drugId: Int, speciesId: Int): DrugDosageSpec?
+    suspend fun queryDrugsByType(drugTypeId: EntityId): List<Drug>
+    suspend fun queryDrugById(drugId: EntityId): Drug?
+    suspend fun queryAvailableDrugsByType(drugTypeId: EntityId): List<DrugApplicationInfo>
+    suspend fun queryDrugDosageSpecForSpecies(drugId: EntityId, speciesId: EntityId): DrugDosageSpec?
 
     suspend fun addDrug(
-        drugTypeId: Int,
+        drugTypeId: EntityId,
         officialDrugName: String,
         genericDrugName: String,
         isRemovable: Boolean,
-        speciesId: Int,
+        speciesId: EntityId,
         officialDrugDose: String,
         userDrugDose: String,
         meatWithdrawalSpec: DrugWithdrawalSpec?,
         milkWithdrawalSpec: DrugWithdrawalSpec?,
         isOffLabel: Boolean,
-        offLabelVetContactId: Int?,
+        offLabelVetContactId: EntityId?,
         timeStamp: LocalDateTime
-    ): Long
+    ): EntityId
 
     suspend fun addDrugLot(
-        drugId: Int,
+        drugId: EntityId,
         drugLot: String,
         expirationDate: LocalDate,
         cost: Float?,
-        currencyUnitsId: Int?,
+        currencyUnitsId: EntityId?,
         amountPurchased: String?,
         purchaseDate: LocalDate?,
         timeStamp: LocalDateTime
-    ): Long
+    ): EntityId
 }

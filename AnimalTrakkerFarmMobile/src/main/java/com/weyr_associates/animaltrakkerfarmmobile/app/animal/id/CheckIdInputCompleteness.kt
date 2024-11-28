@@ -3,6 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 enum class IdInputCompleteness {
     EMPTY,
@@ -41,9 +42,9 @@ class CheckIdInputCompleteness {
 
     operator fun invoke(
         idNumber: String?,
-        idTypeId: Int?,
-        idColorId: Int?,
-        idLocationId: Int?
+        idTypeId: EntityId?,
+        idColorId: EntityId?,
+        idLocationId: EntityId?
     ): IdInputCompleteness {
 
         val isComplete = !idNumber.isNullOrBlank() &&

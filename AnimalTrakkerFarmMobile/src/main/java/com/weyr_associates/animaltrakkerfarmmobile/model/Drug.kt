@@ -5,12 +5,12 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class Drug(
-    override val id: Int,
-    val typeId: Int,
+    override val id: EntityId,
+    val typeId: EntityId,
     val tradeName: String,
     val genericName: String,
     val isRemovable: Boolean
-) : Parcelable, HasIdentity<Int>, HasName {
+) : Parcelable, HasIdentity, HasName {
 
     override val name: String
         get() = tradeName
