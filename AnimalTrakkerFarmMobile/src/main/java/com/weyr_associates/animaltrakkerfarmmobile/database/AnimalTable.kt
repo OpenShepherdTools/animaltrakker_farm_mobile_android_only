@@ -24,7 +24,6 @@ object AnimalTable {
         const val SURROGATE_DAM_ID = "surrogate_dam_id"
         const val IS_HAND_REARED = "hand_reared"
         const val MANAGEMENT_GROUP_ID = "id_managementgroupid"
-        const val ALERT = "alert"
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
