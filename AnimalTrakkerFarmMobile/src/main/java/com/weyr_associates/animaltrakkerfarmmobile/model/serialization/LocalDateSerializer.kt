@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.model
+package com.weyr_associates.animaltrakkerfarmmobile.model.serialization
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
