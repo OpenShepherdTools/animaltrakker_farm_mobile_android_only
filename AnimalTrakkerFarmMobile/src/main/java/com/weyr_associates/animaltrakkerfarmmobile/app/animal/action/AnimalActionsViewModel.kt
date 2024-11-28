@@ -16,12 +16,15 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.extractAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState.Loaded
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channel.eventEmitter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.UnitOfMeasureRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.HoofCheck
 import com.weyr_associates.animaltrakkerfarmmobile.model.HornCheck
@@ -53,8 +56,9 @@ import java.util.UUID
 class AnimalActionsViewModel(
     private val animalActionsFeature: AnimalActionsFeature,
     private val animalRepo: AnimalRepository,
+    private val unitsRepo: UnitOfMeasureRepository,
     private val loadDefaultSettings: LoadActiveDefaultSettings,
-    private val unitsRepository: UnitOfMeasureRepository
+    private val trackAnimalActions: TrackAnimalActions
 ) : ViewModel(), LookupAnimalInfo, EmitsAnimalAlerts {
 
     sealed interface Event
@@ -78,6 +82,10 @@ class AnimalActionsViewModel(
 
     sealed interface UpdateDatabaseEvent : Event {
         data object Success : UpdateDatabaseEvent
+        data object AnimalDoesNotExist : UpdateDatabaseEvent
+        data class InvalidSpeciesForDrug(
+            val error: NoDrugDosageSpecForSpecies
+        ) : UpdateDatabaseEvent
         data object Error : UpdateDatabaseEvent
     }
 
@@ -95,6 +103,9 @@ class AnimalActionsViewModel(
 
     override val animalAlertsEvent: Flow<AnimalAlertEvent> =
         animalAlertEventEmitter.events
+
+    val animalInfo = animalInfoState.map { it.takeAs<Loaded>()?.animalBasicInfo }
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     val animalWeight = animalInfoState.flatMapConcat {
         flow {
@@ -190,8 +201,19 @@ class AnimalActionsViewModel(
             _actions.update { initializeActionSet() }
         }
         viewModelScope.launch {
-            combine(animalInfoState, actions) { animalInfoState, _ -> animalInfoState }
-                .collectLatest { animalInfoState -> updateWeaningActionability(animalInfoState) }
+            animalInfo.collectLatest { animalInfo ->
+                _actions.update {
+                    it?.copy(
+                       weaning = it.weaning?.copy(
+                           isActionable = animalInfo.canBeWeaned(),
+                           isComplete = animalInfo.canBeWeaned() && it.weaning.isComplete
+                       ),
+                       vaccines = it.vaccines.updateActionability(animalInfo),
+                       dewormers = it.dewormers.updateActionability(animalInfo),
+                       otherDrugs = it.otherDrugs.updateActionability(animalInfo)
+                    )
+                }
+            }
         }
         viewModelScope.launch {
             animalInfoState.filter { it is Loaded }
@@ -253,8 +275,9 @@ class AnimalActionsViewModel(
                             it.shoeing?.copy() ?: ShoeAction() else null,
                         shearing = if (configuration.shear)
                             it.shearing?.copy() ?: ShearAction() else null,
-                        weaning = if (configuration.wean)
-                            it.weaning?.copy() ?: WeanAction() else null,
+                        weaning = if (configuration.wean) it.weaning?.copy() ?: WeanAction(
+                            isActionable = animalInfo.value.canBeWeaned()
+                        ) else null,
                         weight = if (configuration.weight)
                             it.weight?.copy() ?: WeightAction(units = queryWeightUnits()) else null
                     )
@@ -276,15 +299,22 @@ class AnimalActionsViewModel(
     }
 
     fun onDrugActionConfigured(configuration: DrugAction.Configuration) {
-        _actions.update { it?.addDrugAction(configuration) }
+        _actions.update {
+            it?.addDrugAction(
+                configuration,
+                isActionable = animalInfo.value.canApplyDrug(
+                    configuration.drugApplicationInfo
+                )
+            )
+        }
     }
 
     fun onEditDrugAction(drugAction: DrugAction) {
         _actions.value?.let { actionSet ->
             if (actionSet.containsDrugAction(drugAction)) {
                 val excludedDrugIds = collectExcludedDrugIdsForDrugType(
-                    drugAction.configuration.drug.typeId
-                ).filter { it != drugAction.configuration.drug.id }.toSet()
+                    drugAction.configuration.drugApplicationInfo.drugTypeId
+                ).filter { it != drugAction.configuration.drugApplicationInfo.id }.toSet()
                 viewModelScope.launch {
                     eventsChannel.send(
                         EditDrugConfigurationEvent(
@@ -299,7 +329,15 @@ class AnimalActionsViewModel(
     }
 
     fun onDrugActionConfigurationEdited(actionId: UUID, configuration: DrugAction.Configuration) {
-        _actions.update { it?.updateDrugAction(actionId, configuration) }
+        _actions.update {
+            it?.updateDrugAction(
+                actionId,
+                configuration,
+                animalInfo.value.canApplyDrug(
+                    configuration.drugApplicationInfo
+                )
+            )
+        }
     }
 
     fun onRemoveDrugAction(drugAction: DrugAction) {
@@ -329,8 +367,11 @@ class AnimalActionsViewModel(
             }
             is WeanAction -> {
                 _actions.update { actionSet ->
+                    val canBeWeaned = animalInfo.value.canBeWeaned()
                     actionSet?.copy(
-                        weaning = action.copy(isComplete = !action.isComplete)
+                        weaning = action.copy(
+                            isComplete = canBeWeaned && !action.isComplete
+                        )
                     )
                 }
             }
@@ -466,27 +507,29 @@ class AnimalActionsViewModel(
 
     private suspend fun queryWeightUnits(): UnitOfMeasure {
         return weightUnits ?: requireNotNull(
-            unitsRepository.queryUnitOfMeasureById(
+            unitsRepo.queryUnitOfMeasureById(
                 loadDefaultSettings().weightUnitsId
             ).also { weightUnits = it }
         )
     }
 
-    private fun updateWeaningActionability(animalInfoState: LookupAnimalInfo.AnimalInfoState) {
-        if (animalInfoState is Loaded) {
-            val isWeaned = animalInfoState.animalBasicInfo.isWeaned
-            _actions.update {
-                it?.copy(
-                    weaning = it.weaning?.copy(
-                        isActionable = !isWeaned,
-                        isComplete = it.weaning.isComplete && !isWeaned
-                    )
-                )
-            }
-        } else {
-            _actions.update {
-                it?.copy(weaning = it.weaning?.copy(isActionable = true))
-            }
+    private fun AnimalBasicInfo?.canBeWeaned(): Boolean = this == null || !isWeaned
+
+    private fun AnimalBasicInfo?.canApplyDrug(drugInfo: DrugApplicationInfo): Boolean {
+        return this == null || drugInfo.drugDosageSpecs.any { drugDosageSpec ->
+            drugDosageSpec.speciesId == speciesId
+        }
+    }
+
+    private fun List<DrugAction>.updateActionability(animalInfo: AnimalBasicInfo?): List<DrugAction> {
+        return map { drugAction ->
+            val drugCanBeApplied = animalInfo.canApplyDrug(
+                drugAction.configuration.drugApplicationInfo
+            )
+            drugAction.copy(
+                isActionable = drugCanBeApplied,
+                isComplete = drugCanBeApplied && drugAction.isComplete
+            )
         }
     }
 
@@ -496,7 +539,7 @@ class AnimalActionsViewModel(
             DrugType.ID_DEWORMER -> actions.value?.dewormers
             else -> actions.value?.otherDrugs
         }?.map {
-            it.configuration.drug.id
+            it.configuration.drugApplicationInfo.id
         }?.toSet() ?: emptySet()
     }
 
@@ -517,8 +560,8 @@ class AnimalActionsViewModel(
 
             val actionSet = actions.value ?: return
 
-            withContext(Dispatchers.IO) {
-                animalRepo.trackActionsForAnimal(
+            val result = withContext(Dispatchers.IO) {
+                trackAnimalActions(
                     animalId = animalInfo.id,
                     animalInfo.ageInDays(),
                     actions = actionSet,
@@ -526,9 +569,28 @@ class AnimalActionsViewModel(
                 )
             }
 
-            animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
-            executeClearData()
-            postEvent(UpdateDatabaseEvent.Success)
+            when (result) {
+                is Result.Success -> {
+                    animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
+                    executeClearData()
+                    postEvent(UpdateDatabaseEvent.Success)
+                }
+                is Result.Failure -> {
+                    eventsChannel.send(
+                        when (val error = result.error) {
+                            AnimalDoesNotExist -> {
+                                UpdateDatabaseEvent.AnimalDoesNotExist
+                            }
+                            is NoDrugDosageSpecForSpecies -> {
+                                UpdateDatabaseEvent.InvalidSpeciesForDrug(error)
+                            }
+                            is FatalError -> {
+                                UpdateDatabaseEvent.Error
+                            }
+                        }
+                    )
+                }
+            }
         } catch(ex: Exception) {
             eventsChannel.send(UpdateDatabaseEvent.Error)
         } finally {

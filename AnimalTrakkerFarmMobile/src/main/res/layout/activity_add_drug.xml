@@ -108,28 +108,43 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/label_generic_name"/>
         <TextView
-            style="?atrkkrInputLabelStyle"
-            android:id="@+id/label_drug_lot"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/activity_margin"
-            android:text="@string/text_lot"
-            android:labelFor="@id/input_drug_lot"
-            app:layout_constraintStart_toStartOf="@id/input_drug_lot"
-            app:layout_constraintEnd_toEndOf="@id/input_drug_lot"
-            app:layout_constraintTop_toBottomOf="@id/input_generic_name"/>
-        <EditText
-            android:id="@+id/input_drug_lot"
-            style="?atrkkrInputFieldStyle"
+            style="?atrkkrSectionLabelStyle"
+            android:id="@+id/label_section_dosage_details"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/activity_margin"
-            android:inputType="text"
-            android:importantForAutofill="no"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="1.0"
+            android:layout_marginTop="@dimen/activity_margin"
+            android:text="@string/text_dosage_details"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_drug_lot" />
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/input_generic_name"/>
+        <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+            android:id="@+id/divider_dosage_details"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/divider_thickness"
+            android:layout_marginTop="@dimen/interior_spacing_margin"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/label_section_dosage_details"/>
+        <TextView
+            style="?atrkkrInputLabelStyle"
+            android:id="@+id/label_species_for_dosage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/activity_margin"
+            android:text="@string/text_species_for_dosage"
+            app:layout_constraintStart_toStartOf="@id/spinner_meat_withdrawal_units_selection"
+            app:layout_constraintEnd_toEndOf="@id/spinner_meat_withdrawal_units_selection"
+            app:layout_constraintTop_toBottomOf="@id/divider_dosage_details"/>
+        <Button
+            style="?atrkkrSpinnerButtonStyle"
+            android:id="@+id/spinner_spinner_species_for_dosage"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_spinner_button"
+            android:layout_marginHorizontal="@dimen/activity_margin"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/label_species_for_dosage"/>
         <TextView
             style="?atrkkrInputLabelStyle"
             android:id="@+id/label_official_dose"
@@ -140,7 +155,7 @@
             android:labelFor="@id/input_official_dose"
             app:layout_constraintStart_toStartOf="@id/input_official_dose"
             app:layout_constraintEnd_toEndOf="@id/input_official_dose"
-            app:layout_constraintTop_toBottomOf="@id/input_drug_lot"/>
+            app:layout_constraintTop_toBottomOf="@id/spinner_spinner_species_for_dosage"/>
         <EditText
             style="?atrkkrInputFieldStyle"
             android:id="@+id/input_official_dose"
@@ -176,80 +191,23 @@
             app:layout_constraintTop_toBottomOf="@id/label_user_dose"/>
         <TextView
             style="?atrkkrInputLabelStyle"
-            android:id="@+id/label_expiration_date"
+            android:id="@+id/label_meat_withdrawal_units"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/activity_margin"
-            android:text="@string/text_expiration_date"
-            app:layout_constraintStart_toStartOf="@id/spinner_expiration_date"
-            app:layout_constraintEnd_toEndOf="@id/spinner_expiration_date"
+            android:text="@string/text_meat_withdrawal_units"
+            app:layout_constraintStart_toStartOf="@id/spinner_meat_withdrawal_units_selection"
+            app:layout_constraintEnd_toEndOf="@id/spinner_meat_withdrawal_units_selection"
             app:layout_constraintTop_toBottomOf="@id/input_user_dose"/>
         <Button
             style="?atrkkrSpinnerButtonStyle"
-            android:id="@+id/spinner_expiration_date"
+            android:id="@+id/spinner_meat_withdrawal_units_selection"
             android:layout_width="0dp"
             android:layout_height="@dimen/height_spinner_button"
             android:layout_marginHorizontal="@dimen/activity_margin"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_expiration_date"/>
-        <TextView
-            style="?atrkkrInputLabelStyle"
-            android:id="@+id/label_off_label_vet_contact"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/activity_margin"
-            android:text="@string/text_off_label_vet_contact"
-            app:layout_constraintStart_toStartOf="@id/spinner_vet_contact_selection"
-            app:layout_constraintEnd_toEndOf="@id/spinner_vet_contact_selection"
-            app:layout_constraintTop_toBottomOf="@id/spinner_expiration_date"/>
-        <Button
-            style="?atrkkrSpinnerButtonStyle"
-            android:id="@+id/spinner_vet_contact_selection"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/height_spinner_button"
-            android:layout_marginHorizontal="@dimen/activity_margin"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_off_label_vet_contact"/>
-        <TextView
-            style="?atrkkrInputLabelStyle"
-            android:id="@+id/label_is_off_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/interior_spacing_margin"
-            android:layout_marginTop="@dimen/interior_spacing_margin"
-            android:text="@string/text_is_off_label"
-            app:layout_constraintEnd_toStartOf="@id/switch_is_off_label"
-            app:layout_constraintTop_toBottomOf="@id/spinner_vet_contact_selection"/>
-        <androidx.appcompat.widget.SwitchCompat
-            style="?atrkkrSwitchStyle"
-            android:id="@+id/switch_is_off_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/interior_spacing_margin"
-            android:layout_marginEnd="@dimen/interior_spacing_margin"
-            app:layout_constraintEnd_toEndOf="@id/spinner_vet_contact_selection"
-            app:layout_constraintTop_toBottomOf="@id/spinner_vet_contact_selection"/>
-        <TextView
-            style="?atrkkrSectionLabelStyle"
-            android:id="@+id/label_section_withdrawal_details"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/activity_margin"
-            android:layout_marginTop="@dimen/activity_margin"
-            android:text="@string/text_withdrawal_details"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/switch_is_off_label"/>
-        <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
-            android:id="@+id/divider_withdrawal_details"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/divider_thickness"
-            android:layout_marginTop="@dimen/interior_spacing_margin"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_section_withdrawal_details"/>
+            app:layout_constraintTop_toBottomOf="@id/label_meat_withdrawal_units"/>
         <TextView
             style="?atrkkrInputLabelStyle"
             android:id="@+id/label_meat_withdrawal"
@@ -299,34 +257,6 @@
             app:layout_constraintTop_toBottomOf="@id/label_meat_withdrawal"/>
         <TextView
             style="?atrkkrInputLabelStyle"
-            android:id="@+id/label_meat_withdrawal_units"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/activity_margin"
-            android:text="@string/text_meat_withdrawal_units"
-            app:layout_constraintStart_toStartOf="@id/spinner_expiration_date"
-            app:layout_constraintEnd_toEndOf="@id/spinner_expiration_date"
-            app:layout_constraintTop_toBottomOf="@id/divider_withdrawal_details"/>
-        <Button
-            style="?atrkkrSpinnerButtonStyle"
-            android:id="@+id/spinner_meat_withdrawal_units_selection"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/height_spinner_button"
-            android:layout_marginHorizontal="@dimen/activity_margin"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_meat_withdrawal_units"/>
-        <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
-            android:id="@+id/divider_withdrawals"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/divider_thickness"
-            android:layout_marginHorizontal="@dimen/activity_margin"
-            android:layout_marginTop="@dimen/activity_margin"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/input_meat_withdrawal"/>
-        <TextView
-            style="?atrkkrInputLabelStyle"
             android:id="@+id/label_milk_withdrawal_units"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -334,7 +264,7 @@
             android:text="@string/text_milk_withdrawal_units"
             app:layout_constraintStart_toStartOf="@id/spinner_milk_withdrawal_units_selection"
             app:layout_constraintEnd_toEndOf="@id/spinner_milk_withdrawal_units_selection"
-            app:layout_constraintTop_toBottomOf="@id/divider_withdrawals"/>
+            app:layout_constraintTop_toBottomOf="@id/input_user_meat_withdrawal"/>
         <Button
             style="?atrkkrSpinnerButtonStyle"
             android:id="@+id/spinner_milk_withdrawal_units_selection"
@@ -392,106 +322,43 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/label_milk_withdrawal"/>
         <TextView
-            style="?atrkkrSectionLabelStyle"
-            android:id="@+id/label_section_purchase_details"
+            style="?atrkkrInputLabelStyle"
+            android:id="@+id/label_off_label_vet_contact"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/activity_margin"
             android:layout_marginTop="@dimen/activity_margin"
-            android:text="@string/text_purchase_details"
+            android:text="@string/text_off_label_vet_contact"
+            app:layout_constraintStart_toStartOf="@id/spinner_vet_contact_selection"
+            app:layout_constraintEnd_toEndOf="@id/spinner_vet_contact_selection"
+            app:layout_constraintTop_toBottomOf="@id/input_user_milk_withdrawal"/>
+        <Button
+            style="?atrkkrSpinnerButtonStyle"
+            android:id="@+id/spinner_vet_contact_selection"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_spinner_button"
+            android:layout_marginHorizontal="@dimen/activity_margin"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/input_milk_withdrawal"/>
-        <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
-            android:id="@+id/divider_purchase_details"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/divider_thickness"
+            app:layout_constraintTop_toBottomOf="@id/label_off_label_vet_contact"/>
+        <TextView
+            style="?atrkkrInputLabelStyle"
+            android:id="@+id/label_is_off_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/interior_spacing_margin"
             android:layout_marginTop="@dimen/interior_spacing_margin"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_section_purchase_details"/>
-        <TextView
-            style="?atrkkrInputLabelStyle"
-            android:id="@+id/label_cost"
-            android:layout_width="0dp"
+            android:text="@string/text_is_off_label"
+            app:layout_constraintEnd_toStartOf="@id/switch_is_off_label"
+            app:layout_constraintTop_toBottomOf="@id/spinner_vet_contact_selection"/>
+        <androidx.appcompat.widget.SwitchCompat
+            style="?atrkkrSwitchStyle"
+            android:id="@+id/switch_is_off_label"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/activity_margin"
-            android:text="@string/text_cost"
-            android:labelFor="@id/input_cost"
-            app:layout_constraintStart_toStartOf="@id/input_cost"
-            app:layout_constraintEnd_toEndOf="@id/input_cost"
-            app:layout_constraintTop_toBottomOf="@id/divider_purchase_details"/>
-        <EditText
-            style="?atrkkrInputFieldStyle"
-            android:id="@+id/input_cost"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/activity_margin"
-            android:inputType="numberDecimal"
-            android:importantForAutofill="no"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_cost"/>
-        <TextView
-            style="?atrkkrInputLabelStyle"
-            android:id="@+id/label_currency"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/activity_margin"
-            android:text="@string/text_currency"
-            app:layout_constraintStart_toStartOf="@id/spinner_currency_selection"
-            app:layout_constraintEnd_toEndOf="@id/spinner_currency_selection"
-            app:layout_constraintTop_toBottomOf="@id/input_cost"/>
-        <Button
-            style="?atrkkrSpinnerButtonStyle"
-            android:id="@+id/spinner_currency_selection"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/height_spinner_button"
-            android:layout_marginHorizontal="@dimen/activity_margin"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_currency"/>
-        <TextView
-            style="?atrkkrInputLabelStyle"
-            android:id="@+id/label_amount_purchased"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/activity_margin"
-            android:text="@string/text_amount_purchased"
-            android:labelFor="@id/input_amount_purchased"
-            app:layout_constraintStart_toStartOf="@id/input_amount_purchased"
-            app:layout_constraintEnd_toEndOf="@id/input_amount_purchased"
-            app:layout_constraintTop_toBottomOf="@id/spinner_currency_selection"/>
-        <EditText
-            style="?atrkkrInputFieldStyle"
-            android:id="@+id/input_amount_purchased"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/activity_margin"
-            android:inputType="text"
-            android:importantForAutofill="no"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_amount_purchased"/>
-        <TextView
-            style="?atrkkrInputLabelStyle"
-            android:id="@+id/label_purchase_date"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/activity_margin"
-            android:text="@string/text_purchase_date"
-            app:layout_constraintStart_toStartOf="@id/spinner_purchase_date"
-            app:layout_constraintEnd_toEndOf="@id/spinner_purchase_date"
-            app:layout_constraintTop_toBottomOf="@id/input_amount_purchased"/>
-        <Button
-            style="?atrkkrSpinnerButtonStyle"
-            android:id="@+id/spinner_purchase_date"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/height_spinner_button"
-            android:layout_marginHorizontal="@dimen/activity_margin"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/label_purchase_date"/>
+            android:layout_marginTop="@dimen/interior_spacing_margin"
+            android:layout_marginEnd="@dimen/interior_spacing_margin"
+            app:layout_constraintEnd_toEndOf="@id/spinner_vet_contact_selection"
+            app:layout_constraintTop_toBottomOf="@id/spinner_vet_contact_selection"/>
         <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
             android:id="@+id/divider_container_controls"
             android:layout_width="0dp"
@@ -499,7 +366,7 @@
             android:layout_marginTop="@dimen/activity_margin"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/spinner_purchase_date"/>
+            app:layout_constraintTop_toBottomOf="@id/switch_is_off_label"/>
         <Button
             style="?atrkkrActionButtonStyle"
             android:id="@+id/button_add"

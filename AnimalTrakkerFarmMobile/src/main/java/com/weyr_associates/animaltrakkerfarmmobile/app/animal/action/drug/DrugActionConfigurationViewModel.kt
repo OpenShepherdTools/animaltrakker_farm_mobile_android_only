@@ -4,8 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channel.EventEmitter
-import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugLocation
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,14 +24,14 @@ class DrugActionConfigurationViewModel(
         val drugActionConfiguration: DrugAction.Configuration
     ) : Event
 
-    private val _drugSelection = MutableStateFlow<Drug?>(null)
+    private val _drugSelection = MutableStateFlow<DrugApplicationInfo?>(null)
     val drugSelection = _drugSelection.asStateFlow()
 
     private val _drugLocationSelection = MutableStateFlow<DrugLocation?>(null)
     val drugLocationSelection = _drugLocationSelection.asStateFlow()
 
     val canConfigure = combine(drugSelection, drugLocationSelection) { drug, drugLocation ->
-        drug != null && drug.typeId == drugTypeId && drugLocation != null
+        drug != null && drug.drugTypeId == drugTypeId && drugLocation != null
     }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val eventEmitter = EventEmitter<Event>(viewModelScope)
@@ -41,13 +41,13 @@ class DrugActionConfigurationViewModel(
         savedStateHandle.get<DrugAction.Configuration>(
             ConfigureDrugAction.EXTRA_DRUG_ACTION_CONFIGURATION
         )?.let { configuration ->
-            _drugSelection.update { configuration.drug }
+            _drugSelection.update { configuration.drugApplicationInfo }
             _drugLocationSelection.update { configuration.location }
         }
     }
 
-    fun updateDrugSelection(drug: Drug) {
-        if (drug.typeId == drugTypeId) {
+    fun updateDrugSelection(drug: DrugApplicationInfo) {
+        if (drug.drugTypeId == drugTypeId) {
             _drugSelection.update { drug }
         }
     }

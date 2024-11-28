@@ -622,4 +622,16 @@
     <string name="text_title_general">General</string>
     <string name="text_title_genetics">Genetics</string>
     <string name="text_no_genetic_characteristics_found">No genetic characteristics found</string>
+    <string name="dialog_title_animal_not_found">Animal Not Found</string>
+    <string name="dialog_message_animal_not_found">Unable to complete this action as the associated animal was not found.</string>
+    <string name="dialog_title_no_dosage_for_species">No Dosage Info</string>
+    <string name="dialog_message_no_dosage_for_species">No dosage information exists for species (%s) for drug (%s).</string>
+    <string name="text_dosage_details">Dosage Details</string>
+    <string name="text_species_for_dosage">Target Species</string>
+    <string name="title_select_species">Select Species</string>
+    <string name="btn_add_drug_lot">Add Drug Lot</string>
+    <string name="title_activity_add_drug_lot">Add Drug Lot</string>
+    <string name="text_drug_lot_details">Drug Lot Details</string>
+    <string name="text_add">Add</string>
+    <string name="text_plus_symbol">+</string>
 </resources>

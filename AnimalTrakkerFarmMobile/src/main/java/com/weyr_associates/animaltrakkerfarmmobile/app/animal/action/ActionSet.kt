@@ -1,13 +1,13 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.ShearAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.ShoeAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
-import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import java.util.UUID
 
@@ -58,44 +58,48 @@ data class ActionSet(
         get() = vaccines.size < MAX_NUM_VACCINES
 
     fun containsDrugAction(drugAction: DrugAction): Boolean {
-        return drugActionsForDrug(drugAction.configuration.drug.typeId)
+        return drugActionsForDrug(drugAction.configuration.drugApplicationInfo.drugTypeId)
             .any { it.actionId == drugAction.actionId }
     }
 
-    fun addDrugAction(configuration: DrugAction.Configuration): ActionSet {
-        if (isDrugConfigured(configuration.drug)) {
+    fun addDrugAction(configuration: DrugAction.Configuration, isActionable: Boolean): ActionSet {
+        if (isDrugConfigured(configuration.drugApplicationInfo)) {
             return this
         }
         return when {
-            configuration.drug.typeId == DrugType.ID_DEWORMER && canAddDewormers -> {
-                copy(dewormers = addDrugActionTo(configuration, dewormers))
+            configuration.drugApplicationInfo.drugTypeId == DrugType.ID_DEWORMER && canAddDewormers -> {
+                copy(dewormers = addDrugActionTo(configuration, isActionable, dewormers))
             }
-            configuration.drug.typeId == DrugType.ID_VACCINE && canAddVaccines -> {
-                copy(vaccines = addDrugActionTo(configuration, vaccines))
+            configuration.drugApplicationInfo.drugTypeId == DrugType.ID_VACCINE && canAddVaccines -> {
+                copy(vaccines = addDrugActionTo(configuration, isActionable, vaccines))
             }
-            else -> copy(otherDrugs = addDrugActionTo(configuration, otherDrugs))
+            else -> copy(otherDrugs = addDrugActionTo(configuration, isActionable, otherDrugs))
         }
     }
 
-    fun updateDrugAction(actionId: UUID, configuration: DrugAction.Configuration): ActionSet {
+    fun updateDrugAction(
+        actionId: UUID,
+        configuration: DrugAction.Configuration,
+        isActionable: Boolean,
+    ): ActionSet {
         return when {
-            configuration.drug.typeId == DrugType.ID_VACCINE &&
+            configuration.drugApplicationInfo.drugTypeId == DrugType.ID_VACCINE &&
                     vaccines.any { it.actionId == actionId } -> {
-                copy(vaccines = updateDrugAction(vaccines, actionId, configuration))
+                copy(vaccines = updateDrugAction(vaccines, actionId, configuration, isActionable))
             }
-            configuration.drug.typeId == DrugType.ID_DEWORMER &&
+            configuration.drugApplicationInfo.drugTypeId == DrugType.ID_DEWORMER &&
                     dewormers.any { it.actionId == actionId } -> {
-                copy(dewormers = updateDrugAction(dewormers, actionId, configuration))
+                copy(dewormers = updateDrugAction(dewormers, actionId, configuration, isActionable))
             }
             otherDrugs.any { it.actionId == actionId } -> {
-                copy(otherDrugs = updateDrugAction(otherDrugs, actionId, configuration))
+                copy(otherDrugs = updateDrugAction(otherDrugs, actionId, configuration, isActionable))
             }
             else -> this
         }
     }
 
     fun removeDrugAction(drugAction: DrugAction): ActionSet {
-        return when (drugAction.configuration.drug.typeId) {
+        return when (drugAction.configuration.drugApplicationInfo.drugTypeId) {
             DrugType.ID_VACCINE -> copy(vaccines = removeDrugActionFrom(drugAction, vaccines))
             DrugType.ID_DEWORMER -> copy(dewormers = removeDrugActionFrom(drugAction, dewormers))
             else -> copy(otherDrugs = removeDrugActionFrom(drugAction, otherDrugs))
@@ -103,7 +107,7 @@ data class ActionSet(
     }
 
     fun markDrugActionComplete(drugAction: DrugAction, complete: Boolean): ActionSet {
-        return when (drugAction.configuration.drug.typeId) {
+        return when (drugAction.configuration.drugApplicationInfo.drugTypeId) {
             DrugType.ID_VACCINE -> copy(vaccines = markDrugActionCompleteIn(drugAction, complete, vaccines))
             DrugType.ID_DEWORMER -> copy(dewormers = markDrugActionCompleteIn(drugAction, complete, dewormers))
             else -> copy(otherDrugs = markDrugActionCompleteIn(drugAction, complete, otherDrugs))
@@ -124,21 +128,32 @@ data class ActionSet(
         )
     }
 
-    private fun isDrugConfigured(drug: Drug): Boolean {
-        return drugActionsForDrug(drug.typeId)
-            .any { it.configuration.drug.id == drug.id }
+    private fun isDrugConfigured(drug: DrugApplicationInfo): Boolean {
+        return drugActionsForDrug(drug.drugTypeId)
+            .any { it.configuration.drugApplicationInfo.id == drug.id }
     }
 
-    private fun addDrugActionTo(configuration: DrugAction.Configuration, drugActions: List<DrugAction>): List<DrugAction> {
+    private fun addDrugActionTo(
+        configuration: DrugAction.Configuration,
+        isActionable: Boolean,
+        drugActions: List<DrugAction>
+    ): List<DrugAction> {
         return drugActions.toMutableList().apply {
-            add(DrugAction(configuration))
+            add(
+                DrugAction(
+                    configuration = configuration,
+                    isActionable = isActionable,
+                    isComplete = isActionable && configuration.autoComplete
+                )
+            )
         }
     }
 
     private fun updateDrugAction(
         list: List<DrugAction>,
         actionId: UUID,
-        configuration: DrugAction.Configuration
+        configuration: DrugAction.Configuration,
+        isActionable: Boolean
     ): List<DrugAction> {
         return list.toMutableList().also {
             it.replaceAll { drugAction ->
@@ -148,6 +163,8 @@ data class ActionSet(
                     DrugAction(
                         actionId = actionId,
                         configuration = configuration,
+                        isActionable = isActionable,
+                        isComplete = isActionable && drugAction.isComplete
                     )
                 }
             }
@@ -162,7 +179,7 @@ data class ActionSet(
 
     private fun markDrugActionCompleteIn(drugAction: DrugAction, complete: Boolean, drugActions: List<DrugAction>): List<DrugAction> {
         val index = drugActions.indexOfFirst { it.actionId == drugAction.actionId }
-        return if (-1 < index && drugActions[index].isComplete != complete) {
+        return if (-1 < index && drugActions[index].isActionable && drugActions[index].isComplete != complete) {
             drugActions.toMutableList().apply {
                 this[index] = this[index].copy(isComplete = complete)
             }

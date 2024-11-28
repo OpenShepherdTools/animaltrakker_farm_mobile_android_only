@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationAlerts
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEntries
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
@@ -313,7 +312,7 @@ class SimpleEvaluationViewModel(
                 )
 
                 if (evaluationSummary != null) {
-                    animalRepo.addEvaluationSummaryForAnimal(
+                    animalRepo.addEvaluationSummaryAlertForAnimal(
                         animalInfo.id,
                         evaluationSummary,
                         timeStamp

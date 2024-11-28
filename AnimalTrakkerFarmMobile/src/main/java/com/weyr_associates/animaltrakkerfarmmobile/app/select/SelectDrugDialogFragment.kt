@@ -28,13 +28,13 @@ class SelectDrugDialogFragment : SelectItemDialogFragment<Drug> (
 ) {
     companion object {
         fun newInstance(
-            drugTypeId: Int,
+            drugTypeId: Int? = null,
             excludeDrugIds: Set<Int> = emptySet(),
             requestKey: String = REQUEST_KEY_SELECT_DRUG
         ) = SelectDrugDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
-                    putInt(EXTRA_DRUG_TYPE_ID, drugTypeId)
+                    drugTypeId?.let { putInt(EXTRA_DRUG_TYPE_ID, drugTypeId) }
                     putIntArray(EXTRA_EXCLUDED_DRUG_IDS, excludeDrugIds.toIntArray())
                 }
             }
@@ -45,17 +45,20 @@ class SelectDrugDialogFragment : SelectItemDialogFragment<Drug> (
     }
 
     private val drugTypeId by lazy {
-        requireArguments().getInt(EXTRA_DRUG_TYPE_ID)
+        requireArguments().takeIf { it.containsKey(EXTRA_DRUG_TYPE_ID) }
+            ?.getInt(EXTRA_DRUG_TYPE_ID)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setTitle(
-            getString(
-                R.string.title_select_drug_format,
-                DrugTypePresentation.nameForType(requireContext(), drugTypeId)
+        drugTypeId?.let {
+            setTitle(
+                getString(
+                    R.string.title_select_drug_format,
+                    DrugTypePresentation.nameForType(requireContext(), it)
+                )
             )
-        )
+        }
     }
 
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<Drug> {
@@ -70,22 +73,27 @@ class SelectDrugDialogFragment : SelectItemDialogFragment<Drug> (
 
     private class Factory(
         context: Context,
-        private val drugTypeId: Int,
+        private val drugTypeId: Int?,
         private val excludedDrugIds: Set<Int>
     ) : EntityItemDelegateFactory<Drug, Int>(context) {
         override fun createDataSource(): ItemDataSource<Drug> {
             return object : EntityItemDataSource<Drug>(appContext) {
                 val drugRepository = DrugRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<Drug> {
-                    return drugRepository.queryDrugsByType(drugTypeId)
+                    return queryDrugs()
                         .filter { !excludedDrugIds.contains(it.id) }
                         .filterByName(filterText)
+                }
+                private suspend fun queryDrugs(): List<Drug> = if (drugTypeId == null) {
+                    drugRepository.queryAllDrugs()
+                } else {
+                    drugRepository.queryDrugsByType(drugTypeId)
                 }
             }
         }
 
         override fun createDisplayTextProvider(): ItemDisplayTextProvider<Drug> {
-            return ItemDisplayTextProvider { item -> item.nameAndLot }
+            return ItemDisplayTextProvider { item -> item.name }
         }
     }
 }
@@ -93,7 +101,7 @@ class SelectDrugDialogFragment : SelectItemDialogFragment<Drug> (
 // region Launch Helpers
 
 fun FragmentActivity.drugSelectionPresenter(
-    drugTypeId: Int,
+    drugTypeId: Int? = null,
     excludedDrugIds: Set<Int> = emptySet(),
     button: Button? = null,
     requestKey: String? = null,
@@ -114,7 +122,7 @@ fun FragmentActivity.drugSelectionPresenter(
 }
 
 fun Fragment.drugSelectionPresenter(
-    drugTypeId: Int,
+    drugTypeId: Int? = null,
     excludedDrugIds: Set<Int> = emptySet(),
     button: Button? = null,
     requestKey: String? = null,
@@ -136,7 +144,7 @@ fun Fragment.drugSelectionPresenter(
 
 private fun drugSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    drugTypeId: Int,
+    drugTypeId: Int? = null,
     excludedDrugIds: Set<Int> = emptySet(),
     button: Button?,
     requestKey: String?,

@@ -11,6 +11,7 @@ import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.AddDrugActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.lots.AddDrugLotActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
@@ -66,7 +67,12 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
             }
             btnAddDrug.setOnClickListener {
                 checkDatabaseIsPresentThen {
-                    startActivity(Intent(requireContext(), AddDrugActivity::class.java))
+                    startActivity(AddDrugActivity.newIntentToAdd(requireContext()))
+                }
+            }
+            btnAddDrugLot.setOnClickListener {
+                checkDatabaseIsPresentThen {
+                    startActivity(Intent(requireContext(), AddDrugLotActivity::class.java))
                 }
             }
             listOf(

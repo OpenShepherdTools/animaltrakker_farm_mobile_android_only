@@ -48,6 +48,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceC
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.UnitOfMeasureRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionPresenter
@@ -340,7 +341,7 @@ class AnimalActionsActivity : AppCompatActivity() {
     private fun showDrugActionMenuBottomSheet(drugAction: DrugAction) {
         AnimalActionMenuBottomSheetDialog(
             this,
-            title = drugAction.configuration.drug.nameAndLot,
+            title = drugAction.configuration.drugApplicationInfo.name,
             subtitle = drugAction.configuration.location.name,
             menuOptions = listOf(MenuOption.EDIT, MenuOption.DELETE)
         ) { menuOption ->
@@ -449,7 +450,7 @@ class AnimalActionsActivity : AppCompatActivity() {
 
     private fun nameForAnimalAction(action: AnimalAction): String {
         return when (action) {
-            is DrugAction -> { action.configuration.drug.nameAndLot }
+            is DrugAction -> { action.configuration.drugApplicationInfo.name }
             is HoofCheckAction -> { getString(R.string.text_hoof_check) }
             is HornCheckAction -> { getString(R.string.text_horn_check) }
             is ShoeAction -> { getString(R.string.text_shoe) }
@@ -515,6 +516,24 @@ class AnimalActionsActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
             }
+            AnimalActionsViewModel.UpdateDatabaseEvent.AnimalDoesNotExist -> {
+                AnimalDialogs.showAnimalNotFound(this)
+            }
+            is AnimalActionsViewModel.UpdateDatabaseEvent.InvalidSpeciesForDrug -> {
+                val speciesDosageMissing = event.error
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.dialog_title_no_dosage_for_species)
+                    .setMessage(
+                        getString(
+                            R.string.dialog_message_no_dosage_for_species,
+                            speciesDosageMissing.speciesName,
+                            speciesDosageMissing.drugName
+                        )
+                    )
+                    .setPositiveButton(R.string.ok) { _, _ -> }
+                    .create()
+                    .show()
+            }
         }
     }
 
@@ -543,8 +562,9 @@ class AnimalActionsActivity : AppCompatActivity() {
                 AnimalActionsViewModel::class.java -> {
                     val databaseHandler = DatabaseHandler.create(appContext)
                     val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                    val drugRepo = DrugRepositoryImpl(databaseHandler)
+                    val unitsRepo = UnitOfMeasureRepositoryImpl(databaseHandler)
                     val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
-                    val unitsRepository = UnitOfMeasureRepositoryImpl(databaseHandler)
                     val activeDefaultSettings = ActiveDefaultSettings(
                         PreferenceManager.getDefaultSharedPreferences(appContext)
                     )
@@ -552,12 +572,18 @@ class AnimalActionsActivity : AppCompatActivity() {
                         activeDefaultSettings = activeDefaultSettings,
                         defaultSettingsRepo = defaultSettingsRepo
                     )
+                    val trackAnimalActions = TrackAnimalActions(
+                        databaseHandler = databaseHandler,
+                        animalRepository = animalRepo,
+                        drugRepository = drugRepo
+                    )
                     @Suppress("UNCHECKED_CAST")
                     AnimalActionsViewModel(
                         animalActionsFeature = animalActionsFeature,
                         animalRepo = animalRepo,
+                        unitsRepo = unitsRepo,
                         loadDefaultSettings = loadDefaultSettings,
-                        unitsRepository = unitsRepository
+                        trackAnimalActions = trackAnimalActions
                     ) as T
                 }
                 else -> throw IllegalStateException("${modelClass.simpleName} is not supported.")
