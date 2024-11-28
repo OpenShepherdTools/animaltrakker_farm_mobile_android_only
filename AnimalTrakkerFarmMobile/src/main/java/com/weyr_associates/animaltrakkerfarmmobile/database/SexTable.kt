@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 
-object SexTable {
+object SexTable : TableSpec {
 
     const val NAME = "sex_table"
 
@@ -30,4 +30,7 @@ object SexTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

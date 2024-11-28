@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.Trait
 
-object EvalTraitTable {
+object EvalTraitTable : TableSpec {
 
     const val NAME = "evaluation_trait_table"
 
@@ -33,4 +33,7 @@ object EvalTraitTable {
                 WHERE ${Columns.TYPE_ID} = ?
                 ORDER BY ${Columns.ORDER}"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

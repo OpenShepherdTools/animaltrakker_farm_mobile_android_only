@@ -5,7 +5,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
 
-object DeathReasonTable {
+object DeathReasonTable : TableSpec {
 
     const val NAME = "death_reason_table"
 
@@ -63,4 +63,7 @@ object DeathReasonTable {
                 WHERE ${Columns.COMPANY_ID} = ${Company.ID_GENERIC}
                 $ORDER_BY_DEATH_REASON_ORDER"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

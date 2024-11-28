@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object AnimalTissueTestRequestTable {
+object AnimalTissueTestRequestTable : TableSpec {
 
     const val NAME = "animal_tissue_test_request_table"
 
@@ -17,4 +17,7 @@ object AnimalTissueTestRequestTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

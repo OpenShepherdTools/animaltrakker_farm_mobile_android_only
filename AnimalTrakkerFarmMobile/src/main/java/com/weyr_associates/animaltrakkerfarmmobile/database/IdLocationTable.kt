@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 
-object IdLocationTable {
+object IdLocationTable : TableSpec {
 
     const val NAME = "id_location_table"
 
@@ -24,4 +24,7 @@ object IdLocationTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

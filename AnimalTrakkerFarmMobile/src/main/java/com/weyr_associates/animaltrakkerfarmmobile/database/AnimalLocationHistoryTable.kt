@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object AnimalLocationHistoryTable {
+object AnimalLocationHistoryTable : TableSpec {
 
     const val NAME = "animal_location_history_table"
 
@@ -21,4 +21,7 @@ object AnimalLocationHistoryTable {
                 ORDER BY ${Columns.MOVEMENT_DATE} DESC
                 LIMIT 1"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

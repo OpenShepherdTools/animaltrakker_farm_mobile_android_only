@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
 
-object TissueTestTable {
+object TissueTestTable : TableSpec {
 
     const val NAME = "tissue_test_table"
 
@@ -34,4 +34,7 @@ object TissueTestTable {
             """SELECT * FROM ${TissueTestTable.NAME}
                 WHERE ${TissueTestTable.Columns.ID} = ?"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

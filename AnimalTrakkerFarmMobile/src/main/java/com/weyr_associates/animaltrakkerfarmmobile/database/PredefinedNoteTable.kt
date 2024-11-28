@@ -5,7 +5,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
 
-object PredefinedNoteTable {
+object PredefinedNoteTable : TableSpec {
 
     const val NAME = "predefined_notes_table"
 
@@ -69,4 +69,7 @@ object PredefinedNoteTable {
             """$QUERY_PREDEFINED_NOTES_ALL
                 WHERE ${PredefinedNoteTable.Columns.ID} = ?"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

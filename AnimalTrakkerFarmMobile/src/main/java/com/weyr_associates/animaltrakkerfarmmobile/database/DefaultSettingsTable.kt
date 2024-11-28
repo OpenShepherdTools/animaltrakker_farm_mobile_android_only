@@ -9,7 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 
-object DefaultSettingsTable {
+object DefaultSettingsTable : TableSpec {
 
     const val NAME = "animaltrakker_default_settings_table"
 
@@ -228,4 +228,7 @@ object DefaultSettingsTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

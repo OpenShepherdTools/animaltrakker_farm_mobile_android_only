@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object FlockPrefixTable {
+object FlockPrefixTable : TableSpec {
 
     const val NAME = "flock_prefix_table"
 
@@ -13,4 +13,7 @@ object FlockPrefixTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

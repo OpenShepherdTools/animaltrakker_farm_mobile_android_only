@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object CompanyLaboratoryTable {
+object CompanyLaboratoryTable : TableSpec {
 
     const val NAME = "company_laboratory_table"
 
@@ -12,4 +12,7 @@ object CompanyLaboratoryTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

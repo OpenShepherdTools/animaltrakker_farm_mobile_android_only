@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 
-object BreedTable {
+object BreedTable : TableSpec {
 
     const val NAME = "breed_table"
 
@@ -27,4 +27,7 @@ object BreedTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

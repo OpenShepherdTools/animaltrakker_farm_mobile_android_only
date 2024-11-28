@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 
-object SavedEvaluationTable {
+object SavedEvaluationTable : TableSpec {
 
     const val NAME = "saved_evaluations_table"
 
@@ -105,4 +105,7 @@ object SavedEvaluationTable {
                 ORDER BY ${SavedEvaluationTable.Columns.NAME}
             """
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

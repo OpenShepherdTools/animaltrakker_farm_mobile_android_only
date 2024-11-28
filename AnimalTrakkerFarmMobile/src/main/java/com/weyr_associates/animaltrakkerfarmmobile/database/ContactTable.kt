@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 
-object ContactTable {
+object ContactTable : TableSpec {
 
     const val NAME = "contact_table"
 
@@ -29,4 +29,7 @@ object ContactTable {
         const val FULL_NAME_ALIAS = "contact_full_name"
         const val FULL_NAME_PROJECTION = """$NAME.$FIRST_NAME || ' ' || $NAME.$LAST_NAME"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

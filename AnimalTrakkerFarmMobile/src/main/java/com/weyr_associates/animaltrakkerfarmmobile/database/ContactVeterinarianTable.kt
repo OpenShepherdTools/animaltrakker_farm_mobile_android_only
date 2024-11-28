@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object ContactVeterinarianTable {
+object ContactVeterinarianTable : TableSpec {
 
     const val NAME = "contact_veterinarian_table"
 
@@ -10,4 +10,7 @@ object ContactVeterinarianTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

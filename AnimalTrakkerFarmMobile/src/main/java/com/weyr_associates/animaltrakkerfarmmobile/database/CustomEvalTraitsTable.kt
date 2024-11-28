@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object CustomEvalTraitsTable {
+object CustomEvalTraitsTable : TableSpec {
 
     const val NAME = "custom_evaluation_traits_table"
 
@@ -12,4 +12,7 @@ object CustomEvalTraitsTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

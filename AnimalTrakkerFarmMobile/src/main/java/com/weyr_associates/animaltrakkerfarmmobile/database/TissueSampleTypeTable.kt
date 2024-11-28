@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
 
-object TissueSampleTypeTable {
+object TissueSampleTypeTable : TableSpec {
 
     const val NAME = "tissue_sample_type_table"
 
@@ -35,4 +35,6 @@ object TissueSampleTypeTable {
                 WHERE ${TissueSampleTypeTable.Columns.ID} = ?"""
     }
 
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

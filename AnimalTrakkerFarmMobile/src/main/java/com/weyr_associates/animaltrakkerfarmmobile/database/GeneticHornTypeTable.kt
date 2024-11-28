@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object GeneticHornTypeTable {
+object GeneticHornTypeTable : TableSpec {
 
     const val NAME = "genetic_horn_type_table"
 
@@ -13,4 +13,7 @@ object GeneticHornTypeTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

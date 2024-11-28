@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCoatColor
 
-object GeneticCoatColorTable {
+object GeneticCoatColorTable : TableSpec {
 
     const val NAME = "genetic_coat_color_table"
 
@@ -33,4 +33,7 @@ object GeneticCoatColorTable {
                 WHERE ${GeneticCoatColorTable.Columns.REGISTRY_COMPANY_ID} = ?
                 ORDER BY ${GeneticCoatColorTable.Columns.ORDER}"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

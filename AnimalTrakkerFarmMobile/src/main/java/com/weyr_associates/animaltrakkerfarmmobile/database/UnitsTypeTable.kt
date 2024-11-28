@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object UnitsTypeTable {
+object UnitsTypeTable : TableSpec {
 
     const val NAME = "units_type_table"
 
@@ -11,4 +11,7 @@ object UnitsTypeTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

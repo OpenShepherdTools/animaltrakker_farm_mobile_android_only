@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object AnimalNoteTable {
+object AnimalNoteTable : TableSpec {
 
     const val NAME = "animal_note_table"
 
@@ -14,4 +14,7 @@ object AnimalNoteTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

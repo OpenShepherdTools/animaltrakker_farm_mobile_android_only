@@ -2,7 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 
-class GeneticCodonTable private constructor(val codon: Codon) {
+class GeneticCodonTable private constructor(val codon: Codon) : TableSpec {
 
     companion object {
         fun from(codon: Codon): GeneticCodonTable = GeneticCodonTable(codon)
@@ -29,4 +29,7 @@ class GeneticCodonTable private constructor(val codon: Codon) {
         @Suppress("PropertyName")
         val MODIFIED get() = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

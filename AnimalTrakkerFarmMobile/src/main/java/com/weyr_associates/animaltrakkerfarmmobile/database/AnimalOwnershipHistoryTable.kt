@@ -5,7 +5,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalOwnership
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 
-object AnimalOwnershipHistoryTable {
+object AnimalOwnershipHistoryTable : TableSpec {
 
     const val NAME = "animal_ownership_history_table"
 
@@ -76,4 +76,7 @@ object AnimalOwnershipHistoryTable {
             WHERE ${Columns.ANIMAL_ID} = ?1
             GROUP BY ${Columns.ANIMAL_ID}"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

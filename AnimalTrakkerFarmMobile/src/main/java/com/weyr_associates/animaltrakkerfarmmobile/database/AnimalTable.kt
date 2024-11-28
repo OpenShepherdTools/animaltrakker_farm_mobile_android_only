@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object AnimalTable {
+object AnimalTable : TableSpec {
 
     const val NAME = "animal_table"
 
@@ -34,4 +34,7 @@ object AnimalTable {
                WHERE ${Columns.BIRTH_DATE} IS NOT NULL
                AND ${Columns.BIRTH_DATE} != ''"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

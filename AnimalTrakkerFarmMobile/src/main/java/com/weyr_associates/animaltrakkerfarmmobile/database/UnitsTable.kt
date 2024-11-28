@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 
-object UnitsTable {
+object UnitsTable : TableSpec {
 
     const val NAME = "units_table"
 
@@ -53,4 +53,7 @@ object UnitsTable {
                     ${UnitsTable.NAME}.${UnitsTable.Columns.TYPE_ID}
                 WHERE ${UnitsTable.Columns.ID} = ?"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

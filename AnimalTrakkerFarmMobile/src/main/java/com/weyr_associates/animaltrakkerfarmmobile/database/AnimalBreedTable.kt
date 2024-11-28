@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object AnimalBreedTable {
+object AnimalBreedTable : TableSpec {
 
     const val NAME = "animal_breed_table"
 
@@ -12,4 +12,7 @@ object AnimalBreedTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object AnimalGeneticCharacteristicTable {
+object AnimalGeneticCharacteristicTable : TableSpec {
 
     const val NAME = "animal_genetic_characteristic_table"
 
@@ -15,4 +15,7 @@ object AnimalGeneticCharacteristicTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object DrugWithdrawalTable {
+object DrugWithdrawalTable : TableSpec {
 
     const val NAME = "drug_withdrawal_table"
 
@@ -19,4 +19,7 @@ object DrugWithdrawalTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

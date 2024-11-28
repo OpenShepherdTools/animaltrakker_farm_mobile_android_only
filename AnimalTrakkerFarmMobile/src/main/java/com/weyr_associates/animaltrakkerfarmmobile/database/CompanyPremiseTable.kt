@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object CompanyPremiseTable {
+object CompanyPremiseTable : TableSpec {
 
     const val NAME = "company_premise_table"
 
@@ -13,4 +13,7 @@ object CompanyPremiseTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

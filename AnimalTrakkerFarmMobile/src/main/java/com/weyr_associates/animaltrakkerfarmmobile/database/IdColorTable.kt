@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 
-object IdColorTable {
+object IdColorTable : TableSpec {
 
     const val NAME = "id_color_table"
 
@@ -24,4 +24,7 @@ object IdColorTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

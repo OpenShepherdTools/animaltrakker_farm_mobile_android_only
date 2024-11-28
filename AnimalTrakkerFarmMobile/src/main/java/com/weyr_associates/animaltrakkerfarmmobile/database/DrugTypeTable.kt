@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 
-object DrugTypeTable {
+object DrugTypeTable : TableSpec {
 
     const val NAME = "drug_type_table"
 
@@ -28,4 +28,7 @@ object DrugTypeTable {
             """SELECT * FROM ${DrugTypeTable.NAME}
                 ORDER BY ${Columns.ORDER}"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

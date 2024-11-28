@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 
-object IdRemoveReasonTable {
+object IdRemoveReasonTable : TableSpec {
 
     const val NAME = "id_remove_reason_table"
 
@@ -29,4 +29,7 @@ object IdRemoveReasonTable {
                 WHERE ${Columns.ID} != ${IdRemoveReason.ID_CORRECT_TAG_DATA_RAW}
                 ORDER BY ${Columns.ORDER}"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

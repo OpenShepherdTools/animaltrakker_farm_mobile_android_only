@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 
-object DrugTable {
+object DrugTable : TableSpec {
 
     const val NAME = "drug_table"
 
@@ -42,4 +42,7 @@ object DrugTable {
             """SELECT * FROM ${DrugTable.NAME}
                 WHERE ${DrugTable.Columns.ID} = ?"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

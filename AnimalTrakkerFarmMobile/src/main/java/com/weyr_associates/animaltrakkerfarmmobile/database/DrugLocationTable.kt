@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugLocation
 
-object DrugLocationTable {
+object DrugLocationTable : TableSpec {
 
     const val NAME = "drug_location_table"
 
@@ -29,4 +29,7 @@ object DrugLocationTable {
         const val QUERY_ALL_DRUG_LOCATIONS =
             """SELECT * FROM ${DrugLocationTable.NAME}"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }

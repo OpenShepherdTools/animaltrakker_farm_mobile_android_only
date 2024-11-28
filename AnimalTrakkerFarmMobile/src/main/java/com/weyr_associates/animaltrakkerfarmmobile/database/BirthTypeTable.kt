@@ -4,7 +4,7 @@ import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.RearType
 
-object BirthTypeTable {
+object BirthTypeTable : TableSpec {
 
     const val NAME = "birth_type_table"
 
@@ -42,4 +42,7 @@ object BirthTypeTable {
             """SELECT * FROM ${BirthTypeTable.NAME}
                 ORDER BY ${BirthTypeTable.Columns.ORDER}"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: String = Columns.ID
 }
