@@ -14,6 +14,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
+import com.weyr_associates.animaltrakkerfarmmobile.database.insertWithPKOrThrow
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.put
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
@@ -146,8 +147,8 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
         return databaseHandler.writableDatabase.run {
             beginTransaction()
             try {
-                insert(
-                    SavedEvaluationTable.NAME,
+                insertWithPKOrThrow(
+                    SavedEvaluationTable,
                     null,
                     ContentValues().apply {
                         put(SavedEvaluationTable.Columns.NAME, configuration.name)
@@ -331,19 +332,19 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
         traitUnitsCol: String?,
         traitConfig: EvalTraitConfig
     ) {
-        put(
-            traitIdCol,
-            if (traitConfig.isConfigurationComplete)
-                requireNotNull(traitConfig.trait).id.raw else Sql.ID_NULL
-        )
+        if (traitConfig.isConfigurationComplete) {
+            put(traitIdCol, requireNotNull(traitConfig.trait).id)
+        } else {
+            putNull(traitIdCol)
+        }
         put(traitOptionalCol, traitConfig.isConfigurationComplete && traitConfig.isOptional)
         put(traitDeferredCol, traitConfig.isConfigurationComplete && traitConfig.isDeferred)
         if (traitUnitsCol != null) {
-            put(
-                traitUnitsCol,
-                if (traitConfig.isConfigurationComplete)
-                    requireNotNull(traitConfig.units).id.raw else Sql.ID_NULL
-            )
+            if (traitConfig.isConfigurationComplete) {
+                put(traitUnitsCol, requireNotNull(traitConfig.units).id)
+            } else {
+                putNull(traitUnitsCol)
+            }
         }
     }
 

@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object OffLabelDrugTable {
+object OffLabelDrugTable : TableSpec {
 
     const val NAME = "drug_off_label_table"
 
@@ -16,4 +16,7 @@ object OffLabelDrugTable {
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
+
+    override val name: String = OffLabelDrugTable.NAME
+    override val primaryKeyColumnName: String = OffLabelDrugTable.Columns.ID
 }

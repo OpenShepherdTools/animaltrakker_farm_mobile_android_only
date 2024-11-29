@@ -12,8 +12,13 @@ data class Trait(
     val order: Int
 ) : Parcelable, HasIdentity, HasName {
     companion object {
-        val TYPE_ID_BASIC = EntityId(1)
-        val TYPE_ID_UNIT = EntityId(2)
-        val TYPE_ID_OPTION = EntityId(3)
+
+        const val TYPE_ID_BASIC_RAW = "00000000-0000-0000-0000-000000000001" //TODO: UUID CONSTANT
+        const val TYPE_ID_UNIT_RAW = "00000000-0000-0000-0000-000000000002" //TODO: UUID CONSTANT
+        const val TYPE_ID_OPTION_RAW = "00000000-0000-0000-0000-000000000003" //TODO: UUID CONSTANT
+
+        val TYPE_ID_BASIC = EntityId(TYPE_ID_BASIC_RAW)
+        val TYPE_ID_UNIT = EntityId(TYPE_ID_UNIT_RAW)
+        val TYPE_ID_OPTION = EntityId(TYPE_ID_OPTION_RAW)
     }
 }

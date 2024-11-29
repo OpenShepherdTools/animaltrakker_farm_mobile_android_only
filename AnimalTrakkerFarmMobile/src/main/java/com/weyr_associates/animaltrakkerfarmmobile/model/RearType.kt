@@ -12,7 +12,7 @@ data class RearType(
 ) : Parcelable, HasIdentity, HasName {
     companion object {
 
-        const val ID_UNKNOWN_RAW = 42L
+        const val ID_UNKNOWN_RAW = "00000000-0000-0000-0000-000000000042" //TODO: UUID CONSTANT
         val ID_UNKNOWN = EntityId(ID_UNKNOWN_RAW)
 
         const val REAR_TYPE_MISSING = "Missing Rear Type"

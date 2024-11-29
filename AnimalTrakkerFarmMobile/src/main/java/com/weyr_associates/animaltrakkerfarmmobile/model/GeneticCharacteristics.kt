@@ -56,13 +56,22 @@ data class AnimalGeneticCharacteristic(
 
 sealed interface GeneticCharacteristic : Parcelable {
     companion object {
-        val ID_CODON_112 = EntityId(1)
-        val ID_CODON_136 = EntityId(2)
-        val ID_CODON_141 = EntityId(3)
-        val ID_CODON_154 = EntityId(4)
-        val ID_CODON_171 = EntityId(5)
-        val ID_HORN_TYPE = EntityId(6)
-        val ID_COAT_COLOR = EntityId(7)
+
+        const val ID_CODON_112_RAW = "00000000-0000-0000-0000-000000000001" //TODO: UUID CONSTANT
+        const val ID_CODON_136_RAW = "00000000-0000-0000-0000-000000000002" //TODO: UUID CONSTANT
+        const val ID_CODON_141_RAW = "00000000-0000-0000-0000-000000000003" //TODO: UUID CONSTANT
+        const val ID_CODON_154_RAW = "00000000-0000-0000-0000-000000000004" //TODO: UUID CONSTANT
+        const val ID_CODON_171_RAW = "00000000-0000-0000-0000-000000000005" //TODO: UUID CONSTANT
+        const val ID_HORN_TYPE_RAW = "00000000-0000-0000-0000-000000000006" //TODO: UUID CONSTANT
+        const val ID_COAT_COLOR_RAW = "00000000-0000-0000-0000-000000000007" //TODO: UUID CONSTANT
+
+        val ID_CODON_112 = EntityId(ID_CODON_112_RAW)
+        val ID_CODON_136 = EntityId(ID_CODON_136_RAW)
+        val ID_CODON_141 = EntityId(ID_CODON_141_RAW)
+        val ID_CODON_154 = EntityId(ID_CODON_154_RAW)
+        val ID_CODON_171 = EntityId(ID_CODON_171_RAW)
+        val ID_HORN_TYPE = EntityId(ID_HORN_TYPE_RAW)
+        val ID_COAT_COLOR = EntityId(ID_COAT_COLOR_RAW)
     }
 
     enum class Type(val id: Int) {
@@ -80,13 +89,13 @@ sealed interface GeneticCharacteristic : Parcelable {
 
         companion object {
 
-            const val ID_DNA_RAW = 1L
+            const val ID_DNA_RAW = "00000000-0000-0000-0000-000000000001" //TODO: UUID CONSTANT
             val ID_DNA = EntityId(ID_DNA_RAW)
 
-            const val ID_PEDIGREE_RAW = 2L
+            const val ID_PEDIGREE_RAW = "00000000-0000-0000-0000-000000000002" //TODO: UUID CONSTANT
             val ID_PEDIGREE = EntityId(ID_PEDIGREE_RAW)
 
-            const val ID_OBSERVATION_RAW = 3L
+            const val ID_OBSERVATION_RAW = "00000000-0000-0000-0000-000000000003" //TODO: UUID CONSTANT
             val ID_OBSERVATION = EntityId(ID_OBSERVATION_RAW)
         }
     }
@@ -133,12 +142,19 @@ data class CodonCharacteristic(
         //  ID_136_VV        5               VV
         //  ID_136___        6               ??
 
-        val ID_136_AA = EntityId(1)
-        val ID_136_A_ = EntityId(2)
-        val ID_136_AV = EntityId(3)
-        val ID_136_V_ = EntityId(4)
-        val ID_136_VV = EntityId(5)
-        val ID_136___ = EntityId(6)
+        val ID_136_AA_RAW = "00000000-0000-0000-0000-000000000001" //TODO: UUID CONSTANT
+        val ID_136_A__RAW = "00000000-0000-0000-0000-000000000002" //TODO: UUID CONSTANT
+        val ID_136_AV_RAW = "00000000-0000-0000-0000-000000000003" //TODO: UUID CONSTANT
+        val ID_136_V__RAW = "00000000-0000-0000-0000-000000000004" //TODO: UUID CONSTANT
+        val ID_136_VV_RAW = "00000000-0000-0000-0000-000000000005" //TODO: UUID CONSTANT
+        val ID_136____RAW = "00000000-0000-0000-0000-000000000006" //TODO: UUID CONSTANT
+
+        val ID_136_AA = EntityId(ID_136_AA_RAW)
+        val ID_136_A_ = EntityId(ID_136_A__RAW)
+        val ID_136_AV = EntityId(ID_136_AV_RAW)
+        val ID_136_V_ = EntityId(ID_136_V__RAW)
+        val ID_136_VV = EntityId(ID_136_VV_RAW)
+        val ID_136___ = EntityId(ID_136____RAW)
 
         //  Constant         id_codon141id   codon141alleles
         //  ------------------------------------------------
@@ -149,12 +165,19 @@ data class CodonCharacteristic(
         //  ID_141_L_        5               L?
         //  ID_141_LL        6               LL
 
-        val ID_141___ = EntityId(1)
-        val ID_141_FF = EntityId(2)
-        val ID_141_F_ = EntityId(3)
-        val ID_141_FL = EntityId(4)
-        val ID_141_L_ = EntityId(5)
-        val ID_141_LL = EntityId(6)
+        val ID_141____RAW = "00000000-0000-0000-0000-000000000001" //TODO: UUID CONSTANT
+        val ID_141_FF_RAW = "00000000-0000-0000-0000-000000000002" //TODO: UUID CONSTANT
+        val ID_141_F__RAW = "00000000-0000-0000-0000-000000000003" //TODO: UUID CONSTANT
+        val ID_141_FL_RAW = "00000000-0000-0000-0000-000000000004" //TODO: UUID CONSTANT
+        val ID_141_L__RAW = "00000000-0000-0000-0000-000000000005" //TODO: UUID CONSTANT
+        val ID_141_LL_RAW = "00000000-0000-0000-0000-000000000006" //TODO: UUID CONSTANT
+
+        val ID_141___ = EntityId(ID_141____RAW)
+        val ID_141_FF = EntityId(ID_141_FF_RAW)
+        val ID_141_F_ = EntityId(ID_141_F__RAW)
+        val ID_141_FL = EntityId(ID_141_FL_RAW)
+        val ID_141_L_ = EntityId(ID_141_L__RAW)
+        val ID_141_LL = EntityId(ID_141_LL_RAW)
 
         //  Constant         id_codon154id   codon154alleles
         //  ------------------------------------------------
@@ -165,12 +188,19 @@ data class CodonCharacteristic(
         //  ID_154_HH        5               HH
         //  ID_154_H_        6               H?
 
-        val ID_154___ = EntityId(1)
-        val ID_154_RR = EntityId(2)
-        val ID_154_RH = EntityId(3)
-        val ID_154_R_ = EntityId(4)
-        val ID_154_HH = EntityId(5)
-        val ID_154_H_ = EntityId(6)
+        val ID_154____RAW = "00000000-0000-0000-0000-000000000001" //TODO: UUID CONSTANT
+        val ID_154_RR_RAW = "00000000-0000-0000-0000-000000000002" //TODO: UUID CONSTANT
+        val ID_154_RH_RAW = "00000000-0000-0000-0000-000000000003" //TODO: UUID CONSTANT
+        val ID_154_R__RAW = "00000000-0000-0000-0000-000000000004" //TODO: UUID CONSTANT
+        val ID_154_HH_RAW = "00000000-0000-0000-0000-000000000005" //TODO: UUID CONSTANT
+        val ID_154_H__RAW = "00000000-0000-0000-0000-000000000006" //TODO: UUID CONSTANT
+
+        val ID_154___ = EntityId(ID_154____RAW)
+        val ID_154_RR = EntityId(ID_154_RR_RAW)
+        val ID_154_RH = EntityId(ID_154_RH_RAW)
+        val ID_154_R_ = EntityId(ID_154_R__RAW)
+        val ID_154_HH = EntityId(ID_154_HH_RAW)
+        val ID_154_H_ = EntityId(ID_154_H__RAW)
 
         //  Constant         id_codon171id   codon171alleles
         //  ------------------------------------------------
@@ -195,21 +225,37 @@ data class CodonCharacteristic(
         //  that is what we are testing for now.
         //  Further research could allow for changes and the code can be modified then
 
-        val ID_171_QQ = EntityId(1)
-        val ID_171_Q_ = EntityId(2)
-        val ID_171_QR = EntityId(3)
-        val ID_171_R_ = EntityId(4)
-        val ID_171_RR = EntityId(5)
-        val ID_171___ = EntityId(6)
-        val ID_171_HH = EntityId(7)
-        val ID_171_QH = EntityId(8)
-        val ID_171_H_ = EntityId(9)
-        val ID_171_RH = EntityId(10)
-        val ID_171_KK = EntityId(11)
-        val ID_171_QK = EntityId(12)
-        val ID_171_RK = EntityId(13)
-        val ID_171_K_ = EntityId(14)
-        val ID_171_HK = EntityId(15)
+        val ID_171_QQ_RAW = "00000000-0000-0000-0000-000000000001"
+        val ID_171_Q__RAW = "00000000-0000-0000-0000-000000000002"
+        val ID_171_QR_RAW = "00000000-0000-0000-0000-000000000003"
+        val ID_171_R__RAW = "00000000-0000-0000-0000-000000000004"
+        val ID_171_RR_RAW = "00000000-0000-0000-0000-000000000005"
+        val ID_171____RAW = "00000000-0000-0000-0000-000000000006"
+        val ID_171_HH_RAW = "00000000-0000-0000-0000-000000000007"
+        val ID_171_QH_RAW = "00000000-0000-0000-0000-000000000008"
+        val ID_171_H__RAW = "00000000-0000-0000-0000-000000000009"
+        val ID_171_RH_RAW = "00000000-0000-0000-0000-000000000010"
+        val ID_171_KK_RAW = "00000000-0000-0000-0000-000000000011"
+        val ID_171_QK_RAW = "00000000-0000-0000-0000-000000000012"
+        val ID_171_RK_RAW = "00000000-0000-0000-0000-000000000013"
+        val ID_171_K__RAW = "00000000-0000-0000-0000-000000000014"
+        val ID_171_HK_RAW = "00000000-0000-0000-0000-000000000015"
+
+        val ID_171_QQ = EntityId(ID_171_QQ_RAW)
+        val ID_171_Q_ = EntityId(ID_171_Q__RAW)
+        val ID_171_QR = EntityId(ID_171_QR_RAW)
+        val ID_171_R_ = EntityId(ID_171_R__RAW)
+        val ID_171_RR = EntityId(ID_171_RR_RAW)
+        val ID_171___ = EntityId(ID_171____RAW)
+        val ID_171_HH = EntityId(ID_171_HH_RAW)
+        val ID_171_QH = EntityId(ID_171_QH_RAW)
+        val ID_171_H_ = EntityId(ID_171_H__RAW)
+        val ID_171_RH = EntityId(ID_171_RH_RAW)
+        val ID_171_KK = EntityId(ID_171_KK_RAW)
+        val ID_171_QK = EntityId(ID_171_QK_RAW)
+        val ID_171_RK = EntityId(ID_171_RK_RAW)
+        val ID_171_K_ = EntityId(ID_171_K__RAW)
+        val ID_171_HK = EntityId(ID_171_HK_RAW)
     }
 }
 @Parcelize

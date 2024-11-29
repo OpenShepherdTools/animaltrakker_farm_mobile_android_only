@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
 import android.os.Parcelable
+import com.weyr_associates.animaltrakkerfarmmobile.model.serialization.LocalDateSerializer
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable

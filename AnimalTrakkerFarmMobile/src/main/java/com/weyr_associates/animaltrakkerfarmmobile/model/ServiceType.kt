@@ -11,6 +11,7 @@ data class ServiceType(
     val order: Int
 ) : Parcelable, HasIdentity, HasName, HasAbbreviation {
     companion object {
-        val ID_NATURAL_COVER = EntityId(1)
+        const val ID_NATURAL_COVER_RAW = "00000000-0000-0000-0000-000000000001" //TODO: UUID CONSTANT
+        val ID_NATURAL_COVER = EntityId(ID_NATURAL_COVER_RAW)
     }
 }

@@ -20,49 +20,18 @@ data class Species(
 
     companion object {
 
-        val ID_SHEEP = EntityId(1)
-        val ID_GOAT = EntityId(2)
-        val ID_CATTLE = EntityId(3)
-        val ID_HORSE = EntityId(4)
-        val ID_DONKEY = EntityId(5)
-        val ID_PIG = EntityId(6)
+        const val ID_SHEEP_RAW = "00000000-0000-0000-0000-000000000001" //TODO: UUID CONSTANT
+        const val ID_GOAT_RAW = "00000000-0000-0000-0000-000000000002" //TODO: UUID CONSTANT
+        const val ID_CATTLE_RAW = "00000000-0000-0000-0000-000000000003" //TODO: UUID CONSTANT
+        const val ID_HORSE_RAW = "00000000-0000-0000-0000-000000000004" //TODO: UUID CONSTANT
+        const val ID_DONKEY_RAW = "00000000-0000-0000-0000-000000000005" //TODO: UUID CONSTANT
+        const val ID_PIG_RAW = "00000000-0000-0000-0000-000000000006" //TODO: UUID CONSTANT
 
-        fun unknownSireIdForSpecies(speciesId: EntityId): EntityId = when (speciesId) {
-            ID_SHEEP -> Animal.ID_UNKNOWN_SIRE_SHEEP
-            ID_GOAT -> Animal.ID_UNKNOWN_SIRE_GOAT
-            ID_CATTLE -> Animal.ID_UNKNOWN_SIRE_CATTLE
-            ID_HORSE -> Animal.ID_UNKNOWN_SIRE_HORSE
-            ID_DONKEY -> Animal.ID_UNKNOWN_SIRE_DONKEY
-            ID_PIG -> Animal.ID_UNKNOWN_SIRE_PIG
-            else -> EntityId.UNKNOWN
-        }
-
-        fun unknownDamIdForSpecies(speciesId: EntityId): EntityId = when (speciesId) {
-            ID_SHEEP -> Animal.ID_UNKNOWN_DAM_SHEEP
-            ID_GOAT -> Animal.ID_UNKNOWN_DAM_GOAT
-            ID_CATTLE -> Animal.ID_UNKNOWN_DAM_CATTLE
-            ID_HORSE -> Animal.ID_UNKNOWN_DAM_HORSE
-            ID_DONKEY -> Animal.ID_UNKNOWN_DAM_DONKEY
-            ID_PIG -> Animal.ID_UNKNOWN_DAM_PIG
-            else -> EntityId.UNKNOWN
-        }
-
-        fun isUnknownAnimal(animalId: EntityId): Boolean {
-            return when (animalId) {
-                Animal.ID_UNKNOWN_SIRE_SHEEP,
-                Animal.ID_UNKNOWN_SIRE_GOAT,
-                Animal.ID_UNKNOWN_SIRE_CATTLE,
-                Animal.ID_UNKNOWN_SIRE_HORSE,
-                Animal.ID_UNKNOWN_SIRE_DONKEY,
-                Animal.ID_UNKNOWN_SIRE_PIG,
-                Animal.ID_UNKNOWN_DAM_SHEEP,
-                Animal.ID_UNKNOWN_DAM_GOAT,
-                Animal.ID_UNKNOWN_DAM_CATTLE,
-                Animal.ID_UNKNOWN_DAM_HORSE,
-                Animal.ID_UNKNOWN_DAM_DONKEY,
-                Animal.ID_UNKNOWN_DAM_PIG -> true
-                else -> false
-            }
-        }
+        val ID_SHEEP = EntityId(ID_SHEEP_RAW)
+        val ID_GOAT = EntityId(ID_GOAT_RAW)
+        val ID_CATTLE = EntityId(ID_CATTLE_RAW)
+        val ID_HORSE = EntityId(ID_HORSE_RAW)
+        val ID_DONKEY = EntityId(ID_DONKEY_RAW)
+        val ID_PIG = EntityId(ID_PIG_RAW)
     }
 }

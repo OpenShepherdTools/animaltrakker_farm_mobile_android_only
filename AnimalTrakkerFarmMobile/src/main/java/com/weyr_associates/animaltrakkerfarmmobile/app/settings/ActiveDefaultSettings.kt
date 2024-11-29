@@ -26,12 +26,7 @@ class ActiveDefaultSettings(private val preferences: SharedPreferences) {
                 DefaultSettings.SETTINGS_ID_DEFAULT
             )
         } catch(ex: ClassCastException) {
-            defaultSettingsId = EntityId(
-                preferences.getInt(
-                    PREFS_KEY_ACTIVE_DEFAULT_SETTINGS_ID,
-                    DefaultSettings.SETTINGS_ID_DEFAULT.raw.toInt()
-                ).toLong()
-            )
+            defaultSettingsId = DefaultSettings.SETTINGS_ID_DEFAULT
             saveActiveDefaultSettingsId(defaultSettingsId)
         }
         return defaultSettingsId

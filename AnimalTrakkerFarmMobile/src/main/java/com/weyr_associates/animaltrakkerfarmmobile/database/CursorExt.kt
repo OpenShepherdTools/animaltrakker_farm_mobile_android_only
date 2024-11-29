@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.util.UUID
 
 /**
  * Retrieves an entity id value from the [Cursor] based on column index.
@@ -18,7 +19,7 @@ import java.time.LocalTime
  * @return The entity id value for the given [columnIndex]
  */
 fun Cursor.getEntityId(columnIndex: Int): EntityId {
-    return EntityId(getLong(columnIndex))
+    return EntityId(UUID.fromString(getString(columnIndex)))
 }
 
 /**

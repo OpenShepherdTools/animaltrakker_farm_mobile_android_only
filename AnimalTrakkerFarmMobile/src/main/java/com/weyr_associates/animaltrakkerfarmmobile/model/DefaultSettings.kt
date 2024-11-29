@@ -82,8 +82,10 @@ data class DefaultSettings(
     val transferReasonCompanyId: EntityId
 ) {
     companion object {
-        const val SETTINGS_ID_DEFAULT_RAW = 1L
-        const val SPECIES_ID_DEFAULT_RAW = 1L
+
+        const val SETTINGS_ID_DEFAULT_RAW = "00000000-0000-0000-0000-000000000001" //TODO: UUID CONSTANT
+        const val SPECIES_ID_DEFAULT_RAW = "00000000-0000-0000-0000-000000000001" //TODO: UUID CONSTANT
+
         val SETTINGS_ID_DEFAULT = EntityId(SETTINGS_ID_DEFAULT_RAW)
         val SPECIES_ID_DEFAULT = EntityId(SPECIES_ID_DEFAULT_RAW)
         val ID_COLOR_ID_DEFAULT = IdColor.ID_COLOR_ID_NOT_APPLICABLE //YELLOW

@@ -63,12 +63,15 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalDate
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalTime
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
+import com.weyr_associates.animaltrakkerfarmmobile.database.insertWithPK
+import com.weyr_associates.animaltrakkerfarmmobile.database.insertWithPKOrThrow
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.put
 import com.weyr_associates.animaltrakkerfarmmobile.database.putOrNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
+import com.weyr_associates.animaltrakkerfarmmobile.model.Animal
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreed
@@ -381,8 +384,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     arrayOf(animalId.toString())
                 )
                 breedInfo.forEach {
-                    insertOrThrow(
-                        AnimalBreedTable.NAME,
+                    insertWithPKOrThrow(
+                        AnimalBreedTable,
                         null,
                         ContentValues().apply {
                             put(AnimalBreedTable.Columns.ANIMAL_ID, animalId)
@@ -501,8 +504,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         databaseHandler.writableDatabase.run {
             beginTransaction()
             try {
-                insertOrThrow(
-                    AnimalGeneticCharacteristicTable.NAME,
+                insertWithPKOrThrow(
+                    AnimalGeneticCharacteristicTable,
                     null,
                     ContentValues().apply {
                         put(AnimalGeneticCharacteristicTable.Columns.ANIMAL_ID, animalId)
@@ -547,8 +550,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         databaseHandler.writableDatabase.run {
             beginTransaction()
             try {
-                insertOrThrow(
-                    AnimalGeneticCharacteristicTable.NAME,
+                insertWithPKOrThrow(
+                    AnimalGeneticCharacteristicTable,
                     null,
                     ContentValues().apply {
                         put(AnimalGeneticCharacteristicTable.Columns.ANIMAL_ID, animalId)
@@ -615,8 +618,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         return databaseHandler.writableDatabase.run {
             beginTransaction()
             try {
-                val recordId = insertOrThrow(
-                    AnimalFemaleBreedingTable.NAME,
+                val animalFemaleBreedingId = EntityId.generate()
+                insertWithPKOrThrow(
+                    AnimalFemaleBreedingTable,
                     null,
                     ContentValues().apply {
                         put(AnimalFemaleBreedingTable.Columns.ANIMAL_ID, animalId)
@@ -632,7 +636,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     }
                 )
                 setTransactionSuccessful()
-                EntityId(recordId)
+                animalFemaleBreedingId
             } finally {
                 endTransaction()
             }
@@ -755,7 +759,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
     }
 
     private suspend fun sireInfoForUnknownSire(species: Species): SireInfo {
-        val sireName = requireNotNull(queryAnimalName(Species.unknownSireIdForSpecies(species.id)))
+        val sireName = requireNotNull(queryAnimalName(Animal.unknownSireIdForSpecies(species.id)))
         val serviceType = requireNotNull(queryServiceType(ServiceType.ID_NATURAL_COVER))
         return SireInfo(sireName, serviceType)
     }
@@ -797,8 +801,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             val birthTimeString = Sql.formatTime(birthTime ?: Sql.DEFAULT_TIME)
             beginTransaction()
             try {
-                val animalId = insertOrThrow(
-                    AnimalTable.NAME,
+                val animalId = insertWithPKOrThrow(
+                    AnimalTable,
                     null,
                     ContentValues().apply {
                         put(AnimalTable.Columns.NAME, animalName)
@@ -820,13 +824,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTable.Columns.DEATH_REASON_ID, Sql.ID_NULL)
                         put(
                             AnimalTable.Columns.SIRE_ID,
-                            sireId ?: Species.unknownSireIdForSpecies(
+                            sireId ?: Animal.unknownSireIdForSpecies(
                                 Sex.speciesIdFromSexId(sexId)
                             )
                         )
                         put(
                             AnimalTable.Columns.DAM_ID,
-                            damId ?: Species.unknownDamIdForSpecies(
+                            damId ?: Animal.unknownDamIdForSpecies(
                                 Sex.speciesIdFromSexId(sexId)
                             )
                         )
@@ -838,8 +842,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
                 )
-                insertOrThrow(
-                    AnimalOwnershipHistoryTable.NAME,
+                insertWithPKOrThrow(
+                    AnimalOwnershipHistoryTable,
                     null,
                     ContentValues().apply {
                         put(AnimalOwnershipHistoryTable.Columns.ANIMAL_ID, animalId)
@@ -873,8 +877,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         )
                     }
                 )
-                insertOrThrow(
-                    AnimalLocationHistoryTable.NAME,
+                insertWithPKOrThrow(
+                    AnimalLocationHistoryTable,
                     null,
                     ContentValues().apply {
                         put(AnimalLocationHistoryTable.Columns.ANIMAL_ID, animalId)
@@ -886,8 +890,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     }
                 )
                 breeding.forEach { breedPart ->
-                    insertOrThrow(
-                        AnimalBreedTable.NAME,
+                    insertWithPKOrThrow(
+                        AnimalBreedTable,
                         null,
                         ContentValues().apply {
                             put(AnimalBreedTable.Columns.ANIMAL_ID, animalId)
@@ -898,8 +902,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         }
                     )
                 }
-                insertOrThrow(
-                    AnimalRegistrationTable.NAME,
+                insertWithPKOrThrow(
+                    AnimalRegistrationTable,
                     null,
                     ContentValues().apply {
                         put(AnimalRegistrationTable.Columns.ANIMAL_ID, animalId)
@@ -925,7 +929,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     }
                 )
                 setTransactionSuccessful()
-                EntityId(animalId)
+                animalId
             } finally {
                 endTransaction()
             }
@@ -964,8 +968,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             beginTransaction()
             try {
                 predefinedNoteIds.forEach { predefinedNoteId ->
-                    insertOrThrow(
-                        AnimalNoteTable.NAME,
+                    insertWithPKOrThrow(
+                        AnimalNoteTable,
                         null,
                         ContentValues().apply {
                             put(AnimalNoteTable.Columns.ANIMAL_ID, animalId)
@@ -979,8 +983,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     )
                 }
                 if (!customNote.isNullOrBlank()) {
-                    insertOrThrow(
-                        AnimalNoteTable.NAME,
+                    insertWithPKOrThrow(
+                        AnimalNoteTable,
                         null,
                         ContentValues().apply {
                             put(AnimalNoteTable.Columns.ANIMAL_ID, animalId)
@@ -1006,8 +1010,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         timeStamp: LocalDateTime
     ) {
         return databaseHandler.writableDatabase.run {
-            insert(
-                AnimalAlertTable.NAME,
+            insertWithPK(
+                AnimalAlertTable,
                 null,
                 ContentValues().apply {
                     put(AnimalAlertTable.Columns.ANIMAL_ID, animalId)
@@ -1028,8 +1032,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         timeStamp: LocalDateTime
     ) {
         return databaseHandler.writableDatabase.run {
-            insert(
-                AnimalAlertTable.NAME,
+            insertWithPK(
+                AnimalAlertTable,
                 null,
                 ContentValues().apply {
                     put(AnimalAlertTable.Columns.ANIMAL_ID, animalId)
@@ -1050,8 +1054,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         timeStamp: LocalDateTime
     ) {
         return databaseHandler.writableDatabase.run {
-            insert(
-                AnimalAlertTable.NAME,
+            insertWithPK(
+                AnimalAlertTable,
                 null,
                 ContentValues().apply {
                     put(AnimalAlertTable.Columns.ANIMAL_ID, animalId)
@@ -1078,8 +1082,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         return databaseHandler.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
             val scrapieFlockId: EntityId? = lookupScrapieFlockNumberId(idTypeId, idNumber)
-            insertOrThrow(
-                AnimalIdInfoTable.NAME,
+            val animalIdInfoId = insertWithPKOrThrow(
+                AnimalIdInfoTable,
                 null,
                 ContentValues().apply {
                     put(AnimalIdInfoTable.Columns.ANIMAL_ID, animalId)
@@ -1102,7 +1106,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     put(AnimalIdInfoTable.Columns.CREATED, createdAtDateTimeString)
                     put(AnimalIdInfoTable.Columns.MODIFIED, createdAtDateTimeString)
                 }
-            ).let { EntityId(it) }
+            )
+            animalIdInfoId
         }
     }
 
@@ -1221,8 +1226,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
     ): EntityId {
         return databaseHandler.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStamp)
-            insertOrThrow(
-                AnimalEvaluationTable.NAME,
+            val animalEvaluationId = insertWithPKOrThrow(
+                AnimalEvaluationTable,
                 null,
                 ContentValues().apply {
                     put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
@@ -1294,7 +1299,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14, trait14UnitsId)
                     put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15, trait15UnitsId)
                 }
-            ).let { EntityId(it) }
+            )
+            animalEvaluationId
         }
     }
 
@@ -1312,8 +1318,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
             beginTransaction()
             try {
-                val tissueSampleTakenId = insertOrThrow(
-                    AnimalTissueSampleTakenTable.NAME,
+                val tissueSampleTakenId = insertWithPKOrThrow(
+                    AnimalTissueSampleTakenTable,
                     null,
                     ContentValues().apply {
                         put(AnimalTissueSampleTakenTable.Columns.ANIMAL_ID, animalId)
@@ -1327,8 +1333,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTissueSampleTakenTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
                 )
-                insertOrThrow(
-                    AnimalTissueTestRequestTable.NAME,
+                insertWithPKOrThrow(
+                    AnimalTissueTestRequestTable,
                     null,
                     ContentValues().apply {
                         put(AnimalTissueTestRequestTable.Columns.SAMPLE_TAKEN_ID, tissueSampleTakenId)
@@ -1342,8 +1348,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTissueTestRequestTable.Columns.CREATED, createdAtDateTimeString)
                         put(AnimalTissueTestRequestTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
-                ).let { EntityId(it) }
-                    .also { setTransactionSuccessful() }
+                )
+                setTransactionSuccessful()
+                tissueSampleTakenId
             } finally {
                 endTransaction()
             }
@@ -1372,8 +1379,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     "${AnimalTable.Columns.ID} = ?",
                     arrayOf(animalId.toString())
                 )
-                insert(
-                    AnimalLocationHistoryTable.NAME,
+                insertWithPK(
+                    AnimalLocationHistoryTable,
                     null,
                     ContentValues().apply {
                         put(AnimalLocationHistoryTable.Columns.ANIMAL_ID, animalId)
@@ -1409,8 +1416,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 val dateString = Sql.formatDate(timeStamp)
                 val timeString = Sql.formatTime(timeStamp)
                 val timeStampString = Sql.formatDateTime(timeStamp)
-                insertOrThrow(
-                    AnimalEvaluationTable.NAME,
+                insertWithPKOrThrow(
+                    AnimalEvaluationTable,
                     null,
                     ContentValues().apply {
                         put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
@@ -1496,8 +1503,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 val timeString = Sql.formatTime(timeStamp)
                 val timeStampString = Sql.formatDateTime(timeStamp)
 
-                insertOrThrow(
-                    AnimalEvaluationTable.NAME,
+                insertWithPKOrThrow(
+                    AnimalEvaluationTable,
                     null,
                     ContentValues().apply {
                         put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
@@ -1597,8 +1604,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 val dateString = Sql.formatDate(timeStamp)
                 val timeString = Sql.formatTime(timeStamp)
                 val timeStampString = Sql.formatDateTime(timeStamp)
-                insertOrThrow(
-                    AnimalDrugTable.NAME,
+                insertWithPKOrThrow(
+                    AnimalDrugTable,
                     null,
                     ContentValues().apply {
                         put(AnimalDrugTable.Columns.ANIMAL_ID, animalId)
@@ -1642,14 +1649,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ).use { cursor ->
                     cursor.readFirstItem(::weanFromDamIdFromCursor)
                 }
-                if (weanedDamId != null && weanedDamId.isValid && !Species.isUnknownAnimal(weanedDamId)) {
+                if (weanedDamId != null && weanedDamId.isValid && !Animal.isUnknownAnimal(weanedDamId)) {
                     val femaleBreedingExists = rawQuery(
                         SQL_QUERY_EXISTENCE_OF_FEMALE_BREEDING,
                         arrayOf(weanedDamId.toString())
                     ).use { it.moveToFirst() && it.getBoolean(COLUMN_FEMALE_BREEDING_EXISTS) }
                     if (!femaleBreedingExists) {
-                        insert(
-                            AnimalFemaleBreedingTable.NAME,
+                        insertWithPK(
+                            AnimalFemaleBreedingTable,
                             null,
                             ContentValues().apply {
                                 put(AnimalFemaleBreedingTable.Columns.ANIMAL_ID, weanedDamId)

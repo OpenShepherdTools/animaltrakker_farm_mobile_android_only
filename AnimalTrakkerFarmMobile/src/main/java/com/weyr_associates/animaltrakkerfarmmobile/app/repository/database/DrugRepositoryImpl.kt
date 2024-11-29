@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getOptEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
+import com.weyr_associates.animaltrakkerfarmmobile.database.insertWithPKOrThrow
 import com.weyr_associates.animaltrakkerfarmmobile.database.put
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
@@ -147,8 +148,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
             try {
-                val drugId = insertOrThrow(
-                    DrugTable.NAME,
+                val drugId = insertWithPKOrThrow(
+                    DrugTable,
                     null,
                     ContentValues().apply {
                         put(DrugTable.Columns.TYPE_ID, drugTypeId)
@@ -159,11 +160,11 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                         put(DrugTable.Columns.MODIFIED, timeStampString)
                     }
                 )
-                insertOrThrow(
-                    DrugWithdrawalTable.NAME,
+                insertWithPKOrThrow(
+                    DrugWithdrawalTable,
                     null,
                     ContentValues().apply {
-                        put(DrugWithdrawalTable.Columns.DRUG_ID, drugId)
+                        put(DrugWithdrawalTable.Columns.DRUG_ID, drugId) //TODO: UUID Conversion - Gotta look up the drugId UUID before using it here.
                         put(DrugWithdrawalTable.Columns.SPECIES_ID, speciesId)
                         put(DrugWithdrawalTable.Columns.OFFICIAL_DRUG_DOSAGE, officialDrugDose)
                         put(DrugWithdrawalTable.Columns.USER_DRUG_DOSAGE, userDrugDose)
@@ -190,8 +191,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     }
                 )
                 if (offLabelDrugSpec != null) {
-                    insertOrThrow(
-                        OffLabelDrugTable.NAME,
+                    insertWithPKOrThrow(
+                        OffLabelDrugTable,
                         null,
                         ContentValues().apply {
                             put(OffLabelDrugTable.Columns.DRUG_ID, drugId)
@@ -211,7 +212,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     )
                 }
                 setTransactionSuccessful()
-                EntityId(drugId)
+                drugId
             } finally {
                 endTransaction()
             }
@@ -231,8 +232,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
             try {
-                val drugDoseId = insertOrThrow(
-                    DrugWithdrawalTable.NAME,
+                val drugDoseId = insertWithPKOrThrow(
+                    DrugWithdrawalTable,
                     null,
                     ContentValues().apply {
                         put(DrugWithdrawalTable.Columns.DRUG_ID, drugId)
@@ -262,7 +263,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     }
                 )
                 setTransactionSuccessful()
-                EntityId(drugDoseId)
+                drugDoseId
             } finally {
                 endTransaction()
             }
@@ -283,8 +284,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
             try {
-                val drugDoseId = insertOrThrow(
-                    OffLabelDrugTable.NAME,
+                val drugDoseId = insertWithPKOrThrow(
+                    OffLabelDrugTable,
                     null,
                     ContentValues().apply {
                         put(OffLabelDrugTable.Columns.DRUG_ID, drugId)
@@ -303,7 +304,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     }
                 )
                 setTransactionSuccessful()
-                EntityId(drugDoseId)
+                drugDoseId
             } finally {
                 endTransaction()
             }
@@ -324,8 +325,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
             try {
-                insertOrThrow(
-                    DrugLotTable.NAME,
+                val drugLotId = insertWithPKOrThrow(
+                    DrugLotTable,
                     null,
                     ContentValues().apply {
                         put(DrugLotTable.Columns.DRUG_ID, drugId)
@@ -348,11 +349,9 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                         put(DrugLotTable.Columns.CREATED, timeStampString)
                         put(DrugLotTable.Columns.MODIFIED, timeStampString)
                     }
-                ).let {
-                    EntityId(it)
-                }.also {
-                    setTransactionSuccessful()
-                }
+                )
+                setTransactionSuccessful()
+                drugLotId
             } finally {
                 endTransaction()
             }

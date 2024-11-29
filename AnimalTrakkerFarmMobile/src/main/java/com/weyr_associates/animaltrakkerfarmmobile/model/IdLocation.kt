@@ -11,6 +11,7 @@ data class IdLocation(
     val order: Int
 ) : Parcelable, HasIdentity, HasName, HasAbbreviation {
     companion object {
-        val ID_LOCATION_ID_UNKNOWN = EntityId(6)
+        const val ID_LOCATION_ID_UNKNOWN_RAW = "00000000-0000-0000-0000-000000000006" //TODO: UUID CONSTANT
+        val ID_LOCATION_ID_UNKNOWN = EntityId(ID_LOCATION_ID_UNKNOWN_RAW)
     }
 }
