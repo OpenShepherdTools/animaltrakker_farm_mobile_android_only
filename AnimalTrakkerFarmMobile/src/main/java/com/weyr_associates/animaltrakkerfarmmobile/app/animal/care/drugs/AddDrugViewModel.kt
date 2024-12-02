@@ -2,14 +2,14 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine13
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine14
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine18
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalSpec
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 class AddDrugViewModel(
@@ -31,14 +32,16 @@ class AddDrugViewModel(
 ) : ViewModel() {
 
     enum class Field {
-        OFFICIAL_NAME,
+        TRADE_NAME,
         GENERIC_NAME,
         OFFICIAL_DOSE,
         USER_DOSE,
         MEAT_WITHDRAWAL,
         USER_MEAT_WITHDRAWAL,
         MILK_WITHDRAWAL,
-        USER_MILK_WITHDRAWAL
+        USER_MILK_WITHDRAWAL,
+        OFF_LABEL_DOSE,
+        OFF_LABEL_NOTES
     }
 
     sealed interface Event
@@ -62,10 +65,10 @@ class AddDrugViewModel(
     private val _isDrugRemovable = MutableStateFlow(false)
     val isDrugRemovable = _isDrugRemovable.asStateFlow()
 
-    private val _officialDrugName = MutableStateFlow("")
-    var officialDrugName: String
-        get() = _officialDrugName.value
-        set(value) { _officialDrugName.update { value } }
+    private val _tradeDrugName = MutableStateFlow("")
+    var tradeDrugName: String
+        get() = _tradeDrugName.value
+        set(value) { _tradeDrugName.update { value } }
 
     private val _genericDrugName = MutableStateFlow("")
     var genericDrugName: String
@@ -111,30 +114,45 @@ class AddDrugViewModel(
     private val _selectedMilkWithdrawalUnits = MutableStateFlow<UnitOfMeasure?>(null)
     val selectedMilkWithdrawalUnits = _selectedMilkWithdrawalUnits.asStateFlow()
 
-    private val _isDrugOffLabel = MutableStateFlow(false)
-    val isDrugOffLabel = _isDrugOffLabel.asStateFlow()
+    private val _isAddingOffLabelDose = MutableStateFlow(false)
+    val isAddingOffLabelDose = _isAddingOffLabelDose.asStateFlow()
 
     private val _selectedOffLabelVetContact = MutableStateFlow<Contact?>(null)
     val selectedOffLabelVetContact = _selectedOffLabelVetContact.asStateFlow()
 
+    private val _selectedSpeciesForOffLabelDosage = MutableStateFlow<Species?>(null)
+    val selectedSpeciesForOffLabelDosage = _selectedSpeciesForOffLabelDosage.asStateFlow()
+
+    private val _offLabelDrugDose = MutableStateFlow("")
+    var offLabelDrugDose: String
+        get() = _offLabelDrugDose.value
+        set(value) { _offLabelDrugDose.update { value } }
+
+    private val _offLabelDrugNotes = MutableStateFlow("")
+    var offLabelDrugNotes: String
+        get() = _offLabelDrugNotes.value
+        set(value) { _offLabelDrugNotes.update { value } }
+
+    private val _selectedOffLabelEndUseDate = MutableStateFlow<LocalDate?>(null)
+    val selectedOffLabelEndUseDate = _selectedOffLabelEndUseDate.asStateFlow()
+
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
 
-    val canSave = combine14(
-        _selectedDrugType, _officialDrugName, _genericDrugName, _selectedSpeciesForDosage,
+    val canSave = combine18(
+        _selectedDrugType, _tradeDrugName, _genericDrugName, _selectedSpeciesForDosage,
         _meatWithdrawal, _userMeatWithdrawal, _selectedMeatWithdrawalUnits,
         _milkWithdrawal, _userMilkWithdrawal, _selectedMilkWithdrawalUnits,
-        _officialDrugDose, _userDrugDose, _isDrugOffLabel, _selectedOffLabelVetContact
-    ) { drugType, officialName, genericName, speciesForDosage, meatWithdrawal, userMeatWithdrawal,
+        _officialDrugDose, _userDrugDose, _isAddingOffLabelDose, _selectedOffLabelVetContact,
+        _selectedSpeciesForOffLabelDosage, _offLabelDrugDose, _offLabelDrugNotes, _selectedOffLabelEndUseDate
+    ) { drugType, tradeName, genericName, speciesForDosage, meatWithdrawal, userMeatWithdrawal,
         meatWithdrawalUnits, withdrawalMilk, userMilkWithdrawal, milkWithdrawalUnits,
-        officialDose, userDose, isOffLabel, offLabelVetContact ->
+        officialDose, userDose, isAddingOffLabelDose, offLabelVetContact, offLabelSpecies, offLabelDose,
+        offLabelNotes, offLabelUseEndDate ->
 
         val requiredValuesPresent = drugType != null && speciesForDosage != null &&
-                officialName.isNotBlank() && genericName.isNotBlank() &&
+                tradeName.isNotBlank() && genericName.isNotBlank() &&
                 officialDose.isNotBlank() && userDose.isNotBlank()
-
-        val offLabelValuesAreValid = (isOffLabel && offLabelVetContact != null) ||
-                (!isOffLabel && offLabelVetContact == null)
 
         val isMeatWithdrawalExpected = meatWithdrawalUnits != null
 
@@ -156,7 +174,10 @@ class AddDrugViewModel(
                     (withdrawalMilk != null && withdrawalMilk <= userMilkWithdrawal)
         else userMilkWithdrawal == null
 
-        requiredValuesPresent && offLabelValuesAreValid &&
+        val offLabelDoseValuesAreValid = !isAddingOffLabelDose ||
+            (offLabelVetContact != null && offLabelSpecies != null && offLabelDose.isNotBlank())
+
+        requiredValuesPresent && offLabelDoseValuesAreValid &&
                 isMeatWithdrawalValid && isMeatWithdrawalUserValid &&
                 isMilkWithdrawalValid && isMilkWithdrawalUserValid
 
@@ -195,9 +216,21 @@ class AddDrugViewModel(
             }
         }
         viewModelScope.launch {
-            isDrugOffLabel.collectLatest {
+            isAddingOffLabelDose.collectLatest {
                 if (!it) {
                     _selectedOffLabelVetContact.update { null }
+                    _selectedSpeciesForOffLabelDosage.update { null }
+                    _selectedOffLabelEndUseDate.update { null }
+                    offLabelDrugDose = ""
+                    offLabelDrugNotes = ""
+                    eventsChannel.send(
+                        FieldValueChanged(
+                            setOf(
+                                Field.OFF_LABEL_DOSE,
+                                Field.OFF_LABEL_NOTES
+                            )
+                        )
+                    )
                 }
             }
         }
@@ -227,12 +260,20 @@ class AddDrugViewModel(
         }
     }
 
-    fun setIsOffLabel(isOffLabel: Boolean) {
-        _isDrugOffLabel.update { isOffLabel }
+    fun setIsAddingOffLabelDose(isOffLabel: Boolean) {
+        _isAddingOffLabelDose.update { isOffLabel }
     }
 
     fun selectVetContact(contact: Contact) {
         _selectedOffLabelVetContact.update { contact }
+    }
+
+    fun selectSpeciesForOffLabelDosage(species: Species) {
+        _selectedSpeciesForOffLabelDosage.update { species }
+    }
+
+    fun updateOffLabelEndUseDate(endDate: LocalDate?) {
+        _selectedOffLabelEndUseDate.update { endDate }
     }
 
     fun save() {
@@ -246,14 +287,18 @@ class AddDrugViewModel(
     private suspend fun executeSave() {
 
         val drugTypeId = selectedDrugType.value?.id ?: return
-        val officialName = officialDrugName.trim().takeIf { it.isNotBlank() } ?: return
+        val tradeName = tradeDrugName.trim().takeIf { it.isNotBlank() } ?: return
         val genericName = genericDrugName.trim().takeIf { it.isNotBlank() } ?: return
         val targetSpeciesId = selectedSpeciesForDosage.value?.id ?: return
         val officialDose = officialDrugDose.trim().takeIf { it.isNotBlank() } ?: return
         val userDose = userDrugDose.trim().takeIf { it.isNotBlank() } ?: ""
         val isRemovable = isDrugRemovable.value
-        val isOffLabel = isDrugOffLabel.value
+        val isAddingOffLabelDose = isAddingOffLabelDose.value
         val vetContactId = selectedOffLabelVetContact.value?.id
+        val offLabelSpeciesId = selectedSpeciesForOffLabelDosage.value?.id
+        val offLabelDrugDosage = officialDrugDose
+        val offLabelDrugNotes = offLabelDrugNotes
+        val offLabelUseEndDate = selectedOffLabelEndUseDate.value
 
         val meatWithdrawalSpec = DrugWithdrawalSpec.create(
             withdrawal = meatWithdrawal,
@@ -267,20 +312,30 @@ class AddDrugViewModel(
             withdrawalUnitsId = selectedMilkWithdrawalUnits.value?.id
         )
 
+        val offLabelDrugSpec = if (isAddingOffLabelDose) {
+            OffLabelDrugSpec.create(
+                veterinarianContactId = vetContactId,
+                speciesId = offLabelSpeciesId,
+                drugDosage = offLabelDrugDosage,
+                useStartDate = LocalDate.now(),
+                useEndDate = offLabelUseEndDate,
+                note = offLabelDrugNotes
+            ) ?: return
+        } else null
+
         withContext(Dispatchers.IO) {
             try {
                 val drugId = drugRepository.addDrug(
                     drugTypeId = drugTypeId,
-                    officialDrugName = officialName,
+                    tradeDrugName = tradeName,
                     genericDrugName = genericName,
                     speciesId = targetSpeciesId,
                     officialDrugDose = officialDose,
                     userDrugDose = userDose,
                     isRemovable = isRemovable,
-                    isOffLabel = isOffLabel,
-                    offLabelVetContactId = vetContactId,
                     meatWithdrawalSpec = meatWithdrawalSpec,
                     milkWithdrawalSpec = milkWithdrawalSpec,
+                    offLabelDrugSpec = offLabelDrugSpec,
                     timeStamp = LocalDateTime.now()
                 )
                 val addedDrug = drugRepository.queryDrugById(drugId)
@@ -293,7 +348,7 @@ class AddDrugViewModel(
     }
 
     private fun clearData() {
-        officialDrugName = ""
+        tradeDrugName = ""
         genericDrugName = ""
         meatWithdrawal = null
         userMeatWithdrawal = null
@@ -305,8 +360,13 @@ class AddDrugViewModel(
         _isDrugRemovable.update { false }
         _selectedMeatWithdrawalUnits.update { null }
         _selectedMilkWithdrawalUnits.update { null }
+        _isAddingOffLabelDose.update { false }
         _selectedOffLabelVetContact.update { null }
-        _isDrugOffLabel.update { false }
+        _selectedSpeciesForOffLabelDosage.update { null }
+        _selectedOffLabelEndUseDate.update { null }
+        offLabelDrugDose = ""
+        offLabelDrugNotes = ""
+
         viewModelScope.launch {
             eventsChannel.send(
                 FieldValueChanged()

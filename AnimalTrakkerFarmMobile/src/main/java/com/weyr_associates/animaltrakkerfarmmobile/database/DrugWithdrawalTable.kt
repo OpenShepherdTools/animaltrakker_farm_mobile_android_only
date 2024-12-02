@@ -15,8 +15,6 @@ object DrugWithdrawalTable {
         const val MILK_WITHDRAWAL_UNITS_ID = "id_milk_withdrawal_id_unitsid"
         const val USER_MILK_WITHDRAWAL = "user_milk_withdrawal"
         const val OFFICIAL_DRUG_DOSAGE = "official_drug_dosage"
-        const val OFF_LABEL = "off_label"
-        const val OFF_LABEL_VET_CONTACT_ID = "off_label_id_contactveterinarianid"
         const val USER_DRUG_DOSAGE = "user_drug_dosage"
         const val CREATED = "created"
         const val MODIFIED = "modified"

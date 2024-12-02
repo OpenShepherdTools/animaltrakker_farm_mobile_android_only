@@ -236,6 +236,35 @@ fun <T> serializableItemSelectionPresenter(
     )
 }
 
+fun <T> optionalSerializableItemSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    requestKey: String,
+    button: Button?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<T>,
+    onItemSelected: (T?) -> Unit,
+    dialogFactory: () -> DialogFragment
+): ItemSelectionPresenter<T> where T : Serializable {
+    return itemSelectionPresenter(
+        registrar,
+        requestKey,
+        button,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected = { _, data ->
+            onItemSelected.invoke(
+                extractOptionalSerializableItem(data)
+            )
+        },
+        makeItemSelectionOptional(
+            dialogFactory,
+            isOptional = true
+        )
+    ).apply {
+        onClearItem = { onItemSelected.invoke(null) }
+    }
+}
+
 fun <T> itemSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
     requestKey: String,
@@ -326,6 +355,17 @@ private fun <T> extractRequiredSerializableItem(data: Bundle): T where T : Seria
     }
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     return requireNotNull(data.getSerializable(SelectItem.EXTRA_SELECTED_ITEM) as T)
+}
+
+private fun <T> extractOptionalSerializableItem(data: Bundle): T? where T : Serializable {
+    @Suppress("UNCHECKED_CAST")
+    return when (data.getInt(SelectItem.EXTRA_RESULT)) {
+        SelectItem.RESULT_ITEM_SELECTED -> requireNotNull(
+            @Suppress("DEPRECATION")
+            data.getSerializable(SelectItem.EXTRA_SELECTED_ITEM) as T
+        )
+        else -> null
+    }
 }
 
 private fun <T> extractRequiredItem(data: Bundle): T where T : Parcelable {

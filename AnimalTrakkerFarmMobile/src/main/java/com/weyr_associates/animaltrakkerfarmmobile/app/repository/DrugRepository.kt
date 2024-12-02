@@ -6,6 +6,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugDosageSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugSpec
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -20,7 +21,7 @@ interface DrugRepository {
 
     suspend fun addDrug(
         drugTypeId: EntityId,
-        officialDrugName: String,
+        tradeDrugName: String,
         genericDrugName: String,
         isRemovable: Boolean,
         speciesId: EntityId,
@@ -28,8 +29,7 @@ interface DrugRepository {
         userDrugDose: String,
         meatWithdrawalSpec: DrugWithdrawalSpec?,
         milkWithdrawalSpec: DrugWithdrawalSpec?,
-        isOffLabel: Boolean,
-        offLabelVetContactId: EntityId?,
+        offLabelDrugSpec: OffLabelDrugSpec?,
         timeStamp: LocalDateTime
     ): EntityId
 

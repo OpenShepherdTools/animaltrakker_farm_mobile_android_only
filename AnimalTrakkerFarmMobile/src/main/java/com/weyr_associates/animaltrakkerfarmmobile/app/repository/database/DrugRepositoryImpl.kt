@@ -8,6 +8,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.DrugLotTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugWithdrawalTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.OffLabelDrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
@@ -24,6 +25,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugDosageSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -101,7 +103,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
 
     override suspend fun addDrug(
         drugTypeId: EntityId,
-        officialDrugName: String,
+        tradeDrugName: String,
         genericDrugName: String,
         isRemovable: Boolean,
         speciesId: EntityId,
@@ -109,8 +111,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
         userDrugDose: String,
         meatWithdrawalSpec: DrugWithdrawalSpec?,
         milkWithdrawalSpec: DrugWithdrawalSpec?,
-        isOffLabel: Boolean,
-        offLabelVetContactId: EntityId?,
+        offLabelDrugSpec: OffLabelDrugSpec?,
         timeStamp: LocalDateTime
     ): EntityId {
         return databaseHandler.writableDatabase.run {
@@ -122,10 +123,9 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     null,
                     ContentValues().apply {
                         put(DrugTable.Columns.TYPE_ID, drugTypeId)
-                        put(DrugTable.Columns.TRADE_NAME, officialDrugName)
+                        put(DrugTable.Columns.TRADE_NAME, tradeDrugName)
                         put(DrugTable.Columns.GENERIC_NAME, genericDrugName)
                         put(DrugTable.Columns.IS_REMOVABLE, Sql.booleanValue(isRemovable))
-                        put("user_task_name", Sql.NULLISH)
                         put(DrugTable.Columns.CREATED, timeStampString)
                         put(DrugTable.Columns.MODIFIED, timeStampString)
                     }
@@ -138,10 +138,6 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                         put(DrugWithdrawalTable.Columns.SPECIES_ID, speciesId)
                         put(DrugWithdrawalTable.Columns.OFFICIAL_DRUG_DOSAGE, officialDrugDose)
                         put(DrugWithdrawalTable.Columns.USER_DRUG_DOSAGE, userDrugDose)
-                        put(DrugWithdrawalTable.Columns.OFF_LABEL, Sql.booleanValue(isOffLabel))
-                        offLabelVetContactId?.let {
-                            put(DrugWithdrawalTable.Columns.OFF_LABEL_VET_CONTACT_ID, it)
-                        } ?: putNull(DrugWithdrawalTable.Columns.OFF_LABEL_VET_CONTACT_ID)
                         if (meatWithdrawalSpec != null) {
                             put(DrugWithdrawalTable.Columns.MEAT_WITHDRAWAL, meatWithdrawalSpec.withdrawal)
                             put(DrugWithdrawalTable.Columns.USER_MEAT_WITHDRAWAL, meatWithdrawalSpec.userWithdrawal)
@@ -164,6 +160,27 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                         put(DrugWithdrawalTable.Columns.MODIFIED, timeStampString)
                     }
                 )
+                if (offLabelDrugSpec != null) {
+                    insertOrThrow(
+                        OffLabelDrugTable.NAME,
+                        null,
+                        ContentValues().apply {
+                            put(OffLabelDrugTable.Columns.DRUG_ID, drugId)
+                            put(OffLabelDrugTable.Columns.SPECIES_ID, speciesId)
+                            put(OffLabelDrugTable.Columns.OFF_LABEL_VET_CONTACT_ID, offLabelDrugSpec.veterinarianContactId)
+                            put(OffLabelDrugTable.Columns.OFF_LABEL_DRUG_DOSAGE, offLabelDrugSpec.drugDosage)
+                            put(OffLabelDrugTable.Columns.OFF_LABEL_USE_START, Sql.formatDate(offLabelDrugSpec.useStartDate))
+                            if (offLabelDrugSpec.useEndDate != null) {
+                                put(OffLabelDrugTable.Columns.OFF_LABEL_USE_END, Sql.formatDate(offLabelDrugSpec.useEndDate))
+                            } else {
+                                putNull(OffLabelDrugTable.Columns.OFF_LABEL_USE_END)
+                            }
+                            put(OffLabelDrugTable.Columns.OFF_LABEL_NOTE, offLabelDrugSpec.note)
+                            put(OffLabelDrugTable.Columns.CREATED, timeStampString)
+                            put(OffLabelDrugTable.Columns.MODIFIED, timeStampString)
+                        }
+                    )
+                }
                 setTransactionSuccessful()
                 EntityId(drugId)
             } finally {

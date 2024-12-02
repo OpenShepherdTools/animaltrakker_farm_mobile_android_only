@@ -516,7 +516,7 @@
     <string name="text_user_milk_withdrawal">User Milk Withdrawal</string>
     <string name="text_official_dose">Official Dose</string>
     <string name="text_user_dose">User Dose</string>
-    <string name="text_off_label_vet_contact">Off Label Vet Contact</string>
+    <string name="text_off_label_vet_contact">Vet Contact</string>
     <string name="text_is_off_label">Is Off Label?</string>
     <string name="text_is_removable">Is Removable?</string>
     <string name="title_select_contact">Select a Contact</string>
@@ -634,4 +634,10 @@
     <string name="text_drug_lot_details">Drug Lot Details</string>
     <string name="text_add">Add</string>
     <string name="text_plus_symbol">+</string>
+    <string name="text_off_label_dosage_details">Off Label Dosage</string>
+    <string name="text_off_label_target_species">Target Species</string>
+    <string name="text_off_label_dose">Dose</string>
+    <string name="text_off_label_notes">Notes</string>
+    <string name="text_end_use_date">End Use Date</string>
+    <string name="text_trade_name">Trade Name</string>
 </resources>
