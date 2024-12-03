@@ -640,4 +640,7 @@
     <string name="text_off_label_notes">Notes</string>
     <string name="text_end_use_date">End Use Date</string>
     <string name="text_trade_name">Trade Name</string>
+    <string name="btn_add_dose">Add Dose</string>
+    <string name="btn_add_off_label_dose">Add Off Label Dose</string>
+    <string name="menu_option_text_manage_drugs">Manage Drugs</string>
 </resources>
