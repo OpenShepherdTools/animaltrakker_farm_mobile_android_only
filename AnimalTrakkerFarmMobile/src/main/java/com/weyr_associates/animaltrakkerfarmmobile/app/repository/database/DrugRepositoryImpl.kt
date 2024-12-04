@@ -189,6 +189,98 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
         }
     }
 
+    override suspend fun addDrugDose(
+        drugId: EntityId,
+        speciesId: EntityId,
+        officialDrugDose: String,
+        userDrugDose: String,
+        meatWithdrawalSpec: DrugWithdrawalSpec?,
+        milkWithdrawalSpec: DrugWithdrawalSpec?,
+        timeStamp: LocalDateTime
+    ): EntityId {
+        return databaseHandler.writableDatabase.run {
+            val timeStampString = Sql.formatDateTime(timeStamp)
+            beginTransaction()
+            try {
+                val drugDoseId = insertOrThrow(
+                    DrugWithdrawalTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(DrugWithdrawalTable.Columns.DRUG_ID, drugId)
+                        put(DrugWithdrawalTable.Columns.SPECIES_ID, speciesId)
+                        put(DrugWithdrawalTable.Columns.OFFICIAL_DRUG_DOSAGE, officialDrugDose)
+                        put(DrugWithdrawalTable.Columns.USER_DRUG_DOSAGE, userDrugDose)
+                        if (meatWithdrawalSpec != null) {
+                            put(DrugWithdrawalTable.Columns.MEAT_WITHDRAWAL, meatWithdrawalSpec.withdrawal)
+                            put(DrugWithdrawalTable.Columns.USER_MEAT_WITHDRAWAL, meatWithdrawalSpec.userWithdrawal)
+                            put(DrugWithdrawalTable.Columns.MEAT_WITHDRAWAL_UNITS_ID, meatWithdrawalSpec.withdrawalUnitsId)
+                        } else {
+                            putNull(DrugWithdrawalTable.Columns.MEAT_WITHDRAWAL)
+                            putNull(DrugWithdrawalTable.Columns.USER_MEAT_WITHDRAWAL)
+                            putNull(DrugWithdrawalTable.Columns.MEAT_WITHDRAWAL_UNITS_ID)
+                        }
+                        if (milkWithdrawalSpec != null) {
+                            put(DrugWithdrawalTable.Columns.MILK_WITHDRAWAL, milkWithdrawalSpec.withdrawal)
+                            put(DrugWithdrawalTable.Columns.USER_MILK_WITHDRAWAL, milkWithdrawalSpec.userWithdrawal)
+                            put(DrugWithdrawalTable.Columns.MILK_WITHDRAWAL_UNITS_ID, milkWithdrawalSpec.withdrawalUnitsId)
+                        } else {
+                            putNull(DrugWithdrawalTable.Columns.MILK_WITHDRAWAL)
+                            putNull(DrugWithdrawalTable.Columns.USER_MILK_WITHDRAWAL)
+                            putNull(DrugWithdrawalTable.Columns.MILK_WITHDRAWAL_UNITS_ID)
+                        }
+                        put(DrugWithdrawalTable.Columns.CREATED, timeStampString)
+                        put(DrugWithdrawalTable.Columns.MODIFIED, timeStampString)
+                    }
+                )
+                setTransactionSuccessful()
+                EntityId(drugDoseId)
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override suspend fun addOffLabelDrugDose(
+        drugId: EntityId,
+        speciesId: EntityId,
+        veterinarianContactId: EntityId,
+        drugDosage: String,
+        notes: String?,
+        useStartDate: LocalDate,
+        useEndDate: LocalDate?,
+        timeStamp: LocalDateTime
+    ): EntityId {
+        return databaseHandler.writableDatabase.run {
+            val timeStampString = Sql.formatDateTime(timeStamp)
+            beginTransaction()
+            try {
+                val drugDoseId = insertOrThrow(
+                    OffLabelDrugTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(OffLabelDrugTable.Columns.DRUG_ID, drugId)
+                        put(OffLabelDrugTable.Columns.SPECIES_ID, speciesId)
+                        put(OffLabelDrugTable.Columns.OFF_LABEL_VET_CONTACT_ID, veterinarianContactId)
+                        put(OffLabelDrugTable.Columns.OFF_LABEL_DRUG_DOSAGE, drugDosage)
+                        put(OffLabelDrugTable.Columns.OFF_LABEL_USE_START, Sql.formatDate(useStartDate))
+                        if (useEndDate != null) {
+                            put(OffLabelDrugTable.Columns.OFF_LABEL_USE_END, Sql.formatDate(useEndDate))
+                        } else {
+                            putNull(OffLabelDrugTable.Columns.OFF_LABEL_USE_END)
+                        }
+                        put(OffLabelDrugTable.Columns.OFF_LABEL_NOTE, notes)
+                        put(OffLabelDrugTable.Columns.CREATED, timeStampString)
+                        put(OffLabelDrugTable.Columns.MODIFIED, timeStampString)
+                    }
+                )
+                setTransactionSuccessful()
+                EntityId(drugDoseId)
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
     override suspend fun addDrugLot(
         drugId: EntityId,
         drugLot: String,

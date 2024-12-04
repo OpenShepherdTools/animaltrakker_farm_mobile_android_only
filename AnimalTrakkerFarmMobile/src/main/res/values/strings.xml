@@ -643,4 +643,8 @@
     <string name="btn_add_dose">Add Dose</string>
     <string name="btn_add_off_label_dose">Add Off Label Dose</string>
     <string name="menu_option_text_manage_drugs">Manage Drugs</string>
+    <string name="toast_add_drug_dose_succeeded">Drug dose successfully added to the database.</string>
+    <string name="toast_add_drug_dose_failed">An error occurred while attempting to add the drug dose to the database.</string>
+    <string name="title_activity_add_drug_dose">Add Drug Dose</string>
+    <string name="title_activity_add_off_label_drug_dose">Add Off Label Drug Dose</string>
 </resources>

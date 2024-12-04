@@ -33,6 +33,27 @@ interface DrugRepository {
         timeStamp: LocalDateTime
     ): EntityId
 
+    suspend fun addDrugDose(
+        drugId: EntityId,
+        speciesId: EntityId,
+        officialDrugDose: String,
+        userDrugDose: String,
+        meatWithdrawalSpec: DrugWithdrawalSpec?,
+        milkWithdrawalSpec: DrugWithdrawalSpec?,
+        timeStamp: LocalDateTime
+    ): EntityId
+
+    suspend fun addOffLabelDrugDose(
+        drugId: EntityId,
+        speciesId: EntityId,
+        veterinarianContactId: EntityId,
+        drugDosage: String,
+        notes: String?,
+        useStartDate: LocalDate,
+        useEndDate: LocalDate?,
+        timeStamp: LocalDateTime
+    ): EntityId
+
     suspend fun addDrugLot(
         drugId: EntityId,
         drugLot: String,

@@ -296,7 +296,7 @@ class AddDrugViewModel(
         val isAddingOffLabelDose = isAddingOffLabelDose.value
         val vetContactId = selectedOffLabelVetContact.value?.id
         val offLabelSpeciesId = selectedSpeciesForOffLabelDosage.value?.id
-        val offLabelDrugDosage = officialDrugDose
+        val offLabelDrugDosage = offLabelDrugDose
         val offLabelDrugNotes = offLabelDrugNotes
         val offLabelUseEndDate = selectedOffLabelEndUseDate.value
 
