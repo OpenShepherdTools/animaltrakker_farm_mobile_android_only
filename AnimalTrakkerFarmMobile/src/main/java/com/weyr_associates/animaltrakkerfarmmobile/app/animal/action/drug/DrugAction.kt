@@ -4,6 +4,8 @@ import android.os.Parcelable
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalAction
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugDose
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugSpec
 import kotlinx.parcelize.Parcelize
 import java.util.UUID
 
@@ -18,6 +20,7 @@ data class DrugAction(
     data class Configuration(
         val drugApplicationInfo: DrugApplicationInfo,
         val location: DrugLocation,
+        val offLabelDrugDose: OffLabelDrugDose? = null,
         val autoComplete: Boolean = true
     ) : Parcelable
 

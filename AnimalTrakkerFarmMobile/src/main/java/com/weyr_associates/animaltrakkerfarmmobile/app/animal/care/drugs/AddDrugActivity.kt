@@ -24,6 +24,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Speci
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectContactType
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.contactSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalDateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalUnitsSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.speciesSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
@@ -37,6 +38,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 
 class AddDrugActivity : AppCompatActivity() {
 
@@ -62,6 +64,8 @@ class AddDrugActivity : AppCompatActivity() {
     private lateinit var meatWithdrawalUnitsPresenter: ItemSelectionPresenter<UnitOfMeasure>
     private lateinit var milkWithdrawalUnitsPresenter: ItemSelectionPresenter<UnitOfMeasure>
     private lateinit var vetContactSelectionPresenter: ItemSelectionPresenter<Contact>
+    private lateinit var speciesForOffLabelDosagePresenter: ItemSelectionPresenter<Species>
+    private lateinit var endOffLabelUseDateSelectionPresenter: ItemSelectionPresenter<LocalDate>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,8 +73,8 @@ class AddDrugActivity : AppCompatActivity() {
         binding.buttonAdd.setOnClickListener {
             viewModel.save()
         }
-        binding.inputOfficialName.addTextChangedListener {
-            viewModel.officialDrugName = it.toString()
+        binding.inputTradeName.addTextChangedListener {
+            viewModel.tradeDrugName = it.toString()
         }
         binding.inputGenericName.addTextChangedListener {
             viewModel.genericDrugName = it.toString()
@@ -96,8 +100,14 @@ class AddDrugActivity : AppCompatActivity() {
         binding.switchIsRemovable.setOnCheckedChangeListener { _, isChecked ->
             viewModel.setIsRemovable(isChecked)
         }
-        binding.switchIsOffLabel.setOnCheckedChangeListener { _, isChecked ->
-            viewModel.setIsOffLabel(isChecked)
+        binding.switchIsAddingOffLabelDose.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setIsAddingOffLabelDose(isChecked)
+        }
+        binding.inputOffLabelDose.addTextChangedListener {
+            viewModel.offLabelDrugDose = it.toString()
+        }
+        binding.inputOffLabelNotes.addTextChangedListener {
+            viewModel.offLabelDrugNotes = it.toString()
         }
         drugTypeSelectionPresenter = drugTypeSelectionPresenter(
             button = binding.spinnerDrugTypeSelection
@@ -139,15 +149,33 @@ class AddDrugActivity : AppCompatActivity() {
         }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedOffLabelVetContact)
         }
+        speciesForOffLabelDosagePresenter = speciesSelectionPresenter(
+            button = binding.spinnerOffLabelTargetSpecies
+        ) { species ->
+            viewModel.selectSpeciesForOffLabelDosage(species)
+        }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedSpeciesForOffLabelDosage)
+        }
+        endOffLabelUseDateSelectionPresenter = optionalDateSelectionPresenter(
+            button = binding.spinnerEndUseDateSelection
+        ) { endDate ->
+            viewModel.updateOffLabelEndUseDate(endDate)
+        }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedOffLabelEndUseDate)
+        }
         collectLatestOnStart(viewModel.canSave) { canSave ->
             binding.buttonAdd.isEnabled = canSave
         }
         collectLatestOnStart(viewModel.isDrugRemovable) { isRemovable ->
             binding.switchIsRemovable.isChecked = isRemovable
         }
-        collectLatestOnStart(viewModel.isDrugOffLabel) { isOffLabel ->
-            binding.switchIsOffLabel.isChecked = isOffLabel
-            binding.spinnerVetContactSelection.isEnabled = isOffLabel
+        collectLatestOnStart(viewModel.isAddingOffLabelDose) { isAddingOffLabel ->
+            binding.switchIsAddingOffLabelDose.isChecked = isAddingOffLabel
+            binding.spinnerVetContactSelection.isEnabled = isAddingOffLabel
+            binding.spinnerOffLabelTargetSpecies.isEnabled = isAddingOffLabel
+            binding.spinnerEndUseDateSelection.isEnabled = isAddingOffLabel
+            binding.inputOffLabelDose.isEnabled = isAddingOffLabel
+            binding.inputOffLabelNotes.isEnabled = isAddingOffLabel
         }
         collectLatestOnStart(viewModel.selectedMeatWithdrawalUnits.map { it != null }) { expectsWithdrawal ->
             binding.inputMeatWithdrawal.isEnabled = expectsWithdrawal
@@ -189,8 +217,8 @@ class AddDrugActivity : AppCompatActivity() {
     }
 
     private fun handleFieldValueChanged(event: AddDrugViewModel.FieldValueChanged) {
-        if (event.isAffected(Field.OFFICIAL_NAME)) {
-            binding.inputOfficialName.setText(viewModel.officialDrugName)
+        if (event.isAffected(Field.TRADE_NAME)) {
+            binding.inputTradeName.setText(viewModel.tradeDrugName)
         }
         if (event.isAffected(Field.GENERIC_NAME)) {
             binding.inputGenericName.setText(viewModel.genericDrugName)
@@ -219,6 +247,16 @@ class AddDrugActivity : AppCompatActivity() {
         if (event.isAffected(Field.USER_MILK_WITHDRAWAL)) {
             binding.inputUserMilkWithdrawal.setText(
                 viewModel.userMilkWithdrawal?.toString() ?: ""
+            )
+        }
+        if (event.isAffected(Field.OFF_LABEL_DOSE)) {
+            binding.inputOffLabelDose.setText(
+                viewModel.offLabelDrugDose
+            )
+        }
+        if (event.isAffected(Field.OFF_LABEL_NOTES)) {
+            binding.inputOffLabelNotes.setText(
+                viewModel.offLabelDrugNotes
             )
         }
     }

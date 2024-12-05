@@ -60,6 +60,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.put
+import com.weyr_associates.animaltrakkerfarmmobile.database.putOrNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
@@ -1039,6 +1040,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         drugLotId: EntityId,
         drugLocationId: EntityId,
         drugDosage: String,
+        offLabelDrugDoseId: EntityId?,
         timeStamp: LocalDateTime
     ) {
         with(databaseHandler.writableDatabase) {
@@ -1055,6 +1057,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalDrugTable.Columns.DRUG_LOT_ID, drugLotId)
                         put(AnimalDrugTable.Columns.LOCATION_ID, drugLocationId)
                         put(AnimalDrugTable.Columns.DOSAGE, drugDosage)
+                        putOrNull(AnimalDrugTable.Columns.OFF_LABEL_DRUG_ID, offLabelDrugDoseId)
                         put(AnimalDrugTable.Columns.DATE_ON, dateString)
                         put(AnimalDrugTable.Columns.TIME_ON, timeString)
                         putNull(AnimalDrugTable.Columns.DATE_OFF)
@@ -2314,7 +2317,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 drugId = cursor.getInt(AnimalDrugTable.Columns.DRUG_LOT_ID),
                 eventDate = cursor.getLocalDate(AnimalDrugTable.Columns.DATE_ON),
                 eventTime = cursor.getLocalTime(AnimalDrugTable.Columns.TIME_ON),
-                officialDrugName = cursor.getString(DrugTable.Columns.TRADE_NAME),
+                tradeDrugName = cursor.getString(DrugTable.Columns.TRADE_NAME),
                 drugLot = cursor.getString(DrugLotTable.Columns.LOT)
             )
         }

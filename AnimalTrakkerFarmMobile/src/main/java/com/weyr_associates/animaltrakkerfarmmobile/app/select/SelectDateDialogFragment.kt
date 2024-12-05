@@ -13,6 +13,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultList
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDisplayTextProvider
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.optionalSerializableItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.serializableItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
 import java.time.LocalDate
@@ -80,6 +81,23 @@ fun FragmentActivity.dateSelectionPresenter(
     )
 }
 
+fun FragmentActivity.optionalDateSelectionPresenter(
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<LocalDate>? = null,
+    onItemSelected: (LocalDate?) -> Unit
+): ItemSelectionPresenter<LocalDate> {
+    return optionalDateSelectionPresenter(
+        this.asFragmentResultListenerRegistrar(),
+        button,
+        requestKey,
+        hintText,
+        itemDisplayTextProvider,
+        onItemSelected
+    )
+}
+
 fun Fragment.dateSelectionPresenter(
     button: Button? = null,
     requestKey: String? = null,
@@ -107,6 +125,26 @@ private fun dateSelectionPresenter(
 ): ItemSelectionPresenter<LocalDate> {
     val requestKeyActual = requestKey ?: SelectDateDialogFragment.REQUEST_KEY_SELECT_DATE
     return serializableItemSelectionPresenter(
+        registrar,
+        requestKeyActual,
+        button,
+        hintText,
+        itemDisplayTextProvider
+            ?: ItemDisplayTextProvider { item -> item.formatForDisplay() },
+        onItemSelected
+    ) { SelectDateDialogFragment.newInstance(requestKeyActual) }
+}
+
+private fun optionalDateSelectionPresenter(
+    registrar: FragmentResultListenerRegistrar,
+    button: Button?,
+    requestKey: String?,
+    hintText: String?,
+    itemDisplayTextProvider: ItemDisplayTextProvider<LocalDate>?,
+    onItemSelected: (LocalDate?) -> Unit
+): ItemSelectionPresenter<LocalDate> {
+    val requestKeyActual = requestKey ?: SelectDateDialogFragment.REQUEST_KEY_SELECT_DATE
+    return optionalSerializableItemSelectionPresenter(
         registrar,
         requestKeyActual,
         button,

@@ -22,7 +22,7 @@ class DrugActionViewHolder(
             drugAction.isComplete -> backgroundDrawableComplete
             else -> backgroundDrawableIncomplete
         }
-        binding.textDrugName.text = drugAction.configuration.drugApplicationInfo.genericDrugName
+        binding.textDrugName.text = drugAction.configuration.drugApplicationInfo.tradeDrugName
         binding.textDrugLocation.text = drugAction.configuration.location.abbreviation
         binding.textLot.text = drugAction.configuration.drugApplicationInfo.lot
         binding.root.setOnClickListener {

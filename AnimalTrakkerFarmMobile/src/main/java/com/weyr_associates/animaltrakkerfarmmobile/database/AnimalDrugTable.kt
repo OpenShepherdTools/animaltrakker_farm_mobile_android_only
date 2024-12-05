@@ -13,6 +13,7 @@ object AnimalDrugTable {
         const val DATE_OFF = "drug_date_off"
         const val TIME_OFF = "drug_time_off"
         const val DOSAGE = "drug_dosage"
+        const val OFF_LABEL_DRUG_ID = "id_drugofflabelid"
         const val LOCATION_ID = "id_druglocationid"
         const val CREATED = "created"
         const val MODIFIED = "modified"

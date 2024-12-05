@@ -122,6 +122,18 @@
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:label="@string/title_activity_add_drug"/>
         <activity
+            android:name=".app.animal.care.drugs.doses.AddDrugDoseActivity"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:label="@string/title_activity_add_drug_dose"/>
+        <activity
+            android:name=".app.animal.care.drugs.doses.offlabel.AddOffLabelDrugDoseActivity"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:label="@string/title_activity_add_off_label_drug_dose"/>
+        <activity
             android:name=".app.animal.care.drugs.lots.AddDrugLotActivity"
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"

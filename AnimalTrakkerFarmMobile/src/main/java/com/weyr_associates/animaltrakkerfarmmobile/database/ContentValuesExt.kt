@@ -18,3 +18,7 @@ fun ContentValues.putOrNullish(columnName: String, value: Int, shouldPutValue: (
 fun ContentValues.put(key: String, value: EntityId) {
     put(key, value.raw)
 }
+
+fun ContentValues.putOrNull(key: String, value: EntityId?) {
+    value?.let { put(key, it) } ?: putNull(key)
+}
