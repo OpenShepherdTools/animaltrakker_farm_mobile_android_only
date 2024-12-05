@@ -5,6 +5,7 @@ import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.ContactVeterinarianTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugLotTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTypeTable
@@ -405,8 +406,11 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 JOIN ${SpeciesTable.NAME}
                 ON ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.SPECIES_ID}
                     = ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID}
-                JOIN ${ContactTable.NAME}
+                JOIN ${ContactVeterinarianTable.NAME}
                 ON ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_VET_CONTACT_ID}
+                    = ${ContactVeterinarianTable.NAME}.${ContactVeterinarianTable.Columns.ID}
+                JOIN ${ContactTable.NAME}
+                ON ${ContactVeterinarianTable.NAME}.${ContactVeterinarianTable.Columns.CONTACT_ID}
                     = ${ContactTable.NAME}.${ContactTable.Columns.ID}"""
 
         const val SQL_QUERY_OFF_LABEL_DOSES_FOR_DRUG =
