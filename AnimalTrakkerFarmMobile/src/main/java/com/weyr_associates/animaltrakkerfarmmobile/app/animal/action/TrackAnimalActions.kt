@@ -79,8 +79,10 @@ class TrackAnimalActions(
                                 drugId = drugAction.configuration.drugApplicationInfo.drugId,
                                 speciesId = animalBasicInfo.speciesId
                             )
-                            if (drugDosageSpec == null) {
-                                return Result.Failure(
+                            val offLabelDrugDose = drugAction.configuration.offLabelDrugDose
+                            val effectiveDrugDose: String = offLabelDrugDose?.drugDose
+                                ?: drugDosageSpec?.effectiveDrugDosage
+                                ?: return Result.Failure(
                                     NoDrugDosageSpecForSpecies(
                                         drugId = drugAction.configuration.drugApplicationInfo.drugId,
                                         drugName = drugAction.configuration.drugApplicationInfo.genericDrugName,
@@ -88,9 +90,8 @@ class TrackAnimalActions(
                                         speciesName = animalBasicInfo.speciesCommonName
                                     )
                                 )
-                            }
-                            drugDosageSpec.meatWithdrawalSpec?.let { meatWithdrawalSpec ->
-                                if(0 < meatWithdrawalSpec.userWithdrawal) {
+                            drugDosageSpec?.meatWithdrawalSpec?.let { meatWithdrawalSpec ->
+                                if (0 < meatWithdrawalSpec.userWithdrawal) {
                                     val withdrawalDate = computeWithdrawalDate(
                                         timeStamp = timeStamp,
                                         withdrawal = meatWithdrawalSpec.userWithdrawal,
@@ -100,15 +101,18 @@ class TrackAnimalActions(
                                         DrugWithdrawal(
                                             type = DrugWithdrawal.Type.MEAT,
                                             drugId = drugAppInfo.id,
-                                            drugName = drugAppInfo.genericDrugName,
+                                            drugName = drugAppInfo.tradeDrugName,
                                             drugLot = drugAppInfo.lot ?: "",
-                                            withdrawalDate = resolveMinWithdrawalDate(timeStamp, withdrawalDate),
+                                            withdrawalDate = resolveMinWithdrawalDate(
+                                                timeStamp,
+                                                withdrawalDate
+                                            ),
                                             withdrawalUnitsId = meatWithdrawalSpec.withdrawalUnitsId
                                         )
                                     )
                                 }
                             }
-                            drugDosageSpec.milkWithdrawalSpec?.let { milkWithdrawalSpec ->
+                            drugDosageSpec?.milkWithdrawalSpec?.let { milkWithdrawalSpec ->
                                 if (0 < milkWithdrawalSpec.userWithdrawal) {
                                     val withdrawalDate = computeWithdrawalDate(
                                         timeStamp = timeStamp,
@@ -119,7 +123,7 @@ class TrackAnimalActions(
                                         DrugWithdrawal(
                                             type = DrugWithdrawal.Type.MILK,
                                             drugId = drugAppInfo.id,
-                                            drugName = drugAppInfo.genericDrugName,
+                                            drugName = drugAppInfo.tradeDrugName,
                                             drugLot = drugAppInfo.lot ?: "",
                                             withdrawalDate = resolveMinWithdrawalDate(
                                                 timeStamp,
@@ -134,7 +138,8 @@ class TrackAnimalActions(
                                 animalId,
                                 drugAction.configuration.drugApplicationInfo.id,
                                 drugAction.configuration.location.id,
-                                drugDosageSpec.effectiveDrugDosage,
+                                effectiveDrugDose,
+                                offLabelDrugDose?.id,
                                 timeStamp
                             )
                         }

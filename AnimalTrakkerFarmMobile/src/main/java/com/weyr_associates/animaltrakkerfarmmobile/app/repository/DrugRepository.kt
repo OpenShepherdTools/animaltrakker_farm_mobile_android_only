@@ -6,6 +6,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugDosageSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugDose
 import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugSpec
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -18,6 +19,8 @@ interface DrugRepository {
     suspend fun queryDrugById(drugId: EntityId): Drug?
     suspend fun queryAvailableDrugsByType(drugTypeId: EntityId): List<DrugApplicationInfo>
     suspend fun queryDrugDosageSpecForSpecies(drugId: EntityId, speciesId: EntityId): DrugDosageSpec?
+    suspend fun queryOffLabelDrugDoses(drugId: EntityId, currentDate: LocalDate): List<OffLabelDrugDose>
+    suspend fun queryOffLabelDrugDose(offLabelDrugDoseId: EntityId): OffLabelDrugDose?
 
     suspend fun addDrug(
         drugTypeId: EntityId,

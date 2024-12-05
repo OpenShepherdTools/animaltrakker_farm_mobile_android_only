@@ -12,6 +12,7 @@ data class AnimalDrugEvent(
     val drugId: Int,
     val eventDate: LocalDate,
     val eventTime: LocalTime,
-    val officialDrugName: String,
+    val tradeDrugName: String,
     val drugLot: String
 ) : Parcelable, HasIdentity
+

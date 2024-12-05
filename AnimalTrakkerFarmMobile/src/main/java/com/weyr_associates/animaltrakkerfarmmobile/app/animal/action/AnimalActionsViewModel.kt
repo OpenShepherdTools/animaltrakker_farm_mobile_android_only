@@ -29,6 +29,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.HoofCheck
 import com.weyr_associates.animaltrakkerfarmmobile.model.HornCheck
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugDose
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -304,7 +306,8 @@ class AnimalActionsViewModel(
             it?.addDrugAction(
                 configuration,
                 isActionable = animalInfo.value.canApplyDrug(
-                    configuration.drugApplicationInfo
+                    configuration.drugApplicationInfo,
+                    configuration.offLabelDrugDose
                 )
             )
         }
@@ -335,7 +338,8 @@ class AnimalActionsViewModel(
                 actionId,
                 configuration,
                 animalInfo.value.canApplyDrug(
-                    configuration.drugApplicationInfo
+                    configuration.drugApplicationInfo,
+                    configuration.offLabelDrugDose
                 )
             )
         }
@@ -516,16 +520,20 @@ class AnimalActionsViewModel(
 
     private fun AnimalBasicInfo?.canBeWeaned(): Boolean = this == null || !isWeaned
 
-    private fun AnimalBasicInfo?.canApplyDrug(drugInfo: DrugApplicationInfo): Boolean {
+    private fun AnimalBasicInfo?.canApplyDrug(
+        drugInfo: DrugApplicationInfo,
+        offLabelDrugSpec: OffLabelDrugDose?
+    ): Boolean {
         return this == null || drugInfo.drugDosageSpecs.any { drugDosageSpec ->
             drugDosageSpec.speciesId == speciesId
-        }
+        } || offLabelDrugSpec?.speciesId == speciesId
     }
 
     private fun List<DrugAction>.updateActionability(animalInfo: AnimalBasicInfo?): List<DrugAction> {
         return map { drugAction ->
             val drugCanBeApplied = animalInfo.canApplyDrug(
-                drugAction.configuration.drugApplicationInfo
+                drugAction.configuration.drugApplicationInfo,
+                drugAction.configuration.offLabelDrugDose
             )
             drugAction.copy(
                 isActionable = drugCanBeApplied,

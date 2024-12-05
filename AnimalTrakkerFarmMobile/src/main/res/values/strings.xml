@@ -636,7 +636,7 @@
     <string name="text_plus_symbol">+</string>
     <string name="text_off_label_dosage_details">Off Label Dosage</string>
     <string name="text_off_label_target_species">Target Species</string>
-    <string name="text_off_label_dose">Dose</string>
+    <string name="text_off_label_dose">Off Label Dose</string>
     <string name="text_off_label_notes">Notes</string>
     <string name="text_end_use_date">End Use Date</string>
     <string name="text_trade_name">Trade Name</string>
@@ -647,4 +647,5 @@
     <string name="toast_add_drug_dose_failed">An error occurred while attempting to add the drug dose to the database.</string>
     <string name="title_activity_add_drug_dose">Add Drug Dose</string>
     <string name="title_activity_add_off_label_drug_dose">Add Off Label Drug Dose</string>
+    <string name="title_select_off_label_drug_dose">Select Off Label Dose</string>
 </resources>

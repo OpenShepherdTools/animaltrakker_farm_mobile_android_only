@@ -6,6 +6,7 @@ import java.time.LocalDate
 
 @Parcelize
 data class OffLabelDrugSpec(
+    val id: EntityId = EntityId.UNKNOWN,
     val veterinarianContactId: EntityId,
     val speciesId: EntityId,
     val drugDosage: String,
@@ -27,12 +28,12 @@ data class OffLabelDrugSpec(
                 drugDosage != null &&
                 useStartDate != null) {
                 OffLabelDrugSpec(
-                    veterinarianContactId,
-                    speciesId,
-                    drugDosage,
-                    useStartDate,
-                    useEndDate,
-                    note
+                    veterinarianContactId = veterinarianContactId,
+                    speciesId = speciesId,
+                    drugDosage = drugDosage,
+                    useStartDate = useStartDate,
+                    useEndDate = useEndDate,
+                    note = note
                 )
             } else null
         }

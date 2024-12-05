@@ -4,11 +4,13 @@ import android.content.ContentValues
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugLotTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.DrugWithdrawalTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.OffLabelDrugTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.SpeciesTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
@@ -25,6 +27,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugDosageSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugDose
 import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -97,6 +100,31 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 arrayOf(drugId.toString(), speciesId.toString())
             ).use { cursor ->
                 cursor.readFirstItem(::drugDosageSpecFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryOffLabelDrugDoses(
+        drugId: EntityId,
+        currentDate: LocalDate
+    ): List<OffLabelDrugDose> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_OFF_LABEL_DOSES_FOR_DRUG,
+                arrayOf(drugId.toString(), Sql.formatDate(currentDate))
+            ).use { cursor ->
+                cursor.readAllItems(::offLabelDrugDoseFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryOffLabelDrugDose(offLabelDrugDoseId: EntityId): OffLabelDrugDose? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_OFF_LABEL_DOSE,
+                arrayOf(offLabelDrugDoseId.toString())
+            ).use { cursor ->
+                cursor.readFirstItem(::offLabelDrugDoseFromCursor)
             }
         }
     }
@@ -360,6 +388,38 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 WHERE ${DrugWithdrawalTable.Columns.DRUG_ID} = ?
                 AND ${DrugWithdrawalTable.Columns.SPECIES_ID} = ?"""
 
+        const val SQL_QUERY_OFF_LABEL_DOSES_BASE =
+            """SELECT
+                    ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.ID},
+                    ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.DRUG_ID},
+                    ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.SPECIES_ID},
+                    ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_VET_CONTACT_ID},
+                    ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_DRUG_DOSAGE},
+                    ${DrugTable.NAME}.${DrugTable.Columns.TRADE_NAME},
+                    ${SpeciesTable.NAME}.${SpeciesTable.Columns.COMMON_NAME},
+                    ${ContactTable.NAME}.${ContactTable.Columns.LAST_NAME}
+                FROM ${OffLabelDrugTable.NAME}
+                JOIN ${DrugTable.NAME} 
+                ON ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.DRUG_ID}
+                    = ${DrugTable.NAME}.${DrugTable.Columns.ID}
+                JOIN ${SpeciesTable.NAME}
+                ON ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.SPECIES_ID}
+                    = ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID}
+                JOIN ${ContactTable.NAME}
+                ON ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_VET_CONTACT_ID}
+                    = ${ContactTable.NAME}.${ContactTable.Columns.ID}"""
+
+        const val SQL_QUERY_OFF_LABEL_DOSES_FOR_DRUG =
+                """$SQL_QUERY_OFF_LABEL_DOSES_BASE
+                    WHERE ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.DRUG_ID} = ?1
+                    AND ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_USE_START} <= ?2
+                    AND (${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_USE_END} IS NULL
+                    OR ?2 <= ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_USE_END})"""
+
+        const val SQL_QUERY_OFF_LABEL_DOSE =
+            """$SQL_QUERY_OFF_LABEL_DOSES_BASE
+                WHERE ${OffLabelDrugTable.Columns.ID} = ?"""
+
         fun drugApplicationInfoFromCursor(cursor: Cursor): DrugApplicationInfo {
             return DrugApplicationInfo(
                 drugId = cursor.getEntityId(DrugLotTable.Columns.DRUG_ID),
@@ -402,6 +462,19 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 userDrugDosage = cursor.getOptString(DrugWithdrawalTable.Columns.USER_DRUG_DOSAGE),
                 meatWithdrawalSpec = meatWithdrawalSpec,
                 milkWithdrawalSpec = milkWithdrawalSpec
+            )
+        }
+
+        private fun offLabelDrugDoseFromCursor(cursor: Cursor): OffLabelDrugDose {
+            return OffLabelDrugDose(
+                id = cursor.getEntityId(OffLabelDrugTable.Columns.ID),
+                drugId = cursor.getEntityId(OffLabelDrugTable.Columns.DRUG_ID),
+                drugTradeName = cursor.getString(DrugTable.Columns.TRADE_NAME),
+                speciesId = cursor.getEntityId(OffLabelDrugTable.Columns.SPECIES_ID),
+                speciesName = cursor.getString(SpeciesTable.Columns.COMMON_NAME),
+                vetContactId = cursor.getEntityId(OffLabelDrugTable.Columns.OFF_LABEL_VET_CONTACT_ID),
+                vetLastName = cursor.getString(ContactTable.Columns.LAST_NAME),
+                drugDose = cursor.getString(OffLabelDrugTable.Columns.OFF_LABEL_DRUG_DOSAGE)
             )
         }
     }

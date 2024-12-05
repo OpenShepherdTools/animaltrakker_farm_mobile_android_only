@@ -21,10 +21,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.putExtra
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugForApplicationSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugLocationSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalOffLabelDrugDoseSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityDrugActionConfigurationBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugDose
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugSpec
+import kotlinx.coroutines.Job
 import java.util.UUID
 
 class DrugActionConfigurationActivity : AppCompatActivity() {
@@ -76,6 +80,9 @@ class DrugActionConfigurationActivity : AppCompatActivity() {
     private lateinit var drugSelectionPresenter: ItemSelectionPresenter<DrugApplicationInfo>
     private lateinit var drugLocationSelectionPresenter: ItemSelectionPresenter<DrugLocation>
 
+    private var offLabelDoseSelectionPresenter: ItemSelectionPresenter<OffLabelDrugDose>? = null
+    private var offLabelPresenterJob: Job? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
@@ -96,6 +103,22 @@ class DrugActionConfigurationActivity : AppCompatActivity() {
             .also { it.bindToFlow(this, lifecycleScope, viewModel.drugLocationSelection) }
         binding.buttonConfigureDrug.setOnClickListener {
             viewModel.configure()
+        }
+        collectLatestOnStart(viewModel.drugSelection) { selectedDrug ->
+            binding.spinnerButtonSelectOffLabelDose.isEnabled = selectedDrug != null
+            offLabelDoseSelectionPresenter = optionalOffLabelDrugDoseSelectionPresenter(
+                drugId = selectedDrug?.drugId ?: EntityId.UNKNOWN,
+                button = binding.spinnerButtonSelectOffLabelDose
+            ) { offLabelDrugDose ->
+                viewModel.updateOffLabelDrugDoseSelection(offLabelDrugDose)
+            }.also {
+                offLabelPresenterJob?.cancel()
+                offLabelPresenterJob = it.bindToFlow(
+                    this,
+                    lifecycleScope,
+                    viewModel.offLabelDrugDoseSelection
+                )
+            }
         }
         collectLatestOnStart(viewModel.canConfigure) { canConfigure ->
             binding.buttonConfigureDrug.isEnabled = canConfigure
