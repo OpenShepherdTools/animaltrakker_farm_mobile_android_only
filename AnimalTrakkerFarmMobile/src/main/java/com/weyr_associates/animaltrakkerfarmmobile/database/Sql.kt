@@ -28,9 +28,9 @@ object Sql {
     const val ESCAPE_CHAR = '\\'
     const val ESCAPE_CLAUSE = "ESCAPE '$ESCAPE_CHAR'"
 
-    val FORMAT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    val FORMAT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
-    val FORMAT_DATETIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    val FORMAT_DATE: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE
+    val FORMAT_TIME: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_TIME
+    val FORMAT_DATETIME: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
 
     val DEFAULT_TIME = LocalTime.of(0, 0, 0)
 
