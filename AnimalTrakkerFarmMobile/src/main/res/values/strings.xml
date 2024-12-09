@@ -648,4 +648,10 @@
     <string name="title_activity_add_drug_dose">Add Drug Dose</string>
     <string name="title_activity_add_off_label_drug_dose">Add Off Label Drug Dose</string>
     <string name="title_select_off_label_drug_dose">Select Off Label Dose</string>
+    <string name="text_summary">Summary</string>
+    <string name="text_no_stack_trace_available">No stack trace available</string>
+    <string name="title_activity_error_report">Error Report</string>
+    <string name="dialog_title_format_error_report">%s Error</string>
+    <string name="dialog_message_format_error_report">An error has occurred while processing your request.\n\n%s</string>
+    <string name="text_show">Show</string>
 </resources>
