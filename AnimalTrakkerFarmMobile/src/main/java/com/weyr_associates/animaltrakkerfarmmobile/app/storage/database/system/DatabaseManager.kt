@@ -2,7 +2,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system
 
 import android.content.Context
 import android.net.Uri
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.versionName
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
@@ -11,13 +10,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.LoadedDatabaseFailedQueryCheck
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.UnableToReadFromDatabaseSourceFile
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.UnableToWriteLoadedDatabaseFile
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.Files
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.InputStream
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 sealed interface DatabaseLoadError {
     data object UnableToReadFromDatabaseSourceFile : DatabaseLoadError
@@ -52,8 +52,6 @@ class DatabaseManager(context: Context) {
 
         private const val FILE_NAME_ATRKKR_WORKING_DATABASE = "animaltrakker_db.sqlite"
         private const val FILE_NAME_ATRKKR_WORKING_DATABASE_JOURNAL = "$FILE_NAME_ATRKKR_WORKING_DATABASE-journal"
-
-        private val BACKUP_TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")
     }
 
     private val appContext = context.applicationContext
@@ -144,7 +142,7 @@ class DatabaseManager(context: Context) {
         val activeDefaultSettingsId = ActiveDefaultSettings.from(appContext)
             .loadActiveDefaultSettingsId()
         val appVersion = appContext.versionName
-        val timeStamp = LocalDateTime.now().format(BACKUP_TIMESTAMP_FORMAT)
+        val timeStamp = LocalDateTime.now().format(Files.TIME_STAMP_FORMAT_IN_FILE_NAME)
         val (dbVersion, serialNumber) = DatabaseHandler.create(appContext).use {
             Pair(it.queryUserVersion(), it.querySerialNumber(activeDefaultSettingsId))
         }

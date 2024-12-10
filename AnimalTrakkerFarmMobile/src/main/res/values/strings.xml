@@ -654,4 +654,7 @@
     <string name="dialog_title_format_error_report">%s Error</string>
     <string name="dialog_message_format_error_report">An error has occurred while processing your request.\n\n%s</string>
     <string name="text_show">Show</string>
+    <string name="text_save_to_file">Save to File</string>
+    <string name="dialog_title_error_report_save_success">Error Report Saved</string>
+    <string name="dialog_message_error_report_save_success">Error report, \"%s\", saved to error reports folder.</string>
 </resources>
