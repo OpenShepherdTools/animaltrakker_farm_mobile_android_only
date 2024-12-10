@@ -14,8 +14,8 @@ object AppDirectories {
     private const val DIR_NAME_RAW_BAA_TAGS = "BAA-TAGS-RAW"
     private const val DIR_NAME_RACE_TAGS = "RACE-TAGS"
     private const val DIR_NAME_EID_TAGS = "EID-TAGS"
-    private const val DIR_NAME_REPORTS = "REPORTS"
-    private const val DIR_NAME_ERROR = "ERROR"
+    private const val DIR_NAME_REPORTS = "Reports"
+    private const val DIR_NAME_ERROR = "Error"
 
     @JvmStatic
     fun ensureAppDirectoriesExist(context: Context): Boolean {
