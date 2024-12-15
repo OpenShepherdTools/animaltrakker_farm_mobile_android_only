@@ -75,6 +75,9 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.2.0'
     implementation 'com.handheldgroup.tools:serialport:1.6.1'
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3'
+
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "androidx.test:core:1.6.1"
 }
 
 def readVersionName() {
