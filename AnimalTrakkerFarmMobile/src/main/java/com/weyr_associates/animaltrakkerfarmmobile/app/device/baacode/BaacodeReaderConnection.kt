@@ -34,7 +34,7 @@ class BaacodeReaderConnection(
         if (!isScanningForBaacode.value) {
             _isScanningForBaacode.update { true }
             if (isConnected) {
-                sendMessage(BaacodeReaderService.MSG_SEND_ME_TAGS)
+                sendMessage(BaacodeReaderService.MSG_SEND_ME_BAACODES)
             }
         }
     }
@@ -51,26 +51,26 @@ class BaacodeReaderConnection(
         if (isScanningForBaacode.value) {
             _isScanningForBaacode.update { false }
             if (isConnected) {
-                sendMessage(BaacodeReaderService.MSG_NO_TAGS_PLEASE)
+                sendMessage(BaacodeReaderService.MSG_NO_BAACODES_PLEASE)
             }
         }
     }
 
     override fun onConnected() {
         sendMessage(
-            if (isScanningForBaacode.value) BaacodeReaderService.MSG_SEND_ME_TAGS
-            else BaacodeReaderService.MSG_NO_TAGS_PLEASE
+            if (isScanningForBaacode.value) BaacodeReaderService.MSG_SEND_ME_BAACODES
+            else BaacodeReaderService.MSG_NO_BAACODES_PLEASE
         )
     }
 
     override fun onDisconnecting() {
-        sendMessage(BaacodeReaderService.MSG_NO_TAGS_PLEASE)
+        sendMessage(BaacodeReaderService.MSG_NO_BAACODES_PLEASE)
     }
 
     override fun onMessageReceived(message: Message) {
         val bundle = message.data
         when (message.what) {
-            BaacodeReaderService.MSG_NEW_EID_FOUND -> {
+            BaacodeReaderService.MSG_NEW_BAACODE_FOUND -> {
                 val baaCodeString = bundle.getString("info1")
                 if (baaCodeString != null && isScanningForBaacode.value) {
                     _isScanningForBaacode.update { false }

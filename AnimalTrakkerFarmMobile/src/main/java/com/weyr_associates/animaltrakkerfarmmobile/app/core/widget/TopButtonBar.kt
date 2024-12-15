@@ -6,12 +6,11 @@ import android.view.LayoutInflater
 import android.widget.Button
 import androidx.annotation.LongDef
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ScannerButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewTopButtonBarBinding
 
 class TopButtonBar @JvmOverloads constructor(
@@ -60,20 +59,20 @@ class TopButtonBar @JvmOverloads constructor(
         DeviceConnectionStatePresenter(context, binding.imageScannerStatus)
     }
 
+    private val eidScanningButtonPresenter: ScannerButtonPresenter = ScannerButtonPresenter()
+
     init {
         LayoutInflater.from(context).inflate(R.layout.view_top_button_bar, this, true)
+        eidScanningButtonPresenter.binding = binding.btnScanEid
+        eidScanningButtonPresenter.buttonText = context.getString(R.string.btn_scan_eid)
     }
 
-    var showScanningEID: Boolean = false
-        set(value) {
-            if (field != value) {
-                field = value
-                updateScanEIDButtonDisplay()
-            }
-        }
+    var showScanningEID: Boolean
+        get() = eidScanningButtonPresenter.isScanning
+        set(value) { eidScanningButtonPresenter.isScanning = value }
 
     val scanEIDButton: Button
-        get() = binding.btnScanEid
+        get() = binding.btnScanEid.btnScan
 
     val lookupAnimalButton: Button
         get() = binding.btnLookUpAnimal
@@ -97,7 +96,7 @@ class TopButtonBar @JvmOverloads constructor(
 
         //Configure speciality indicators and buttons
         binding.imageScannerStatus.isInvisible = 0L == uiMask and UI_SCANNER_STATUS
-        binding.btnScanEid.isInvisible = 0L == uiMask and UI_SCAN_EID
+        binding.btnScanEid.root.isInvisible = 0L == uiMask and UI_SCAN_EID
         binding.btnLookUpAnimal.isInvisible = 0L == uiMask and UI_LOOKUP_ANIMAL
         binding.btnShowAlert.isInvisible = 0L == uiMask and UI_SHOW_ALERT
         binding.btnTakeNote.isInvisible = 0L == uiMask and UI_TAKE_NOTE
@@ -123,11 +122,5 @@ class TopButtonBar @JvmOverloads constructor(
 
     fun updateEIDReaderConnectionState(deviceConnectionState: DeviceConnectionState) {
         deviceConnectionStatePresenter.connectionState = deviceConnectionState
-    }
-
-    private fun updateScanEIDButtonDisplay() {
-        binding.btnScanEid.text = if (showScanningEID) ""
-            else context.getString(R.string.btn_scan_eid)
-        binding.progressSpinnerScanning.isGone = !showScanningEID
     }
 }
