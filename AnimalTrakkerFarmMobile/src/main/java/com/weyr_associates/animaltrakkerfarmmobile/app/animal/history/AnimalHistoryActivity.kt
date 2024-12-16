@@ -16,7 +16,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAle
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -45,10 +44,6 @@ class AnimalHistoryActivity : AppCompatActivity() {
 
     private lateinit var requiredPermissionsWatcher: RequiredPermissionsWatcher
     private lateinit var eidReaderConnection: EIDReaderConnection
-
-    private val takeNotesButtonPresenter by lazy {
-        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
-    }
 
     private val showAlertButtonPresenter by lazy {
         ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
@@ -109,8 +104,7 @@ class AnimalHistoryActivity : AppCompatActivity() {
                     TopButtonBar.UI_SCANNER_STATUS or
                     TopButtonBar.UI_SCAN_EID or
                     TopButtonBar.UI_LOOKUP_ANIMAL or
-                    TopButtonBar.UI_SHOW_ALERT or
-                    TopButtonBar.UI_TAKE_NOTE
+                    TopButtonBar.UI_SHOW_ALERT
                 )
                 scanEIDButton.setOnClickListener {
                     eidReaderConnection.toggleScanningEID()
@@ -134,7 +128,6 @@ class AnimalHistoryActivity : AppCompatActivity() {
         collectLatestOnStart(viewModel.animalInfoState) {
             lookupAnimalInfoPresenter.animalInfoState = it
             showAlertButtonPresenter.animalInfoState = it
-            takeNotesButtonPresenter.animalInfoState = it
             binding.containerAnimalHistories.isVisible =
                 it is LookupAnimalInfo.AnimalInfoState.Loaded
         }

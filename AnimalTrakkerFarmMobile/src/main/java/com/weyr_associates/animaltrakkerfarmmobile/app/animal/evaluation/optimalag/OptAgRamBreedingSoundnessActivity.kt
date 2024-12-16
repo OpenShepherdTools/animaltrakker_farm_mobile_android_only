@@ -18,7 +18,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalE
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -44,10 +43,6 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
 
     private val binding by lazy {
         ActivityOptAgRamBreedingSoundnessBinding.inflate(layoutInflater)
-    }
-
-    private val takeNotesButtonPresenter by lazy {
-        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
     }
 
     private val showAlertButtonPresenter by lazy {
@@ -159,7 +154,6 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
-        takeNotesButtonPresenter.animalInfoState = animalInfoState
         showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 
