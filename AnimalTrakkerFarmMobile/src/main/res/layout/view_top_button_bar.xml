@@ -13,7 +13,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:flow_wrapMode="aligned"
-        app:constraint_referenced_ids="image_scanner_status,btn_scan_eid,btn_look_up_animal,btn_show_alert,btn_take_note,btn_clear_data,btn_main_action"/>
+        app:constraint_referenced_ids="image_scanner_status,btn_scan_eid,btn_look_up_animal,btn_show_alert,btn_clear_data,btn_main_action"/>
     <ImageView
         android:id="@+id/image_scanner_status"
         android:layout_width="48dp"
@@ -45,14 +45,6 @@
         android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
         android:layout_marginVertical="@dimen/activity_vertical_margin"
         android:text="@string/btn_show_alert" />
-    <Button
-        style="?atrkkrTopButtonStyle"
-        android:id="@+id/btn_take_note"
-        android:layout_width="@dimen/width_top_panel_button"
-        android:layout_height="@dimen/height_top_panel_button"
-        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
-        android:layout_marginVertical="@dimen/activity_vertical_margin"
-        android:text="@string/btn_take_note" />
     <Button
         style="?atrkkrTopButtonStyle"
         android:id="@+id/btn_clear_data"

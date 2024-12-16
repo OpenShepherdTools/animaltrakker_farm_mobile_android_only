@@ -38,7 +38,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAle
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
@@ -109,10 +108,6 @@ class AnimalActionsActivity : AppCompatActivity() {
                 addAndSelectAnimalLauncher.launch(AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber))
             }
         }
-    }
-
-    private val takeNotesButtonPresenter by lazy {
-        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
     }
 
     private val showAlertButtonPresenter by lazy {
@@ -211,7 +206,6 @@ class AnimalActionsActivity : AppCompatActivity() {
         }
         collectLatestOnStart(viewModel.animalInfoState) {
             lookupAnimalInfoPresenter.animalInfoState = it
-            takeNotesButtonPresenter.animalInfoState = it
             showAlertButtonPresenter.animalInfoState = it
         }
         collectLatestOnStart(viewModel.animalWeight) { animalWeight ->

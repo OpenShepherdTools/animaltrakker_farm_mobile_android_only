@@ -1,7 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
 
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -27,7 +26,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAle
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.hideKeyboard
@@ -71,10 +69,6 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
 
     private val binding: ActivityManageAnimalIdsBinding by lazy {
         ActivityManageAnimalIdsBinding.inflate(layoutInflater)
-    }
-
-    private val takeNotesButtonPresenter by lazy {
-        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
     }
 
     private val showAlertButtonPresenter by lazy {
@@ -130,7 +124,6 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
                 TopButtonBar.UI_SCAN_EID or
                 TopButtonBar.UI_LOOKUP_ANIMAL or
                 TopButtonBar.UI_SHOW_ALERT or
-                TopButtonBar.UI_TAKE_NOTE or
                 TopButtonBar.UI_CLEAR_DATA
             )
 
@@ -279,7 +272,6 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
-        takeNotesButtonPresenter.animalInfoState = animalInfoState
         showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 

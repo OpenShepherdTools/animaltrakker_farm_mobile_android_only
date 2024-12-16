@@ -23,7 +23,6 @@ class TopButtonBar @JvmOverloads constructor(
         const val UI_SCAN_EID: Long = 1L shl 1
         const val UI_LOOKUP_ANIMAL: Long = 1L shl 2
         const val UI_SHOW_ALERT: Long = 1L shl 3
-        const val UI_TAKE_NOTE: Long = 1L shl 4
         const val UI_CLEAR_DATA: Long = 1L shl 5
         const val UI_ACTION_UPDATE_DATABASE: Long = 1L shl 33
         const val UI_ACTION_PRINT_LABEL: Long = 1L shl 34
@@ -32,7 +31,6 @@ class TopButtonBar @JvmOverloads constructor(
                 UI_SCAN_EID or
                 UI_LOOKUP_ANIMAL or
                 UI_SHOW_ALERT or
-                UI_TAKE_NOTE or
                 UI_CLEAR_DATA
 
         @LongDef(
@@ -42,7 +40,6 @@ class TopButtonBar @JvmOverloads constructor(
                 UI_SCAN_EID,
                 UI_LOOKUP_ANIMAL,
                 UI_SHOW_ALERT,
-                UI_TAKE_NOTE,
                 UI_CLEAR_DATA,
                 UI_ACTION_UPDATE_DATABASE,
                 UI_ACTION_PRINT_LABEL
@@ -80,9 +77,6 @@ class TopButtonBar @JvmOverloads constructor(
     val showAlertButton: Button
         get() = binding.btnShowAlert
 
-    val takeNoteButton: Button
-        get() = binding.btnTakeNote
-
     val clearDataButton: Button
         get() = binding.btnClearData
 
@@ -99,7 +93,6 @@ class TopButtonBar @JvmOverloads constructor(
         binding.btnScanEid.root.isInvisible = 0L == uiMask and UI_SCAN_EID
         binding.btnLookUpAnimal.isInvisible = 0L == uiMask and UI_LOOKUP_ANIMAL
         binding.btnShowAlert.isInvisible = 0L == uiMask and UI_SHOW_ALERT
-        binding.btnTakeNote.isInvisible = 0L == uiMask and UI_TAKE_NOTE
         binding.btnClearData.isInvisible = 0L == uiMask and UI_CLEAR_DATA
 
         //Configure the main action button

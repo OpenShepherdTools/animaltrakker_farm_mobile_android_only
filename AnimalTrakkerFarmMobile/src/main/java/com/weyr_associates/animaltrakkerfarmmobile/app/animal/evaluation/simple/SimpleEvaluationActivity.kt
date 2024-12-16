@@ -20,7 +20,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.Evaluat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationFieldId
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
@@ -77,10 +76,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
     private lateinit var eidReaderConnection: EIDReaderConnection
     private lateinit var scaleDeviceConnection: ScaleDeviceConnection
-
-    private val takeNotesButtonPresenter by lazy {
-        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
-    }
 
     private val showAlertButtonPresenter by lazy {
         ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
@@ -223,7 +218,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
-        takeNotesButtonPresenter.animalInfoState = animalInfoState
         showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 
