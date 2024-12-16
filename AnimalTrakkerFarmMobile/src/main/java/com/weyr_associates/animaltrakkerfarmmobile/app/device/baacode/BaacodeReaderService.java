@@ -231,7 +231,7 @@ public class BaacodeReaderService extends Service {
 		}
 
 		Bundle b = new Bundle();
-		b.putString("stat1", Stat);
+		b.putString("stat", Stat);
 		b.putString("info1", LastBAA);
 		b.putString("info2", TheTimeIs());
 		
