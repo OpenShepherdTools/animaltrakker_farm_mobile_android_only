@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.Uri
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.versionName
-import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseBackupError.SourceDatabaseFileNotFound
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseBackupError.UnableToWriteBackupDatabaseFile
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.LoadedDatabaseFailedQueryCheck
@@ -139,21 +138,10 @@ class DatabaseManager(context: Context) {
     }
 
     private fun getDatabaseBackupFileName(): String {
-        val activeDefaultSettingsId = ActiveDefaultSettings.from(appContext)
-            .loadActiveDefaultSettingsId()
         val appVersion = appContext.versionName
         val timeStamp = LocalDateTime.now().format(Files.TIME_STAMP_FORMAT_IN_FILE_NAME)
-        val (dbVersion, serialNumber) = DatabaseHandler.create(appContext).use {
-            Pair(it.queryUserVersion(), it.querySerialNumber(activeDefaultSettingsId))
-        }
         return buildString {
             append(timeStamp)
-            if (serialNumber != 0) {
-                append("_AT_SERIAL_${serialNumber}")
-            }
-            if (dbVersion != -1L) {
-                append("_DB${dbVersion}")
-            }
             append("_VER_${appVersion}.sqlite")
         }
     }

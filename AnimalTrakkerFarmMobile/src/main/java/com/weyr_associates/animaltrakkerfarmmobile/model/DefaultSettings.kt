@@ -79,8 +79,7 @@ data class DefaultSettings(
     val deathReasonCompanyId: EntityId,
     val transferReasonId: EntityId,
     val transferReasonContactId: EntityId,
-    val transferReasonCompanyId: EntityId,
-    val userSystemSerialNumber: Int
+    val transferReasonCompanyId: EntityId
 ) {
     companion object {
         const val SETTINGS_ID_DEFAULT_RAW = 1L

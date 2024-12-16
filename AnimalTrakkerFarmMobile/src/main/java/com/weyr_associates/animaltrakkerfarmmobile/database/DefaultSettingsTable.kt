@@ -3,8 +3,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.content.Context
 import android.database.Cursor
 import androidx.preference.PreferenceManager
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 
@@ -140,8 +140,7 @@ object DefaultSettingsTable {
             deathReasonCompanyId = getEntityId(Columns.DEATH_REASON_COMPANY_ID),
             transferReasonId = getEntityId(Columns.TRANSFER_REASON_ID),
             transferReasonContactId = getEntityId(Columns.TRANSFER_REASON_CONTACT_ID),
-            transferReasonCompanyId = getEntityId(Columns.TRANSFER_REASON_COMPANY_ID),
-            userSystemSerialNumber = getInt(Columns.USER_SYSTEM_SERIAL_NUMBER)
+            transferReasonCompanyId = getEntityId(Columns.TRANSFER_REASON_COMPANY_ID)
         )
     }
 
@@ -228,7 +227,6 @@ object DefaultSettingsTable {
         const val TRANSFER_REASON_CONTACT_ID = "transfer_reason_id_contactid"
         const val TRANSFER_REASON_COMPANY_ID = "transfer_reason_id_companyid"
         const val TRANSFER_REASON_ID = "id_transferreasonid"
-        const val USER_SYSTEM_SERIAL_NUMBER = "user_system_serial_number"
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }

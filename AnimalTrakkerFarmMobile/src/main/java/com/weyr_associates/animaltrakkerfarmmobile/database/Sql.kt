@@ -10,11 +10,6 @@ object Sql {
     const val QUERY_SQLITE_USER_VERSION =
         """SELECT user_version FROM pragma_user_version"""
 
-    const val QUERY_ATRKKR_SERIAL_NUMBER =
-        """SELECT ${DefaultSettingsTable.Columns.USER_SYSTEM_SERIAL_NUMBER}
-            FROM ${DefaultSettingsTable.NAME}
-            WHERE ${DefaultSettingsTable.Columns.ID} = ?
-            LIMIT 1"""
     /**
      * Use this as opposed to NULL, even for integral
      * columns that do not have a value or are otherwise nullish.
