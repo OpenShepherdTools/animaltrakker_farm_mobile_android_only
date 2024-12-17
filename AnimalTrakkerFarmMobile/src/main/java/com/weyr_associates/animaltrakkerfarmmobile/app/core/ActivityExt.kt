@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.core
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AlertDialog
@@ -71,6 +72,16 @@ fun Activity.checkDatabaseValidityThen(onValid: () -> Unit) {
                 .show()
         }
         is DatabaseValidityCheckResult.DatabaseVersionPatchRecommended -> {
+            val sharedPreferences = getSharedPreferences(
+                DatabaseManager.PREFS_NAME_DATABASE_MANAGEMENT, Context.MODE_PRIVATE
+            )
+            val shouldWarnAboutPatchVersionDifference = !sharedPreferences.getBoolean(
+                DatabaseManager.PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION, false
+            )
+            if (!shouldWarnAboutPatchVersionDifference) {
+                onValid.invoke()
+                return
+            }
             val supportedVersion = validityCheckResult.supportedDatabaseVersion
             AlertDialog.Builder(this)
                 .setTitle(R.string.dialog_title_database_patch_update_recommended)
@@ -82,6 +93,9 @@ fun Activity.checkDatabaseValidityThen(onValid: () -> Unit) {
                     )
                 )
                 .setPositiveButton(R.string.yes_label) { _, _ ->
+                    sharedPreferences.edit().putBoolean(
+                        DatabaseManager.PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION, true
+                    ).apply()
                     onValid.invoke()
                 }
                 .setNegativeButton(R.string.no_label) { _, _ ->

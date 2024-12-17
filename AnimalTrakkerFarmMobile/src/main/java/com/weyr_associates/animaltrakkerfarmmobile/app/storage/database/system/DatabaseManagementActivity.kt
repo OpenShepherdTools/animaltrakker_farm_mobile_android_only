@@ -33,8 +33,8 @@ import kotlinx.coroutines.launch
 class DatabaseManagementActivity : AppCompatActivity() {
 
     companion object {
-        private const val PREFS_NAME_DATABASE_MANAGEMENT = "DATABASE_MANAGEMENT"
-        private const val PREFS_KEY_LAST_SELECTED_DATABASE_URI = "LAST_SELECTED_DATABASE_URI"
+        private const val PREFS_NAME_DATABASE_MANAGEMENT = DatabaseManager.PREFS_NAME_DATABASE_MANAGEMENT
+        private const val PREFS_KEY_LAST_SELECTED_DATABASE_URI = DatabaseManager.PREFS_KEY_LAST_SELECTED_DATABASE_URI
         private const val REQUEST_CODE_OPEN_DATABASE_FILE = 1
     }
 

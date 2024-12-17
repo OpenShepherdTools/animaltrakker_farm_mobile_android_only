@@ -9,7 +9,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.LoadedDatabaseFailedQueryCheck
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.UnableToReadFromDatabaseSourceFile
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.UnableToWriteLoadedDatabaseFile
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseValidityCheckResult.*
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseValidityCheckResult.DatabaseCheckFailed
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseValidityCheckResult.DatabaseCheckPassed
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseValidityCheckResult.DatabaseNotLoaded
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseValidityCheckResult.DatabaseVersionPatchRecommended
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseValidityCheckResult.DatabaseVersionUnsupported
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.Files
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
@@ -62,6 +66,10 @@ class DatabaseManager(context: Context) {
             return requireNotNull(INSTANCE)
         }
 
+        const val PREFS_NAME_DATABASE_MANAGEMENT = "DATABASE_MANAGEMENT"
+        const val PREFS_KEY_LAST_SELECTED_DATABASE_URI = "LAST_SELECTED_DATABASE_URI"
+        const val PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION = "PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION"
+
         private var INSTANCE: DatabaseManager? = null
         private val INSTANCE_LOCK = Any()
 
@@ -84,6 +92,10 @@ class DatabaseManager(context: Context) {
     }
 
     private val appContext = context.applicationContext
+
+    private val sharedPreferences by lazy {
+        appContext.getSharedPreferences(PREFS_NAME_DATABASE_MANAGEMENT, Context.MODE_PRIVATE)
+    }
 
     private val databaseFile: File get() = appContext.getDatabasePath(
         FILE_NAME_ATRKKR_WORKING_DATABASE
@@ -201,12 +213,19 @@ class DatabaseManager(context: Context) {
                     if (!cursor.moveToFirst()) {
                         return Result.Failure(LoadedDatabaseFailedQueryCheck)
                     }
+                    resetDBPatchVersionDifferenceContinuanceTracking()
                     return Result.Success(cursor.getLong(0))
                 }
             }
         } catch (ex: Exception) {
             return Result.Failure(LoadedDatabaseFailedQueryCheck)
         }
+    }
+
+    private fun resetDBPatchVersionDifferenceContinuanceTracking() {
+        sharedPreferences.edit()
+            .putBoolean(PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION, false)
+            .apply()
     }
 
     private fun getDatabaseBackupFileName(): String {
