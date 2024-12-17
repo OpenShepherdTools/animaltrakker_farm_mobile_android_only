@@ -4,7 +4,6 @@
     <string name="app_name_settings" translatable="false">Weyr Associates AnimalTrakker Farm Mobile - Settings</string>
     <string name="app_name_about" translatable="false">Weyr Associates AnimalTrakker Farm Mobile - About</string>
     <string name="app_url" translatable="false">Support@AnimalTrakker.com"</string>
-    <string name="real_database_file" translatable="false">animaltrakker_db.sqlite</string>
     <string name="database_path" translatable="false">/data/data/com.weyr_associates.animaltrakkerfarmmobile/databases/</string>
     <string name="service_started" translatable="false">EID Service Running</string>
     <string name="service_label" translatable="false">EID Service</string>
@@ -22,6 +21,9 @@
 
     <string name="dialog_title_install_database" translatable="false">Please Install Database</string>
     <string name="dialog_message_install_database" translatable="false">Please Install Database from Data Management Screen.\n\nWould you like to do so now?</string>
+
+    <string name="dialog_title_invalid_database" translatable="false">Invalid Database</string>
+    <string name="dialog_message_invalid_database" translatable="false">The installed database has been found to be invalid. %s\n\nWould you like to load another database now?</string>
 
     <string name="please_use_BT_reader1" translatable="false">This is NOT a Nautiz X6P</string>
     <string name="please_use_BT_reader" translatable="false">Please Pair, select and use a Bluetooth Reader</string>
@@ -657,4 +659,10 @@
     <string name="text_save_to_file">Save to File</string>
     <string name="dialog_title_error_report_save_success">Error Report Saved</string>
     <string name="dialog_message_error_report_save_success">Error report, \"%s\", saved to error reports folder.</string>
+    <string name="dialog_title_unsupported_database_version">Unsupported Database Version</string>
+    <string name="dialog_message_unsupported_database_version">"The database version %s is unsupported.  Databases for this version of AnimalTrakker are required to be of version %s.\n\nWould you like to load another database now?"</string>
+    <string name="dialog_title_database_patch_update_recommended">Recommended Database Version</string>
+    <string name="dialog_message_database_patch_update_recommended">Recommended database version is %s but current database version is %s. You may continue, but functionality may be slightly impacted or built in data may not be entirely up to date.\n\nWould you like to continue?</string>
+    <string name="dialog_title_prompt_install_database">Install Database?</string>
+    <string name="dialog_message_promp_install_database">Would you like to install another database now?</string>
 </resources>

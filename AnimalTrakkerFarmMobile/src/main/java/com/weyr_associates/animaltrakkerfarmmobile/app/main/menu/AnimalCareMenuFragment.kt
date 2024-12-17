@@ -5,7 +5,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuAnimalCareBinding
 
 class AnimalCareMenuFragment : Fragment(R.layout.fragment_menu_animal_care) {
@@ -13,21 +13,21 @@ class AnimalCareMenuFragment : Fragment(R.layout.fragment_menu_animal_care) {
         super.onViewCreated(view, savedInstanceState)
         with(FragmentMenuAnimalCareBinding.bind(view)) {
             btnAdministerDrugs.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(
                         AnimalActionsActivity.newIntentToAdministerDrugs(requireContext())
                     )
                 }
             }
             btnVaccinateDeworm.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(
                         AnimalActionsActivity.newIntentToVaccinateAndDeworm(requireContext())
                     )
                 }
             }
             btnGeneralAnimalCare.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(
                         AnimalActionsActivity.newIntentForGeneralAnimalCare(requireContext())
                     )

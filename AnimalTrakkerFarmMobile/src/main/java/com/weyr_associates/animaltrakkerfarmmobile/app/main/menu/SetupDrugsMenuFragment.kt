@@ -9,7 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.AddDrug
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.doses.AddDrugDoseActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.doses.offlabel.AddOffLabelDrugDoseActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.lots.AddDrugLotActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuSetupDrugsBinding
 
@@ -21,22 +21,22 @@ class SetupDrugsMenuFragment : Fragment(R.layout.fragment_menu_setup_drugs){
         super.onViewCreated(view, savedInstanceState)
         with(binding) {
             btnAddDrug.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(AddDrugActivity.newIntentToAdd(requireContext()))
                 }
             }
             btnAddDrugDose.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireContext(), AddDrugDoseActivity::class.java))
                 }
             }
             btnAddOffLabelDose.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireContext(), AddOffLabelDrugDoseActivity::class.java))
                 }
             }
             btnAddDrugLot.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireContext(), AddDrugLotActivity::class.java))
                 }
             }

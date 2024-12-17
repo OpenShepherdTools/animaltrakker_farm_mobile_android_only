@@ -28,7 +28,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectio
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityEditAnimalIdBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
@@ -201,7 +201,8 @@ private class EditAnimalIdViewModelFactory(context: Context) : ViewModelProvider
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         return when (modelClass) {
             EditAnimalIdViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
                 val activeDefaultSettings = ActiveDefaultSettings(
                     PreferenceManager.getDefaultSharedPreferences(appContext)

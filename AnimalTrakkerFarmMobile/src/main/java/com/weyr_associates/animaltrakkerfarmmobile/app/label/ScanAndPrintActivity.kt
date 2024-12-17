@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermi
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityScanAndPrintBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -61,7 +62,7 @@ class ScanAndPrintActivity : AppCompatActivity() {
             idColorSelection.displaySelectedItem(item)
         }
 
-        dbh = DatabaseHandler.create(this)
+        dbh = DatabaseManager.getInstance(this).createDatabaseHandler()
         loadPreferences()
         
         binding.buttonPanelTop.scanEIDButton.setOnClickListener { toggleScanEid() }

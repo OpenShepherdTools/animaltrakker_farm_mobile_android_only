@@ -57,13 +57,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPres
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleAddAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import kotlinx.coroutines.Job
@@ -509,7 +509,8 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         when(modelClass) {
             SimpleAddAnimalViewModel::class.java -> {
-                val dbh = DatabaseHandler.create(appContext)
+                val dbh = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val activeDefSettings = ActiveDefaultSettings(
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )

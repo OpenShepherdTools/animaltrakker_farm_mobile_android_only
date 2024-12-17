@@ -54,7 +54,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueTestSelectio
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityTissueSampleBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
@@ -386,7 +386,8 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         return when (modelClass) {
             TissueSampleViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefSettings = ActiveDefaultSettings(sharedPreferences)
                 val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)

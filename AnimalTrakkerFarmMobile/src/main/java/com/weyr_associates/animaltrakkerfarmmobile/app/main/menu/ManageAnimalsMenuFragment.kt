@@ -9,7 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.death.AnimalDeathActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuManageAnimalsBinding
 
 class ManageAnimalsMenuFragment : Fragment(R.layout.fragment_menu_manage_animals) {
@@ -17,22 +17,22 @@ class ManageAnimalsMenuFragment : Fragment(R.layout.fragment_menu_manage_animals
         super.onViewCreated(view, savedInstanceState)
         with(FragmentMenuManageAnimalsBinding.bind(view)) {
             btnScanCountLog.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireActivity(), AnimalCounterActivity::class.java))
                 }
             }
             btnSimpleAddAnimal.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireActivity(), SimpleAddAnimalActivity::class.java))
                 }
             }
             btnUpdateAnimalId.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireActivity(), ManageAnimalIdsActivity::class.java))
                 }
             }
             btnAnimalDeaths.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireActivity(), AnimalDeathActivity::class.java))
                 }
             }

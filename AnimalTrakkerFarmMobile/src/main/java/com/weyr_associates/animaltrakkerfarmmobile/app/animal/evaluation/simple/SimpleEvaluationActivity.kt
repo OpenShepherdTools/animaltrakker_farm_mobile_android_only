@@ -32,7 +32,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Anima
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalEvaluationItemSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleEvaluationBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
@@ -296,7 +296,8 @@ private class ViewModelFactory(context: Context, private val savedEvaluationId: 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when (modelClass) {
             SimpleEvaluationViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 SimpleEvaluationViewModel(

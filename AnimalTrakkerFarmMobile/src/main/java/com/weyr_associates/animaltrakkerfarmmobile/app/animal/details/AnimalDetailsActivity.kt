@@ -43,7 +43,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.toggle
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalDetailsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentAnimalDetailsInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
@@ -264,7 +264,8 @@ private class ViewModelFactory(context: Context, private val animalId: EntityId)
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         return when (modelClass) {
             AnimalDetailsViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 AnimalDetailsViewModel(animalId, animalRepo) as T

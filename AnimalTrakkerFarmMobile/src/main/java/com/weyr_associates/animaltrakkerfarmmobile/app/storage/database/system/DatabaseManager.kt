@@ -9,9 +9,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.LoadedDatabaseFailedQueryCheck
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.UnableToReadFromDatabaseSourceFile
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.UnableToWriteLoadedDatabaseFile
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseValidityCheckResult.*
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.Files
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -27,6 +29,22 @@ sealed interface DatabaseLoadError {
 sealed interface DatabaseBackupError {
     data object SourceDatabaseFileNotFound : DatabaseBackupError
     data object UnableToWriteBackupDatabaseFile : DatabaseBackupError
+}
+
+sealed interface DatabaseValidityCheckResult {
+    data object DatabaseCheckPassed : DatabaseValidityCheckResult
+    data object DatabaseNotLoaded : DatabaseValidityCheckResult
+    data class DatabaseCheckFailed(
+        val failureMessage: String
+    ) : DatabaseValidityCheckResult
+    data class DatabaseVersionUnsupported(
+        val databaseVersionString: String,
+        val supportedDatabaseVersion: DatabaseVersion
+    ) : DatabaseValidityCheckResult
+    data class DatabaseVersionPatchRecommended(
+        val databaseVersionString: String,
+        val supportedDatabaseVersion: DatabaseVersion
+    ) : DatabaseValidityCheckResult
 }
 
 class DatabaseManager(context: Context) {
@@ -51,6 +69,18 @@ class DatabaseManager(context: Context) {
 
         private const val FILE_NAME_ATRKKR_WORKING_DATABASE = "animaltrakker_db.sqlite"
         private const val FILE_NAME_ATRKKR_WORKING_DATABASE_JOURNAL = "$FILE_NAME_ATRKKR_WORKING_DATABASE-journal"
+
+        private const val REQUIRED_MAJOR_VERSION = 5
+        private const val REQUIRED_MINOR_VERSION = 4
+        private const val SUGGESTED_PATCH_VERSION = 1
+
+        private val SUPPORTED_DATABASE_VERSION by lazy {
+            DatabaseVersion(
+                major = REQUIRED_MAJOR_VERSION,
+                minor = REQUIRED_MINOR_VERSION,
+                patch = SUGGESTED_PATCH_VERSION
+            )
+        }
     }
 
     private val appContext = context.applicationContext
@@ -59,12 +89,54 @@ class DatabaseManager(context: Context) {
         FILE_NAME_ATRKKR_WORKING_DATABASE
     )
 
+    fun checkDatabaseValidity(): DatabaseValidityCheckResult {
+        if (!isDatabaseFilePresent()) {
+            return DatabaseNotLoaded
+        }
+        if (!isDatabasePresent()) {
+            return DatabaseCheckFailed(
+                "Unable to execute basic queries against database."
+            )
+        }
+        val databaseVersionString = createDatabaseHandler().use { dbh ->
+            dbh.queryAnimalTrakkerDBVersion()
+        }
+        val databaseVersion = DatabaseVersion.fromString(databaseVersionString)
+            ?: return DatabaseCheckFailed("Database version is invalid: \"${databaseVersionString}\"")
+        if (databaseVersion.major != REQUIRED_MAJOR_VERSION ||
+            databaseVersion.minor != REQUIRED_MINOR_VERSION) {
+            return DatabaseVersionUnsupported(
+                databaseVersionString,
+                SUPPORTED_DATABASE_VERSION
+            )
+        }
+        if (databaseVersion.patch != SUGGESTED_PATCH_VERSION) {
+            return DatabaseVersionPatchRecommended(
+                databaseVersionString,
+                SUPPORTED_DATABASE_VERSION
+            )
+        }
+        return DatabaseCheckPassed
+    }
+
     fun isDatabasePresent(): Boolean {
-        return DatabaseHandler.isDatabasePresent(appContext)
+        createDatabaseHandler().use { dbh ->
+            try {
+                dbh.readableDatabase.rawQuery(Sql.DB_PRESENCE_CHECK_SQL, arrayOf()).use { cursor ->
+                    return cursor.moveToFirst()
+                }
+            } catch (ex: Exception) {
+                return false
+            }
+        }
     }
 
     fun isDatabaseFilePresent(): Boolean {
         return databaseFile.exists()
+    }
+
+    fun createDatabaseHandler(): DatabaseHandler {
+        return DatabaseHandler.create(appContext, FILE_NAME_ATRKKR_WORKING_DATABASE)
     }
 
     suspend fun loadSeedDatabase(): Result<Long, DatabaseLoadError> {
@@ -121,7 +193,7 @@ class DatabaseManager(context: Context) {
             return Result.Failure(UnableToWriteLoadedDatabaseFile)
         }
         try {
-            DatabaseHandler.create(appContext).use { databaseHandler ->
+            createDatabaseHandler().use { databaseHandler ->
                 databaseHandler.readableDatabase.rawQuery(
                     AnimalTable.Sql.QUERY_COUNT_ALL_ANIMALS,
                     emptyArray()

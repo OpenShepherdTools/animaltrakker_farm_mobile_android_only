@@ -21,7 +21,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugR
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.dateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.unitsSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAddDrugLotBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
@@ -146,7 +146,8 @@ class AddDrugLotActivity : AppCompatActivity() {
         private val appContext = context.applicationContext
 
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
-            val databaseHandler = DatabaseHandler.create(appContext)
+            val databaseHandler = DatabaseManager.getInstance(appContext)
+                .createDatabaseHandler()
             val drugRepository = DrugRepositoryImpl(databaseHandler)
             @Suppress("UNCHECKED_CAST")
             return AddDrugLotViewModel(

@@ -53,7 +53,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalActionsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -554,7 +554,8 @@ class AnimalActionsActivity : AppCompatActivity() {
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
             return when (modelClass) {
                 AnimalActionsViewModel::class.java -> {
-                    val databaseHandler = DatabaseHandler.create(appContext)
+                    val databaseHandler = DatabaseManager.getInstance(appContext)
+                        .createDatabaseHandler()
                     val animalRepo = AnimalRepositoryImpl(databaseHandler)
                     val drugRepo = DrugRepositoryImpl(databaseHandler)
                     val unitsRepo = UnitOfMeasureRepositoryImpl(databaseHandler)

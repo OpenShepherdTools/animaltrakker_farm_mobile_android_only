@@ -35,7 +35,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOn
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectPredefinedNoteDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectPredefinedNoteDialogFragment.Companion.REQUEST_KEY_SELECT_PREDEFINED_NOTE
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityTakeNotesBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemPredefinedNoteBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
@@ -272,10 +272,12 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         return when (modelClass) {
             TakeNotesViewModel::class.java -> {
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 @Suppress("UNCHECKED_CAST")
                 TakeNotesViewModel(
                     extras.createSavedStateHandle(),
-                    AnimalRepositoryImpl(DatabaseHandler.create(appContext))
+                    AnimalRepositoryImpl(databaseHandler)
                 ) as T
             }
             else -> throw IllegalStateException("ViewModel of type ${modelClass.simpleName} not supported.")
