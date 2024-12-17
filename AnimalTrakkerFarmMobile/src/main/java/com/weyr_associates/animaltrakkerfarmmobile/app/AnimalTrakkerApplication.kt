@@ -2,8 +2,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app
 
 import android.app.Application
 import android.util.Log
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 

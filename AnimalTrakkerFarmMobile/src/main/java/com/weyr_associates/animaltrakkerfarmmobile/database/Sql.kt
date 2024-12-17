@@ -3,7 +3,10 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.temporal.ChronoField
 
 object Sql {
 
@@ -28,9 +31,33 @@ object Sql {
     const val ESCAPE_CHAR = '\\'
     const val ESCAPE_CLAUSE = "ESCAPE '$ESCAPE_CHAR'"
 
-    val FORMAT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    val FORMAT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
-    val FORMAT_DATETIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    val FORMAT_DATE: DateTimeFormatter = DateTimeFormatterBuilder()
+        .appendValue(ChronoField.YEAR, 4)
+        .appendLiteral('-')
+        .appendValue(ChronoField.MONTH_OF_YEAR, 2)
+        .appendLiteral('-')
+        .appendValue(ChronoField.DAY_OF_MONTH, 2)
+        .parseStrict()
+        .toFormatter()
+        .withChronology(IsoChronology.INSTANCE)
+
+    val FORMAT_TIME: DateTimeFormatter = DateTimeFormatterBuilder()
+        .appendValue(ChronoField.HOUR_OF_DAY, 2)
+        .appendLiteral(':')
+        .appendValue(ChronoField.MINUTE_OF_HOUR, 2)
+        .appendLiteral(':')
+        .appendValue(ChronoField.SECOND_OF_MINUTE, 2)
+        .parseStrict()
+        .toFormatter()
+        .withChronology(IsoChronology.INSTANCE)
+
+    val FORMAT_DATETIME: DateTimeFormatter = DateTimeFormatterBuilder()
+        .append(FORMAT_DATE)
+        .appendLiteral(' ')
+        .append(FORMAT_TIME)
+        .parseStrict()
+        .toFormatter()
+        .withChronology(IsoChronology.INSTANCE)
 
     val DEFAULT_TIME = LocalTime.of(0, 0, 0)
 
