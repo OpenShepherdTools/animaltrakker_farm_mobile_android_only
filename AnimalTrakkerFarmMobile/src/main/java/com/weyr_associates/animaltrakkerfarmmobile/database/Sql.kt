@@ -10,8 +10,15 @@ import java.time.temporal.ChronoField
 
 object Sql {
 
+    //TODO: There is likely a more performant check to execute here.
+    const val DB_PRESENCE_CHECK_SQL =
+        "SELECT * FROM animaltrakker_default_settings_table"
+
     const val QUERY_SQLITE_USER_VERSION =
         """SELECT user_version FROM pragma_user_version"""
+
+    const val QUERY_ANIMALTRAKKER_DB_VERSION =
+        """SELECT database_version FROM animaltrakker_metadata_table LIMIT 1"""
 
     /**
      * Use this as opposed to NULL, even for integral

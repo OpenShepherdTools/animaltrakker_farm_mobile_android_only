@@ -23,7 +23,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalUnitsSelec
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultUserInfo
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityConfigureEvaluationBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Trait
@@ -776,7 +776,8 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
             return when (modelClass) {
                 ConfigureEvaluationViewModel::class.java -> {
-                    val databaseHandler = DatabaseHandler.create(appContext)
+                    val databaseHandler = DatabaseManager.getInstance(appContext)
+                        .createDatabaseHandler()
                     val evaluationRepo = EvaluationRepositoryImpl(databaseHandler)
                     val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
                     val loadActiveDefaults = LoadActiveDefaultSettings(

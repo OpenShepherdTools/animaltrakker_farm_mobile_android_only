@@ -28,7 +28,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpeciesId
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAddOffLabelDrugDoseBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
@@ -144,7 +144,8 @@ class AddOffLabelDrugDoseActivity : AppCompatActivity() {
         private val appContext = context.applicationContext
 
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
-            val databaseHandler = DatabaseHandler.create(appContext)
+            val databaseHandler = DatabaseManager.getInstance(appContext)
+                .createDatabaseHandler()
             val drugRepository = DrugRepositoryImpl(databaseHandler)
             val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
             val loadDefaultSpeciesId = LoadDefaultSpeciesId(

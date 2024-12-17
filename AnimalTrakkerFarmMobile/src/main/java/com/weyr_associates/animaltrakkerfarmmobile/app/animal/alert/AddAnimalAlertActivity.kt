@@ -12,7 +12,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAddAnimalAlertBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,14 +69,15 @@ class AddAnimalAlertActivity : AppCompatActivity() {
         lifecycleScope.launch {
             isUpdatingDatabase.value = true
             try {
-                DatabaseHandler.create(this@AddAnimalAlertActivity).use { databaseHandler ->
-                    AnimalRepositoryImpl(databaseHandler).run {
-                        addAlertForAnimal(
-                            animalId,
-                            binding.inputAnimalAlert.text.toString().trim(),
-                            LocalDateTime.now())
+                DatabaseManager.getInstance(this@AddAnimalAlertActivity)
+                    .createDatabaseHandler().use { databaseHandler ->
+                        AnimalRepositoryImpl(databaseHandler).run {
+                            addAlertForAnimal(
+                                animalId,
+                                binding.inputAnimalAlert.text.toString().trim(),
+                                LocalDateTime.now())
+                        }
                     }
-                }
                 setResult(
                     Activity.RESULT_OK,
                     Intent().apply {

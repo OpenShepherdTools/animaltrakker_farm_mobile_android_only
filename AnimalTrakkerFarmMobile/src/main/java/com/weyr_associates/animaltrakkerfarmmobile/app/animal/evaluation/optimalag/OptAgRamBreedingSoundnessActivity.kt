@@ -31,7 +31,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityOptAgRamBreedingSoundnessBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 
@@ -210,7 +210,8 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when (modelClass) {
             OptAgRamBreedingSoundnessViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefaultSettings = ActiveDefaultSettings(sharedPreferences)

@@ -32,6 +32,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpeciesId
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAddDrugBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
@@ -266,7 +267,8 @@ class AddDrugActivity : AppCompatActivity() {
         private val appContext = context.applicationContext
 
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
-            val databaseHandler = DatabaseHandler.create(appContext)
+            val databaseHandler = DatabaseManager.getInstance(appContext)
+                .createDatabaseHandler()
             val drugRepository = DrugRepositoryImpl(databaseHandler)
             val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
             val loadDefaultSpeciesId = LoadDefaultSpeciesId(

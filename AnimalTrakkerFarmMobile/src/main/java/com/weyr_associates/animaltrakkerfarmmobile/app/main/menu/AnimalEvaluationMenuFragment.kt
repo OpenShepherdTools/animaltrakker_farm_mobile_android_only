@@ -9,7 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.configu
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.optimalag.OptAgRamBreedingSoundnessActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.simple.SimpleEvaluationActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectEvaluationDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuAnimalEvaluationBinding
@@ -35,12 +35,12 @@ class AnimalEvaluationMenuFragment : Fragment(R.layout.fragment_menu_animal_eval
         }
         with(FragmentMenuAnimalEvaluationBinding.bind(view)) {
             btnTakeTissueSample.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireActivity(), TissueSampleActivity::class.java))
                 }
             }
             btnOptimalAgRamBse.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireActivity(), OptAgRamBreedingSoundnessActivity::class.java))
                 }
             }
@@ -53,13 +53,13 @@ class AnimalEvaluationMenuFragment : Fragment(R.layout.fragment_menu_animal_eval
                 )
             }
             btnEvaluateAnimal.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     SelectEvaluationDialogFragment.newInstance()
                         .show(childFragmentManager, "TAG_FRAGMENT_SELECT_EVALUATION")
                 }
             }
             btnCreateEvaluation.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireContext(), ConfigureEvaluationActivity::class.java))
                 }
             }

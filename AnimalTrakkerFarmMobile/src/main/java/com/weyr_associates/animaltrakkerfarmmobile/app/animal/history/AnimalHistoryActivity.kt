@@ -23,7 +23,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConne
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalHistoryBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 
@@ -187,7 +187,8 @@ class AnimalHistoryActivity : AppCompatActivity() {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return when (modelClass) {
                 AnimalHistoryViewModel::class.java -> {
-                    val databaseHandler = DatabaseHandler.create(appContext)
+                    val databaseHandler = DatabaseManager.getInstance(appContext)
+                        .createDatabaseHandler()
                     val animalRepo = AnimalRepositoryImpl(databaseHandler)
                     @Suppress("UNCHECKED_CAST")
                     AnimalHistoryViewModel(animalRepo) as T
