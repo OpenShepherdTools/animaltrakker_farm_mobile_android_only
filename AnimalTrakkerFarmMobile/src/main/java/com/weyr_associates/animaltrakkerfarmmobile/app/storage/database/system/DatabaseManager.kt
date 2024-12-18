@@ -67,6 +67,7 @@ class DatabaseManager(context: Context) {
         }
 
         const val PREFS_NAME_DATABASE_MANAGEMENT = "DATABASE_MANAGEMENT"
+        const val PREFS_KEY_LAST_APP_VERSION_SEEN = "PREFS_KEY_LAST_APP_VERSION_SEEN"
         const val PREFS_KEY_LAST_SELECTED_DATABASE_URI = "LAST_SELECTED_DATABASE_URI"
         const val PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION = "PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION"
 
@@ -100,6 +101,13 @@ class DatabaseManager(context: Context) {
     private val databaseFile: File get() = appContext.getDatabasePath(
         FILE_NAME_ATRKKR_WORKING_DATABASE
     )
+
+    init {
+        if (isLastAppVersionSeenSameAsCurrentAppVersion()) {
+            resetDBPatchVersionDifferenceContinuanceTracking()
+        }
+        updateLastSeenAppVersion()
+    }
 
     fun checkDatabaseValidity(): DatabaseValidityCheckResult {
         if (!isDatabaseFilePresent()) {
@@ -220,6 +228,20 @@ class DatabaseManager(context: Context) {
         } catch (ex: Exception) {
             return Result.Failure(LoadedDatabaseFailedQueryCheck)
         }
+    }
+
+    private fun isLastAppVersionSeenSameAsCurrentAppVersion(): Boolean {
+        val currentAppVersion = appContext.versionName
+        val lastAppVersionSeen = sharedPreferences.getString(
+            PREFS_KEY_LAST_APP_VERSION_SEEN, null
+        )
+        return currentAppVersion == lastAppVersionSeen
+    }
+
+    private fun updateLastSeenAppVersion() {
+        sharedPreferences.edit()
+            .putString(PREFS_KEY_LAST_APP_VERSION_SEEN, appContext.versionName)
+            .apply()
     }
 
     private fun resetDBPatchVersionDifferenceContinuanceTracking() {
