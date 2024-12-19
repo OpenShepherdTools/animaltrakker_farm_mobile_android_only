@@ -17,7 +17,7 @@ class AnimalTrakkerApplication : Application() {
         with(DatabaseManager.getInstance(this)) {
             if(!isDatabaseFilePresent()) {
                 @Suppress("OPT_IN_USAGE")
-                GlobalScope.launch { loadSeedDatabase() }
+                GlobalScope.launch { loadSeedDatabase(ignorePatchVersion = true) }
             }
         }
     }

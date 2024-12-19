@@ -205,7 +205,80 @@ class DatabaseManagementActivity : AppCompatActivity() {
                     .create()
                     .show()
             }
+            is DatabaseLoadError.DatabaseValidityCheckFailed -> {
+                when(error.failure) {
+                    is DatabaseQueryCheckFailed -> {
+                        showDatabaseQueryCheckFailed()
+                    }
+                    is DatabaseVersionUnsupported -> {
+                        showDatabaseVersionUnsupported(error.failure)
+                    }
+                    is DatabaseVersionPatchRecommended -> {
+                        showDatabasePatchVersionRecommended(error.failure, error.selectedDatabaseUri)
+                    }
+                }
+            }
         }
+    }
+
+    private fun showDatabaseQueryCheckFailed() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_database_load_query_check_failed)
+            .setMessage(R.string.dialog_message_database_load_query_check_failed)
+            .setPositiveButton(R.string.ok) { _ , _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
+    private fun showDatabaseVersionUnsupported(failure: DatabaseVersionUnsupported) {
+        val supportedVersion = failure.supportedDatabaseVersion
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_unsupported_database_version)
+            .setMessage(
+                getString(
+                    R.string.dialog_message_unsupported_database_version,
+                    failure.databaseVersionString,
+                    "${supportedVersion.major}.${supportedVersion.minor}.x"
+                )
+            )
+            .setPositiveButton(R.string.yes_label) { _, _ ->
+                selectDatabase()
+            }
+            .setNegativeButton(R.string.no_label) { _, _ -> }
+            .create()
+            .show()
+    }
+
+    private fun showDatabasePatchVersionRecommended(
+        failure: DatabaseVersionPatchRecommended,
+        selectedDatabaseUri: Uri?
+    ) {
+        val supportedVersion = failure.supportedDatabaseVersion
+        val currentVersionString = failure.databaseVersionString
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_database_patch_update_recommended)
+            .setMessage(
+                getString(
+                    R.string.dialog_message_database_patch_update_recommended,
+                    "${supportedVersion.major}.${supportedVersion.minor}.${supportedVersion.patch}",
+                    currentVersionString
+                )
+            )
+            .setPositiveButton(R.string.yes_label) { _, _ ->
+                if (selectedDatabaseUri != null) {
+                    viewModel.loadDatabaseFrom(
+                        uri = selectedDatabaseUri,
+                        ignorePatchVersion = true
+                    )
+                } else {
+                    viewModel.loadSeedDatabase(
+                        ignorePatchVersion = true
+                    )
+                }
+            }
+            .setNegativeButton(R.string.no_label) { _, _ -> }
+            .create()
+            .show()
     }
 
     private fun showNoDatabaseToBackupMessage() {
@@ -249,7 +322,6 @@ class DatabaseManagementActivity : AppCompatActivity() {
 }
 
 private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
-
     private val appContext = context.applicationContext
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         when (modelClass) {
