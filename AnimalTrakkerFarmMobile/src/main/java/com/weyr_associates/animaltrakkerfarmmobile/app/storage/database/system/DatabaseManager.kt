@@ -75,7 +75,7 @@ class DatabaseManager(context: Context) {
         const val PREFS_NAME_DATABASE_MANAGEMENT = "DATABASE_MANAGEMENT"
         const val PREFS_KEY_LAST_APP_VERSION_SEEN = "PREFS_KEY_LAST_APP_VERSION_SEEN"
         const val PREFS_KEY_LAST_SELECTED_DATABASE_URI = "LAST_SELECTED_DATABASE_URI"
-        const val PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION = "PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION"
+        const val PREFS_KEY_ACCEPT_PATCH_VERSION_DIFFERENCES = "PREFS_KEY_ACCEPT_PATCH_VERSION_DIFFERENCES"
 
         private var INSTANCE: DatabaseManager? = null
         private val INSTANCE_LOCK = Any()
@@ -115,7 +115,7 @@ class DatabaseManager(context: Context) {
 
     init {
         if (isLastAppVersionSeenSameAsCurrentAppVersion()) {
-            resetDBPatchVersionDifferenceContinuanceTracking()
+            resetAcceptDBPatchVersionDifferences()
         }
         updateLastSeenAppVersion()
     }
@@ -140,13 +140,13 @@ class DatabaseManager(context: Context) {
     val hasAcceptedDatabasePatchVersionDifferences: Boolean
         get() {
             return sharedPreferences.getBoolean(
-                PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION, false
+                PREFS_KEY_ACCEPT_PATCH_VERSION_DIFFERENCES, false
             )
         }
 
     fun acceptDatabasePatchVersionDifferences() {
         sharedPreferences.edit().putBoolean(
-            PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION, true
+            PREFS_KEY_ACCEPT_PATCH_VERSION_DIFFERENCES, true
         ).apply()
     }
 
@@ -328,6 +328,14 @@ class DatabaseManager(context: Context) {
                 is DatabaseValidityCheckPassed -> {
                     when (val finishLoadResult = finishDatabaseLoad(preloadDbTempFile)) {
                         is Result.Success -> {
+                            if (!ignorePatchVersion) {
+                                //We aren't specifically ignoring patch version
+                                //differences, so reset tracking on load.
+                                resetAcceptDBPatchVersionDifferences()
+                            } else {
+                                //User elected to ignore patch version differences
+                                acceptDatabasePatchVersionDifferences()
+                            }
                             queryAnimalCountPostDatabaseLoad()
                         }
                         is Result.Failure -> {
@@ -370,7 +378,6 @@ class DatabaseManager(context: Context) {
                     if (!cursor.moveToFirst()) {
                         return Result.Failure(LoadedDatabaseFailedQueryCheck)
                     }
-                    resetDBPatchVersionDifferenceContinuanceTracking()
                     return Result.Success(cursor.getLong(0))
                 }
             }
@@ -393,9 +400,9 @@ class DatabaseManager(context: Context) {
             .apply()
     }
 
-    private fun resetDBPatchVersionDifferenceContinuanceTracking() {
+    private fun resetAcceptDBPatchVersionDifferences() {
         sharedPreferences.edit()
-            .putBoolean(PREFS_KEY_CONTINUED_ON_DIFFERENT_DB_PATCH_VERSION, false)
+            .putBoolean(PREFS_KEY_ACCEPT_PATCH_VERSION_DIFFERENCES, false)
             .apply()
     }
 
