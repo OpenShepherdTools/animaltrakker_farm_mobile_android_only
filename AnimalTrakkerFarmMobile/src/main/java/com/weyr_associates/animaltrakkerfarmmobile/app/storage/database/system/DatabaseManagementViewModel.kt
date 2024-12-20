@@ -54,13 +54,6 @@ class DatabaseManagementViewModel(
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
 
-    val hasAcceptedDatabasePatchVersionDifferences: Boolean
-        get() { return databaseManager.hasAcceptedDatabasePatchVersionDifferences }
-
-    fun acceptDatabasePatchVersionDifferences() {
-        databaseManager.acceptDatabasePatchVersionDifferences()
-    }
-
     fun loadSeedDatabase(ignorePatchVersion: Boolean = false) {
         loadDatabase { databaseManager.loadSeedDatabase(ignorePatchVersion) }
     }
