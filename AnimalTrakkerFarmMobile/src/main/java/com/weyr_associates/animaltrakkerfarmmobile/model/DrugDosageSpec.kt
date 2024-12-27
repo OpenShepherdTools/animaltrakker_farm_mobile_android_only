@@ -8,7 +8,10 @@ import kotlinx.parcelize.Parcelize
 data class DrugDosageSpec(
     override val id: EntityId,
     val drugId: EntityId,
+    val drugTradeName: String,
+    val drugGenericName: String,
     val speciesId: EntityId,
+    val speciesName: String,
     val officialDrugDosage: String,
     val userDrugDosage: String?,
     val meatWithdrawalSpec: DrugWithdrawalSpec?,
