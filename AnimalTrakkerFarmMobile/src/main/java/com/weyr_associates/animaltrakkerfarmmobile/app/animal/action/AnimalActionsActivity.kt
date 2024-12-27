@@ -513,7 +513,7 @@ class AnimalActionsActivity : AppCompatActivity() {
             AnimalActionsViewModel.UpdateDatabaseEvent.AnimalDoesNotExist -> {
                 AnimalDialogs.showAnimalNotFound(this)
             }
-            is AnimalActionsViewModel.UpdateDatabaseEvent.InvalidSpeciesForDrug -> {
+            is AnimalActionsViewModel.UpdateDatabaseEvent.NoDrugDosageValidForAnimal -> {
                 val speciesDosageMissing = event.error
                 AlertDialog.Builder(this)
                     .setTitle(R.string.dialog_title_no_dosage_for_species)
@@ -522,6 +522,22 @@ class AnimalActionsActivity : AppCompatActivity() {
                             R.string.dialog_message_no_dosage_for_species,
                             speciesDosageMissing.speciesName,
                             speciesDosageMissing.drugName
+                        )
+                    )
+                    .setPositiveButton(R.string.ok) { _, _ -> }
+                    .create()
+                    .show()
+            }
+            is AnimalActionsViewModel.UpdateDatabaseEvent.InvalidDrugDosageForAnimal -> {
+                val speciesDosageInvalid = event.error
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.dialog_title_invalid_dosage_for_species)
+                    .setMessage(
+                        getString(
+                            R.string.dialog_message_invalid_dosage_for_species,
+                            speciesDosageInvalid.drugName,
+                            speciesDosageInvalid.drugSpeciesName,
+                            speciesDosageInvalid.animalSpeciesName
                         )
                     )
                     .setPositiveButton(R.string.ok) { _, _ -> }

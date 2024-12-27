@@ -25,6 +25,11 @@ class DrugActionViewHolder(
         binding.textDrugName.text = drugAction.configuration.drugApplicationInfo.tradeDrugName
         binding.textDrugLocation.text = drugAction.configuration.location.abbreviation
         binding.textLot.text = drugAction.configuration.drugApplicationInfo.lot
+        val offLabelDrugDose = drugAction.offLabelDrugDose
+        val drugDosageSpec = drugAction.drugDosageSpec
+        binding.textDrugDose.text = if (offLabelDrugDose != null) {
+            "${offLabelDrugDose.vetLastName}:\n${offLabelDrugDose.drugDose}"
+        } else drugDosageSpec?.effectiveDrugDosage ?: "Unknown Drug Dose"
         binding.root.setOnClickListener {
             onActionActivated.invoke(drugAction)
         }

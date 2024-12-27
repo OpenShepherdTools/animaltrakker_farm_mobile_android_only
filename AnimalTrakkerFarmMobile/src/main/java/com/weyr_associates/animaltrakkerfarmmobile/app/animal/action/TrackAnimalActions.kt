@@ -4,13 +4,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.model.DrugDosageSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Hoof
 import com.weyr_associates.animaltrakkerfarmmobile.model.Hooves
 import com.weyr_associates.animaltrakkerfarmmobile.model.Horn
 import com.weyr_associates.animaltrakkerfarmmobile.model.Horns
-import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import com.weyr_associates.animaltrakkerfarmmobile.model.hasAll
@@ -24,11 +23,20 @@ sealed interface TrackAnimalActionsError
 
 data object AnimalDoesNotExist : TrackAnimalActionsError
 
-data class NoDrugDosageSpecForSpecies(
+data class NoValidDrugDosageForSpecies(
     val drugId: EntityId,
     val drugName: String,
     val speciesId: EntityId,
     val speciesName: String
+) : TrackAnimalActionsError
+
+data class DrugDoseAnimalSpeciesMismatch(
+    val drugId: EntityId,
+    val drugName: String,
+    val drugSpeciesId: EntityId,
+    val drugSpeciesName: String,
+    val animalSpeciesId: EntityId,
+    val animalSpeciesName: String
 ) : TrackAnimalActionsError
 
 data class FatalError(
@@ -75,22 +83,42 @@ class TrackAnimalActions(
                             return Result.Failure(AnimalDoesNotExist)
                         completedDrugActions.forEach { drugAction ->
                             val drugAppInfo = drugAction.configuration.drugApplicationInfo
-                            val drugDosageSpec: DrugDosageSpec? = drugRepository.queryDrugDosageSpecForSpecies(
-                                drugId = drugAction.configuration.drugApplicationInfo.drugId,
-                                speciesId = animalBasicInfo.speciesId
-                            )
-                            val offLabelDrugDose = drugAction.configuration.offLabelDrugDose
-                            val effectiveDrugDose: String = offLabelDrugDose?.drugDose
-                                ?: drugDosageSpec?.effectiveDrugDosage
+                            val drugDosageSpec = drugAction.drugDosageSpec
+                            val offLabelDrugDose = drugAction.offLabelDrugDose
+                            if (offLabelDrugDose != null && offLabelDrugDose.speciesId != animalBasicInfo.speciesId) {
+                                return Result.Failure(
+                                    DrugDoseAnimalSpeciesMismatch(
+                                        drugId = drugAction.configuration.drugApplicationInfo.drugId,
+                                        drugName = drugAction.configuration.drugApplicationInfo.genericDrugName,
+                                        drugSpeciesId = offLabelDrugDose.speciesId,
+                                        drugSpeciesName = offLabelDrugDose.speciesName,
+                                        animalSpeciesId = animalBasicInfo.speciesId,
+                                        animalSpeciesName = animalBasicInfo.speciesCommonName
+                                    )
+                                )
+                            }
+                            if ((drugDosageSpec != null && drugDosageSpec.speciesId != animalBasicInfo.speciesId)) {
+                                return Result.Failure(
+                                    DrugDoseAnimalSpeciesMismatch(
+                                        drugId = drugDosageSpec.drugId,
+                                        drugName = drugDosageSpec.drugGenericName,
+                                        drugSpeciesId = drugDosageSpec.speciesId,
+                                        drugSpeciesName = drugDosageSpec.speciesName,
+                                        animalSpeciesId = animalBasicInfo.speciesId,
+                                        animalSpeciesName = animalBasicInfo.speciesCommonName
+                                    )
+                                )
+                            }
+                            val effectiveDrugDose: String = drugAction.effectiveDrugDose
                                 ?: return Result.Failure(
-                                    NoDrugDosageSpecForSpecies(
+                                    NoValidDrugDosageForSpecies(
                                         drugId = drugAction.configuration.drugApplicationInfo.drugId,
                                         drugName = drugAction.configuration.drugApplicationInfo.genericDrugName,
                                         speciesId = animalBasicInfo.speciesId,
                                         speciesName = animalBasicInfo.speciesCommonName
                                     )
                                 )
-                            drugDosageSpec?.meatWithdrawalSpec?.let { meatWithdrawalSpec ->
+                            drugAction.drugMeatWithdrawal?.let { meatWithdrawalSpec ->
                                 if (0 < meatWithdrawalSpec.userWithdrawal) {
                                     val withdrawalDate = computeWithdrawalDate(
                                         timeStamp = timeStamp,
@@ -112,7 +140,7 @@ class TrackAnimalActions(
                                     )
                                 }
                             }
-                            drugDosageSpec?.milkWithdrawalSpec?.let { milkWithdrawalSpec ->
+                            drugAction.drugMilkWithdrawal?.let { milkWithdrawalSpec ->
                                 if (0 < milkWithdrawalSpec.userWithdrawal) {
                                     val withdrawalDate = computeWithdrawalDate(
                                         timeStamp = timeStamp,
@@ -139,7 +167,7 @@ class TrackAnimalActions(
                                 drugAction.configuration.drugApplicationInfo.id,
                                 drugAction.configuration.location.id,
                                 effectiveDrugDose,
-                                offLabelDrugDose?.id,
+                                drugAction.offLabelDrugDose?.id,
                                 timeStamp
                             )
                         }

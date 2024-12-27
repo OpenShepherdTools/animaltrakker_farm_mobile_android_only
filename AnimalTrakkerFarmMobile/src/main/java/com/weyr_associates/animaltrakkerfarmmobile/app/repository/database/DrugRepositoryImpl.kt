@@ -382,12 +382,20 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
 
         const val SQL_QUERY_DRUG_DOSAGE_SPECS_FOR_DRUG =
             """SELECT * FROM ${DrugWithdrawalTable.NAME}
-                WHERE ${DrugWithdrawalTable.Columns.DRUG_ID} = ?"""
+                JOIN ${DrugTable.NAME} ON ${DrugTable.NAME}.${DrugTable.Columns.ID}
+                    = ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID}
+                JOIN ${SpeciesTable.NAME} ON ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID}
+                    = ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.SPECIES_ID}
+                WHERE ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID} = ?"""
 
         const val SQL_QUERY_DRUG_DOSAGE_SPEC_FOR_DRUG_FOR_SPECIES =
             """SELECT * FROM ${DrugWithdrawalTable.NAME}
-                WHERE ${DrugWithdrawalTable.Columns.DRUG_ID} = ?
-                AND ${DrugWithdrawalTable.Columns.SPECIES_ID} = ?"""
+                JOIN ${DrugTable.NAME} ON ${DrugTable.NAME}.${DrugTable.Columns.ID}
+                    = ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID}
+                JOIN ${SpeciesTable.NAME} ON ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID}
+                    = ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.SPECIES_ID}
+                WHERE ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID} = ?
+                AND ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.SPECIES_ID} = ?"""
 
         const val SQL_QUERY_OFF_LABEL_DOSES_BASE =
             """SELECT
@@ -461,7 +469,10 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             return DrugDosageSpec(
                 id = cursor.getEntityId(DrugWithdrawalTable.Columns.ID),
                 drugId = cursor.getEntityId(DrugWithdrawalTable.Columns.DRUG_ID),
+                drugTradeName = cursor.getString(DrugTable.Columns.TRADE_NAME),
+                drugGenericName = cursor.getString(DrugTable.Columns.GENERIC_NAME),
                 speciesId = cursor.getEntityId(DrugWithdrawalTable.Columns.SPECIES_ID),
+                speciesName = cursor.getString(SpeciesTable.Columns.COMMON_NAME),
                 officialDrugDosage = cursor.getString(DrugWithdrawalTable.Columns.OFFICIAL_DRUG_DOSAGE),
                 userDrugDosage = cursor.getOptString(DrugWithdrawalTable.Columns.USER_DRUG_DOSAGE),
                 meatWithdrawalSpec = meatWithdrawalSpec,
