@@ -95,6 +95,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
@@ -382,6 +383,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 cursor.readAllItems(::animalCharacteristicFromCursor)
             }.filterNotNull()
             AnimalGeneticCharacteristics(animalId, geneticCharacteristics)
+        }
+    }
+
+    override suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreeding> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_FEMALE_BREEDING,
+                arrayOf(animalId.toString())
+            ).use { cursor ->
+                cursor.readAllItems(::femaleBreedingFromCursor)
+            }
         }
     }
 
@@ -1836,6 +1848,12 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalGeneticCharacteristicTable.Columns.DATE} DESC,
                 ${AnimalGeneticCharacteristicTable.Columns.TIME} DESC"""
 
+        const val SQL_QUERY_FEMALE_BREEDING =
+            """SELECT * FROM ${AnimalFemaleBreedingTable.NAME}
+                WHERE ${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE} DESC,
+                ${AnimalFemaleBreedingTable.Columns.BIRTHING_TIME} DESC"""
+        
         private fun sqlQueryForCodonCharacteristic(codonTable: GeneticCodonTable): String {
             return """SELECT * FROM ${codonTable.NAME}
                 WHERE ${codonTable.Columns.ID} = ?"""
@@ -2503,6 +2521,16 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private fun weanFromDamIdFromCursor(cursor: Cursor): EntityId? {
             return cursor.getOptEntityId(AnimalTable.Columns.DAM_ID)
+        }
+
+        private fun femaleBreedingFromCursor(cursor: Cursor): FemaleBreeding {
+            return FemaleBreeding(
+                id = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ID),
+                animalId = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ANIMAL_ID),
+                birthingDate = cursor.getLocalDate(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE),
+                birthingTime = cursor.getLocalTime(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME),
+                birthingNotes = cursor.getString(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES)
+            )
         }
     }
 }

@@ -15,6 +15,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
@@ -74,6 +75,8 @@ interface AnimalRepository {
     suspend fun queryAnimalAlerts(animalId: EntityId): List<AnimalAlert>
 
     suspend fun queryGeneticCharacteristics(animalId: EntityId): AnimalGeneticCharacteristics
+
+    suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreeding>
 
     suspend fun addAnimal(
         animalName: String,
