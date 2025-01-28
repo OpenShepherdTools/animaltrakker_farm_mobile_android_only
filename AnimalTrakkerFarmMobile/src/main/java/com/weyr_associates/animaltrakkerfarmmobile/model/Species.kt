@@ -7,7 +7,10 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class Species(
     override val id: EntityId,
-    val commonName: String
+    val commonName: String,
+    val genericName: String,
+    val earlyFemaleBreedingAgeDays: Int,
+    val earlyGestationLengthDays: Int
 ) : Parcelable, HasIdentity, HasName {
 
     @IgnoredOnParcel

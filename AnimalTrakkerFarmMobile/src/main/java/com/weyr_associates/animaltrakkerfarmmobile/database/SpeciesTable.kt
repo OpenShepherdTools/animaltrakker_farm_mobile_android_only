@@ -10,7 +10,10 @@ object SpeciesTable {
     fun speciesFromCursor(cursor: Cursor): Species {
         return Species(
             id = cursor.getEntityId(Columns.ID),
-            commonName = cursor.getString(Columns.COMMON_NAME)
+            commonName = cursor.getString(Columns.COMMON_NAME),
+            genericName = cursor.getString(Columns.GENERIC_NAME),
+            earlyFemaleBreedingAgeDays = cursor.getInt(Columns.EARLY_FEMALE_BREEDING_AGE_IN_DAYS),
+            earlyGestationLengthDays = cursor.getInt(Columns.EARLY_GESTATION_LENGTH_DAYS)
         )
     }
 

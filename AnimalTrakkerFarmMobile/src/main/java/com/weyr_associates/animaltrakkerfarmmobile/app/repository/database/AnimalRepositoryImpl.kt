@@ -53,9 +53,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getFloat
 import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalDate
+import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalDateTime
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalTime
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalDate
+import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalTime
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
@@ -1851,8 +1853,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         const val SQL_QUERY_FEMALE_BREEDING =
             """SELECT * FROM ${AnimalFemaleBreedingTable.NAME}
                 WHERE ${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?
-                ORDER BY ${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE} DESC,
-                ${AnimalFemaleBreedingTable.Columns.BIRTHING_TIME} DESC"""
+                AND ${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} IS NOT NULL
+                AND ${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} <> ''
+                ORDER BY ${AnimalFemaleBreedingTable.Columns.CREATED} DESC"""
         
         private fun sqlQueryForCodonCharacteristic(codonTable: GeneticCodonTable): String {
             return """SELECT * FROM ${codonTable.NAME}
@@ -2527,9 +2530,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             return FemaleBreeding(
                 id = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ID),
                 animalId = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ANIMAL_ID),
-                birthingDate = cursor.getLocalDate(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE),
-                birthingTime = cursor.getLocalTime(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME),
-                birthingNotes = cursor.getString(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES)
+                birthingDate = cursor.getOptLocalDate(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE),
+                birthingTime = cursor.getOptLocalTime(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME),
+                birthingNotes = cursor.getString(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES),
+                createdAt = cursor.getLocalDateTime(AnimalFemaleBreedingTable.Columns.CREATED)
             )
         }
     }
