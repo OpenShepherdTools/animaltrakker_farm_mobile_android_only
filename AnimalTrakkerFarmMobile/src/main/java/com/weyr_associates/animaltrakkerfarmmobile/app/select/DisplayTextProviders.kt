@@ -6,8 +6,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDisplayTe
 import com.weyr_associates.animaltrakkerfarmmobile.model.HasAbbreviation
 import com.weyr_associates.animaltrakkerfarmmobile.model.HasName
 
+fun <T : HasName> useNameForItemDisplayText(): ItemDisplayTextProvider<T>
+    = NameDisplayTextProvider
+
 fun <T : HasName> ItemDisplayTextProvider<T>?.orNameAsDefault(): ItemDisplayTextProvider<T>
     = this ?: NameDisplayTextProvider
+
+fun <T : HasAbbreviation> useAbbreviationForItemDisplayText(): ItemDisplayTextProvider<T>
+    = AbbreviationDisplayTextProvider
 
 fun <T : HasAbbreviation> ItemDisplayTextProvider<T>?.orAbbreviationAsDefault(): ItemDisplayTextProvider<T>
     = this ?: AbbreviationDisplayTextProvider
