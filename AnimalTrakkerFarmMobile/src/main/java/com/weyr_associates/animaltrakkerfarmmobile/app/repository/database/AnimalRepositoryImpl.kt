@@ -100,6 +100,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
+import com.weyr_associates.animaltrakkerfarmmobile.model.RearType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
@@ -2094,7 +2095,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 COALESCE(TABLE_BIRTH_TYPE.${BirthTypeTable.Columns.NAME}, '${BirthType.BIRTH_TYPE_MISSING}')
                     AS ${BirthTypeTable.Columns.NAME},
                 ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID},
-                COALESCE(TABLE_REAR_TYPE.${BirthTypeTable.Columns.NAME}, '${BirthType.REAR_TYPE_MISSING}')
+                COALESCE(TABLE_REAR_TYPE.${BirthTypeTable.Columns.NAME}, '${RearType.REAR_TYPE_MISSING}')
                     AS ${BirthTypeTable.Columns.REAR_TYPE_NAME}
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_BIRTH_TYPE
@@ -2105,7 +2106,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_REAR_TYPE
                     ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID} != 0
                         THEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID}
-                        ELSE ${BirthType.ID_UNKNOWN_RAW}
+                        ELSE ${RearType.ID_UNKNOWN_RAW}
                         END = TABLE_REAR_TYPE.${BirthTypeTable.Columns.ID}
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 

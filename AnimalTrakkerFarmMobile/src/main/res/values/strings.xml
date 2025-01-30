@@ -675,4 +675,7 @@
     <string name="text_unable_to_birth_reason_too_young">Ewe is too young to birth based on early breeding age and gestation time.</string>
     <string name="text_unable_to_birth_reason_dead">Ewe must be alive to birth lambs.</string>
     <string name="text_no_breeding_history">Selected animal has no breeding history.</string>
+    <string name="select_title_birth_type">Select a Birth Type</string>
+    <string name="select_title_service_type">Select Service Type</string>
+    <string name="select_title_rear_type">Select Rear Type</string>
 </resources>
