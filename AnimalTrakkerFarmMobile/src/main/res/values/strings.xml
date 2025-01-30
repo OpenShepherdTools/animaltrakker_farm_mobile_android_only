@@ -667,4 +667,12 @@
     <string name="dialog_message_promp_install_database">Would you like to install another database now?</string>
     <string name="dialog_title_invalid_dosage_for_species">Invalid Drug Dose</string>
     <string name="dialog_message_invalid_dosage_for_species">Selected dose of %s is only valid for species %s and cannot be applied to animals of species %s.</string>
+    <string name="text_add_offspring">Add Offspring</string>
+    <string name="title_activity_detailed_lambing">Detailed Lambing</string>
+    <string name="dialog_title_unable_to_birth">Unable to Birth</string>
+    <string name="text_unable_to_birth_reason_no_animal">No animal is selected. Scan or lookup an animal.</string>
+    <string name="text_unable_to_birth_reason_wrong_sex">Selected animal must be a Ewe in order to birth lambs.</string>
+    <string name="text_unable_to_birth_reason_too_young">Ewe is too young to birth based on early breeding age and gestation time.</string>
+    <string name="text_unable_to_birth_reason_dead">Ewe must be alive to birth lambs.</string>
+    <string name="text_no_breeding_history">Selected animal has no breeding history.</string>
 </resources>

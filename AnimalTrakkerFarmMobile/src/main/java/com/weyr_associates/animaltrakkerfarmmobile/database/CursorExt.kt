@@ -168,6 +168,13 @@ fun Cursor.getLocalTime(columnName: String): LocalTime {
         ?.let { LocalTime.parse(it, Sql.FORMAT_TIME) } ?: Sql.DEFAULT_TIME
 }
 
+fun Cursor.getOptLocalTime(columnName: String): LocalTime? {
+    return if (!isNull(columnName)) {
+        getString(columnName).takeIf { it.isNotBlank() }
+            ?.let { LocalTime.parse(it, Sql.FORMAT_TIME) }
+    } else { null }
+}
+
 fun Cursor.getLocalDateTime(columnName: String): LocalDateTime {
     return LocalDateTime.parse(getString(columnName), Sql.FORMAT_DATETIME)
 }

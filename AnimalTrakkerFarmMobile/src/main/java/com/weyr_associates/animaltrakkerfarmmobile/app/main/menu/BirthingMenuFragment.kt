@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.DetailedLambingActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.simple.SimpleEvaluationActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuBirthingBinding
@@ -23,6 +24,15 @@ class BirthingMenuFragment : Fragment(R.layout.fragment_menu_birthing) {
                     )
                 }
             }
+            btnDetailedLambing.setOnClickListener {
+                checkDatabaseValidityThen {
+                    startActivity(
+                        DetailedLambingActivity.newIntent(
+                            requireContext()
+                        )
+                    )
+                }
+            }
             btnSimpleBirths.setOnClickListener {
                 checkDatabaseValidityThen {
                     startActivity(
@@ -34,7 +44,6 @@ class BirthingMenuFragment : Fragment(R.layout.fragment_menu_birthing) {
                 }
             }
             listOf(
-                btnDetailedLambing,
                 btnAddFemaleBirthingHistory
             ).forEach { it.deactivate() }
         }
