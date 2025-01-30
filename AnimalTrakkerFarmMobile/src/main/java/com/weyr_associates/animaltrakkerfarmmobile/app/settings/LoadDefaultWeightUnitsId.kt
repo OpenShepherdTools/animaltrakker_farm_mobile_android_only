@@ -3,6 +3,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.settings
 import android.content.Context
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class LoadDefaultWeightUnitsId(
     private val loadActiveDefaults: LoadActiveDefaultSettings
@@ -19,6 +21,8 @@ class LoadDefaultWeightUnitsId(
     }
 
     suspend operator fun invoke(): EntityId {
-        return loadActiveDefaults.invoke().weightUnitsId
+        return withContext(Dispatchers.IO) {
+            loadActiveDefaults().weightUnitsId
+        }
     }
 }

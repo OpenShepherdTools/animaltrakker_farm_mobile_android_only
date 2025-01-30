@@ -9,4 +9,8 @@ data class ServiceType(
     override val name: String,
     override val abbreviation: String,
     val order: Int
-) : Parcelable, HasIdentity, HasName, HasAbbreviation
+) : Parcelable, HasIdentity, HasName, HasAbbreviation {
+    companion object {
+        val ID_NATURAL_COVER = EntityId(1)
+    }
+}

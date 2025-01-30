@@ -30,6 +30,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
+import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
@@ -316,7 +317,9 @@ class SimpleAddAnimalViewModel(
 
     private suspend fun loadDefaults() {
 
-        val defaults = loadActiveDefaultSettings()
+        val defaults = withContext(Dispatchers.IO) {
+            loadActiveDefaultSettings()
+        }
 
         breederId = defaults.breederId ?: EntityId.UNKNOWN
         breederTypeId = defaults.breederType ?: Breeder.Type.CONTACT.code
@@ -711,9 +714,15 @@ class SimpleAddAnimalViewModel(
                 //Add the animal
                 val animalId = animalRepo.addAnimal(
                     animalName,
-                    breedId,
+                    //TODO (Post-Wool-Growers) this is currently a single breed.
+                    // Structure in database in place to handle breed percentages but not implemented yet
+                    listOf(BreedPart(breedId, "", 100.0f)),
                     sexId,
+                    null,
+                    null,
                     birthDate,
+                    null,
+                    null,
                     birthTypeId,
                     rearTypeId,
                     ownerId,
@@ -721,6 +730,8 @@ class SimpleAddAnimalViewModel(
                     ownerPremiseId,
                     breederId,
                     breederTypeCode,
+                    null,
+                    null,
                     timeStamp
                 )
                 //Add its IDs

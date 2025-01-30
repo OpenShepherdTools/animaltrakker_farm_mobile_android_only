@@ -8,6 +8,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 data class IdConfig(
     val idType: IdType,
@@ -28,7 +30,9 @@ class LoadDefaultIdConfigs(
     private val idLocationRepository: IdLocationRepository
 ) {
     suspend operator fun invoke(): IdConfigs {
-        val defaultSettings = loadActiveDefaultSettings()
+        val defaultSettings = withContext(Dispatchers.IO) {
+            loadActiveDefaultSettings()
+        }
 
         val primaryIdTypeId = defaultSettings.idTypeIdPrimary
         val secondaryIdTypeId = defaultSettings.idTypeIdSecondary

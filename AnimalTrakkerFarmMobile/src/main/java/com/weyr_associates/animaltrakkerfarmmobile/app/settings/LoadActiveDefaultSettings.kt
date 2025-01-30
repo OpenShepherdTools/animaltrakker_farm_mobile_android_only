@@ -1,12 +1,10 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.settings
 
 import android.content.Context
-import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DefaultSettingsRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 
 class LoadActiveDefaultSettings(
     private val activeDefaultSettings: ActiveDefaultSettings,
@@ -21,12 +19,8 @@ class LoadActiveDefaultSettings(
         }
     }
 
-    suspend operator fun invoke(): DefaultSettings {
+    operator fun invoke(): DefaultSettings {
         val defaultSettingsId = activeDefaultSettings.loadActiveDefaultSettingsId()
-        return withContext(Dispatchers.IO) {
-            requireNotNull(
-                defaultSettingsRepo.queryDefaultSettingsById(defaultSettingsId)
-            )
-        }
+        return requireNotNull(defaultSettingsRepo.queryDefaultSettingsById(defaultSettingsId))
     }
 }

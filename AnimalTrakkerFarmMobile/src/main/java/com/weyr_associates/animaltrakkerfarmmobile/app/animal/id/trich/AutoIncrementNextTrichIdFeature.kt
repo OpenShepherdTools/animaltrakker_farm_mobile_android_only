@@ -6,6 +6,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class AutoIncrementNextTrichIdFeature(
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
@@ -20,7 +22,11 @@ class AutoIncrementNextTrichIdFeature(
     private var activeDefaultSettingsId = EntityId.UNKNOWN
 
     suspend fun configureFromSettings() {
-        configureFromSettings(loadActiveDefaultSettings())
+        configureFromSettings(
+            withContext(Dispatchers.IO) {
+                loadActiveDefaultSettings()
+            }
+        )
     }
 
     fun configureFromSettings(defaults: DefaultSettings) {

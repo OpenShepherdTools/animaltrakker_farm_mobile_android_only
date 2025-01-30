@@ -3,6 +3,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.settings
 import android.content.Context
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class LoadDefaultRegistryCompanyId(
     private val loadActiveDefaults: LoadActiveDefaultSettings
@@ -19,6 +21,8 @@ class LoadDefaultRegistryCompanyId(
     }
 
     suspend operator fun invoke(): EntityId {
-        return loadActiveDefaults.invoke().registryCompanyId
+        return withContext(Dispatchers.IO) {
+            loadActiveDefaults().registryCompanyId
+        }
     }
 }

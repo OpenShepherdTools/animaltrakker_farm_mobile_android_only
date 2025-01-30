@@ -683,4 +683,10 @@
     <string name="text_lamb_ease">Lamb Ease</string>
     <string name="text_suck_reflex">Suck Reflex</string>
     <string name="title_select_coat_color">Select Coat Color</string>
+    <string name="text_coat_color">Coat Color</string>
+    <string name="text_is_still_born">Is Still Born?</string>
+    <string name="text_mark_dam">Mark Dam?</string>
+    <string name="dialog_title_add_offspring_breed_percentage_error">Invalid Breed Percentages</string>
+    <string name="dialog_title_add_offspring_success">Offspring Added</string>
+    <string name="dialog_message_add_offspring_success">Successfully added offspring.\n\nTo continue adding offspring, click OK.</string>
 </resources>

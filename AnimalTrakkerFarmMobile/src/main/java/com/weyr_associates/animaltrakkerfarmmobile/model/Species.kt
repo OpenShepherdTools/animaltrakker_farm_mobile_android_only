@@ -10,7 +10,9 @@ data class Species(
     val commonName: String,
     val genericName: String,
     val earlyFemaleBreedingAgeDays: Int,
-    val earlyGestationLengthDays: Int
+    val earlyGestationLengthDays: Int,
+    val lateGestationLengthDays: Int,
+    val typicalGestationLengthDays: Int
 ) : Parcelable, HasIdentity, HasName {
 
     @IgnoredOnParcel

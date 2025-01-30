@@ -259,7 +259,9 @@ class TissueSampleViewModel(
     }
 
     private suspend fun loadDefaults() {
-        val defaults = loadActiveDefaultSettings()
+        val defaults = withContext(Dispatchers.IO) {
+            loadActiveDefaultSettings()
+        }
         secondaryIdTypeId = defaults.idTypeIdSecondary
         val defaultSpeciesDeferred = viewModelScope.async {
             speciesRepo.querySpeciesById(defaults.speciesId)

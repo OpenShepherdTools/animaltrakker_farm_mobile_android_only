@@ -29,5 +29,9 @@ object ServiceTypeTable {
         const val QUERY_ALL_SERVICE_TYPES =
             """SELECT * FROM ${ServiceTypeTable.NAME}
                 ORDER BY ${ServiceTypeTable.Columns.ORDER}"""
+
+        const val QUERY_SERVICE_TYPE_BY_ID =
+            """SELECT * FROM ${ServiceTypeTable.NAME}
+                WHERE ${ServiceTypeTable.Columns.ID} = ?"""
     }
 }

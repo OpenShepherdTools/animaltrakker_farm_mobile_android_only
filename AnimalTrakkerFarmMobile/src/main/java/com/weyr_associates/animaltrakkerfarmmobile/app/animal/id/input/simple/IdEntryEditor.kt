@@ -26,6 +26,8 @@ interface IdEntryEditor {
     var idNumber2: String
     var idNumber3: String
 
+    val isEditable: StateFlow<Boolean>
+
     val selectedIdType1: StateFlow<IdType?>
     val selectedIdColor1: StateFlow<IdColor?>
     val selectedIdLocation1: StateFlow<IdLocation?>

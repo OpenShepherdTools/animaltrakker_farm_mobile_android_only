@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInput
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.Event
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.IdEntryField
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.InputEvent
@@ -25,6 +26,9 @@ class IdEntryManager(
     private val idTypeRepository: IdTypeRepository,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : IdEntryEditor {
+
+    private val _isEditable = MutableStateFlow(true)
+    override val isEditable = _isEditable.asStateFlow()
 
     private val _idNumber1 = MutableStateFlow("")
     override var idNumber1: String
@@ -89,6 +93,28 @@ class IdEntryManager(
         selectIdLocation3(idConfigs.tertiary?.idLocation)
     }
 
+    fun captureIdInputs(): IdInputs {
+        val idInput1 = IdInput(
+            idNumber1,
+            selectedIdType1.value,
+            selectedIdColor1.value,
+            selectedIdLocation1.value
+        )
+        val idInput2 = IdInput(
+            idNumber2,
+            selectedIdType2.value,
+            selectedIdColor2.value,
+            _selectedIdLocation2.value
+        )
+        val idInput3 = IdInput(
+            idNumber3,
+            selectedIdType3.value,
+            selectedIdColor3.value,
+            selectedIdLocation3.value
+        )
+        return IdInputs(idInput1, idInput2, idInput3)
+    }
+
     fun reset() {
         idNumber1 = ""
         idNumber2 = ""
@@ -96,6 +122,28 @@ class IdEntryManager(
         postEvent(InputEvent.IdNumber1Changed)
         postEvent(InputEvent.IdNumber2Changed)
         postEvent(InputEvent.IdNumber3Changed)
+    }
+
+    fun clear() {
+        idNumber1 = ""
+        idNumber2 = ""
+        idNumber3 = ""
+        _selectedIdType1.update { null }
+        _selectedIdType2.update { null }
+        _selectedIdType3.update { null }
+        _selectedIdColor1.update { null }
+        _selectedIdColor2.update { null }
+        _selectedIdColor3.update { null }
+        _selectedIdLocation1.update { null }
+        _selectedIdLocation2.update { null }
+        _selectedIdLocation3.update { null }
+        postEvent(InputEvent.IdNumber1Changed)
+        postEvent(InputEvent.IdNumber2Changed)
+        postEvent(InputEvent.IdNumber3Changed)
+    }
+
+    fun setIsEditable(isEditable: Boolean) {
+        _isEditable.update { isEditable }
     }
 
     override fun selectIdType1(idType: IdType?) {

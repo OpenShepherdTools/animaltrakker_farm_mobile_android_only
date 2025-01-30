@@ -172,6 +172,20 @@ class IdEntryEditorPresenter(
             it.bindToFlow(lifecycleOwner, lifecycleScope, idEntryEditor.selectedIdLocation3)
         }
 
+        lifecycleOwner.collectLatestOnStart(idEntryEditor.isEditable) { isEditable ->
+            listOf(
+                binding.inputAnimalId1,
+                binding.inputAnimalId2,
+                binding.inputAnimalId3
+            ).forEach { input ->
+                with(input) {
+                    inputIdNumber.isEnabled = isEditable
+                    spinnerIdType.isEnabled = isEditable
+                    spinnerIdColor.isEnabled = isEditable
+                    spinnerIdLocation.isEnabled = isEditable
+                }
+            }
+        }
         lifecycleOwner.observeOneTimeEventsOnStart(idEntryEditor.events, ::handleEvent)
     }
 
