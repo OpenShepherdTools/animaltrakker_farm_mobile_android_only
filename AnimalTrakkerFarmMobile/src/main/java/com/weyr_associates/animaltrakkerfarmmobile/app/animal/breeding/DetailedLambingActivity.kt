@@ -40,7 +40,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityDetailedLambingBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemFemaleBreedingBinding
-import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreeding
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import kotlinx.coroutines.flow.combine
 
@@ -178,7 +178,7 @@ class DetailedLambingActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateBreedingHistoryDisplay(birthingStatus: BirthingStatus, birthingHistory: List<FemaleBreeding>) {
+    private fun updateBreedingHistoryDisplay(birthingStatus: BirthingStatus, birthingHistory: List<FemaleBreedingHistoryEntry>) {
         when (birthingStatus) {
             AbleToBirth -> {
                 if (birthingHistory.isNotEmpty()) {
@@ -213,7 +213,7 @@ class DetailedLambingActivity : AppCompatActivity() {
         }
     }
 
-    private class FemaleBreedingHistoryAdapter : ListAdapter<FemaleBreeding, FemaleBreedingViewHolder>(
+    private class FemaleBreedingHistoryAdapter : ListAdapter<FemaleBreedingHistoryEntry, FemaleBreedingViewHolder>(
         itemCallbackUsingOnlyIdentity()
     ) {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FemaleBreedingViewHolder {
@@ -234,13 +234,11 @@ class DetailedLambingActivity : AppCompatActivity() {
     private class FemaleBreedingViewHolder(
         private val binding: ItemFemaleBreedingBinding
     ) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(femaleBreeding: FemaleBreeding) {
-            binding.textBirthingDate.text = femaleBreeding.birthingDate?.formatForDisplay()
-                ?: femaleBreeding.createdAt.toLocalDate().formatForDisplay()
-            binding.textBirthingTime.text = femaleBreeding.birthingTime?.formatForDisplay()
-                ?: femaleBreeding.createdAt.toLocalTime().formatForDisplay()
+        fun bind(femaleBreedingHistoryEntry: FemaleBreedingHistoryEntry) {
+            binding.textBirthingDate.text = femaleBreedingHistoryEntry.eventDate.formatForDisplay()
+            binding.textBirthingTime.text = femaleBreedingHistoryEntry.eventTime.formatForDisplay()
             @SuppressLint("SetTextI18n")
-            binding.textBirthingNotes.text = femaleBreeding.birthingNotes
+            binding.textBirthingNotes.text = femaleBreedingHistoryEntry.birthingNotes
         }
     }
 

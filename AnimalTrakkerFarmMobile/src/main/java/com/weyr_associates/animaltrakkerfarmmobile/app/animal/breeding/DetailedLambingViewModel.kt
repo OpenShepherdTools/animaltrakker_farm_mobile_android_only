@@ -14,7 +14,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalReposito
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SpeciesRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
-import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreeding
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharedFlow
@@ -72,7 +72,7 @@ class DetailedLambingViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, UnableToBirth(UnableToBirth.Reason.NO_ANIMAL))
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val femaleBreedingHistory: StateFlow<List<FemaleBreeding>> = animalInfoState.mapLatest {
+    val femaleBreedingHistory: StateFlow<List<FemaleBreedingHistoryEntry>> = animalInfoState.mapLatest {
         when (val animalBasicInfo = it.takeAs<AnimalInfoState.Loaded>()?.animalBasicInfo) {
             null -> emptyList()
             else -> animalRepo.queryFemaleBreedingHistory(animalBasicInfo.id)
