@@ -15,6 +15,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalGeneticCharact
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalIdInfoTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLastEvaluationOfTrait
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLocationHistoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalMaleBreedingTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalOwnershipHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalRegistrationTable
@@ -97,7 +98,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
-import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreeding
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
@@ -388,7 +389,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreeding> {
+    override suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreedingHistoryEntry> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_FEMALE_BREEDING,
@@ -1851,11 +1852,40 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalGeneticCharacteristicTable.Columns.TIME} DESC"""
 
         const val SQL_QUERY_FEMALE_BREEDING =
-            """SELECT * FROM ${AnimalFemaleBreedingTable.NAME}
-                WHERE ${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?
-                AND ${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} IS NOT NULL
-                AND ${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} <> ''
-                ORDER BY ${AnimalFemaleBreedingTable.Columns.CREATED} DESC"""
+            """SELECT
+                ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ID},
+                ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID},
+                ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES},
+                COALESCE(
+                    ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE},
+                    ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_OUT}
+                ) AS EVENT_DATE,
+                COALESCE(
+                    ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_TIME},
+                    ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.TIME_OUT}
+                ) AS EVENT_TIME
+                FROM ${AnimalFemaleBreedingTable.NAME}
+                LEFT JOIN ${AnimalMaleBreedingTable.NAME}
+                ON ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.MALE_BREEDING_ID} =
+                    ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ID}
+                WHERE ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?
+                AND (
+                        (
+                            ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE} IS NOT NULL
+                            AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE} <> ''
+                            AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_TIME} IS NOT NULL
+                            AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE} <> ''
+                        ) OR 
+                        (
+                            ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_OUT} IS NOT NULL
+                            AND ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_OUT} <> ''
+                            AND ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.TIME_OUT} IS NOT NULL
+                            AND ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.TIME_OUT} <> '' 
+                        )
+                    )
+                AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} IS NOT NULL
+                AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} <> ''
+                ORDER BY EVENT_DATE DESC, EVENT_TIME DESC"""
         
         private fun sqlQueryForCodonCharacteristic(codonTable: GeneticCodonTable): String {
             return """SELECT * FROM ${codonTable.NAME}
@@ -2526,14 +2556,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             return cursor.getOptEntityId(AnimalTable.Columns.DAM_ID)
         }
 
-        private fun femaleBreedingFromCursor(cursor: Cursor): FemaleBreeding {
-            return FemaleBreeding(
-                id = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ID),
+        private fun femaleBreedingFromCursor(cursor: Cursor): FemaleBreedingHistoryEntry {
+            return FemaleBreedingHistoryEntry(
+                femaleBreedingId = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ID),
                 animalId = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ANIMAL_ID),
-                birthingDate = cursor.getOptLocalDate(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE),
-                birthingTime = cursor.getOptLocalTime(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME),
                 birthingNotes = cursor.getString(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES),
-                createdAt = cursor.getLocalDateTime(AnimalFemaleBreedingTable.Columns.CREATED)
+                eventDate = cursor.getLocalDate("EVENT_DATE"),
+                eventTime = cursor.getLocalTime("EVENT_TIME"),
             )
         }
     }
