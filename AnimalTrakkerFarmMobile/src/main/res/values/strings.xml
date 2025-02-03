@@ -678,4 +678,9 @@
     <string name="select_title_birth_type">Select a Birth Type</string>
     <string name="select_title_service_type">Select Service Type</string>
     <string name="select_title_rear_type">Select Rear Type</string>
+    <string name="title_activity_add_offspring">Add Offspring</string>
+    <string name="text_service_type">Service Type</string>
+    <string name="text_lamb_ease">Lamb Ease</string>
+    <string name="text_suck_reflex">Suck Reflex</string>
+    <string name="title_select_coat_color">Select Coat Color</string>
 </resources>
