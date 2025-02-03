@@ -186,13 +186,13 @@ fun Fragment.optionalIdTypeSelectionPresenter(
     )
 }
 
-private fun idTypeSelectionPresenter(
+fun idTypeSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    button: Button?,
-    requestKey: String?,
-    hintText: String?,
-    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>?,
-    @SelectIdTypeAction action: String,
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>? = null,
+    @SelectIdTypeAction action: String = ACTION_SELECT_ID_TYPE_FOR_ID,
     onItemSelected: (IdType) -> Unit
 ): ItemSelectionPresenter<IdType> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_TYPE
@@ -206,13 +206,13 @@ private fun idTypeSelectionPresenter(
     ) { SelectIdTypeDialogFragment.newInstance(requestKeyActual, action) }
 }
 
-private fun optionalIdTypeSelectionPresenter(
+fun optionalIdTypeSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    button: Button?,
-    requestKey: String?,
-    hintText: String?,
-    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>?,
-    @SelectIdTypeAction action: String,
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>? = null,
+    @SelectIdTypeAction action: String = ACTION_SELECT_ID_TYPE_FOR_ID,
     onItemSelected: (IdType?) -> Unit
 ): ItemSelectionPresenter<IdType> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_TYPE
