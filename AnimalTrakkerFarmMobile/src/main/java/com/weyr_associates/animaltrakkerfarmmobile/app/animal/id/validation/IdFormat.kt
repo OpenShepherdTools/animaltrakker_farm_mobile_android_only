@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation
 
 object IdFormat {
 
@@ -26,7 +26,8 @@ object IdFormat {
             return false
         }
         if (split[0].length != EID_COUNTRY_CODE_LENGTH ||
-            split[1].length != EID_ANIMAL_ID_LENGTH) {
+            split[1].length != EID_ANIMAL_ID_LENGTH
+        ) {
             return false
         }
         if (!split.all { section -> section.all { character -> character.isDigit() } }) {

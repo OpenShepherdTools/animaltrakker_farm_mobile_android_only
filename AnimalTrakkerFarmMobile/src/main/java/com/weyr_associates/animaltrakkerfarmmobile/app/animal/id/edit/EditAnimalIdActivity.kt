@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.edit
 
 import android.content.Context
 import android.content.Intent
@@ -14,6 +14,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInputSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidationErrorDialog
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
@@ -192,41 +196,41 @@ class EditAnimalIdActivity : AppCompatActivity() {
             }
         }
     }
-}
 
-private class EditAnimalIdViewModelFactory(context: Context) : ViewModelProvider.Factory {
+    private class EditAnimalIdViewModelFactory(context: Context) : ViewModelProvider.Factory {
 
-    private val appContext = context.applicationContext
+        private val appContext = context.applicationContext
 
-    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
-        return when (modelClass) {
-            EditAnimalIdViewModel::class.java -> {
-                val databaseHandler = DatabaseManager.getInstance(appContext)
-                    .createDatabaseHandler()
-                val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
-                val activeDefaultSettings = ActiveDefaultSettings(
-                    PreferenceManager.getDefaultSharedPreferences(appContext)
-                )
-                val loadActiveDefaultSettings = LoadActiveDefaultSettings(
-                    activeDefaultSettings = activeDefaultSettings,
-                    defaultSettingsRepo = defSettingsRepo
-                )
-                val animalRepository = AnimalRepositoryImpl(databaseHandler)
-                val idTypeRepository = IdTypeRepositoryImpl(databaseHandler)
-                @Suppress("UNCHECKED_CAST")
-                EditAnimalIdViewModel(
-                    extras.createSavedStateHandle(),
-                    animalRepository,
-                    idTypeRepository,
-                    IdValidations(animalRepository),
-                    AutoIncrementNextTrichIdFeature(
-                        loadActiveDefaultSettings = loadActiveDefaultSettings,
-                        defaultSettingsRepository = defSettingsRepo
+        override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+            return when (modelClass) {
+                EditAnimalIdViewModel::class.java -> {
+                    val databaseHandler = DatabaseManager.getInstance(appContext)
+                        .createDatabaseHandler()
+                    val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                    val activeDefaultSettings = ActiveDefaultSettings(
+                        PreferenceManager.getDefaultSharedPreferences(appContext)
                     )
-                ) as T
-            }
-            else -> {
-                throw IllegalStateException("${modelClass.simpleName} is not supported.")
+                    val loadActiveDefaultSettings = LoadActiveDefaultSettings(
+                        activeDefaultSettings = activeDefaultSettings,
+                        defaultSettingsRepo = defSettingsRepo
+                    )
+                    val animalRepository = AnimalRepositoryImpl(databaseHandler)
+                    val idTypeRepository = IdTypeRepositoryImpl(databaseHandler)
+                    @Suppress("UNCHECKED_CAST")
+                    EditAnimalIdViewModel(
+                        extras.createSavedStateHandle(),
+                        animalRepository,
+                        idTypeRepository,
+                        IdValidations(animalRepository),
+                        AutoIncrementNextTrichIdFeature(
+                            loadActiveDefaultSettings = loadActiveDefaultSettings,
+                            defaultSettingsRepository = defSettingsRepo
+                        )
+                    ) as T
+                }
+                else -> {
+                    throw IllegalStateException("${modelClass.simpleName} is not supported.")
+                }
             }
         }
     }

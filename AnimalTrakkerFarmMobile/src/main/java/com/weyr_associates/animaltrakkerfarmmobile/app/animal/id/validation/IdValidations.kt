@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 

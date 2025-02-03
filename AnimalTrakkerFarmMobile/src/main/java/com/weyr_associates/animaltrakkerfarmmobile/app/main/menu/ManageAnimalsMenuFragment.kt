@@ -8,7 +8,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.counter.AnimalCoun
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.death.AnimalDeathActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIdsActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuManageAnimalsBinding
 

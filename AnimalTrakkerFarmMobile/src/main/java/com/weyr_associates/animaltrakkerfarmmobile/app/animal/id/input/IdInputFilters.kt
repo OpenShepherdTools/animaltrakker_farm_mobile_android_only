@@ -1,7 +1,8 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input
 
 import android.text.InputFilter
 import android.text.Spanned
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.text.InputFilters
 
 object IdInputFilters {

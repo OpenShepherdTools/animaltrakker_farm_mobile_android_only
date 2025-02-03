@@ -1,8 +1,9 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation
 
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
 
 object IdValidationErrorDialog {
     @JvmStatic

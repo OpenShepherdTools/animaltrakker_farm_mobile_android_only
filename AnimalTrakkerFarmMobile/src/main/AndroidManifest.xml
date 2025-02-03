@@ -171,12 +171,12 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateVisible"/>
-        <activity android:name=".app.animal.id.ManageAnimalIdsActivity"
+        <activity android:name=".app.animal.id.manage.ManageAnimalIdsActivity"
             android:label="@string/title_activity_manage_animal_ids"
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
-        <activity android:name=".app.animal.id.EditAnimalIdActivity"
+        <activity android:name=".app.animal.id.edit.EditAnimalIdActivity"
             android:label="@string/title_activity_edit_animal_id"
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"

@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage
 
 import android.content.Context
 import android.os.Bundle
@@ -24,7 +24,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.edit.EditAnimalId
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInputSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidationErrorDialog
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
@@ -121,10 +126,10 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         with(binding.buttonPanelTop) {
             show(
                 TopButtonBar.UI_SCANNER_STATUS or
-                TopButtonBar.UI_SCAN_EID or
-                TopButtonBar.UI_LOOKUP_ANIMAL or
-                TopButtonBar.UI_SHOW_ALERT or
-                TopButtonBar.UI_CLEAR_DATA
+                        TopButtonBar.UI_SCAN_EID or
+                        TopButtonBar.UI_LOOKUP_ANIMAL or
+                        TopButtonBar.UI_SHOW_ALERT or
+                        TopButtonBar.UI_CLEAR_DATA
             )
 
             scanEIDButton.setOnClickListener { onScanEID() }
@@ -237,7 +242,7 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
     }
 
     private fun onEditId(idBasicInfo: IdBasicInfo) {
-        val animalInfo = viewModel.animalInfoState.value.takeAs<AnimalInfoState.Loaded>()
+        val animalInfo = viewModel.animalInfoState.value.takeAs<LookupAnimalInfo.AnimalInfoState.Loaded>()
             ?.animalBasicInfo
             ?: return
         editAnimalIdLauncher.launch(
@@ -271,23 +276,23 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
+    private fun updateTopBarAnimalActions(animalInfoState: LookupAnimalInfo.AnimalInfoState) {
         showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 
-    private fun updateAnimalInfoDisplay(animalInfoState: AnimalInfoState) {
+    private fun updateAnimalInfoDisplay(animalInfoState: LookupAnimalInfo.AnimalInfoState) {
         lookupAnimalInfoPresenter.animalInfoState = animalInfoState
         when (animalInfoState) {
-            AnimalInfoState.Initial -> {
+            LookupAnimalInfo.AnimalInfoState.Initial -> {
                 binding.inputAnimalId.root.isGone = true
                 binding.recyclerAnimalIds.isGone = true
             }
-            is AnimalInfoState.Loaded -> {
+            is LookupAnimalInfo.AnimalInfoState.Loaded -> {
                 binding.inputAnimalId.root.isVisible = true
                 binding.recyclerAnimalIds.isVisible = true
                 animalIdsAdapter.submitList(animalInfoState.animalBasicInfo.ids)
             }
-            is AnimalInfoState.NotFound -> {
+            is LookupAnimalInfo.AnimalInfoState.NotFound -> {
                 binding.inputAnimalId.root.isGone = true
                 binding.recyclerAnimalIds.isGone = true
             }

@@ -1,22 +1,29 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.InvalidIdCombination
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.InvalidIdNumberFormat
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.ManageAnimalIdsViewModel.ValidationError.ScannedEIDAlreadyUsed
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInput
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.asIdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIdsViewModel.ValidationError.InvalidIdCombination
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIdsViewModel.ValidationError.InvalidIdNumberFormat
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIdsViewModel.ValidationError.ScannedEIDAlreadyUsed
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.EIDNumberAlreadyInUse
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdInputCompleteness
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdsValidationError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -87,7 +94,7 @@ class ManageAnimalIdsViewModel(
     private val _selectedIdColor = MutableStateFlow<IdColor?>(null)
     val selectedIdColor = _selectedIdColor.asStateFlow()
 
-    override val animalInfoState: StateFlow<AnimalInfoState> = animalInfoLookup.animalInfoState
+    override val animalInfoState: StateFlow<LookupAnimalInfo.AnimalInfoState> = animalInfoLookup.animalInfoState
 
     val canClearData: StateFlow<Boolean> = combine(
         _idNumber,
@@ -105,10 +112,10 @@ class ManageAnimalIdsViewModel(
         _selectedIdColor,
         _selectIdLocation
     ) { animalInfoState, idNumber, idType, idColor, idLocation ->
-        animalInfoState is AnimalInfoState.Loaded &&
-        idValidations.checkIdInputCompleteness(
-            IdInput(idNumber, idType, idColor, idLocation)
-        ) == IdInputCompleteness.COMPLETE
+        animalInfoState is LookupAnimalInfo.AnimalInfoState.Loaded &&
+                idValidations.checkIdInputCompleteness(
+                    IdInput(idNumber, idType, idColor, idLocation)
+                ) == IdInputCompleteness.COMPLETE
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val _eventChannel = Channel<Event>()
@@ -119,7 +126,7 @@ class ManageAnimalIdsViewModel(
             autoUpdateTrichId.configureFromSettings()
         }
         viewModelScope.launch {
-            animalInfoLookup.animalInfoState.filterIsInstance<AnimalInfoState.Loaded>()
+            animalInfoLookup.animalInfoState.filterIsInstance<LookupAnimalInfo.AnimalInfoState.Loaded>()
                 .map { it.animalBasicInfo }
                 .collectLatest {
                     if (it.alerts.isNotEmpty()) {
@@ -160,7 +167,7 @@ class ManageAnimalIdsViewModel(
 
     fun onEIDScanned(eidNumber: String) {
         viewModelScope.launch {
-            if (animalInfoState.value is AnimalInfoState.Loaded) {
+            if (animalInfoState.value is LookupAnimalInfo.AnimalInfoState.Loaded) {
                 _eventChannel.send(PromptForEIDUsage(eidNumber))
             } else {
                 animalInfoLookup.lookupAnimalInfoByEIDNumber(eidNumber)
@@ -169,7 +176,7 @@ class ManageAnimalIdsViewModel(
     }
 
     fun setIdNumberFromEIDScan(eidNumber: String) {
-        if (animalInfoState.value is AnimalInfoState.Loaded) {
+        if (animalInfoState.value is LookupAnimalInfo.AnimalInfoState.Loaded) {
             viewModelScope.launch {
                 val eidExists = idValidations.checkEIDsNotDuplicated.isEIDInUse(eidNumber)
                 if (eidExists is Result.Failure<Unit, EIDNumberAlreadyInUse>) {
@@ -203,7 +210,7 @@ class ManageAnimalIdsViewModel(
 
     fun onIdEdited() {
         val animalInfo = animalInfoState.value
-            .takeAs<AnimalInfoState.Loaded>()
+            .takeAs<LookupAnimalInfo.AnimalInfoState.Loaded>()
             ?.animalBasicInfo
             ?: return
         viewModelScope.launch {
@@ -213,7 +220,7 @@ class ManageAnimalIdsViewModel(
 
     fun removeId(id: EntityId, removeReasonId: EntityId) {
         val animalInfo = animalInfoState.value
-            .takeAs<AnimalInfoState.Loaded>()
+            .takeAs<LookupAnimalInfo.AnimalInfoState.Loaded>()
             ?.animalBasicInfo
             ?: return
         if (animalInfo.ids.any { it.id == id }) {
@@ -225,7 +232,7 @@ class ManageAnimalIdsViewModel(
 
     private suspend fun executeAddId() {
         val animalInfo = animalInfoState.value
-            .takeAs<AnimalInfoState.Loaded>()
+            .takeAs<LookupAnimalInfo.AnimalInfoState.Loaded>()
             ?.animalBasicInfo
             ?: return
         val idInput = IdInput(

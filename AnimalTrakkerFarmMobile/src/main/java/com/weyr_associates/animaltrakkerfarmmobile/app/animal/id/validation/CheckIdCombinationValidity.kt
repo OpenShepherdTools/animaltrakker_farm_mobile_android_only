@@ -1,7 +1,8 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation
 
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError.ExceededIdLimitForIdType
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError.RequiredOfficialIdsNotMet
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdsValidationError.ExceededIdLimitForIdType
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdsValidationError.RequiredOfficialIdsNotMet
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result.Failure
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result.Success

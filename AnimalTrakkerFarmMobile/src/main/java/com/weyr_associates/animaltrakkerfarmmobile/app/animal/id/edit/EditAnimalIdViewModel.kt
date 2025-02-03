@@ -1,8 +1,15 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.edit
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInput
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.asIdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.EIDNumberAlreadyInUse
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdsValidationError
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
@@ -156,8 +163,22 @@ class EditAnimalIdViewModel(
 
     private fun resetToOriginalIdInfo() {
         selectIdType(IdType(originalId.typeId, originalId.typeName, originalId.typeAbbreviation, 0))
-        selectIdColor(IdColor(originalId.colorId, originalId.colorName, originalId.colorAbbreviation, 0))
-        selectIdLocation(IdLocation(originalId.locationId, originalId.locationName, originalId.locationAbbreviation, 0))
+        selectIdColor(
+            IdColor(
+                originalId.colorId,
+                originalId.colorName,
+                originalId.colorAbbreviation,
+                0
+            )
+        )
+        selectIdLocation(
+            IdLocation(
+                originalId.locationId,
+                originalId.locationName,
+                originalId.locationAbbreviation,
+                0
+            )
+        )
         idNumber = originalId.number
         viewModelScope.launch { _eventsChannel.send(IdNumberChanged) }
     }
