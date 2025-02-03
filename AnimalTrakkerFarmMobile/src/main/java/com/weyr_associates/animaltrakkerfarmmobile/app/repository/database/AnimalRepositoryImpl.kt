@@ -77,6 +77,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalName
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
@@ -192,6 +193,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 cursor.takeIf { it.moveToFirst() }?.getEntityId(
                     AnimalLocationHistoryTable.Columns.TO_PREMISE_ID
                 ) ?: EntityId.UNKNOWN
+            }
+        }
+    }
+
+    override suspend fun queryAnimalName(animalId: EntityId): AnimalName? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_NAME,
+                arrayOf(animalId.toString())
+            ).use { cursor ->
+                cursor.readFirstItem(::animalNameFromCursor)
             }
         }
     }
@@ -1246,6 +1258,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         private const val COLUMN_NAME_EID_EXISTS = "eid_exists"
         private const val COLUMN_FEMALE_BREEDING_EXISTS = "female_breeding_exists"
 
+        private const val SQL_QUERY_ANIMAL_NAME =
+            """SELECT
+                ${AnimalTable.Columns.ID},
+                ${AnimalTable.Columns.NAME}
+                FROM ${AnimalTable.NAME}
+                WHERE ${AnimalTable.Columns.ID} = ?"""
+
         private const val SQL_QUERY_ANIMAL_SPECIES =
             """SELECT 
                 ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID}
@@ -2257,7 +2276,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             WHERE ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ANIMAL_ID} = ?
             ORDER BY ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_DATE} DESC, 
                 ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_TIME} DESC"""
-        
+
+        private fun animalNameFromCursor(cursor: Cursor): AnimalName {
+            return AnimalName(
+                id = cursor.getEntityId(AnimalTable.Columns.ID),
+                name = cursor.getString(AnimalTable.Columns.NAME)
+            )
+        }
+
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
             val animalBasicInfo = AnimalBasicInfo(
                 id = cursor.getEntityId(AnimalTable.Columns.ID),

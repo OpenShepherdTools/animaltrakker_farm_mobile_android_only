@@ -8,6 +8,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalName
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
@@ -37,6 +38,8 @@ interface AnimalRepository {
         speciesId: EntityId,
         sexStandard: SexStandard? = null
     ): List<AnimalBasicInfo>
+
+    suspend fun queryAnimalName(animalId: EntityId): AnimalName?
 
     suspend fun queryAnimalBasicInfoByAnimalId(animalId: EntityId): AnimalBasicInfo?
 
