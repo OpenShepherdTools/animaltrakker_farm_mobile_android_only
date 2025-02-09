@@ -25,54 +25,40 @@ data class Species(
         val ID_DONKEY = EntityId(5)
         val ID_PIG = EntityId(6)
 
-        val ANIMAL_ID_UNKNOWN_SIRE_SHEEP = EntityId(14754)
-        val ANIMAL_ID_UNKNOWN_SIRE_GOAT = EntityId(14854)
-        val ANIMAL_ID_UNKNOWN_SIRE_CATTLE = EntityId(14856)
-        val ANIMAL_ID_UNKNOWN_SIRE_HORSE = EntityId(14858)
-        val ANIMAL_ID_UNKNOWN_SIRE_DONKEY = EntityId(14860)
-        val ANIMAL_ID_UNKNOWN_SIRE_PIG = EntityId(14862)
-
-        val ANIMAL_ID_UNKNOWN_DAM_SHEEP = EntityId(14755)
-        val ANIMAL_ID_UNKNOWN_DAM_GOAT = EntityId(14855)
-        val ANIMAL_ID_UNKNOWN_DAM_CATTLE = EntityId(14857)
-        val ANIMAL_ID_UNKNOWN_DAM_HORSE = EntityId(14859)
-        val ANIMAL_ID_UNKNOWN_DAM_DONKEY = EntityId(14861)
-        val ANIMAL_ID_UNKNOWN_DAM_PIG = EntityId(14863)
-
         fun unknownSireIdForSpecies(speciesId: EntityId): EntityId = when (speciesId) {
-            ID_SHEEP -> ANIMAL_ID_UNKNOWN_SIRE_SHEEP
-            ID_GOAT -> ANIMAL_ID_UNKNOWN_SIRE_GOAT
-            ID_CATTLE -> ANIMAL_ID_UNKNOWN_SIRE_CATTLE
-            ID_HORSE -> ANIMAL_ID_UNKNOWN_SIRE_HORSE
-            ID_DONKEY -> ANIMAL_ID_UNKNOWN_SIRE_DONKEY
-            ID_PIG -> ANIMAL_ID_UNKNOWN_SIRE_PIG
+            ID_SHEEP -> Animal.ID_UNKNOWN_SIRE_SHEEP
+            ID_GOAT -> Animal.ID_UNKNOWN_SIRE_GOAT
+            ID_CATTLE -> Animal.ID_UNKNOWN_SIRE_CATTLE
+            ID_HORSE -> Animal.ID_UNKNOWN_SIRE_HORSE
+            ID_DONKEY -> Animal.ID_UNKNOWN_SIRE_DONKEY
+            ID_PIG -> Animal.ID_UNKNOWN_SIRE_PIG
             else -> EntityId.UNKNOWN
         }
 
         fun unknownDamIdForSpecies(speciesId: EntityId): EntityId = when (speciesId) {
-            ID_SHEEP -> ANIMAL_ID_UNKNOWN_DAM_SHEEP
-            ID_GOAT -> ANIMAL_ID_UNKNOWN_DAM_GOAT
-            ID_CATTLE -> ANIMAL_ID_UNKNOWN_DAM_CATTLE
-            ID_HORSE -> ANIMAL_ID_UNKNOWN_DAM_HORSE
-            ID_DONKEY -> ANIMAL_ID_UNKNOWN_DAM_DONKEY
-            ID_PIG -> ANIMAL_ID_UNKNOWN_DAM_PIG
+            ID_SHEEP -> Animal.ID_UNKNOWN_DAM_SHEEP
+            ID_GOAT -> Animal.ID_UNKNOWN_DAM_GOAT
+            ID_CATTLE -> Animal.ID_UNKNOWN_DAM_CATTLE
+            ID_HORSE -> Animal.ID_UNKNOWN_DAM_HORSE
+            ID_DONKEY -> Animal.ID_UNKNOWN_DAM_DONKEY
+            ID_PIG -> Animal.ID_UNKNOWN_DAM_PIG
             else -> EntityId.UNKNOWN
         }
 
         fun isUnknownAnimal(animalId: EntityId): Boolean {
             return when (animalId) {
-                ANIMAL_ID_UNKNOWN_SIRE_SHEEP,
-                ANIMAL_ID_UNKNOWN_SIRE_GOAT,
-                ANIMAL_ID_UNKNOWN_SIRE_CATTLE,
-                ANIMAL_ID_UNKNOWN_SIRE_HORSE,
-                ANIMAL_ID_UNKNOWN_SIRE_DONKEY,
-                ANIMAL_ID_UNKNOWN_SIRE_PIG,
-                ANIMAL_ID_UNKNOWN_DAM_SHEEP,
-                ANIMAL_ID_UNKNOWN_DAM_GOAT,
-                ANIMAL_ID_UNKNOWN_DAM_CATTLE,
-                ANIMAL_ID_UNKNOWN_DAM_HORSE,
-                ANIMAL_ID_UNKNOWN_DAM_DONKEY,
-                ANIMAL_ID_UNKNOWN_DAM_PIG -> true
+                Animal.ID_UNKNOWN_SIRE_SHEEP,
+                Animal.ID_UNKNOWN_SIRE_GOAT,
+                Animal.ID_UNKNOWN_SIRE_CATTLE,
+                Animal.ID_UNKNOWN_SIRE_HORSE,
+                Animal.ID_UNKNOWN_SIRE_DONKEY,
+                Animal.ID_UNKNOWN_SIRE_PIG,
+                Animal.ID_UNKNOWN_DAM_SHEEP,
+                Animal.ID_UNKNOWN_DAM_GOAT,
+                Animal.ID_UNKNOWN_DAM_CATTLE,
+                Animal.ID_UNKNOWN_DAM_HORSE,
+                Animal.ID_UNKNOWN_DAM_DONKEY,
+                Animal.ID_UNKNOWN_DAM_PIG -> true
                 else -> false
             }
         }
