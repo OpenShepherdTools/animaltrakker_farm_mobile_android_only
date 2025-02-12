@@ -17,15 +17,19 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class DetailedLambingViewModel(
     private val animalRepo: AnimalRepository,
@@ -59,6 +63,8 @@ class DetailedLambingViewModel(
     override val animalInfoState = animalInfoLookup.animalInfoState
     override val animalAlertsEvent = animalAlertEventEmitter.events
 
+    private val refreshBreedingHistoryChannel = Channel<Unit>()
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private val birthingStatusShared: SharedFlow<BirthingStatus> = animalInfoState.mapLatest {
         if (it is AnimalInfoState.Loaded) {
@@ -72,12 +78,14 @@ class DetailedLambingViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, UnableToBirth(UnableToBirth.Reason.NO_ANIMAL))
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val femaleBreedingHistory: StateFlow<List<FemaleBreedingHistoryEntry>> = animalInfoState.mapLatest {
-        when (val animalBasicInfo = it.takeAs<AnimalInfoState.Loaded>()?.animalBasicInfo) {
-            null -> emptyList()
-            else -> animalRepo.queryFemaleBreedingHistory(animalBasicInfo.id)
-        }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val femaleBreedingHistory: StateFlow<List<FemaleBreedingHistoryEntry>> = combine(
+        animalInfoState, refreshBreedingHistoryChannel.receiveAsFlow()) { state, _ -> state }
+            .mapLatest {
+                when (val animalBasicInfo = it.takeAs<AnimalInfoState.Loaded>()?.animalBasicInfo) {
+                    null -> emptyList()
+                    else -> animalRepo.queryFemaleBreedingHistory(animalBasicInfo.id)
+                }
+            }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val canAddOffSpring: StateFlow<Boolean> = birthingStatus.mapLatest { it is AbleToBirth }
@@ -95,6 +103,11 @@ class DetailedLambingViewModel(
                 .filter { it.reason != UnableToBirth.Reason.NO_ANIMAL }
                 .map { AlertUnableToBirth(it.reason) }
         )
+        viewModelScope.launch {
+            //Send first event so combine flow operator
+            //will act on the first animal look up.
+            refreshBreedingHistoryChannel.send(Unit)
+        }
     }
 
     override fun lookupAnimalInfoById(animalId: EntityId) {
@@ -107,6 +120,12 @@ class DetailedLambingViewModel(
 
     override fun resetAnimalInfo() {
         animalInfoLookup.resetAnimalInfo()
+    }
+
+    fun refreshBreedingHistory() {
+        viewModelScope.launch {
+            refreshBreedingHistoryChannel.send(Unit)
+        }
     }
 
     private suspend fun AnimalBasicInfo.birthingStatus(): BirthingStatus {

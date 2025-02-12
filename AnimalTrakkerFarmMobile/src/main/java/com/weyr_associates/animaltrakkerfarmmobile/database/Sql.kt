@@ -33,6 +33,11 @@ object Sql {
     const val ESCAPE_CHAR = '\\'
     const val ESCAPE_CLAUSE = "ESCAPE '$ESCAPE_CHAR'"
 
+    object Columns {
+        const val COUNT = "count"
+        const val PRIORITY = "priority"
+    }
+
     val FORMAT_DATE: DateTimeFormatter = DateTimeFormatterBuilder()
         .appendValue(ChronoField.YEAR, 4)
         .appendLiteral('-')
@@ -63,6 +68,7 @@ object Sql {
 
     val DEFAULT_TIME = LocalTime.of(0, 0, 0)
 
+    const val FLOAT_PRECISION_DEFAULT = 2
     const val FLOAT_PRECISION_FOR_TRAITS = 2
 
     /**
@@ -109,7 +115,7 @@ object Sql {
         return dateTime.format(FORMAT_DATETIME)
     }
 
-    fun floatWithPrecision(value: Float, places: Int): String {
+    fun floatWithPrecision(value: Float, places: Int = FLOAT_PRECISION_DEFAULT): String {
         require(0 < places)
         return String.format("%.${places}f" ,value)
     }

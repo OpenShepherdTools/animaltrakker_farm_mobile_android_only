@@ -8,14 +8,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.InvalidIdCombination
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.InvalidIdNumberFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.PartialIdEntry
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AutoIncrementNextTrichIdFeature
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.EIDNumberAlreadyInUse
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdEntry
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdInput
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdInputCompleteness.COMPLETE
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdInputCompleteness.PARTIAL
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdValidations
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.IdsValidationError
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.EIDNumberAlreadyInUse
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInput
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdInputCompleteness.COMPLETE
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdInputCompleteness.PARTIAL
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdsValidationError
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine8
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
@@ -30,6 +30,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
+import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
@@ -316,7 +317,9 @@ class SimpleAddAnimalViewModel(
 
     private suspend fun loadDefaults() {
 
-        val defaults = loadActiveDefaultSettings()
+        val defaults = withContext(Dispatchers.IO) {
+            loadActiveDefaultSettings()
+        }
 
         breederId = defaults.breederId ?: EntityId.UNKNOWN
         breederTypeId = defaults.breederType ?: Breeder.Type.CONTACT.code
@@ -711,9 +714,15 @@ class SimpleAddAnimalViewModel(
                 //Add the animal
                 val animalId = animalRepo.addAnimal(
                     animalName,
-                    breedId,
+                    //TODO (Post-Wool-Growers) this is currently a single breed.
+                    // Structure in database in place to handle breed percentages but not implemented yet
+                    listOf(BreedPart(breedId, "", 100.0f)),
                     sexId,
+                    null,
+                    null,
                     birthDate,
+                    null,
+                    null,
                     birthTypeId,
                     rearTypeId,
                     ownerId,
@@ -721,6 +730,8 @@ class SimpleAddAnimalViewModel(
                     ownerPremiseId,
                     breederId,
                     breederTypeCode,
+                    null,
+                    null,
                     timeStamp
                 )
                 //Add its IDs

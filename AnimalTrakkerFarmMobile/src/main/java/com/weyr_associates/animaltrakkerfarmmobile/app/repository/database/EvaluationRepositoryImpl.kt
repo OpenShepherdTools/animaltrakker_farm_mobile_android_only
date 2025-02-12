@@ -17,6 +17,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.put
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.BasicEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.CustomEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitConfig
@@ -109,6 +110,28 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
                         )
                     }
                 }
+            }
+        }
+    }
+
+    override suspend fun queryEvalTraitOptionsForTrait(traitId: EntityId): List<EvalTraitOption> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                QUERY_CUSTOM_TRAIT_OPTIONS_BY_TRAIT_ID,
+                arrayOf(traitId.toString())
+            ).use { cursor ->
+                cursor.readAllItems(::evalTraitOptionFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryEvalTraitOptionById(evalTraitOptionId: EntityId): EvalTraitOption? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                QUERY_CUSTOM_TRAIT_OPTION_BY_ID,
+                arrayOf(evalTraitOptionId.toString())
+            ).use { cursor ->
+                cursor.readFirstItem(::evalTraitOptionFromCursor)
             }
         }
     }
@@ -335,6 +358,10 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
                FROM ${CustomEvalTraitsTable.NAME}
                WHERE ${CustomEvalTraitsTable.Columns.TRAIT_ID} = ?
                ORDER BY ${CustomEvalTraitsTable.Columns.ORDER}"""
+
+        const val QUERY_CUSTOM_TRAIT_OPTION_BY_ID =
+            """SELECT * FROM ${CustomEvalTraitsTable.NAME}
+                WHERE ${CustomEvalTraitsTable.Columns.ID} = ?"""
 
         private const val TRAIT_ID_SCORED_TRAITS_FIRST = 1
         private const val TRAIT_ID_SCORED_TRAITS_LAST = 10

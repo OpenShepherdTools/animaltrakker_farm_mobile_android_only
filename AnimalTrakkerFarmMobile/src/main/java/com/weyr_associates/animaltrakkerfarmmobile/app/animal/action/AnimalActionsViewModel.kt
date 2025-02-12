@@ -120,7 +120,7 @@ class AnimalActionsViewModel(
     }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     private val speciesIdForDrugDoses = combine(
-        flow { emit(loadDefaultSettings.invoke().speciesId) },
+        flow { emit(withContext(Dispatchers.IO) { loadDefaultSettings() }.speciesId) },
         animalInfoState.map { it.takeAs<Loaded>()?.animalBasicInfo?.speciesId }
     ) { defaultSpeciesId, selectedAnimalSpeciesId ->
         selectedAnimalSpeciesId ?: defaultSpeciesId
@@ -520,7 +520,9 @@ class AnimalActionsViewModel(
     private suspend fun queryWeightUnits(): UnitOfMeasure {
         return weightUnits ?: requireNotNull(
             unitsRepo.queryUnitOfMeasureById(
-                loadDefaultSettings().weightUnitsId
+                withContext(Dispatchers.IO) {
+                    loadDefaultSettings().weightUnitsId
+                }
             ).also { weightUnits = it }
         )
     }

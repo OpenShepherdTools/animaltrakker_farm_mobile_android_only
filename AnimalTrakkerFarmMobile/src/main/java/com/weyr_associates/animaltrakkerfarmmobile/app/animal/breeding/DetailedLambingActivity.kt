@@ -26,6 +26,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.DetailedL
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.DetailedLambingViewModel.BirthingStatus
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.DetailedLambingViewModel.Event
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.DetailedLambingViewModel.UnableToBirth
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
@@ -40,6 +41,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityDetailedLambingBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemFemaleBreedingBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import kotlinx.coroutines.flow.combine
@@ -48,6 +50,7 @@ class DetailedLambingActivity : AppCompatActivity() {
 
     companion object {
         fun newIntent(context: Context) = Intent(context, DetailedLambingActivity::class.java)
+        private const val REQUEST_CODE_ADD_OFFSPRING = 10
     }
 
     private val binding by lazy {
@@ -150,6 +153,13 @@ class DetailedLambingActivity : AppCompatActivity() {
         collectLatestOnStart(viewModel.animalInfoState) { animalInfoState ->
             lookupAnimalInfoPresenter.animalInfoState = animalInfoState
             showAlertButtonPresenter.animalInfoState = animalInfoState
+            if (animalInfoState is LookupAnimalInfo.AnimalInfoState.Loaded) {
+                binding.buttonAddOffspring.setOnClickListener {
+                    startAddOffspring(animalInfoState.animalBasicInfo.id)
+                }
+            } else {
+                binding.buttonAddOffspring.setOnClickListener(null)
+            }
         }
 
         collectLatestOnStart(
@@ -162,6 +172,14 @@ class DetailedLambingActivity : AppCompatActivity() {
 
         collectLatestOnStart(viewModel.canAddOffSpring) { canAddOffspring ->
             binding.buttonAddOffspring.isEnabled = canAddOffspring
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQUEST_CODE_ADD_OFFSPRING) {
+            viewModel.refreshBreedingHistory()
+        } else {
+            super.onActivityResult(requestCode, resultCode, data)
         }
     }
 
@@ -211,6 +229,11 @@ class DetailedLambingActivity : AppCompatActivity() {
             UnableToBirth.Reason.TOO_YOUNG -> R.string.text_unable_to_birth_reason_too_young
             UnableToBirth.Reason.IS_DEAD -> R.string.text_unable_to_birth_reason_dead
         }
+    }
+
+    private fun startAddOffspring(damAnimalId: EntityId) {
+        //Starting for result as a cheap way to trigger refreshes of the birthing history
+        startActivityForResult(AddOffspringActivity.newIntent(this, damAnimalId), REQUEST_CODE_ADD_OFFSPRING)
     }
 
     private class FemaleBreedingHistoryAdapter : ListAdapter<FemaleBreedingHistoryEntry, FemaleBreedingViewHolder>(

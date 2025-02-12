@@ -675,4 +675,18 @@
     <string name="text_unable_to_birth_reason_too_young">Ewe is too young to birth based on early breeding age and gestation time.</string>
     <string name="text_unable_to_birth_reason_dead">Ewe must be alive to birth lambs.</string>
     <string name="text_no_breeding_history">Selected animal has no breeding history.</string>
+    <string name="select_title_birth_type">Select a Birth Type</string>
+    <string name="select_title_service_type">Select Service Type</string>
+    <string name="select_title_rear_type">Select Rear Type</string>
+    <string name="title_activity_add_offspring">Add Offspring</string>
+    <string name="text_service_type">Service Type</string>
+    <string name="text_lamb_ease">Lamb Ease</string>
+    <string name="text_suck_reflex">Suck Reflex</string>
+    <string name="title_select_coat_color">Select Coat Color</string>
+    <string name="text_coat_color">Coat Color</string>
+    <string name="text_is_still_born">Is Still Born?</string>
+    <string name="text_mark_dam">Mark Dam?</string>
+    <string name="dialog_title_add_offspring_breed_percentage_error">Invalid Breed Percentages</string>
+    <string name="dialog_title_add_offspring_success">Offspring Added</string>
+    <string name="dialog_message_add_offspring_success">Successfully added offspring.\n\nTo continue adding offspring, click OK.</string>
 </resources>

@@ -132,12 +132,12 @@ fun Fragment.optionalIdLocationSelectionPresenter(
     )
 }
 
-private fun idLocationSelectionPresenter(
+fun idLocationSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    button: Button?,
-    requestKey: String?,
-    hintText: String?,
-    itemDisplayTextProvider: ItemDisplayTextProvider<IdLocation>?,
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdLocation>? = null,
     onItemSelected: (IdLocation) -> Unit
 ): ItemSelectionPresenter<IdLocation> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_LOCATION
@@ -151,12 +151,12 @@ private fun idLocationSelectionPresenter(
     ) { SelectIdLocationDialogFragment.newInstance(requestKeyActual) }
 }
 
-private fun optionalIdLocationSelectionPresenter(
+fun optionalIdLocationSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    button: Button?,
-    requestKey: String?,
-    hintText: String?,
-    itemDisplayTextProvider: ItemDisplayTextProvider<IdLocation>?,
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdLocation>? = null,
     onItemSelected: (IdLocation?) -> Unit
 ): ItemSelectionPresenter<IdLocation> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_LOCATION

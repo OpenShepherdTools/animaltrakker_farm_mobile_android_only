@@ -27,6 +27,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNote>(
     PredefinedNote::class.java,
@@ -89,7 +91,9 @@ class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNo
 
                 private suspend fun loadUserInfo(): Pair<EntityId?, UserType?> {
                     userInfo?.let { return it }
-                    val defaultSettings = loadActiveDefaultSettings()
+                    val defaultSettings = withContext(Dispatchers.IO) {
+                        loadActiveDefaultSettings()
+                    }
                     return Pair(defaultSettings.userId, defaultSettings.userType)
                         .also { userInfo = it }
                 }

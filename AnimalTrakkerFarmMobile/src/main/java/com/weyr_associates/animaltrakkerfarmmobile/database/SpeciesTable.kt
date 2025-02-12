@@ -13,7 +13,9 @@ object SpeciesTable {
             commonName = cursor.getString(Columns.COMMON_NAME),
             genericName = cursor.getString(Columns.GENERIC_NAME),
             earlyFemaleBreedingAgeDays = cursor.getInt(Columns.EARLY_FEMALE_BREEDING_AGE_IN_DAYS),
-            earlyGestationLengthDays = cursor.getInt(Columns.EARLY_GESTATION_LENGTH_DAYS)
+            earlyGestationLengthDays = cursor.getInt(Columns.EARLY_GESTATION_LENGTH_DAYS),
+            lateGestationLengthDays = cursor.getInt(Columns.LATE_GESTATION_LENGTH_DAYS),
+            typicalGestationLengthDays = cursor.getInt(Columns.TYPICAL_GESTATION_LENGTH_DAYS)
         )
     }
 

@@ -2,7 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 
-class GeneticCodonTable private constructor(codon: Codon) {
+class GeneticCodonTable private constructor(val codon: Codon) {
 
     companion object {
         fun from(codon: Codon): GeneticCodonTable = GeneticCodonTable(codon)

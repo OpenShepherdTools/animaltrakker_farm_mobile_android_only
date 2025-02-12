@@ -10,4 +10,8 @@ data class Breed(
     override val abbreviation: String,
     val order: Int,
     val speciesId: EntityId
-) : Parcelable, HasIdentity, HasName, HasAbbreviation
+) : Parcelable, HasIdentity, HasName, HasAbbreviation {
+    companion object {
+        val ID_UNKNOWN_BREED = EntityId(6)
+    }
+}

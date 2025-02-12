@@ -10,6 +10,8 @@ sealed interface EvalTrait {
     val isDeferred: Boolean
 
     companion object {
+        val TRAIT_ID_LAMB_EASE = EntityId(24)
+        val TRAIT_ID_SUCK_REFLEX = EntityId(37)
         val TRAIT_ID_RAM_LAMBS_BORN = EntityId(68)
         val TRAIT_ID_WETHER_LAMBS_BORN = EntityId(69)
         val TRAIT_ID_EWE_LAMBS_BORN = EntityId(70)

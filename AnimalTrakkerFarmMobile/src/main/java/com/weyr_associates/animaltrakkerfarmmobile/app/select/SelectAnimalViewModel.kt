@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SelectAnimalViewModel(
     private val databaseHandler: DatabaseHandler,
@@ -215,11 +216,13 @@ class SelectAnimalViewModel(
                 emit(SearchResults(search, null))
             } else {
                 val results = when (search.idType.id) {
-                    IdType.ID_TYPE_ID_NAME -> animalRepository.searchAnimalsByName(
-                        partialName = search.searchTerm,
-                        speciesId = search.speciesId,
-                        sexStandard = sexStandard
-                    )
+                    IdType.ID_TYPE_ID_NAME -> withContext(Dispatchers.IO) {
+                        animalRepository.searchAnimalsByName(
+                            partialName = search.searchTerm,
+                            speciesId = search.speciesId,
+                            sexStandard = sexStandard
+                        )
+                    }
 
                     else -> animalRepository.searchAnimalsByIdType(
                         partialId = search.searchTerm,

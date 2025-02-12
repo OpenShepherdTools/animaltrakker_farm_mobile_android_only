@@ -43,6 +43,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.OwnerUnion
 import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.ServiceTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SpeciesTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
@@ -50,11 +51,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.TissueSampleTypeTabl
 import com.weyr_associates.animaltrakkerfarmmobile.database.TissueTestTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.UnitsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
-import com.weyr_associates.animaltrakkerfarmmobile.database.getFloat
 import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.database.getFloat
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalDate
-import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalDateTime
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalTime
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalDate
@@ -69,19 +69,25 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreed
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDeath
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalFemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalMaleBreeding
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalName
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalOwnership
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
+import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.CoatColorCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
@@ -89,19 +95,22 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummaryAlert
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.HornTypeCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
-import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
+import com.weyr_associates.animaltrakkerfarmmobile.model.RearType
+import com.weyr_associates.animaltrakkerfarmmobile.model.ServiceType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
+import com.weyr_associates.animaltrakkerfarmmobile.model.SireInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
@@ -115,6 +124,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 
 class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : AnimalRepository {
 
@@ -182,16 +192,42 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun queryAnimalCurrentPremise(animalId: EntityId): EntityId {
-        return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
-                AnimalLocationHistoryTable.Sql.QUERY_ANIMAL_CURRENT_LOCATION_PREMISE_ID,
-                arrayOf(animalId.toString())
-            ).use { cursor ->
-                cursor.takeIf { it.moveToFirst() }?.getEntityId(
-                    AnimalLocationHistoryTable.Columns.TO_PREMISE_ID
-                ) ?: EntityId.UNKNOWN
-            }
+    override fun queryAnimalCurrentOwnership(animalId: EntityId): AnimalOwnership? {
+        return databaseHandler.readableDatabase.rawQuery(
+            AnimalOwnershipHistoryTable.Sql.QUERY_CURRENT_ANIMAL_OWNERSHIP_BY_ANIMAL_ID,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            cursor.readFirstItem(AnimalOwnershipHistoryTable::animalOwnershipFromCursor)
+        }
+    }
+
+    override fun queryAnimalCurrentPremise(animalId: EntityId): EntityId {
+        return databaseHandler.readableDatabase.rawQuery(
+            AnimalLocationHistoryTable.Sql.QUERY_ANIMAL_CURRENT_LOCATION_PREMISE_ID,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            cursor.takeIf { it.moveToFirst() }?.getEntityId(
+                AnimalLocationHistoryTable.Columns.TO_PREMISE_ID
+            ) ?: EntityId.UNKNOWN
+        }
+    }
+
+    override fun queryAnimalName(animalId: EntityId): AnimalName? {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_ANIMAL_NAME,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            cursor.readFirstItem(::animalNameFromCursor)
+        }
+    }
+
+    override fun queryAnimalFlockPrefix(animalId: EntityId, registryCompanyId: EntityId): String {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_FLOCK_PREFIX_FOR_ANIMAL,
+            arrayOf(animalId.toString(), registryCompanyId.toString())
+        ).use { cursor ->
+            cursor.takeIf { it.moveToFirst() }
+                ?.getString(FlockPrefixTable.Columns.PREFIX) ?: ""
         }
     }
 
@@ -243,15 +279,24 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun queryAnimalSpecies(animalId: EntityId): EntityId? {
-        return withContext(Dispatchers.IO) {
+    override fun queryAnimalSpeciesId(animalId: EntityId): EntityId? {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_ANIMAL_SPECIES_ID,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            cursor.readFirstItem {
+                it.getEntityId(SpeciesTable.Columns.ID)
+            }
+        }
+    }
+
+    override fun queryAnimalSpecies(animalId: EntityId): Species? {
+        return queryAnimalSpeciesId(animalId)?.let { speciesId ->
             databaseHandler.readableDatabase.rawQuery(
-                SQL_QUERY_ANIMAL_SPECIES,
-                arrayOf(animalId.toString())
+                SpeciesTable.Sql.SQL_QUERY_SPECIES_BY_ID,
+                arrayOf(speciesId.toString())
             ).use { cursor ->
-                cursor.readFirstItem {
-                    it.getEntityId(SpeciesTable.Columns.ID)
-                }
+                cursor.readFirstItem(SpeciesTable::speciesFromCursor)
             }
         }
     }
@@ -296,6 +341,49 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 arrayOf(animalId.toString())
             ).use { cursor ->
                 cursor.readFirstItem(::animalBreedersFromCursor)
+            }
+        }
+    }
+
+    override fun queryAnimalBreedInfo(animalId: EntityId): List<AnimalBreed> {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_ANIMAL_BREEDING_FOR_ANIMAL,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            cursor.readAllItems(::animalBreedFromCursor)
+        }
+    }
+
+    override fun updateAnimalBreedInfo(
+        animalId: EntityId,
+        breedInfo: List<BreedPart>,
+        timeStamp: LocalDateTime
+    ) {
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                delete(
+                    AnimalBreedTable.NAME,
+                    "${AnimalBreedTable.Columns.ANIMAL_ID} = ?",
+                    arrayOf(animalId.toString())
+                )
+                breedInfo.forEach {
+                    insertOrThrow(
+                        AnimalBreedTable.NAME,
+                        null,
+                        ContentValues().apply {
+                            put(AnimalBreedTable.Columns.ANIMAL_ID, animalId)
+                            put(AnimalBreedTable.Columns.BREED_ID, it.breedId)
+                            put(AnimalBreedTable.Columns.BREED_PERCENTAGE, Sql.floatWithPrecision(it.percentage))
+                            put(AnimalBreedTable.Columns.CREATED, timeStampString)
+                            put(AnimalBreedTable.Columns.MODIFIED, timeStampString)
+                        }
+                    )
+                }
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
             }
         }
     }
@@ -389,10 +477,89 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override fun addCoatColorCharacteristicForAnimal(
+        animalId: EntityId,
+        valueId: EntityId,
+        methodId: EntityId,
+        timeStamp: LocalDateTime
+    ) {
+        val dateString = Sql.formatDate(timeStamp)
+        val timeString = Sql.formatTime(timeStamp)
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                insertOrThrow(
+                    AnimalGeneticCharacteristicTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalGeneticCharacteristicTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalGeneticCharacteristicTable.Columns.TABLE_ID, GeneticCharacteristic.ID_COAT_COLOR)
+                        put(AnimalGeneticCharacteristicTable.Columns.VALUE_ID, valueId)
+                        put(AnimalGeneticCharacteristicTable.Columns.CALCULATION_ID, methodId)
+                        put(AnimalGeneticCharacteristicTable.Columns.DATE, dateString)
+                        put(AnimalGeneticCharacteristicTable.Columns.TIME, timeString)
+                        put(AnimalGeneticCharacteristicTable.Columns.CREATED, timeStampString)
+                        put(AnimalGeneticCharacteristicTable.Columns.MODIFIED, timeStampString)
+                    }
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override fun queryCodonForAnimal(animalId: EntityId, codon: Codon): CodonCharacteristic? {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_CODON_CHARACTERISTIC_FOR_ANIMAL,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            val characteristicValueId = cursor.readFirstItem {
+                it.getEntityId(AnimalGeneticCharacteristicTable.Columns.VALUE_ID)
+            }
+            characteristicValueId?.let { queryCodonCharacteristic(codon, it) }
+        }
+    }
+
+    override fun addCodonCharacteristicForAnimal(
+        animalId: EntityId,
+        codon: Codon,
+        valueId: EntityId,
+        methodId: EntityId,
+        timeStamp: LocalDateTime
+    ) {
+        val dateString = Sql.formatDate(timeStamp)
+        val timeString = Sql.formatTime(timeStamp)
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                insertOrThrow(
+                    AnimalGeneticCharacteristicTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalGeneticCharacteristicTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalGeneticCharacteristicTable.Columns.TABLE_ID, codon.id)
+                        put(AnimalGeneticCharacteristicTable.Columns.VALUE_ID, valueId)
+                        put(AnimalGeneticCharacteristicTable.Columns.CALCULATION_ID, methodId)
+                        put(AnimalGeneticCharacteristicTable.Columns.DATE, dateString)
+                        put(AnimalGeneticCharacteristicTable.Columns.TIME, timeString)
+                        put(AnimalGeneticCharacteristicTable.Columns.CREATED, timeStampString)
+                        put(AnimalGeneticCharacteristicTable.Columns.MODIFIED, timeStampString)
+                    }
+                )
+                setTransactionSuccessful()
+            } finally {
+                setTransactionSuccessful()
+            }
+        }
+    }
+
     override suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreedingHistoryEntry> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
-                SQL_QUERY_FEMALE_BREEDING,
+                SQL_QUERY_FEMALE_BREEDING_HISTORY,
                 arrayOf(animalId.toString())
             ).use { cursor ->
                 cursor.readAllItems(::femaleBreedingFromCursor)
@@ -400,11 +567,207 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun addAnimal(
-        animalName: String,
-        breedId: EntityId,
-        sexId: EntityId,
+    override fun queryFemaleBreedingRecords(animalId: EntityId): List<AnimalFemaleBreeding> {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_ANIMAL_FEMALE_BREEDING,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            cursor.readAllItems(::animalFemaleBreedingFromCursor)
+        }
+    }
+
+    override fun queryFemaleBreedingRecordForBirthdate(animalId: EntityId, birthDate: LocalDate): AnimalFemaleBreeding? {
+        val femaleBreedingHistory = queryFemaleBreedingRecords(animalId).takeIf { it.isNotEmpty() } ?: return null
+        val speciesInfo = requireNotNull(queryAnimalSpecies(animalId))
+        val recordWithMatchingBirthDate = femaleBreedingHistory.firstOrNull { it.birthingDate == birthDate }
+        if (recordWithMatchingBirthDate != null) {
+            return recordWithMatchingBirthDate
+        }
+        val recordWithinGestationRanges = femaleBreedingHistory.firstOrNull { femaleRecord ->
+            femaleRecord.maleBreeding?.let { maleRecord ->
+                val earliestGestation = maleRecord.dateIn.plusDays(speciesInfo.earlyGestationLengthDays.toLong())
+                val latestGestation = maleRecord.dateOut?.plusDays(speciesInfo.lateGestationLengthDays.toLong())
+                birthDate.isAfter(earliestGestation) && latestGestation?.let { birthDate.isBefore(it) } ?: false
+            } ?: false
+        }
+        return recordWithinGestationRanges
+    }
+
+    override fun addFemaleBreedingRecordForBirthdate(
+        animalId: EntityId,
         birthDate: LocalDate,
+        birthTime: LocalTime?
+    ): EntityId {
+        val timeStampString = Sql.formatDateTime(LocalDateTime.now())
+        val speciesInfo = requireNotNull(queryAnimalSpecies(animalId))
+        return databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                val recordId = insertOrThrow(
+                    AnimalFemaleBreedingTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalFemaleBreedingTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalFemaleBreedingTable.Columns.MALE_BREEDING_ID, Sql.ID_NULL)
+                        put(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES, Sql.NULLISH)
+                        put(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE, Sql.formatDate(birthDate))
+                        put(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME, Sql.formatTime(birthTime ?: Sql.DEFAULT_TIME))
+                        put(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH, speciesInfo.typicalGestationLengthDays)
+                        put(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN, 1)
+                        put(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED, 0)
+                        put(AnimalFemaleBreedingTable.Columns.CREATED, timeStampString)
+                        put(AnimalFemaleBreedingTable.Columns.MODIFIED, timeStampString)
+                    }
+                )
+                setTransactionSuccessful()
+                EntityId(recordId)
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override fun updateFemaleBreedingRecordBirthingDate(
+        femaleBreedingRecordId: EntityId,
+        birthingDate: LocalDate,
+        birthingTime: LocalTime,
+        timeStamp: LocalDateTime
+    ) {
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                update(
+                    AnimalFemaleBreedingTable.NAME,
+                    ContentValues().apply {
+                        put(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE, Sql.formatDate(birthingDate))
+                        put(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME, Sql.formatTime(birthingTime))
+                        put(AnimalFemaleBreedingTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
+                    },
+                    "${AnimalFemaleBreedingTable.Columns.ID} ?",
+                    arrayOf(femaleBreedingRecordId.toString())
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override fun updateBirthingNotesForBirth(
+        femaleBreedingRecordId: EntityId, sexAbbreviation: String, timeStamp: LocalDateTime
+    ) {
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                execSQL(
+                    SQL_PREPEND_BIRTHED_ANIMAL_SEX_ABBR_TO_BIRTHING_NOTES,
+                    arrayOf(
+                        femaleBreedingRecordId.toString(),
+                        sexAbbreviation,
+                        Sql.formatDateTime(timeStamp)
+                    )
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override fun incrementNumberOfAnimalsBorn(femaleBreedingRecordId: EntityId, timeStamp: LocalDateTime) {
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                execSQL(
+                    SQL_INCREMENT_FEMALE_BREEDING_NUMBER_BORN,
+                    arrayOf(
+                        femaleBreedingRecordId.toString(),
+                        Sql.formatDateTime(timeStamp)
+                    )
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    private data class MaleServiceRecord(
+        val sireId: EntityId,
+        val serviceTypeId: EntityId,
+        val dateIn: LocalDate,
+        val dateOut: LocalDate
+    ) {
+        companion object {
+            fun fromCursor(cursor: Cursor): MaleServiceRecord {
+                return MaleServiceRecord(
+                    sireId = cursor.getEntityId(AnimalMaleBreedingTable.Columns.ANIMAL_ID),
+                    serviceTypeId = cursor.getEntityId(AnimalMaleBreedingTable.Columns.SERVICE_TYPE_ID),
+                    dateIn = cursor.getLocalDate(AnimalMaleBreedingTable.Columns.DATE_IN),
+                    dateOut = cursor.getLocalDate(AnimalMaleBreedingTable.Columns.DATE_OUT)
+                )
+            }
+        }
+    }
+
+    override suspend fun querySireForOffspringFrom(animalId: EntityId): SireInfo {
+        val animalSpecies = requireNotNull(queryAnimalSpecies(animalId))
+        val femaleBreedingHistory = queryFemaleBreedingHistory(animalId)
+        if (femaleBreedingHistory.isEmpty()) {
+            return sireInfoForUnknownSire(animalSpecies)
+        }
+        val maleServiceRecords = withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_POTENTIAL_SIRES_BY_DAM_ID,
+                arrayOf(animalId.toString())
+            ).use { cursor ->
+                cursor.readAllItems(MaleServiceRecord::fromCursor)
+            }
+        }
+        val today = LocalDate.now()
+        val likelySireRecord = maleServiceRecords.firstOrNull { record ->
+            val earliestGestation = record.dateIn.plusDays(animalSpecies.earlyGestationLengthDays.toLong())
+            val latestGestation = record.dateOut.plusDays(animalSpecies.lateGestationLengthDays.toLong())
+            today.isAfter(earliestGestation) && today.isBefore(latestGestation)
+        }
+        if (likelySireRecord != null) {
+            return sireInfoFor(likelySireRecord.sireId, likelySireRecord.serviceTypeId)
+        }
+        return sireInfoForUnknownSire(animalSpecies)
+    }
+
+    private suspend fun sireInfoFor(sireId: EntityId, serviceTypeId: EntityId): SireInfo {
+        val sireName = requireNotNull(queryAnimalName(sireId))
+        val serviceType = requireNotNull(queryServiceType(serviceTypeId))
+        return SireInfo(sireName, serviceType)
+    }
+
+    private suspend fun sireInfoForUnknownSire(species: Species): SireInfo {
+        val sireName = requireNotNull(queryAnimalName(Species.unknownSireIdForSpecies(species.id)))
+        val serviceType = requireNotNull(queryServiceType(ServiceType.ID_NATURAL_COVER))
+        return SireInfo(sireName, serviceType)
+    }
+
+    private suspend fun queryServiceType(serviceTypeId: EntityId): ServiceType? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                ServiceTypeTable.Sql.QUERY_SERVICE_TYPE_BY_ID,
+                arrayOf(ServiceType.ID_NATURAL_COVER.toString())
+            ).use { cursor ->
+                cursor.readFirstItem(ServiceTypeTable::serviceTypeFromCursor)
+            }
+        }
+    }
+
+    override fun addAnimal(
+        animalName: String,
+        breeding: List<BreedPart>,
+        sexId: EntityId,
+        damId: EntityId?,
+        sireId: EntityId?,
+        birthDate: LocalDate,
+        birthTime: LocalTime?,
+        birthOrder: Int?,
         birthTypeId: EntityId,
         rearTypeId: EntityId,
         ownerId: EntityId,
@@ -412,11 +775,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         ownerPremiseId: EntityId,
         breederId: EntityId,
         breederTypeCode: Int,
+        weight: Float?,
+        weightUnitsId: EntityId?,
         timeStampOn: LocalDateTime
     ): EntityId {
         return databaseHandler.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
             val birthDateString = Sql.formatDate(birthDate)
+            val birthTimeString = Sql.formatTime(birthTime ?: Sql.DEFAULT_TIME)
             beginTransaction()
             try {
                 val animalId = insertOrThrow(
@@ -426,31 +792,36 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTable.Columns.NAME, animalName)
                         put(AnimalTable.Columns.SEX_ID, sexId)
                         put(AnimalTable.Columns.BIRTH_DATE, birthDateString)
-                        put(AnimalTable.Columns.BIRTH_TIME, "08:00:00")
+                        put(AnimalTable.Columns.BIRTH_TIME, birthTimeString)
                         put(AnimalTable.Columns.BIRTH_TYPE_ID, birthTypeId)
-                        put(AnimalTable.Columns.BIRTH_WEIGHT, Sql.NULLISH)
-                        put(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID, Sql.NULLISH)
-                        put(AnimalTable.Columns.BIRTH_ORDER, 0)
+                        if (weight != null && weightUnitsId != null) {
+                            put(AnimalTable.Columns.BIRTH_WEIGHT, weight)
+                            put(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID, weightUnitsId)
+                        } else {
+                            put(AnimalTable.Columns.BIRTH_WEIGHT, Sql.NULLISH)
+                            put(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID, Sql.ID_NULL)
+                        }
+                        put(AnimalTable.Columns.BIRTH_ORDER, birthOrder ?: 0)
                         put(AnimalTable.Columns.REAR_TYPE_ID, rearTypeId)
                         put(AnimalTable.Columns.WEANED_DATE, Sql.NULLISH)
                         put(AnimalTable.Columns.DEATH_DATE, Sql.NULLISH)
-                        put(AnimalTable.Columns.DEATH_REASON_ID, 0)
+                        put(AnimalTable.Columns.DEATH_REASON_ID, Sql.ID_NULL)
                         put(
                             AnimalTable.Columns.SIRE_ID,
-                            Species.unknownSireIdForSpecies(
+                            sireId ?: Species.unknownSireIdForSpecies(
                                 Sex.speciesIdFromSexId(sexId)
                             )
                         )
                         put(
                             AnimalTable.Columns.DAM_ID,
-                            Species.unknownDamIdForSpecies(
+                            damId ?: Species.unknownDamIdForSpecies(
                                 Sex.speciesIdFromSexId(sexId)
                             )
                         )
-                        put(AnimalTable.Columns.FOSTER_DAM_ID, Sql.NULLISH)
-                        put(AnimalTable.Columns.SURROGATE_DAM_ID, Sql.NULLISH)
+                        put(AnimalTable.Columns.FOSTER_DAM_ID, Sql.ID_NULL)
+                        put(AnimalTable.Columns.SURROGATE_DAM_ID, Sql.ID_NULL)
                         put(AnimalTable.Columns.IS_HAND_REARED, Sql.NULLISH)
-                        put(AnimalTable.Columns.MANAGEMENT_GROUP_ID, Sql.NULLISH)
+                        put(AnimalTable.Columns.MANAGEMENT_GROUP_ID, Sql.ID_NULL)
                         put(AnimalTable.Columns.CREATED, createdAtDateTimeString)
                         put(AnimalTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
@@ -461,8 +832,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalOwnershipHistoryTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalOwnershipHistoryTable.Columns.TRANSFER_DATE, birthDateString)
-                        put(AnimalOwnershipHistoryTable.Columns.FROM_CONTACT_ID, Sql.NULLISH)
-                        put(AnimalOwnershipHistoryTable.Columns.FROM_COMPANY_ID, Sql.NULLISH)
+                        put(AnimalOwnershipHistoryTable.Columns.FROM_CONTACT_ID, Sql.ID_NULL)
+                        put(AnimalOwnershipHistoryTable.Columns.FROM_COMPANY_ID, Sql.ID_NULL)
                         put(
                             AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID,
                             if (ownerType.isContact) ownerId else EntityId.UNKNOWN
@@ -495,25 +866,26 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     null,
                     ContentValues().apply {
                         put(AnimalLocationHistoryTable.Columns.ANIMAL_ID, animalId)
-                        put(AnimalLocationHistoryTable.Columns.FROM_PREMISE_ID, Sql.NULLISH)
+                        put(AnimalLocationHistoryTable.Columns.FROM_PREMISE_ID, Sql.ID_NULL)
                         put(AnimalLocationHistoryTable.Columns.TO_PREMISE_ID, ownerPremiseId)
                         put(AnimalLocationHistoryTable.Columns.MOVEMENT_DATE, birthDateString)
                         put(AnimalLocationHistoryTable.Columns.CREATED, createdAtDateTimeString)
                         put(AnimalLocationHistoryTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
                 )
-                insertOrThrow(
-                    AnimalBreedTable.NAME,
-                    null,
-                    ContentValues().apply {
-                        put(AnimalBreedTable.Columns.ANIMAL_ID, animalId)
-                        put(AnimalBreedTable.Columns.BREED_ID, breedId)
-                        //TODO (Post-Wool-Growers) this is currently a single breed. Structure in database in place to handle breed percentages but not implemented yet
-                        put(AnimalBreedTable.Columns.BREED_PERCENTAGE, 100)
-                        put(AnimalBreedTable.Columns.CREATED, createdAtDateTimeString)
-                        put(AnimalBreedTable.Columns.MODIFIED, createdAtDateTimeString)
-                    }
-                )
+                breeding.forEach { breedPart ->
+                    insertOrThrow(
+                        AnimalBreedTable.NAME,
+                        null,
+                        ContentValues().apply {
+                            put(AnimalBreedTable.Columns.ANIMAL_ID, animalId)
+                            put(AnimalBreedTable.Columns.BREED_ID, breedPart.breedId)
+                            put(AnimalBreedTable.Columns.BREED_PERCENTAGE, 100)
+                            put(AnimalBreedTable.Columns.CREATED, createdAtDateTimeString)
+                            put(AnimalBreedTable.Columns.MODIFIED, createdAtDateTimeString)
+                        }
+                    )
+                }
                 insertOrThrow(
                     AnimalRegistrationTable.NAME,
                     null,
@@ -522,8 +894,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalRegistrationTable.Columns.ANIMAL_NAME, animalName)
                         put(AnimalRegistrationTable.Columns.REGISTRATION_NUMBER, Sql.NULLISH)
                         put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, 700)
-                        put(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID, 0)
-                        put(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID, 0)
+                        put(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID, Sql.ID_NULL)
+                        put(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID, Sql.ID_NULL)
                         put(AnimalRegistrationTable.Columns.REGISTRATION_DATE, Sql.NULLISH)
                         put(AnimalRegistrationTable.Columns.REGISTRATION_DESCRIPTION, Sql.NULLISH)
                         put(
@@ -542,6 +914,27 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 )
                 setTransactionSuccessful()
                 EntityId(animalId)
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override fun updateBirthType(animalIds: List<EntityId>, birthTypeId: EntityId) {
+        return databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                animalIds.forEach { animalId ->
+                    update(
+                        AnimalTable.NAME,
+                        ContentValues().apply {
+                            put(AnimalTable.Columns.BIRTH_TYPE_ID, birthTypeId)
+                        },
+                        "${AnimalTable.Columns.ID} = ?",
+                        arrayOf(animalId.toString())
+                    )
+                }
+                setTransactionSuccessful()
             } finally {
                 endTransaction()
             }
@@ -661,7 +1054,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun addIdToAnimal(
+    override fun addIdToAnimal(
         animalId: EntityId,
         idTypeId: EntityId,
         idColorId: EntityId,
@@ -919,7 +1312,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override suspend fun markAnimalDeceased(
+    override fun markAnimalDeceased(
         animalId: EntityId,
         deathReasonId: EntityId,
         deathDate: LocalDate,
@@ -1050,6 +1443,108 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override fun recordBirthEvaluation(
+        animalId: EntityId,
+        lambEaseId: EntityId,
+        suckReflexId: EntityId,
+        birthWeight: Float?,
+        birthWeightUnitsId: EntityId?,
+        timeStamp: LocalDateTime
+    ) {
+        with(databaseHandler.writableDatabase) {
+            beginTransaction()
+            try {
+                val dateString = Sql.formatDate(timeStamp)
+                val timeString = Sql.formatTime(timeStamp)
+                val timeStampString = Sql.formatDateTime(timeStamp)
+
+                insertOrThrow(
+                    AnimalEvaluationTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, 0)
+                        put(AnimalEvaluationTable.Columns.ANIMAL_RANK, Sql.NULLISH)
+                        put(AnimalEvaluationTable.Columns.NUMBER_RANKED, Sql.NULLISH)
+                        put(AnimalEvaluationTable.Columns.EVAL_DATE, dateString)
+                        put(AnimalEvaluationTable.Columns.EVAL_TIME, timeString)
+                        put(AnimalEvaluationTable.Columns.CREATED, timeStampString)
+                        put(AnimalEvaluationTable.Columns.MODIFIED, timeStampString)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_01, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_02, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_03, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_04, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_05, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_06, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_07, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_08, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_09, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_10, 0)
+                        if (birthWeight != null && birthWeightUnitsId != null) {
+                            put(
+                                AnimalEvaluationTable.Columns.TRAIT_ID_11,
+                                EvalTrait.UNIT_TRAIT_ID_WEIGHT
+                            )
+                        } else {
+                            put(AnimalEvaluationTable.Columns.TRAIT_ID_11, 0)
+                        }
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_12, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_13, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_14, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_15, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_16, EvalTrait.TRAIT_ID_LAMB_EASE)
+                        put(
+                            AnimalEvaluationTable.Columns.TRAIT_ID_17,
+                            EvalTrait.TRAIT_ID_SUCK_REFLEX
+                        )
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_18, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_19, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_ID_20, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_01, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_02, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_03, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_04, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_05, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_06, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_07, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_08, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_09, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_10, 0)
+                        if (birthWeight != null && birthWeightUnitsId != null) {
+                            put(
+                                AnimalEvaluationTable.Columns.TRAIT_SCORE_11,
+                                Sql.floatForUnitEvalTrait(birthWeight)
+                            )
+                        } else {
+                            put(AnimalEvaluationTable.Columns.TRAIT_SCORE_11, 0)
+                        }
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_12, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_13, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_14, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_15, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_16, lambEaseId)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_17, suckReflexId)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_18, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_19, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_20, 0)
+                        if (birthWeight != null && birthWeightUnitsId != null) {
+                            put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11, birthWeightUnitsId)
+                        } else {
+                            put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11, 0)
+                        }
+                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_12, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_13, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14, 0)
+                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15, 0)
+                    }
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
     override suspend fun recordDrugAdministeredToAnimal(
         animalId: EntityId,
         drugLotId: EntityId,
@@ -1147,6 +1642,25 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override fun idsOfOffspringBornInYear(damId: EntityId, year: Int): List<EntityId> {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_IDS_OF_OFFSPRING_BORN_TO_DAM_IN_YEAR,
+            arrayOf(damId.toString(), year.toString())
+        ).use { cursor ->
+            cursor.readAllItems { cursor.getEntityId(AnimalTable.Columns.ID) }
+        }
+    }
+
+    override fun numberOfStillbornsForDamInYear(damId: EntityId, sexId: EntityId, year: Int): Int {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_STILLBORNS_OF_SEX_FROM_DAM_IN_YEAR,
+            arrayOf(damId.toString(), sexId.toString(), year.toString())
+        ).use { cursor ->
+            cursor.takeIf { it.moveToFirst() }
+                ?.getInt(Sql.Columns.COUNT) ?: 0
+        }
+    }
+
     private fun appendOptionalSexStandardParam(arguments: Array<String>, sexStandard: SexStandard?): Array<String> {
         return sexStandard?.let {
             buildList{ addAll(arguments); add(it.code) }.toTypedArray()
@@ -1165,7 +1679,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         val codonFromId = Codon.fromId(characteristicId)
         val characteristic: GeneticCharacteristic? = when {
             codonFromId != null -> {
-                queryCodonCharacteristic(codonFromId, characteristicValueId, characteristicName)
+                queryCodonCharacteristic(codonFromId, characteristicValueId)
             }
             characteristicId == GeneticCharacteristic.ID_COAT_COLOR -> {
                 queryCoatColorCharacteristic(characteristicValueId, characteristicName)
@@ -1191,7 +1705,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    private fun queryCodonCharacteristic(codon: Codon, id: EntityId, name: String): CodonCharacteristic? {
+    private fun queryCodonCharacteristic(codon: Codon, id: EntityId): CodonCharacteristic? {
         val codonTable = GeneticCodonTable.from(codon)
         return databaseHandler.readableDatabase.rawQuery(
             sqlQueryForCodonCharacteristic(codonTable),
@@ -1200,7 +1714,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             cursor.readFirstItem {
                 CodonCharacteristic(
                     id = cursor.getEntityId(codonTable.Columns.ID),
-                    name = name,
+                    name = cursor.getString(GeneticCharacteristicTable.Columns.TABLE_DISPLAY_NAME),
                     codon = codon,
                     alleles = cursor.getString(codonTable.Columns.ALLELES)
                 )
@@ -1245,10 +1759,36 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         private const val COLUMN_NAME_EID_EXISTS = "eid_exists"
         private const val COLUMN_FEMALE_BREEDING_EXISTS = "female_breeding_exists"
 
-        private const val SQL_QUERY_ANIMAL_SPECIES =
+        private const val SQL_QUERY_ANIMAL_NAME =
+            """SELECT
+                ${AnimalTable.Columns.ID},
+                ${AnimalTable.Columns.NAME}
+                FROM ${AnimalTable.NAME}
+                WHERE ${AnimalTable.Columns.ID} = ?"""
+
+        private const val SQL_QUERY_FLOCK_PREFIX_FOR_ANIMAL =
+            """SELECT
+                ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.PREFIX}
+                FROM ${FlockPrefixTable.NAME}
+                JOIN ${AnimalFlockPrefixTable.NAME} ON
+                    ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.ID} =
+                    ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.FLOCK_PREFIX_ID}
+                WHERE ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.ANIMAL_ID} = ?1
+                AND ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.REGISTRY_COMPANY_ID} = ?2"""
+
+        private const val SQL_QUERY_ANIMAL_SPECIES_ID =
             """SELECT 
                 ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID}
                 FROM ${AnimalTable.NAME}
+                JOIN ${SexTable.NAME} ON ${SexTable.NAME}.${SexTable.Columns.ID} = 
+                    ${AnimalTable.NAME}.${AnimalTable.Columns.SEX_ID}
+                JOIN ${SpeciesTable.NAME} ON ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID} =
+                    ${SexTable.NAME}.${SexTable.Columns.SPECIES_ID}
+                WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?
+                LIMIT 1"""
+
+        private const val SQL_QUERY_ANIMAL_SPECIES =
+            """SELECT *FROM ${AnimalTable.NAME}
                 JOIN ${SexTable.NAME} ON ${SexTable.NAME}.${SexTable.Columns.ID} = 
                     ${AnimalTable.NAME}.${AnimalTable.Columns.SEX_ID}
                 JOIN ${SpeciesTable.NAME} ON ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID} =
@@ -1276,6 +1816,20 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 SELECT 1 FROM ${AnimalFemaleBreedingTable.NAME}
                 WHERE ${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?)
                 AS ${COLUMN_FEMALE_BREEDING_EXISTS}"""
+
+        private const val SQL_PREPEND_BIRTHED_ANIMAL_SEX_ABBR_TO_BIRTHING_NOTES =
+            """UPDATE ${AnimalFemaleBreedingTable.NAME}
+                SET ${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} =
+                ?2 || COALESCE(${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES}, ' '),
+                ${AnimalFemaleBreedingTable.Columns.MODIFIED} = ?3
+                WHERE ${AnimalFemaleBreedingTable.Columns.ID} = ?1"""
+
+        private const val  SQL_INCREMENT_FEMALE_BREEDING_NUMBER_BORN =
+            """UPDATE ${AnimalFemaleBreedingTable.NAME}
+                SET ${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN} =
+                ${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN} + 1,
+                ${AnimalFemaleBreedingTable.Columns.MODIFIED} = ?2
+                WHERE ${AnimalFemaleBreedingTable.Columns.ID} = ?1"""
 
         private const val SQL_INCREMENT_FEMALE_BREEDING_NUMBER_WEANED =
             """UPDATE ${AnimalFemaleBreedingTable.NAME}
@@ -1601,6 +2155,20 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     JOIN cte_sire_owner_ids
                     JOIN cte_dam_owner_ids"""
 
+        const val SQL_QUERY_ANIMAL_BREEDING_FOR_ANIMAL =
+            """SELECT
+                 ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ID},
+                 ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID},
+                 ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_ID},
+                 ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_PERCENTAGE},
+                 ${BreedTable.NAME}.${BreedTable.Columns.NAME}
+                FROM ${AnimalBreedTable.NAME}
+                JOIN ${BreedTable.NAME} ON
+                    ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_ID} =
+                    ${BreedTable.NAME}.${BreedTable.Columns.ID}
+                WHERE ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_PERCENTAGE} DESC"""
+
         private const val SQL_QUERY_ANIMAL_BREEDERS =
             """WITH
                 cte_animal_trait_ids AS (
@@ -1851,7 +2419,27 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalGeneticCharacteristicTable.Columns.DATE} DESC,
                 ${AnimalGeneticCharacteristicTable.Columns.TIME} DESC"""
 
-        const val SQL_QUERY_FEMALE_BREEDING =
+        const val SQL_QUERY_CODON_CHARACTERISTIC_FOR_ANIMAL =
+            """SELECT
+                 ${AnimalGeneticCharacteristicTable.Columns.ID},
+                 ${AnimalGeneticCharacteristicTable.Columns.ANIMAL_ID},
+                 ${AnimalGeneticCharacteristicTable.Columns.TABLE_ID},
+                 ${AnimalGeneticCharacteristicTable.Columns.VALUE_ID},
+                 CASE
+                    WHEN ${AnimalGeneticCharacteristicTable.Columns.CALCULATION_ID}
+                        = ${GeneticCharacteristic.CalculationMethod.ID_DNA_RAW} THEN 3
+                    WHEN ${AnimalGeneticCharacteristicTable.Columns.CALCULATION_ID}
+                        = ${GeneticCharacteristic.CalculationMethod.ID_PEDIGREE_RAW} THEN 2
+                    WHEN ${AnimalGeneticCharacteristicTable.Columns.CALCULATION_ID} 
+                        = ${GeneticCharacteristic.CalculationMethod.ID_OBSERVATION_RAW} THEN 1
+                    ELSE 0
+                 END AS ${Sql.Columns.PRIORITY}
+                FROM ${AnimalGeneticCharacteristicTable.NAME}
+                WHERE ${AnimalGeneticCharacteristicTable.Columns.ANIMAL_ID} = ?1
+                AND ${AnimalGeneticCharacteristicTable.Columns.TABLE_ID} = ?2
+                ORDER BY ${Sql.Columns.PRIORITY} DESC"""
+
+        const val SQL_QUERY_FEMALE_BREEDING_HISTORY =
             """SELECT
                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ID},
                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID},
@@ -1886,9 +2474,75 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} IS NOT NULL
                 AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} <> ''
                 ORDER BY EVENT_DATE DESC, EVENT_TIME DESC"""
-        
+
+        private const val SQL_QUERY_ANIMAL_FEMALE_BREEDING =
+            """SELECT
+                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ID},
+                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID},
+                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE},
+                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_TIME},
+                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES},
+                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN},
+                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED},
+                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH},
+                 ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ID},
+                 ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ANIMAL_ID},
+                 ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_IN},
+                 ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.TIME_IN},
+                 ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_OUT},
+                 ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.TIME_OUT},
+                 ${ServiceTypeTable.NAME}.${ServiceTypeTable.Columns.ID},
+                 ${ServiceTypeTable.NAME}.${ServiceTypeTable.Columns.NAME},
+                 ${ServiceTypeTable.NAME}.${ServiceTypeTable.Columns.ABBREVIATION},
+                 ${ServiceTypeTable.NAME}.${ServiceTypeTable.Columns.ORDER}
+                FROM ${AnimalFemaleBreedingTable.NAME}
+                LEFT OUTER JOIN ${AnimalMaleBreedingTable.NAME} ON
+                    ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.MALE_BREEDING_ID} =
+                    ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ID}
+                LEFT OUTER JOIN ${ServiceTypeTable.NAME} ON
+                    ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.SERVICE_TYPE_ID} =
+                    ${ServiceTypeTable.NAME}.${ServiceTypeTable.Columns.ID}
+                WHERE ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?"""
+
+        private const val SQL_QUERY_POTENTIAL_SIRES_BY_DAM_ID =
+            """SELECT
+                ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ID},
+                ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ANIMAL_ID},
+                ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_IN},
+                ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_OUT},
+                ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.SERVICE_TYPE_ID}
+                FROM ${AnimalMaleBreedingTable.NAME}
+                LEFT OUTER JOIN ${AnimalFemaleBreedingTable.NAME} ON
+                    ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.MALE_BREEDING_ID} = 
+                        ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ID}
+                INNER JOIN ${ServiceTypeTable.NAME} ON
+                    ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.SERVICE_TYPE_ID} = 
+                        ${ServiceTypeTable.NAME}.${ServiceTypeTable.Columns.ID}
+                WHERE ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?"""
+
+        private const val SQL_QUERY_IDS_OF_OFFSPRING_BORN_TO_DAM_IN_YEAR =
+            """SELECT ${AnimalTable.Columns.ID}
+                FROM ${AnimalTable.NAME}
+                WHERE ${AnimalTable.Columns.DAM_ID} = ?1
+                AND STRFTIME('%Y', ${AnimalTable.Columns.BIRTH_DATE}) = ?2"""
+
+        private const val SQL_QUERY_STILLBORNS_OF_SEX_FROM_DAM_IN_YEAR =
+            """SELECT COUNT(*) AS ${Sql.Columns.COUNT}
+                FROM ${AnimalTable.NAME}
+                WHERE ${AnimalTable.Columns.DAM_ID} = ?1
+                AND ${AnimalTable.Columns.SEX_ID} = ?2
+                AND ${AnimalTable.Columns.DEATH_REASON_ID} = ${DeathReason.ID_DEATH_REASON_STILLBORN_RAW}
+                AND STRFTIME('%Y', ${AnimalTable.Columns.BIRTH_DATE}) = ?3"""
+
         private fun sqlQueryForCodonCharacteristic(codonTable: GeneticCodonTable): String {
-            return """SELECT * FROM ${codonTable.NAME}
+            return """SELECT
+                 ${codonTable.NAME}.${codonTable.Columns.ID},
+                 ${codonTable.NAME}.${codonTable.Columns.ALLELES},
+                 ${codonTable.NAME}.${codonTable.Columns.ORDER},
+                 ${GeneticCharacteristicTable.NAME}.${GeneticCharacteristicTable.Columns.TABLE_DISPLAY_NAME}
+                FROM ${codonTable.NAME}
+                JOIN ${GeneticCharacteristicTable.NAME} ON
+                    ${GeneticCharacteristicTable.NAME}.${GeneticCharacteristicTable.Columns.ID} = '${codonTable.codon.id.raw}'
                 WHERE ${codonTable.Columns.ID} = ?"""
         }
 
@@ -2094,7 +2748,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 COALESCE(TABLE_BIRTH_TYPE.${BirthTypeTable.Columns.NAME}, '${BirthType.BIRTH_TYPE_MISSING}')
                     AS ${BirthTypeTable.Columns.NAME},
                 ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID},
-                COALESCE(TABLE_REAR_TYPE.${BirthTypeTable.Columns.NAME}, '${BirthType.REAR_TYPE_MISSING}')
+                COALESCE(TABLE_REAR_TYPE.${BirthTypeTable.Columns.NAME}, '${RearType.REAR_TYPE_MISSING}')
                     AS ${BirthTypeTable.Columns.REAR_TYPE_NAME}
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_BIRTH_TYPE
@@ -2105,7 +2759,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_REAR_TYPE
                     ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID} != 0
                         THEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID}
-                        ELSE ${BirthType.ID_UNKNOWN_RAW}
+                        ELSE ${RearType.ID_UNKNOWN_RAW}
                         END = TABLE_REAR_TYPE.${BirthTypeTable.Columns.ID}
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 
@@ -2256,7 +2910,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             WHERE ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ANIMAL_ID} = ?
             ORDER BY ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_DATE} DESC, 
                 ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.EVAL_TIME} DESC"""
-        
+
+        private fun animalNameFromCursor(cursor: Cursor): AnimalName {
+            return AnimalName(
+                id = cursor.getEntityId(AnimalTable.Columns.ID),
+                name = cursor.getString(AnimalTable.Columns.NAME)
+            )
+        }
+
         private fun animalBasicInfoFrom(cursor: Cursor): AnimalBasicInfo {
             val animalBasicInfo = AnimalBasicInfo(
                 id = cursor.getEntityId(AnimalTable.Columns.ID),
@@ -2563,6 +3224,56 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 birthingNotes = cursor.getString(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES),
                 eventDate = cursor.getLocalDate("EVENT_DATE"),
                 eventTime = cursor.getLocalTime("EVENT_TIME"),
+            )
+        }
+
+        private fun animalBreedFromCursor(cursor: Cursor): AnimalBreed {
+            return AnimalBreed(
+                id = cursor.getEntityId(AnimalBreedTable.Columns.ID),
+                animalId = cursor.getEntityId(AnimalBreedTable.Columns.ANIMAL_ID),
+                breedId = cursor.getEntityId(AnimalBreedTable.Columns.BREED_ID),
+                breedName = cursor.getString(BreedTable.Columns.NAME),
+                percentage = cursor.getFloat(AnimalBreedTable.Columns.BREED_PERCENTAGE)
+            )
+        }
+
+        private fun animalFemaleBreedingFromCursor(cursor: Cursor): AnimalFemaleBreeding {
+            return AnimalFemaleBreeding(
+                id = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ID),
+                animalId = cursor.getEntityId(
+                    "${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID}"
+                ),
+                birthingDate = cursor.getOptLocalDate(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE),
+                birthingTime = cursor.getOptLocalTime(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME),
+                birthingNotes = cursor.getOptString(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES) ?: "",
+                numberOfAnimalsBorn = cursor.getInt(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN),
+                numberOfAnimalsWeaned = cursor.getInt(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED),
+                gestationLength = cursor.getInt(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH),
+                maleBreeding = cursor.takeIf { !it.isNull(AnimalMaleBreedingTable.Columns.ID) }?.let {
+                    AnimalMaleBreeding(
+                        id = cursor.getEntityId(AnimalMaleBreedingTable.Columns.ID),
+                        animalId = cursor.getEntityId(
+                            "${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ANIMAL_ID}"
+                        ),
+                        dateIn = cursor.getLocalDate(AnimalMaleBreedingTable.Columns.DATE_IN),
+                        timeIn = cursor.getLocalTime(AnimalMaleBreedingTable.Columns.TIME_IN),
+                        dateOut = cursor.getOptLocalDate(AnimalMaleBreedingTable.Columns.DATE_OUT),
+                        timeOut = cursor.getOptLocalTime(AnimalMaleBreedingTable.Columns.TIME_OUT),
+                        serviceType = ServiceTypeTable.serviceTypeFromCursor(cursor)
+                    )
+                }
+            )
+        }
+
+        private fun animalMaleBreedingFromCursor(cursor: Cursor): AnimalMaleBreeding {
+            return AnimalMaleBreeding(
+                id = cursor.getEntityId(AnimalMaleBreedingTable.Columns.ID),
+                animalId = cursor.getEntityId(AnimalMaleBreedingTable.Columns.ANIMAL_ID),
+                dateIn = cursor.getLocalDate(AnimalMaleBreedingTable.Columns.DATE_IN),
+                timeIn = cursor.getLocalTime(AnimalMaleBreedingTable.Columns.TIME_IN),
+                dateOut = cursor.getOptLocalDate(AnimalMaleBreedingTable.Columns.DATE_OUT),
+                timeOut = cursor.getOptLocalTime(AnimalMaleBreedingTable.Columns.TIME_OUT),
+                serviceType = ServiceTypeTable.serviceTypeFromCursor(cursor)
             )
         }
     }

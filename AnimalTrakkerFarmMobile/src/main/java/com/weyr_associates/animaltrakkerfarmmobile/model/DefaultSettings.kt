@@ -30,7 +30,7 @@ data class DefaultSettings(
     val eidIdLocation: EntityId,
     val farmKeepMaleFemaleIdColorSame: Boolean,
     val farmIdBasedOnEid: Boolean,
-    val farmIdNumberDigitsFromEid: Boolean,
+    val farmIdNumberDigitsFromEid: Int,
     val farmIdColorMale: EntityId,
     val farmIdColorFemale: EntityId,
     val farmIdLocation: EntityId,

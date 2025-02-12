@@ -89,7 +89,7 @@ object DefaultSettingsTable {
             eidIdLocation = getEntityId(Columns.EID_TAG_LOCATION),
             farmKeepMaleFemaleIdColorSame = getBoolean(Columns.FARM_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
             farmIdBasedOnEid = getBoolean(Columns.FARM_TAG_BASED_ON_EID_TAG),
-            farmIdNumberDigitsFromEid = getBoolean(Columns.FARM_TAG_NUMBER_DIGITS_FROM_EID),
+            farmIdNumberDigitsFromEid = getInt(Columns.FARM_TAG_NUMBER_DIGITS_FROM_EID),
             farmIdColorMale = getEntityId(Columns.FARM_TAG_COLOR_MALE),
             farmIdColorFemale = getEntityId(Columns.FARM_TAG_COLOR_FEMALE),
             farmIdLocation = getEntityId(Columns.FARM_TAG_LOCATION),

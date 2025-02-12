@@ -2,27 +2,37 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository
 
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreed
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalFemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalName
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalOwnership
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
+import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
+import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
-import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
+import com.weyr_associates.animaltrakkerfarmmobile.model.SireInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 
 interface AnimalRepository {
     suspend fun searchAnimalsByIdType(
@@ -38,19 +48,27 @@ interface AnimalRepository {
         sexStandard: SexStandard? = null
     ): List<AnimalBasicInfo>
 
+    fun queryAnimalName(animalId: EntityId): AnimalName?
+
+    fun queryAnimalSpecies(animalId: EntityId): Species?
+
+    fun queryAnimalFlockPrefix(animalId: EntityId, registryCompanyId: EntityId): String
+
     suspend fun queryAnimalBasicInfoByAnimalId(animalId: EntityId): AnimalBasicInfo?
 
     suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo?
 
     suspend fun queryAnimalDetailsByAnimalId(animalId: EntityId): AnimalDetails?
 
-    suspend fun queryAnimalSpecies(animalId: EntityId): EntityId?
+    fun queryAnimalSpeciesId(animalId: EntityId): EntityId?
 
     suspend fun queryEIDExistence(eidNumber: String): Boolean
 
     suspend fun queryEIDExistenceForUpdate(idToUpdate: EntityId, eidNumber: String): Boolean
 
-    suspend fun queryAnimalCurrentPremise(animalId: EntityId): EntityId
+    fun queryAnimalCurrentOwnership(animalId: EntityId): AnimalOwnership?
+
+    fun queryAnimalCurrentPremise(animalId: EntityId): EntityId
 
     suspend fun queryAnimalLifetime(animalId: EntityId): AnimalLifetime?
 
@@ -59,6 +77,14 @@ interface AnimalRepository {
     suspend fun queryAnimalParentage(animalId: EntityId): AnimalParentage?
 
     suspend fun queryAnimalBreeders(animalId: EntityId): AnimalBreeders?
+
+    fun queryAnimalBreedInfo(animalId: EntityId): List<AnimalBreed>
+
+    fun updateAnimalBreedInfo(
+        animalId: EntityId,
+        breedInfo: List<BreedPart>,
+        timeStamp: LocalDateTime
+    )
 
     suspend fun queryAnimalLastEvaluationWeight(animalId: EntityId): AnimalWeight?
 
@@ -76,13 +102,64 @@ interface AnimalRepository {
 
     suspend fun queryGeneticCharacteristics(animalId: EntityId): AnimalGeneticCharacteristics
 
+    fun addCoatColorCharacteristicForAnimal(
+        animalId: EntityId,
+        valueId: EntityId,
+        methodId: EntityId,
+        timeStamp: LocalDateTime
+    )
+
+    fun queryCodonForAnimal(animalId: EntityId, codon: Codon): CodonCharacteristic?
+
+    fun addCodonCharacteristicForAnimal(
+        animalId: EntityId,
+        codon: Codon,
+        valueId: EntityId,
+        methodId: EntityId,
+        timeStamp: LocalDateTime
+    )
+
     suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreedingHistoryEntry>
 
-    suspend fun addAnimal(
-        animalName: String,
-        breedId: EntityId,
-        sexId: EntityId,
+    fun queryFemaleBreedingRecords(animalId: EntityId): List<AnimalFemaleBreeding>
+
+    fun queryFemaleBreedingRecordForBirthdate(animalId: EntityId, birthDate: LocalDate): AnimalFemaleBreeding?
+
+    fun addFemaleBreedingRecordForBirthdate(
+        animalId: EntityId,
         birthDate: LocalDate,
+        birthTime: LocalTime? = null
+    ): EntityId
+
+    fun updateFemaleBreedingRecordBirthingDate(
+        femaleBreedingRecordId: EntityId,
+        birthingDate: LocalDate,
+        birthingTime: LocalTime,
+        timeStamp: LocalDateTime
+    )
+
+    fun updateBirthingNotesForBirth(
+        femaleBreedingRecordId: EntityId,
+        sexAbbreviation: String,
+        timeStamp: LocalDateTime
+    )
+
+    fun incrementNumberOfAnimalsBorn(
+        femaleBreedingRecordId: EntityId,
+        timeStamp: LocalDateTime
+    )
+
+    suspend fun querySireForOffspringFrom(animalId: EntityId): SireInfo
+
+    fun addAnimal(
+        animalName: String,
+        breeding: List<BreedPart>,
+        sexId: EntityId,
+        damId: EntityId? = null,
+        sireId: EntityId? = null,
+        birthDate: LocalDate,
+        birthTime: LocalTime? = null,
+        birthOrder: Int? = null,
         birthTypeId: EntityId,
         rearTypeId: EntityId,
         ownerId: EntityId,
@@ -90,8 +167,12 @@ interface AnimalRepository {
         ownerPremiseId: EntityId,
         breederId: EntityId,
         breederTypeCode: Int,
+        weight: Float? = null,
+        weightUnitsId: EntityId? = null,
         timeStampOn: LocalDateTime
     ): EntityId
+
+    fun updateBirthType(animalIds: List<EntityId>, birthTypeId: EntityId)
 
     suspend fun addNotesToAnimal(
         animalId: EntityId,
@@ -118,7 +199,7 @@ interface AnimalRepository {
         timeStamp: LocalDateTime
     )
 
-    suspend fun addIdToAnimal(
+    fun addIdToAnimal(
         animalId: EntityId,
         idTypeId: EntityId,
         idColorId: EntityId,
@@ -205,7 +286,7 @@ interface AnimalRepository {
         timeStampOn: LocalDateTime
     ): EntityId
 
-    suspend fun markAnimalDeceased(
+    fun markAnimalDeceased(
         animalId: EntityId,
         deathReasonId: EntityId,
         deathDate: LocalDate,
@@ -217,6 +298,15 @@ interface AnimalRepository {
         weight: Float,
         weightUnits: UnitOfMeasure,
         ageInDays: Long,
+        timeStamp: LocalDateTime
+    )
+
+    fun recordBirthEvaluation(
+        animalId: EntityId,
+        lambEaseId: EntityId,
+        suckReflexId: EntityId,
+        birthWeight: Float?,
+        birthWeightUnitsId: EntityId?,
         timeStamp: LocalDateTime
     )
 
@@ -233,4 +323,7 @@ interface AnimalRepository {
         animalId: EntityId,
         timeStamp: LocalDateTime
     )
+
+    fun idsOfOffspringBornInYear(damId: EntityId, year: Int): List<EntityId>
+    fun numberOfStillbornsForDamInYear(damId: EntityId, sexId: EntityId, year: Int): Int
 }

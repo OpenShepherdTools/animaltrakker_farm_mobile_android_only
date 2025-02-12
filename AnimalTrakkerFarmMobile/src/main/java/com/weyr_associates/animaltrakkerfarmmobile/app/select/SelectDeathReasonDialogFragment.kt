@@ -25,6 +25,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
 import com.weyr_associates.animaltrakkerfarmmobile.repository.database.DeathReasonRepositoryImpl
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class SelectDeathReasonDialogFragment : SelectItemDialogFragment<DeathReason>(
     DeathReason::class.java,
@@ -73,7 +75,9 @@ class SelectDeathReasonDialogFragment : SelectItemDialogFragment<DeathReason>(
 
                 private suspend fun loadUserInfo(): Pair<EntityId?, UserType?> {
                     userInfo?.let { return it }
-                    val defaultSettings = loadActiveDefaultSettings()
+                    val defaultSettings = withContext(Dispatchers.IO) {
+                        loadActiveDefaultSettings()
+                    }
                     return Pair(defaultSettings.userId, defaultSettings.userType)
                         .also { userInfo = it }
                 }
