@@ -880,7 +880,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         ContentValues().apply {
                             put(AnimalBreedTable.Columns.ANIMAL_ID, animalId)
                             put(AnimalBreedTable.Columns.BREED_ID, breedPart.breedId)
-                            put(AnimalBreedTable.Columns.BREED_PERCENTAGE, 100)
+                            put(AnimalBreedTable.Columns.BREED_PERCENTAGE, breedPart.percentage)
                             put(AnimalBreedTable.Columns.CREATED, createdAtDateTimeString)
                             put(AnimalBreedTable.Columns.MODIFIED, createdAtDateTimeString)
                         }
