@@ -643,7 +643,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME, Sql.formatTime(birthingTime))
                         put(AnimalFemaleBreedingTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
                     },
-                    "${AnimalFemaleBreedingTable.Columns.ID} ?",
+                    "${AnimalFemaleBreedingTable.Columns.ID} = ?",
                     arrayOf(femaleBreedingRecordId.toString())
                 )
                 setTransactionSuccessful()
