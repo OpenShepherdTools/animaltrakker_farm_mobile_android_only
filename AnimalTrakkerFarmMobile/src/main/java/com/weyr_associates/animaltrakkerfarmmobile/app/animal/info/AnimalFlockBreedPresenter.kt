@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
+import android.annotation.SuppressLint
 import android.content.Context
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoSectionFlockBreedBinding
@@ -19,13 +20,16 @@ class AnimalFlockBreedPresenter(binding: ViewAnimalInfoSectionFlockBreedBinding?
             bindViews()
         }
 
+    @SuppressLint("DefaultLocale")
     private fun bindViews() {
         val binding = binding ?: return
         val context = binding.root.context
         binding.textFlockName.text = animalBasicInfo?.let {
             it.flockPrefix ?: getNotApplicableString(context)
         } ?: ""
-        binding.textBreedName.text = animalBasicInfo?.breedName ?: ""
+        binding.textBreedName.text = animalBasicInfo?.let {
+            "${it.breedName} ${String.format("%.0f", it.breedPercentage)}%"
+        } ?: ""
     }
 
     private fun getNotApplicableString(context: Context): String {

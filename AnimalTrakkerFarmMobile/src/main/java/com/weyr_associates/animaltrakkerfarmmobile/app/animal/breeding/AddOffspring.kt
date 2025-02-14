@@ -280,21 +280,14 @@ class AddOffspring(
             .apply { addAll(sireBreeding.map { it.breedId }) }
             .apply { addAll(damBreeding.map { it.breedId })}
 
-        val relevantBreedNames = mutableMapOf<EntityId, String>().apply {
-            putAll(sireBreeding.associate { Pair(it.breedId, it.breedName) })
-            putAll(damBreeding.associate { Pair(it.breedId, it.breedName) })
-        }
-
         val breeding = relevantBreeds.map { breedId ->
             val sirePercentage = (sireBreeding.filter { it.breedId == breedId }
                 .sumOf { it.percentage.toDouble() } / 2.0).toFloat()
             val damPercentage = (damBreeding.filter { it.breedId == breedId }
                 .sumOf { it.percentage.toDouble() } / 2.0).toFloat()
             val combinedPercentage = sirePercentage + damPercentage
-            val breedName = requireNotNull(relevantBreedNames[breedId])
             BreedPart(
                 breedId,
-                breedName,
                 combinedPercentage
             )
         }.toMutableList()
@@ -305,7 +298,6 @@ class AddOffspring(
             breeding.add(
                 BreedPart(
                     breedId = Breed.ID_UNKNOWN_BREED,
-                    breedName = "Unknown",
                     percentage = (100.0 - breedingPercentageTotal.toDouble()).toFloat()
                 )
             )

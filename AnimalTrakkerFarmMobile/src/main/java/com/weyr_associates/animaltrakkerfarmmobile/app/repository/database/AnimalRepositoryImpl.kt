@@ -2161,7 +2161,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                  ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID},
                  ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_ID},
                  ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_PERCENTAGE},
-                 ${BreedTable.NAME}.${BreedTable.Columns.NAME}
+                 ${BreedTable.NAME}.${BreedTable.Columns.NAME},
+                 ${BreedTable.NAME}.${BreedTable.Columns.ABBREVIATION}
                 FROM ${AnimalBreedTable.NAME}
                 JOIN ${BreedTable.NAME} ON
                     ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_ID} =
@@ -2559,6 +2560,24 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             """SELECT * FROM ${GeneticCoatColorTable.NAME}
                 WHERE ${GeneticCoatColorTable.Columns.ID} = ?"""
 
+        private const val SQL_QUERY_ANIMAL_BREEDS_PARTITIONED_ANIMAL_ID =
+            """SELECT
+                ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID},
+                ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_ID},
+                ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_PERCENTAGE},
+                ${BreedTable.NAME}.${BreedTable.Columns.NAME},
+                ${BreedTable.NAME}.${BreedTable.Columns.ABBREVIATION},
+                ${BreedTable.NAME}.${BreedTable.Columns.ORDER},
+                ROW_NUMBER() OVER (
+                    PARTITION BY ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID}
+                    ORDER BY ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_PERCENTAGE} DESC,
+                    ${BreedTable.NAME}.${BreedTable.Columns.ORDER}
+                ) breed_percentage_seq
+            FROM ${AnimalBreedTable.NAME}
+            INNER JOIN ${BreedTable.NAME}
+                ON ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_ID} 
+                    = ${BreedTable.NAME}.${BreedTable.Columns.ID}"""
+
         /**
          * Uses of this base query for animal basic info MUST
          * include [QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS]
@@ -2594,9 +2613,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.TIME_ON},
                     ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID},
                     ${SpeciesTable.NAME}.${SpeciesTable.Columns.COMMON_NAME},
-                    ${BreedTable.NAME}.${BreedTable.Columns.ID},
-                    ${BreedTable.NAME}.${BreedTable.Columns.NAME},
-                    ${BreedTable.NAME}.${BreedTable.Columns.ABBREVIATION},
+                    ${AnimalBreedTable.NAME}.${BreedTable.Columns.ID},
+                    ${AnimalBreedTable.NAME}.${BreedTable.Columns.NAME},
+                    ${AnimalBreedTable.NAME}.${BreedTable.Columns.ABBREVIATION},
+                    ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_PERCENTAGE},
                     ${SexTable.NAME}.${SexTable.Columns.ID},
                     ${SexTable.NAME}.${SexTable.Columns.NAME},
                     ${SexTable.NAME}.${SexTable.Columns.ABBREVIATION},
@@ -2637,13 +2657,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     SELECT
                         ${AnimalBreedTable.Columns.ANIMAL_ID},
                         ${AnimalBreedTable.Columns.BREED_ID},
-                        MAX(${AnimalBreedTable.Columns.BREED_PERCENTAGE}) AS ${AnimalBreedTable.Columns.BREED_PERCENTAGE}
-                    FROM ${AnimalBreedTable.NAME}
-                    GROUP BY ${AnimalBreedTable.Columns.ANIMAL_ID}
+                        ${AnimalBreedTable.Columns.BREED_PERCENTAGE},
+                        ${BreedTable.Columns.NAME},
+                        ${BreedTable.Columns.ABBREVIATION}
+                    FROM (
+                        $SQL_QUERY_ANIMAL_BREEDS_PARTITIONED_ANIMAL_ID
+                    )
+                    WHERE breed_percentage_seq = 1 
                 ) AS ${AnimalBreedTable.NAME}
-                    ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID}
-                INNER JOIN ${BreedTable.NAME}
-                    ON ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_ID} = ${BreedTable.NAME}.${BreedTable.Columns.ID}"""
+                    ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID}"""
 
         private const val ORDER_BY_FOR_ANIMAL_BASIC_INFO =
             """ORDER BY
@@ -2942,6 +2964,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 breedId = cursor.getEntityId(BreedTable.Columns.ID),
                 breedName = cursor.getString(BreedTable.Columns.NAME),
                 breedAbbreviation = cursor.getString(BreedTable.Columns.ABBREVIATION),
+                breedPercentage = cursor.getFloat(AnimalBreedTable.Columns.BREED_PERCENTAGE),
                 sexId = cursor.getEntityId(SexTable.Columns.ID),
                 sexName = cursor.getString(SexTable.Columns.NAME),
                 sexAbbreviation = cursor.getString(SexTable.Columns.ABBREVIATION),
@@ -3238,6 +3261,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 animalId = cursor.getEntityId(AnimalBreedTable.Columns.ANIMAL_ID),
                 breedId = cursor.getEntityId(AnimalBreedTable.Columns.BREED_ID),
                 breedName = cursor.getString(BreedTable.Columns.NAME),
+                breedAbbreviation = cursor.getString(BreedTable.Columns.ABBREVIATION),
                 percentage = cursor.getFloat(AnimalBreedTable.Columns.BREED_PERCENTAGE)
             )
         }
