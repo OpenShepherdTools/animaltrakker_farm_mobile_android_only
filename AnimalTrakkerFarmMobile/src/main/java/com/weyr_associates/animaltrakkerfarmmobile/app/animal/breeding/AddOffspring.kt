@@ -97,7 +97,7 @@ class AddOffspring(
                     damPremiseId.takeIf { it != EntityId.UNKNOWN }
                         ?: defaultSettings.ownerPremiseId,
                     requireNotNull(defaultSettings.breederId),
-                    0,
+                    requireNotNull(defaultSettings.breederType),
                     birthWeight,
                     birthWeightUnitsId,
                     timeStamp
@@ -290,7 +290,7 @@ class AddOffspring(
                 .sumOf { it.percentage.toDouble() } / 2.0).toFloat()
             val damPercentage = (damBreeding.filter { it.breedId == breedId }
                 .sumOf { it.percentage.toDouble() } / 2.0).toFloat()
-            val combinedPercentage =  sirePercentage + damPercentage
+            val combinedPercentage = sirePercentage + damPercentage
             val breedName = requireNotNull(relevantBreedNames[breedId])
             BreedPart(
                 breedId,
