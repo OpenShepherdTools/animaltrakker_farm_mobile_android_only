@@ -2144,16 +2144,16 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             WHERE ${CompanyTable.Columns.ID} = _DAM_${OwnerUnion.Columns.ID})
                         ELSE 'Unknown Dam Owner'
                     END AS _DAM_${OwnerUnion.Columns.NAME},
-                    _SIRE_${FlockPrefixTable.Columns.ID},
-                    _SIRE_${FlockPrefixTable.Columns.PREFIX},
-                    _DAM_${FlockPrefixTable.Columns.ID},
-                    _DAM_${FlockPrefixTable.Columns.PREFIX}
+                    COALESCE(_SIRE_${FlockPrefixTable.Columns.ID}, ${Sql.ID_NULL}) AS _SIRE_${FlockPrefixTable.Columns.ID},
+                    COALESCE(_SIRE_${FlockPrefixTable.Columns.PREFIX}, '${Sql.UNKNOWN}') AS _SIRE_${FlockPrefixTable.Columns.PREFIX},
+                    COALESCE(_DAM_${FlockPrefixTable.Columns.ID}, ${Sql.ID_NULL}) _DAM_${FlockPrefixTable.Columns.ID},
+                    COALESCE(_DAM_${FlockPrefixTable.Columns.PREFIX}, '${Sql.UNKNOWN}') AS _DAM_${FlockPrefixTable.Columns.PREFIX}
                     FROM cte_animal_trait_ids
-                    JOIN cte_lookup_parent_ids 
-                    JOIN cte_sire_flock_info
-                    JOIN cte_dam_flock_info
-                    JOIN cte_sire_owner_ids
-                    JOIN cte_dam_owner_ids"""
+                    LEFT OUTER JOIN cte_lookup_parent_ids 
+                    LEFT OUTER JOIN cte_sire_flock_info
+                    LEFT OUTER JOIN cte_dam_flock_info
+                    LEFT OUTER JOIN cte_sire_owner_ids
+                    LEFT OUTER JOIN cte_dam_owner_ids"""
 
         const val SQL_QUERY_ANIMAL_BREEDING_FOR_ANIMAL =
             """SELECT
@@ -2352,7 +2352,12 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     CASE
                         WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 0 
                         THEN (
-                            SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
+                            SELECT 
+                                CASE 
+                                    WHEN ${ContactTable.Columns.FIRST_NAME} <> ${ContactTable.Columns.LAST_NAME}
+                                    THEN ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
+                                    ELSE ${ContactTable.Columns.LAST_NAME}
+                                END
                             FROM ${ContactTable.NAME} 
                             WHERE ${ContactTable.Columns.ID} = ${AnimalRegistrationTable.Columns.BREEDER_ID}
                         )
@@ -2395,10 +2400,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         ELSE 'Unknown Dam Breeder'
                     END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_NAME}
                     FROM cte_animal_trait_ids
-                    JOIN cte_lookup_parent_ids
-                    JOIN cte_animal_breeder_ids
-                    JOIN cte_sire_breeder_ids
-                    JOIN cte_dam_breeder_ids"""
+                    LEFT OUTER JOIN cte_lookup_parent_ids
+                    LEFT OUTER JOIN cte_animal_breeder_ids
+                    LEFT OUTER JOIN cte_sire_breeder_ids
+                    LEFT OUTER JOIN cte_dam_breeder_ids"""
 
         const val SQL_QUERY_ANIMAL_ALERTS =
             """SELECT * FROM ${AnimalAlertTable.NAME}
