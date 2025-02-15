@@ -32,6 +32,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCoatColor
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.RearType
 import com.weyr_associates.animaltrakkerfarmmobile.model.ServiceType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
@@ -44,6 +45,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -137,6 +139,16 @@ class AddOffspringViewModel(
     private val _shouldMarkDam = MutableStateFlow(false)
     val shouldMarkDam = _shouldMarkDam.asStateFlow()
 
+    val canMarkDam = combine(
+        idEntryManager.selectedIdType1,
+        idEntryManager.selectedIdType2,
+        idEntryManager.selectedIdType3
+    ) { idType1, idType2, idType3 ->
+        idType1?.id == IdType.ID_TYPE_ID_PAINT ||
+        idType2?.id == IdType.ID_TYPE_ID_PAINT ||
+        idType3?.id == IdType.ID_TYPE_ID_PAINT
+    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
+
     val canClearData = combine9(
         selectedRearType, selectedSex,
         selectedLambEase, selectedSuckReflex, selectedCoatColor,
@@ -223,6 +235,13 @@ class AddOffspringViewModel(
                         }
                     }
                     setIsEditable(!isStillborn)
+                }
+            }
+        }
+        viewModelScope.launch {
+            canMarkDam.collectLatest { canMark ->
+                if (!canMark) {
+                    _shouldMarkDam.update { false }
                 }
             }
         }
