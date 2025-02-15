@@ -795,7 +795,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTable.Columns.BIRTH_TIME, birthTimeString)
                         put(AnimalTable.Columns.BIRTH_TYPE_ID, birthTypeId)
                         if (weight != null && weightUnitsId != null) {
-                            put(AnimalTable.Columns.BIRTH_WEIGHT, weight)
+                            put(AnimalTable.Columns.BIRTH_WEIGHT, Sql.floatWithPrecision(weight))
                             put(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID, weightUnitsId)
                         } else {
                             put(AnimalTable.Columns.BIRTH_WEIGHT, Sql.NULLISH)
