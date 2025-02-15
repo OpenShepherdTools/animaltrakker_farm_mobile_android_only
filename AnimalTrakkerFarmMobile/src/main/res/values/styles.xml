@@ -140,5 +140,6 @@
         <item name="android:textAppearance">@style/Widget.AnimalTrakker.InputLabel</item>
         <item name="android:drawablePadding">@dimen/interior_spacing_margin</item>
         <item name="android:button">@drawable/ic_check_box_large</item>
+        <item name="android:buttonTint">@color/tint_checkbox_button</item>
     </style>
 </resources>

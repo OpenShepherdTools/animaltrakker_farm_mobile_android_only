@@ -42,6 +42,10 @@ class CheckIdCombinationValidity {
         return performCommonChecks(idEntries) ?: Success(Unit)
     }
 
+    fun whenAddingOffspring(idEntries: List<IdEntry>): Result<Unit, IdsValidationError> {
+        return performCommonChecks(idEntries) ?: Success(Unit)
+    }
+
     fun whenAddingIdToAnimal(idEntry: IdEntry, existingEntries: List<IdEntry>): Result<Unit, IdsValidationError> {
         val allEntries = buildList {
             addAll(existingEntries)

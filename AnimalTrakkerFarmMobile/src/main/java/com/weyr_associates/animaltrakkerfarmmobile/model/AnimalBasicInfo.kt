@@ -18,6 +18,7 @@ data class AnimalBasicInfo(
     val breedId: EntityId,
     val breedName: String,
     val breedAbbreviation: String,
+    val breedPercentage: Float,
     val sexId: EntityId,
     val sexName: String,
     val sexAbbreviation: String,

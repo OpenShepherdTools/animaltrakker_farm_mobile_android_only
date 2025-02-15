@@ -212,6 +212,9 @@ class AddOffspringActivity : AppCompatActivity() {
         collectLatestOnStart(viewModel.shouldMarkDam) { isDamMarked ->
             binding.checkIsDamMarked.isChecked = isDamMarked
         }
+        collectLatestOnStart(viewModel.canMarkDam) { canMarkDam ->
+            binding.checkIsDamMarked.isEnabled = canMarkDam
+        }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
     }
 
