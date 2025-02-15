@@ -221,6 +221,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override fun queryAnimalIds(animalId: EntityId): List<IdBasicInfo> {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_ANIMAL_IDS,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            cursor.readAllItems(::idBasicInfoFrom)
+        }
+    }
+
     override fun queryAnimalFlockPrefix(animalId: EntityId, registryCompanyId: EntityId): String {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_FLOCK_PREFIX_FOR_ANIMAL,
@@ -1765,6 +1774,20 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalTable.Columns.NAME}
                 FROM ${AnimalTable.NAME}
                 WHERE ${AnimalTable.Columns.ID} = ?"""
+
+        private const val SQL_QUERY_ANIMAL_IDS =
+            """SELECT * FROM ${AnimalIdInfoTable.NAME}
+                JOIN ${IdColorTable.NAME} 
+                    ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.MALE_ID_COLOR_ID} = ${IdColorTable.NAME}.${IdColorTable.Columns.ID}
+                JOIN ${IdLocationTable.NAME}
+                    ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_LOCATION_ID} = ${IdLocationTable.NAME}.${IdLocationTable.Columns.ID}
+                JOIN ${IdTypeTable.NAME}
+                    ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID}
+                WHERE ${AnimalIdInfoTable.Columns.ANIMAL_ID} = ?
+                AND (
+                    ${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
+                    OR ${AnimalIdInfoTable.Columns.DATE_OFF} = ''
+                )"""
 
         private const val SQL_QUERY_FLOCK_PREFIX_FOR_ANIMAL =
             """SELECT
