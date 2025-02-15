@@ -441,7 +441,7 @@ class AddOffspringViewModel(
         //and how many of each ID type can be on an animal at the same time.
 
         val idEntryComboCheck = idValidations.checkIdCombinationValidity
-            .whenAddingAnimal(idEntries)
+            .whenAddingOffspring(idEntries)
 
         if (idEntryComboCheck is Result.Failure) {
             return Result.Failure(InvalidIdCombination(idEntryComboCheck.error))
