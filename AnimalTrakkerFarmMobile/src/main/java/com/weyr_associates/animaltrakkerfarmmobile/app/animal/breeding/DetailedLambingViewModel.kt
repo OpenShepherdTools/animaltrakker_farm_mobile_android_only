@@ -118,6 +118,13 @@ class DetailedLambingViewModel(
         animalInfoLookup.lookupAnimalInfoByEIDNumber(eidNumber)
     }
 
+    fun refreshAnimalInfo() {
+        val state = animalInfoLookup.animalInfoState.value.takeAs<AnimalInfoState.Loaded>()
+        if (state != null) {
+            animalInfoLookup.lookupAnimalInfoById(state.animalBasicInfo.id)
+        }
+    }
+
     override fun resetAnimalInfo() {
         animalInfoLookup.resetAnimalInfo()
     }

@@ -33,7 +33,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.ob
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
-import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOnlyIdentity
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingIdentityAndContent
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
@@ -177,6 +177,7 @@ class DetailedLambingActivity : AppCompatActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQUEST_CODE_ADD_OFFSPRING) {
+            viewModel.refreshAnimalInfo()
             viewModel.refreshBreedingHistory()
         } else {
             super.onActivityResult(requestCode, resultCode, data)
@@ -237,7 +238,7 @@ class DetailedLambingActivity : AppCompatActivity() {
     }
 
     private class FemaleBreedingHistoryAdapter : ListAdapter<FemaleBreedingHistoryEntry, FemaleBreedingViewHolder>(
-        itemCallbackUsingOnlyIdentity()
+        itemCallbackUsingIdentityAndContent()
     ) {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FemaleBreedingViewHolder {
             return FemaleBreedingViewHolder(
