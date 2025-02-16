@@ -1,16 +1,21 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.farm.BaseFarmTagOnEIDFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInput
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.Event
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.IdEntryField
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.InputEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.IdConfigs
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,12 +25,25 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class IdEntryManager(
     private val coroutineScope: CoroutineScope,
     private val idTypeRepository: IdTypeRepository,
+    private val idColorRepository: IdColorRepository,
+    private val idLocationRepository: IdLocationRepository,
+    private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
+    private val baseFarmTagOnEIDFeature: BaseFarmTagOnEIDFeature,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : IdEntryEditor {
+
+    private var eidIdType: IdType? = null
+    private var eidIdColor: IdColor? = null
+    private var eidIdLocation: IdLocation? = null
+
+    private var farmIdType: IdType? = null
+    private var farmIdColor: IdColor? = null
+    private var farmIdLocation: IdLocation? = null
 
     private val _isEditable = MutableStateFlow(true)
     override val isEditable = _isEditable.asStateFlow()
@@ -78,6 +96,18 @@ class IdEntryManager(
 
     private val _events = MutableSharedFlow<Event>()
     override val events = _events.asSharedFlow()
+
+    init {
+        coroutineScope.launch {
+            withContext(Dispatchers.IO) {
+                val defaultSettings = loadActiveDefaultSettings()
+                eidIdColor = idColorRepository.queryIdColor(defaultSettings.eidColorMale)
+                eidIdLocation = idLocationRepository.queryIdLocation(defaultSettings.eidIdLocation)
+                farmIdColor = idColorRepository.queryIdColor(defaultSettings.farmIdColorMale)
+                farmIdLocation = idLocationRepository.queryIdLocation(defaultSettings.farmIdLocation)
+            }
+        }
+    }
 
     fun applyConfigs(idConfigs: IdConfigs) {
         selectIdType1(idConfigs.primary.idType)
@@ -188,8 +218,18 @@ class IdEntryManager(
     override fun onEIDScanned(eidString: String) {
         coroutineScope.launch {
             idNumber1 = eidString
-            _selectedIdType1.update { idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_EID) }
+            _selectedIdType1.update { loadEidIdType() }
+            _selectedIdColor1.update { eidIdColor }
+            _selectedIdLocation1.update { eidIdLocation }
             postEvent(InputEvent.IdNumber1Changed)
+            val farmTagEIDNumber = baseFarmTagOnEIDFeature.extractFarmTagPrefixFromEID(eidString)
+            if (!farmTagEIDNumber.isNullOrBlank()) {
+                idNumber2 = farmTagEIDNumber
+                _selectedIdType2.update { loadFarmIdType() }
+                _selectedIdColor2.update { farmIdColor }
+                _selectedIdLocation2.update { farmIdLocation }
+                postEvent(InputEvent.IdNumber2Changed)
+            }
         }
     }
 
@@ -256,6 +296,18 @@ class IdEntryManager(
                 }
             }
         }
+    }
+
+    private suspend fun loadEidIdType(): IdType {
+        return eidIdType ?: requireNotNull(
+            idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_EID)
+        ).also { eidIdType = it }
+    }
+
+    private suspend fun loadFarmIdType(): IdType {
+        return farmIdType ?: requireNotNull(
+            idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_FARM)
+        ).also { farmIdType = it }
     }
 
     private fun postEvent(event: Event) {

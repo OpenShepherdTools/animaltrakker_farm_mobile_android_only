@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.AddOffspringViewModel.ValidationError
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.farm.BaseFarmTagOnEIDFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidationErrorDialog
@@ -322,6 +323,7 @@ class AddOffspringActivity : AppCompatActivity() {
             )
             val weightUnitsIdLoader = LoadDefaultWeightUnitsId(loadActiveDefaults)
             val weightUnitsLoader = LoadDefaultWeightUnits(weightUnitsIdLoader, unitsRepo)
+            val baseFarmTagOnEIDFeature = BaseFarmTagOnEIDFeature(loadActiveDefaults)
             val autoUpdateTrichIdFeature = AutoIncrementNextTrichIdFeature(
                 loadActiveDefaultSettings = loadActiveDefaults,
                 defaultSettingsRepository = defaultSettingsRepo
@@ -340,7 +342,11 @@ class AddOffspringActivity : AppCompatActivity() {
                 loadDefaultWeightUnits = weightUnitsLoader,
                 loadDefaultIdConfigs = loadDefaultIdConfigs,
                 idTypeRepository = idTypeRepo,
+                idColorRepository = idColorRepo,
+                idLocationRepository = idLocationRepo,
                 idValidations = idValidations,
+                loadActiveDefaultSettings = loadActiveDefaults,
+                baseFarmTagOnEIDFeature = baseFarmTagOnEIDFeature,
                 autoUpdateTrichId = autoUpdateTrichIdFeature,
                 addOffspring = addOffspring
             ) as T
