@@ -9,8 +9,13 @@ object SpeciesTable {
 
     fun speciesFromCursor(cursor: Cursor): Species {
         return Species(
-            id = cursor.getInt(Columns.ID),
-            commonName = cursor.getString(Columns.COMMON_NAME)
+            id = cursor.getEntityId(Columns.ID),
+            commonName = cursor.getString(Columns.COMMON_NAME),
+            genericName = cursor.getString(Columns.GENERIC_NAME),
+            earlyFemaleBreedingAgeDays = cursor.getInt(Columns.EARLY_FEMALE_BREEDING_AGE_IN_DAYS),
+            earlyGestationLengthDays = cursor.getInt(Columns.EARLY_GESTATION_LENGTH_DAYS),
+            lateGestationLengthDays = cursor.getInt(Columns.LATE_GESTATION_LENGTH_DAYS),
+            typicalGestationLengthDays = cursor.getInt(Columns.TYPICAL_GESTATION_LENGTH_DAYS)
         )
     }
 
@@ -31,6 +36,10 @@ object SpeciesTable {
     }
 
     object Sql {
+        const val SQL_QUERY_ALL_SPECIES =
+            """SELECT * FROM ${SpeciesTable.NAME}
+                ORDER BY ${SpeciesTable.Columns.COMMON_NAME}"""
+
         const val SQL_QUERY_SPECIES_BY_ID =
             """SELECT * FROM ${SpeciesTable.NAME}
                 WHERE ${SpeciesTable.Columns.ID} = ?"""

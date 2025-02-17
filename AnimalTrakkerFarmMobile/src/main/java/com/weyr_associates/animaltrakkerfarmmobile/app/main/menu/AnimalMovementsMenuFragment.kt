@@ -5,7 +5,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.simple.SimpleEvaluationActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuAnimalMovementsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 
@@ -14,7 +14,7 @@ class AnimalMovementsMenuFragment : Fragment(R.layout.fragment_menu_animal_movem
         super.onViewCreated(view, savedInstanceState)
         with(FragmentMenuAnimalMovementsBinding.bind(view)) {
             btnSimpleSort.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(
                         SimpleEvaluationActivity.newIntent(
                             requireContext(),

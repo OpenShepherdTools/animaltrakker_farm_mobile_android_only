@@ -17,6 +17,7 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 import android.widget.Toast;
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories;
 import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState;
@@ -55,18 +56,17 @@ public class BaacodeReaderService extends Service {
 
 	ArrayList<Messenger> mClients = new ArrayList<Messenger>(); // Keeps track of all current registered clients.
 	int mValue = 0; // Holds last value set by a client.
-	public static final int MSG_THREAD_SUICIDE = 998;
-	public static final int MSG_REGISTER_CLIENT = 21;
-	public static final int MSG_UNREGISTER_CLIENT = 22;
-	public static final int MSG_UPDATE_STATUS = 23;
-	public static final int MSG_NEW_EID_FOUND = 24;
+	public static final int MSG_THREAD_SUICIDE = DeviceService.MSG_THREAD_SUICIDE;
+	public static final int MSG_REGISTER_CLIENT = DeviceService.MSG_REGISTER_CLIENT;
+	public static final int MSG_UNREGISTER_CLIENT = DeviceService.MSG_UNREGISTER_CLIENT;
+	public static final int MSG_UPDATE_STATUS = DeviceService.MSG_UPDATE_STATUS;
 	public static final int MSG_UPDATE_LOG_APPEND = 25;
 	public static final int MSG_UPDATE_LOG_FULL = 26;
 	public static final int MSG_TOGGLE_LOG_TYPE = 27;
 	public static final int MSG_RELOAD_PREFERENCES = 28;
-	public static final int MSG_SEND_ME_TAGS = 29;
-	public static final int MSG_NO_TAGS_PLEASE = 30;
-	public static final int MSG_NEW_Baacode_FOUND = 31;
+	public static final int MSG_SEND_ME_BAACODES = 29;
+	public static final int MSG_NO_BAACODES_PLEASE = 30;
+	public static final int MSG_NEW_BAACODE_FOUND = 31;
 	public static final int MSG_TIMER_TICK = 102;
 	public static final int MSG_BT_LOG_MESSAGE = 1300;
 	public static final int MSG_BT_GOT_DATA = 1301;
@@ -122,14 +122,14 @@ public class BaacodeReaderService extends Service {
 					SetDisplayMsgType(0);
 				}
 				break;
-			case MSG_SEND_ME_TAGS:
+			case MSG_SEND_ME_BAACODES:
 				sendTagsOK = true; // Client requested Tags
 				if (BuildConfig.BAACODE_SERVICE_AUTO_POST_TEST_BAA_ON_SCAN) {
 					LastBAA = TEST_BAA;
 					sendNewBaacodeMessageToUI();
 				}
 				break;
-			case MSG_NO_TAGS_PLEASE:
+			case MSG_NO_BAACODES_PLEASE:
 				sendTagsOK = false; // Client requested No Tags
 //				Log.i("baacodeService", "No Tags.");
 				break;
@@ -231,7 +231,7 @@ public class BaacodeReaderService extends Service {
 		}
 
 		Bundle b = new Bundle();
-		b.putString("stat1", Stat);
+		b.putString("stat", Stat);
 		b.putString("info1", LastBAA);
 		b.putString("info2", TheTimeIs());
 		
@@ -262,7 +262,7 @@ public class BaacodeReaderService extends Service {
 	if ( sendTagsOK == true) {	
 		for (int i = mClients.size() - 1; i >= 0; i--) {
 			try {
-				Message msg = Message.obtain(null, MSG_NEW_Baacode_FOUND);
+				Message msg = Message.obtain(null, MSG_NEW_BAACODE_FOUND);
 				msg.setData(b);
 				mClients.get(i).send(msg);
 			} catch (RemoteException e) {

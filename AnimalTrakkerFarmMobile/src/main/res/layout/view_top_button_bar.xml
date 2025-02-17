@@ -13,7 +13,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:flow_wrapMode="aligned"
-        app:constraint_referenced_ids="image_scanner_status,btn_scan_eid,btn_look_up_animal,btn_show_alert,btn_take_note,btn_clear_data,btn_main_action"/>
+        app:constraint_referenced_ids="image_scanner_status,btn_scan_eid,btn_look_up_animal,btn_show_alert,btn_clear_data,btn_main_action"/>
     <ImageView
         android:id="@+id/image_scanner_status"
         android:layout_width="48dp"
@@ -23,26 +23,12 @@
         android:padding="8dp"
         android:background="@drawable/background_status_indicator"
         android:src="@drawable/ic_bluetooth_disabled"/>
-    <Button
-        style="?atrkkrTopButtonStyle"
+    <include layout="@layout/view_scanner_button"
         android:id="@+id/btn_scan_eid"
         android:layout_width="@dimen/width_top_panel_button"
-        android:layout_height="@dimen/height_top_panel_button"
+        android:layout_height="@dimen/width_top_panel_button"
         android:layout_marginHorizontal="@dimen/interior_spacing_margin"
-        android:layout_marginVertical="@dimen/activity_vertical_margin"
-        android:text="@string/btn_scan_eid"/>
-    <ProgressBar
-        android:id="@+id/progress_spinner_scanning"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:padding="24dp"
-        android:translationZ="16dp"
-        android:indeterminateTint="?colorControlNormal"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="@id/btn_scan_eid"
-        app:layout_constraintEnd_toEndOf="@id/btn_scan_eid"
-        app:layout_constraintTop_toTopOf="@id/btn_scan_eid"
-        app:layout_constraintBottom_toBottomOf="@id/btn_scan_eid"/>
+        android:layout_marginVertical="@dimen/activity_vertical_margin" />
     <Button
         style="?atrkkrTopButtonStyle"
         android:id="@+id/btn_look_up_animal"
@@ -59,14 +45,6 @@
         android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
         android:layout_marginVertical="@dimen/activity_vertical_margin"
         android:text="@string/btn_show_alert" />
-    <Button
-        style="?atrkkrTopButtonStyle"
-        android:id="@+id/btn_take_note"
-        android:layout_width="@dimen/width_top_panel_button"
-        android:layout_height="@dimen/height_top_panel_button"
-        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
-        android:layout_marginVertical="@dimen/activity_vertical_margin"
-        android:text="@string/btn_take_note" />
     <Button
         style="?atrkkrTopButtonStyle"
         android:id="@+id/btn_clear_data"

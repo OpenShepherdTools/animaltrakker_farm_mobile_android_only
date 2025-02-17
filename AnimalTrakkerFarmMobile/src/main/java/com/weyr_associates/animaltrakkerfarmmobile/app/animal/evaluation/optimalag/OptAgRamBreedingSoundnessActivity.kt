@@ -18,7 +18,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalE
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -32,7 +31,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityOptAgRamBreedingSoundnessBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 
@@ -44,10 +43,6 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
 
     private val binding by lazy {
         ActivityOptAgRamBreedingSoundnessBinding.inflate(layoutInflater)
-    }
-
-    private val takeNotesButtonPresenter by lazy {
-        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
     }
 
     private val showAlertButtonPresenter by lazy {
@@ -159,7 +154,6 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
-        takeNotesButtonPresenter.animalInfoState = animalInfoState
         showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 
@@ -198,8 +192,8 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
                     Toast.LENGTH_LONG
                 ).show()
             }
-            is OptAgRamBreedingSoundnessViewModel.AnimalAlert -> {
-                AnimalDialogs.showAnimalAlert(this, event.alertText)
+            is OptAgRamBreedingSoundnessViewModel.AnimalAlertEvent -> {
+                AnimalDialogs.showAnimalAlert(this, event.alerts)
             }
         }
     }
@@ -216,7 +210,8 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when (modelClass) {
             OptAgRamBreedingSoundnessViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefaultSettings = ActiveDefaultSettings(sharedPreferences)

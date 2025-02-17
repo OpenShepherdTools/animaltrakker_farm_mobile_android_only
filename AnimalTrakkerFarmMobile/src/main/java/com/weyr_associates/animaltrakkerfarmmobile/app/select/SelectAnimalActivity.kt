@@ -24,6 +24,8 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalBasicInfoPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReportDialog
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
@@ -32,7 +34,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Defau
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySelectAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalBasicInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -110,6 +112,9 @@ class SelectAnimalActivity : AppCompatActivity() {
                 viewModel.viewStateFlow.collectLatest(::renderViewState)
             }
         }
+        observeOneTimeEventsOnStart(viewModel.errorsFlow) {
+            ErrorReportDialog.show(this, it)
+        }
         lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
@@ -147,7 +152,8 @@ private class ViewModelProviderFactory(
         modelClass: Class<VM>
     ): VM = when (modelClass) {
         SelectAnimalViewModel::class.java -> {
-            val databaseHandler = DatabaseHandler.create(appContext)
+            val databaseHandler = DatabaseManager.getInstance(appContext)
+                .createDatabaseHandler()
             SelectAnimalViewModel(
                 databaseHandler,
                 sexStandard,

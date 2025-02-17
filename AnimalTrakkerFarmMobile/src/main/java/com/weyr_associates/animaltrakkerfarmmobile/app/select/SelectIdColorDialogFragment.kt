@@ -50,7 +50,7 @@ class SelectIdColorDialogFragment : SelectItemDialogFragment<IdColor>(
 
     private class Factory(
         context: Context
-    ) : EntityItemDelegateFactory<IdColor, Int>(context) {
+    ) : EntityItemDelegateFactory<IdColor>(context) {
         override fun createDataSource(): ItemDataSource<IdColor> {
             return object : EntityItemDataSource<IdColor>(appContext) {
                 private val idColorRepo = IdColorRepositoryImpl(databaseHandler)
@@ -132,12 +132,12 @@ fun Fragment.optionalIdColorSelectionPresenter(
     )
 }
 
-private fun idColorSelectionPresenter(
+fun idColorSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    button: Button?,
-    requestKey: String?,
-    hintText: String?,
-    itemDisplayTextProvider: ItemDisplayTextProvider<IdColor>?,
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdColor>? = null,
     onItemSelected: (IdColor) -> Unit
 ): ItemSelectionPresenter<IdColor> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_COLOR
@@ -151,12 +151,12 @@ private fun idColorSelectionPresenter(
     ) { SelectIdColorDialogFragment.newInstance(requestKeyActual) }
 }
 
-private fun optionalIdColorSelectionPresenter(
+fun optionalIdColorSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    button: Button?,
-    requestKey: String?,
-    hintText: String?,
-    itemDisplayTextProvider: ItemDisplayTextProvider<IdColor>?,
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdColor>? = null,
     onItemSelected: (IdColor?) -> Unit
 ): ItemSelectionPresenter<IdColor> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_COLOR

@@ -1,26 +1,27 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.main.menu
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.AddDrugActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectDefaultSettingsDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettingsInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.SaveActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuSetupBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -40,7 +41,8 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        databaseHandler = DatabaseHandler.create(requireContext())
+        databaseHandler = DatabaseManager.getInstance(requireContext())
+            .createDatabaseHandler()
         val activeDefaultSettings = ActiveDefaultSettings(
             PreferenceManager.getDefaultSharedPreferences(requireContext())
         )
@@ -59,15 +61,13 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
         super.onViewCreated(view, savedInstanceState)
         with(binding) {
             btnSelectDefaults.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     SelectDefaultSettingsDialogFragment.newInstance()
                         .show(childFragmentManager, TAG_FRAGMENT_SELECT_DEFAULT_SETTINGS)
                 }
             }
-            btnAddDrug.setOnClickListener {
-                checkDatabaseIsPresentThen {
-                    startActivity(Intent(requireContext(), AddDrugActivity::class.java))
-                }
+            btnManageDrugs.setOnClickListener {
+                findNavController().navigate(R.id.nav_dst_menu_setup_drugs)
             }
             listOf(
                 btnAddContacts,
@@ -99,7 +99,7 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
         }
     }
 
-    private fun onDefaultSettingsSelected(defaultSettingsId: Int) {
+    private fun onDefaultSettingsSelected(defaultSettingsId: EntityId) {
         saveActiveDefaultSettings(defaultSettingsId)
         lifecycleScope.launch { refreshDefaultsInfo() }
     }

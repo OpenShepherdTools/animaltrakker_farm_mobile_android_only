@@ -40,7 +40,7 @@ class SelectDefaultSettingsDialogFragment : SelectItemDialogFragment<ItemEntry>(
         return Factory(context)
     }
 
-    private class Factory(context: Context) : EntityItemDelegateFactory<ItemEntry, Int>(context) {
+    private class Factory(context: Context) : EntityItemDelegateFactory<ItemEntry>(context) {
         override fun createDataSource(): ItemDataSource<ItemEntry> {
             return object : EntityItemDataSource<ItemEntry>(appContext) {
                 private val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)

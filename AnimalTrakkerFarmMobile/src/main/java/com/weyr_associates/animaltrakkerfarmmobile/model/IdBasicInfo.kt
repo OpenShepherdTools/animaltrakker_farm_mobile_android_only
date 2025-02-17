@@ -10,21 +10,21 @@ import java.time.LocalTime
 
 @Parcelize
 data class IdBasicInfo(
-    override val id: Int,
+    override val id: EntityId,
     val number: String,
-    val typeId: Int,
+    val typeId: EntityId,
     val typeName: String,
     val typeAbbreviation: String,
-    val colorId: Int,
+    val colorId: EntityId,
     val colorName: String,
     val colorAbbreviation: String,
-    val locationId: Int,
+    val locationId: EntityId,
     val locationName: String,
     val locationAbbreviation: String,
     val isOfficial: Boolean,
     val dateOn: LocalDate,
     val timeOn: LocalTime
-) : Parcelable, HasIdentity<Int> {
+) : Parcelable, HasIdentity {
 
     object Differ : ItemCallback<IdBasicInfo>() {
         override fun areItemsTheSame(oldItem: IdBasicInfo, newItem: IdBasicInfo): Boolean {
@@ -54,10 +54,10 @@ data class IdBasicInfo(
     }
 }
 
-fun List<IdBasicInfo>.mostRecentDateOnOfType(idTypeId: Int): IdBasicInfo? {
+fun List<IdBasicInfo>.mostRecentDateOnOfType(idTypeId: EntityId): IdBasicInfo? {
     return this.filter { it.typeId == idTypeId }.maxByOrNull { it.dateTimeOn }
 }
 
-fun List<IdBasicInfo>.oldestDateOnOfType(idTypeId: Int): IdBasicInfo? {
+fun List<IdBasicInfo>.oldestDateOnOfType(idTypeId: EntityId): IdBasicInfo? {
     return this.filter { it.typeId == idTypeId }.minByOrNull { it.dateTimeOn }
 }

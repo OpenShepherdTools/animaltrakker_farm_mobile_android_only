@@ -9,10 +9,10 @@ object EvalTraitTable {
 
     fun traitFromCursor(cursor: Cursor): Trait {
         return Trait(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             name = cursor.getString(Columns.NAME),
-            typeId = cursor.getInt(Columns.TYPE_ID),
-            unitsTypeId = cursor.getInt(Columns.UNITS_TYPE_ID),
+            typeId = cursor.getEntityId(Columns.TYPE_ID),
+            unitsTypeId = cursor.getEntityId(Columns.UNITS_TYPE_ID),
             order = cursor.getInt(Columns.ORDER)
         )
     }

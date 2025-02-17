@@ -43,7 +43,7 @@ class SelectTissueSampleContainerTypeDialogFragment : SelectItemDialogFragment<T
 
     private class Factory(
         context: Context
-    ) : EntityItemDelegateFactory<TissueSampleContainerType, Int>(context) {
+    ) : EntityItemDelegateFactory<TissueSampleContainerType>(context) {
         override fun createDataSource(): ItemDataSource<TissueSampleContainerType> {
             return object : EntityItemDataSource<TissueSampleContainerType>(appContext) {
                 private val tissueSampleContainerTypeRepo = TissueSampleContainerTypeRepositoryImpl(databaseHandler)

@@ -72,26 +72,6 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
-        <activity
-            android:name=".app.settings.SetDefaults"
-            android:configChanges="orientation"
-            android:label="@string/title_activity_setup"
-            android:screenOrientation="sensorPortrait"
-            android:windowSoftInputMode="stateAlwaysHidden">
-        </activity>
-        <activity
-            android:name=".app.label.LoadAnimalList"
-            android:configChanges="orientation"
-            android:label="@string/title_activity_get_data"
-            android:screenOrientation="sensorPortrait" >
-        </activity>
-        <activity
-            android:name=".app.label.FileList"
-            android:configChanges="orientation"
-            android:label="@string/title_activity_load_animal_list"
-            android:screenOrientation="sensorPortrait" >
-        </activity>
-
 		<activity
             android:name=".app.label.StartMenu"
 			android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|fontScale"
@@ -142,7 +122,25 @@
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:label="@string/title_activity_add_drug"/>
         <activity
-            android:name=".app.animal.care.drugs.AdministerDrugsActivity"
+            android:name=".app.animal.care.drugs.doses.AddDrugDoseActivity"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:label="@string/title_activity_add_drug_dose"/>
+        <activity
+            android:name=".app.animal.care.drugs.doses.offlabel.AddOffLabelDrugDoseActivity"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:label="@string/title_activity_add_off_label_drug_dose"/>
+        <activity
+            android:name=".app.animal.care.drugs.lots.AddDrugLotActivity"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:label="@string/title_activity_add_drug_lot"/>
+        <activity
+            android:name=".app.animal.action.AnimalActionsActivity"
             android:configChanges="orientation"
             android:label="@string/title_activity_vaccine_deworm"
             android:screenOrientation="sensorPortrait"
@@ -173,12 +171,12 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateVisible"/>
-        <activity android:name=".app.animal.id.ManageAnimalIdsActivity"
+        <activity android:name=".app.animal.id.manage.ManageAnimalIdsActivity"
             android:label="@string/title_activity_manage_animal_ids"
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
-        <activity android:name=".app.animal.id.EditAnimalIdActivity"
+        <activity android:name=".app.animal.id.edit.EditAnimalIdActivity"
             android:label="@string/title_activity_edit_animal_id"
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
@@ -231,6 +229,42 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="adjustResize|stateAlwaysVisible"/>
+        <activity
+            android:name=".app.animal.action.care.AnimalCareConfigurationActivity"
+            android:label="@string/title_activity_configure_animal_care"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.action.care.hooves.EditHoofCheckActivity"
+            android:label="@string/title_activity_hoof_check"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.action.care.horns.EditHornCheckActivity"
+            android:label="@string/title_activity_horn_check"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.reporting.errors.ErrorReportActivity"
+            android:label="@string/title_activity_error_report"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.breeding.DetailedLambingActivity"
+            android:label="@string/title_activity_detailed_lambing"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.breeding.AddOffspringActivity"
+            android:label="@string/title_activity_add_offspring"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
         <service
             android:name=".app.device.eid.EIDReaderService"
             android:exported="false" >

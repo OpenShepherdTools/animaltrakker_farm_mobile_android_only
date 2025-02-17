@@ -7,7 +7,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,8 +33,8 @@ class AnimalDeathViewModel(
 
     sealed interface Event
 
-    data class AnimalAlert(
-        val alertText: String
+    data class AnimalAlertEvent(
+        val alerts: List<AnimalAlert>
     ) : Event
 
     data object UpdateDatabaseSuccess : Event
@@ -50,7 +52,7 @@ class AnimalDeathViewModel(
 
     private val _isUpdatingDatabase = MutableStateFlow(false)
 
-    override fun lookupAnimalInfoById(animalId: Int) {
+    override fun lookupAnimalInfoById(animalId: EntityId) {
         animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 
@@ -94,11 +96,9 @@ class AnimalDeathViewModel(
             animalInfoState.filter { it is LookupAnimalInfo.AnimalInfoState.Loaded }
                 .map { it.requireAs<LookupAnimalInfo.AnimalInfoState.Loaded>().animalBasicInfo }
                 .collectLatest {
-                    it.alert?.let { alertText ->
-                        if (alertText.isNotBlank()) {
-                            viewModelScope.launch {
-                                eventChannel.send(AnimalAlert(alertText))
-                            }
+                    if (it.alerts.isNotEmpty()) {
+                        viewModelScope.launch {
+                            eventChannel.send(AnimalAlertEvent(it.alerts))
                         }
                     }
                 }

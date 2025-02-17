@@ -7,11 +7,11 @@ import java.time.LocalTime
 
 @Parcelize
 data class TissueTestEvent(
-    override val id: Int,
+    override val id: EntityId,
     val animalId: Int,
     val tissueTestTypeId: Int,
     val tissueTestName: String,
     val labCompanyName: String,
     val eventDate: LocalDate,
     val eventTime: LocalTime
-) : Parcelable, HasIdentity<Int>
+) : Parcelable, HasIdentity

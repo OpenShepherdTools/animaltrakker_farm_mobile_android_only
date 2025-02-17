@@ -10,6 +10,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.DrugTypePresentation
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityIdSet
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityIdSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.EntityItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
@@ -20,6 +24,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDia
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 
 class SelectDrugDialogFragment : SelectItemDialogFragment<Drug> (
@@ -28,14 +33,14 @@ class SelectDrugDialogFragment : SelectItemDialogFragment<Drug> (
 ) {
     companion object {
         fun newInstance(
-            drugTypeId: Int,
-            excludeDrugIds: Set<Int> = emptySet(),
+            drugTypeId: EntityId? = null,
+            excludeDrugIds: Set<EntityId> = emptySet(),
             requestKey: String = REQUEST_KEY_SELECT_DRUG
         ) = SelectDrugDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
-                    putInt(EXTRA_DRUG_TYPE_ID, drugTypeId)
-                    putIntArray(EXTRA_EXCLUDED_DRUG_IDS, excludeDrugIds.toIntArray())
+                    drugTypeId?.let { putEntityId(EXTRA_DRUG_TYPE_ID, drugTypeId) }
+                    putEntityIdSet(EXTRA_EXCLUDED_DRUG_IDS, excludeDrugIds)
                 }
             }
 
@@ -44,48 +49,54 @@ class SelectDrugDialogFragment : SelectItemDialogFragment<Drug> (
         private const val EXTRA_EXCLUDED_DRUG_IDS = "EXTRA_EXCLUDED_DRUG_IDS"
     }
 
-    private val drugTypeId by lazy {
-        requireArguments().getInt(EXTRA_DRUG_TYPE_ID)
+    private val drugTypeId: EntityId? by lazy {
+        requireArguments().takeIf { it.containsKey(EXTRA_DRUG_TYPE_ID) }
+            ?.getEntityId(EXTRA_DRUG_TYPE_ID)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setTitle(
-            getString(
-                R.string.title_select_drug_format,
-                DrugTypePresentation.nameForType(requireContext(), drugTypeId)
+        drugTypeId?.let {
+            setTitle(
+                getString(
+                    R.string.title_select_drug_format,
+                    DrugTypePresentation.nameForType(requireContext(), it)
+                )
             )
-        )
+        }
     }
 
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<Drug> {
         return Factory(
             context,
             drugTypeId,
-            requireArguments().let {
-                it.getIntArray(EXTRA_EXCLUDED_DRUG_IDS)
-                    ?: intArrayOf()
-            }.toSet())
+            requireArguments().getEntityIdSet(EXTRA_EXCLUDED_DRUG_IDS)
+        )
     }
 
     private class Factory(
         context: Context,
-        private val drugTypeId: Int,
-        private val excludedDrugIds: Set<Int>
-    ) : EntityItemDelegateFactory<Drug, Int>(context) {
+        private val drugTypeId: EntityId?,
+        private val excludedDrugIds: Set<EntityId>
+    ) : EntityItemDelegateFactory<Drug>(context) {
         override fun createDataSource(): ItemDataSource<Drug> {
             return object : EntityItemDataSource<Drug>(appContext) {
                 val drugRepository = DrugRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<Drug> {
-                    return drugRepository.queryDrugsByType(drugTypeId)
+                    return queryDrugs()
                         .filter { !excludedDrugIds.contains(it.id) }
                         .filterByName(filterText)
+                }
+                private suspend fun queryDrugs(): List<Drug> = if (drugTypeId == null) {
+                    drugRepository.queryAllDrugs()
+                } else {
+                    drugRepository.queryDrugsByType(drugTypeId)
                 }
             }
         }
 
         override fun createDisplayTextProvider(): ItemDisplayTextProvider<Drug> {
-            return ItemDisplayTextProvider { item -> item.nameAndLot }
+            return ItemDisplayTextProvider { item -> item.name }
         }
     }
 }
@@ -93,8 +104,8 @@ class SelectDrugDialogFragment : SelectItemDialogFragment<Drug> (
 // region Launch Helpers
 
 fun FragmentActivity.drugSelectionPresenter(
-    drugTypeId: Int,
-    excludedDrugIds: Set<Int> = emptySet(),
+    drugTypeId: EntityId? = null,
+    excludedDrugIds: Set<EntityId> = emptySet(),
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -114,8 +125,8 @@ fun FragmentActivity.drugSelectionPresenter(
 }
 
 fun Fragment.drugSelectionPresenter(
-    drugTypeId: Int,
-    excludedDrugIds: Set<Int> = emptySet(),
+    drugTypeId: EntityId? = null,
+    excludedDrugIds: Set<EntityId> = emptySet(),
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -136,8 +147,8 @@ fun Fragment.drugSelectionPresenter(
 
 private fun drugSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    drugTypeId: Int,
-    excludedDrugIds: Set<Int> = emptySet(),
+    drugTypeId: EntityId? = null,
+    excludedDrugIds: Set<EntityId> = emptySet(),
     button: Button?,
     requestKey: String?,
     hintText: String?,

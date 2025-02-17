@@ -22,17 +22,30 @@
         app:layout_constraintBottom_toTopOf="@id/text_drug_location"
         tools:text="Drug Name"/>
     <TextView
-        style="?atrkkrItemSubtitleStyle"
+        style="?atrkkrItemCaptionStyle"
         android:id="@+id/text_drug_location"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/interior_spacing_margin"
+        android:singleLine="true"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="@id/text_drug_name"
         app:layout_constraintEnd_toEndOf="@id/text_drug_name"
         app:layout_constraintTop_toBottomOf="@id/text_drug_name"
         app:layout_constraintBottom_toTopOf="@id/text_lot"
         tools:text="Drug Location"/>
+    <TextView
+        style="?atrkkrItemCaptionStyle"
+        android:id="@+id/text_lot"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/interior_spacing_margin"
+        android:singleLine="true"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="@id/text_drug_name"
+        app:layout_constraintEnd_toStartOf="@id/image_completeness"
+        app:layout_constraintTop_toBottomOf="@id/text_drug_location"
+        app:layout_constraintBottom_toTopOf="@id/text_drug_dose"
+        tools:text="Lot Number"/>
     <ImageView
         android:id="@+id/image_more_options"
         android:layout_width="32dp"
@@ -43,16 +56,19 @@
         app:layout_constraintTop_toTopOf="@id/text_drug_name"
         app:layout_constraintBottom_toBottomOf="@id/text_drug_name"/>
     <TextView
-        style="?atrkkrItemCaptionStyle"
-        android:id="@+id/text_lot"
-        android:layout_width="wrap_content"
+        style="?atrkkrItemContentStyle"
+        android:id="@+id/text_drug_dose"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/interior_spacing_margin"
+        android:layout_marginTop="@dimen/interior_spacing_margin"
+        android:maxLines="4"
+        android:ellipsize="end"
         app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="@id/text_drug_name"
-        app:layout_constraintEnd_toStartOf="@id/image_completeness"
+        app:layout_constraintStart_toStartOf="@id/text_drug_location"
+        app:layout_constraintEnd_toEndOf="@id/text_drug_location"
+        app:layout_constraintTop_toBottomOf="@id/text_lot"
         app:layout_constraintBottom_toBottomOf="parent"
-        tools:text="Lot Number"/>
+        tools:text="Drug Dose Info"/>
     <ImageView
         android:id="@+id/image_completeness"
         android:layout_width="32dp"

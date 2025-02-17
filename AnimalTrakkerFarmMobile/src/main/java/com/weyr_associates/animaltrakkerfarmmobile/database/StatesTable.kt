@@ -9,10 +9,10 @@ object StatesTable {
 
     fun stateFromCursor(cursor: Cursor): State = with (cursor) {
         State(
-            id = getInt(Columns.ID),
+            id = getEntityId(Columns.ID),
             name = getString(Columns.NAME),
             abbreviation = getString(Columns.ABBREVIATION),
-            countryId = getInt(Columns.COUNTRY_ID),
+            countryId = getEntityId(Columns.COUNTRY_ID),
             order = getInt(Columns.ORDER)
         )
     }

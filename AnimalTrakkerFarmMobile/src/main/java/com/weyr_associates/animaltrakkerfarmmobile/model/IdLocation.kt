@@ -5,12 +5,12 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class IdLocation(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
     override val abbreviation: String,
     val order: Int
-) : Parcelable, HasIdentity<Int>, HasName, HasAbbreviation {
+) : Parcelable, HasIdentity, HasName, HasAbbreviation {
     companion object {
-        const val ID_LOCATION_ID_UNKNOWN = 6
+        val ID_LOCATION_ID_UNKNOWN = EntityId(6)
     }
 }

@@ -9,11 +9,11 @@ object UnitsTable {
 
     fun unitOfMeasureFromCursor(cursor: Cursor): UnitOfMeasure {
         return UnitOfMeasure(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             name = cursor.getString(Columns.NAME),
             abbreviation = cursor.getString(Columns.ABBREVIATION),
             type = UnitOfMeasure.Type(
-                id = cursor.getInt(UnitsTypeTable.Columns.ID),
+                id = cursor.getEntityId(UnitsTypeTable.Columns.ID),
                 name = cursor.getString(UnitsTypeTable.Columns.NAME)
             ),
             order = cursor.getInt(Columns.ORDER)

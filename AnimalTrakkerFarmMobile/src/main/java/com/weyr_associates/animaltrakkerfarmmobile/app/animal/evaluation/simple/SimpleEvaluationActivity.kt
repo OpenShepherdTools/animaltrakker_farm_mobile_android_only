@@ -20,7 +20,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.Evaluat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationFieldId
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
@@ -33,8 +32,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Anima
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalEvaluationItemSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleEvaluationBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import kotlinx.coroutines.flow.map
@@ -44,7 +44,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     companion object {
 
         @JvmStatic
-        fun newIntent(context: Context, savedEvaluationId: Int, allowLoadEvaluation: Boolean = false): Intent {
+        fun newIntent(context: Context, savedEvaluationId: EntityId, allowLoadEvaluation: Boolean = false): Intent {
             return Intent(context, SimpleEvaluationActivity::class.java).apply {
                 putExtra(EXTRA_SAVED_EVALUATION_ID, savedEvaluationId)
                 putExtra(EXTRA_ALLOW_LOAD_EVALUATION, allowLoadEvaluation)
@@ -55,9 +55,10 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         private const val EXTRA_ALLOW_LOAD_EVALUATION = "EXTRA_ALLOW_LOAD_EVALUATION"
     }
 
-    private val savedEvaluationId: Int by lazy {
-        intent.getIntExtra(EXTRA_SAVED_EVALUATION_ID, -1).takeUnless { it == -1 }
-            ?: throw IllegalStateException("Saved evaluation ID must be provided.")
+    private val savedEvaluationId: EntityId by lazy {
+        intent?.getParcelableExtra<EntityId>(EXTRA_SAVED_EVALUATION_ID)
+            .takeIf { it != null && it.isValid }
+                ?: throw IllegalStateException("Saved evaluation ID must be provided.")
     }
 
     private val allowLoadEvaluation: Boolean by lazy {
@@ -75,10 +76,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
     private lateinit var eidReaderConnection: EIDReaderConnection
     private lateinit var scaleDeviceConnection: ScaleDeviceConnection
-
-    private val takeNotesButtonPresenter by lazy {
-        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
-    }
 
     private val showAlertButtonPresenter by lazy {
         ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
@@ -209,6 +206,9 @@ class SimpleEvaluationActivity : AppCompatActivity() {
             SavedEvaluation.ID_SIMPLE_BIRTHS -> {
                 setTitle(R.string.title_activity_simple_evaluation_simple_births)
             }
+            SavedEvaluation.ID_OPTIMAL_LIVESTOCK_EWE_ULTRASOUND -> {
+                setTitle(R.string.title_activity_opt_livestock_ewe_ultrasound)
+            }
             else -> Unit
         }
     }
@@ -218,7 +218,6 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
-        takeNotesButtonPresenter.animalInfoState = animalInfoState
         showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 
@@ -261,8 +260,8 @@ class SimpleEvaluationActivity : AppCompatActivity() {
                     Toast.LENGTH_LONG
                 ).show()
             }
-            is SimpleEvaluationViewModel.AnimalAlert -> {
-                AnimalDialogs.showAnimalAlert(this, event.alertText)
+            is SimpleEvaluationViewModel.AnimalAlertEvent -> {
+                AnimalDialogs.showAnimalAlert(this, event.alerts)
             }
         }
     }
@@ -290,14 +289,15 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     }
 }
 
-private class ViewModelFactory(context: Context, private val savedEvaluationId: Int) : ViewModelProvider.Factory {
+private class ViewModelFactory(context: Context, private val savedEvaluationId: EntityId) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when (modelClass) {
             SimpleEvaluationViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 SimpleEvaluationViewModel(

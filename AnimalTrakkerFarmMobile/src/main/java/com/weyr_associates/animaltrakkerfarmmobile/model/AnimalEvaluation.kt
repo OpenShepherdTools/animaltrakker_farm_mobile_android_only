@@ -4,29 +4,29 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 data class AnimalEvaluation(
-    override val id: Int,
+    override val id: EntityId,
     val animalId: Int,
     val traits: List<Entry>,
     val rank: Int,
     val numberRanked: Int,
     val evalDate: LocalDate,
     val evalTime: LocalTime,
-) : HasIdentity<Int> {
+) : HasIdentity {
 
-    sealed interface Entry : HasIdentity<Int> {
+    sealed interface Entry : HasIdentity {
         override val id get() = traitId
-        val traitId: Int
+        val traitId: EntityId
         val traitName: String
     }
 
     data class ScoreEntry(
-        override val traitId: Int,
+        override val traitId: EntityId,
         override val traitName: String,
         val traitScore: Int
     ) : Entry
 
     data class UnitsEntry(
-        override val traitId: Int,
+        override val traitId: EntityId,
         override val traitName: String,
         val traitScore: Float,
         val unitsId: Int,
@@ -34,7 +34,7 @@ data class AnimalEvaluation(
     ) : Entry
 
     data class OptionEntry(
-        override val traitId: Int,
+        override val traitId: EntityId,
         override val traitName: String,
         val optionId: Int,
         val optionName: String

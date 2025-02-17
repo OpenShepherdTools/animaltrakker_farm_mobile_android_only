@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.TissueSampleContaine
 import com.weyr_associates.animaltrakkerfarmmobile.database.TissueSampleContainerTypeTable.Sql.SQL_QUERY_TISSUE_SAMPLE_CONTAINER_TYPE_BY_ID
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
 
 class TissueSampleContainerTypeRepositoryImpl(private val databaseHandler: DatabaseHandler) : TissueSampleContainerTypeRepository {
@@ -14,16 +15,16 @@ class TissueSampleContainerTypeRepositoryImpl(private val databaseHandler: Datab
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_TISSUE_SAMPLE_CONTAINER_TYPES,
             emptyArray()
-        )?.use { cursor ->
+        ).use { cursor ->
             return cursor.readAllItems(TissueSampleContainerTypeTable::tissueSampleContainerTypeFrom)
-        } ?: emptyList()
+        }
     }
 
-    override fun queryTissueSampleContainerTypeById(id: Int): TissueSampleContainerType? {
+    override fun queryTissueSampleContainerTypeById(id: EntityId): TissueSampleContainerType? {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_TISSUE_SAMPLE_CONTAINER_TYPE_BY_ID,
             arrayOf(id.toString())
-        )?.use { cursor ->
+        ).use { cursor ->
             return cursor.readFirstItem(TissueSampleContainerTypeTable::tissueSampleContainerTypeFrom)
         }
     }

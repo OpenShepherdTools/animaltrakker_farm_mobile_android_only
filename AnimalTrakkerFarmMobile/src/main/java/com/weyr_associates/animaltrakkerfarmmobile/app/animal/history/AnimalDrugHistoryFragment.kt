@@ -80,7 +80,7 @@ abstract class AnimalDrugHistoryFragment : Fragment(R.layout.fragment_animal_dru
             binding.textEventDate.text = animalDrugEvent.eventDate.formatForDisplay()
             binding.textEventTime.text = animalDrugEvent.eventTime.formatForDisplay()
             @SuppressLint("SetTextI18n")
-            binding.textEventDescription.text = "${animalDrugEvent.officialDrugName} ${animalDrugEvent.drugLot}"
+            binding.textEventDescription.text = "${animalDrugEvent.tradeDrugName} ${animalDrugEvent.drugLot}"
         }
     }
 }

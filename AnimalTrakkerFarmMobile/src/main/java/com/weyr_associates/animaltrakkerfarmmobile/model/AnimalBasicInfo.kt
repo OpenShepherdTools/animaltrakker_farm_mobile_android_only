@@ -8,25 +8,30 @@ import java.time.temporal.ChronoUnit
 
 @Parcelize
 data class AnimalBasicInfo(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
-    val alert: String?,
     val flockPrefix: String?,
     val ownerName: String?,
     val ids: List<IdBasicInfo> = emptyList(),
-    val speciesId: Int,
+    val speciesId: EntityId,
     val speciesCommonName: String,
-    val breedId: Int,
+    val breedId: EntityId,
     val breedName: String,
     val breedAbbreviation: String,
-    val sexId: Int,
+    val breedPercentage: Float,
+    val sexId: EntityId,
     val sexName: String,
     val sexAbbreviation: String,
     val sexStandardName: String,
     val sexStandardAbbreviation: String,
     val birthDate: LocalDate,
-    val deathDate: LocalDate? = null
-) : Parcelable, HasIdentity<Int>, HasName {
+    val weanedDate: LocalDate? = null,
+    val deathDate: LocalDate? = null,
+    val alerts: List<AnimalAlert> = emptyList()
+) : Parcelable, HasIdentity, HasName {
+
+    @IgnoredOnParcel
+    val isWeaned: Boolean get() = weanedDate != null
 
     @IgnoredOnParcel
     val isDead: Boolean get() = deathDate != null

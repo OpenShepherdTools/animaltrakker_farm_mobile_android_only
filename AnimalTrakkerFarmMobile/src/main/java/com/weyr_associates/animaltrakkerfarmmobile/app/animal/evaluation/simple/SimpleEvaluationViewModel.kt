@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationAlerts
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEntries
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
@@ -14,7 +13,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
@@ -38,7 +39,7 @@ import java.time.LocalDateTime
 
 class SimpleEvaluationViewModel(
     private val databaseHandler: DatabaseHandler,
-    private val savedEvaluationId: Int,
+    private val savedEvaluationId: EntityId,
     private val animalRepo: AnimalRepository,
     private val evaluationRepo: EvaluationRepository
 ) : ViewModel(), LookupAnimalInfo {
@@ -47,8 +48,8 @@ class SimpleEvaluationViewModel(
 
     sealed interface Event
 
-    data class AnimalAlert(
-        val alertText: String
+    data class AnimalAlertEvent(
+        val alerts: List<AnimalAlert>
     ) : Event
 
     data object UpdateDatabaseSuccess : Event
@@ -62,7 +63,7 @@ class SimpleEvaluationViewModel(
     ) : Event
 
     data class AnimalSpeciesOrSexMismatch(
-        val requiredSexId: Int,
+        val requiredSexId: EntityId,
         val speciesName: String,
         val sexName: String
     ) : Event
@@ -120,17 +121,15 @@ class SimpleEvaluationViewModel(
                 .collectLatest {
                     clearData()
                     if(checkAnimalCanBeEvaluated(it)) {
-                        it.alert?.let { alertText ->
-                            if (alertText.isNotBlank()) {
-                                _eventChannel.send(AnimalAlert(alertText))
-                            }
+                        if (it.alerts.isNotEmpty()) {
+                            _eventChannel.send(AnimalAlertEvent(it.alerts))
                         }
                     }
                 }
         }
     }
 
-    override fun lookupAnimalInfoById(animalId: Int) {
+    override fun lookupAnimalInfoById(animalId: EntityId) {
         animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 
@@ -182,7 +181,8 @@ class SimpleEvaluationViewModel(
 
     private fun checkAnimalCanBeEvaluated(animalBasicInfo: AnimalBasicInfo): Boolean {
         when (savedEvaluationId) {
-            SavedEvaluation.ID_SIMPLE_SORT, SavedEvaluation.ID_SUCK_REFLEX -> {
+            SavedEvaluation.ID_SIMPLE_SORT,
+            SavedEvaluation.ID_SUCK_REFLEX -> {
                 if (animalBasicInfo.isDead) {
                     viewModelScope.launch {
                         _eventChannel.send(AnimalRequiredToBeAlive)
@@ -217,6 +217,26 @@ class SimpleEvaluationViewModel(
                     return false
                 }
             }
+            SavedEvaluation.ID_OPTIMAL_LIVESTOCK_EWE_ULTRASOUND -> {
+                if (animalBasicInfo.isDead) {
+                    viewModelScope.launch {
+                        _eventChannel.send(AnimalRequiredToBeAlive)
+                    }
+                    return false
+                }
+                else if (Sex.ID_SHEEP_EWE != animalBasicInfo.sexId) {
+                    viewModelScope.launch {
+                        _eventChannel.send(
+                            AnimalSpeciesOrSexMismatch(
+                                Sex.ID_SHEEP_EWE,
+                                animalBasicInfo.speciesCommonName,
+                                animalBasicInfo.sexName
+                            )
+                        )
+                    }
+                    return false
+                }
+            }
         }
         return true
     }
@@ -235,7 +255,7 @@ class SimpleEvaluationViewModel(
             _isUpdatingDatabase.update { true }
 
             withContext(Dispatchers.IO) {
-                animalRepo.addEvaluationForAnimal(
+                val animalEvaluationId = animalRepo.addEvaluationForAnimal(
                     animalId = animalInfo.id,
                     ageInDays = ageInDays,
                     timeStamp = timeStamp,
@@ -286,12 +306,16 @@ class SimpleEvaluationViewModel(
                     trait15UnitsId = evaluationEntry.trait15UnitsId
                 )
 
-                val alert = alertForEvaluation(loadedEvaluation, evaluationEntry)
+                val evaluationSummary = EvaluationAlerts.evaluationSummaryFor(
+                    animalEvaluationId,
+                    loadedEvaluation,
+                    evaluationEntry
+                )
 
-                if (alert != null) {
-                    animalRepo.addAlertForAnimal(
+                if (evaluationSummary != null) {
+                    animalRepo.addEvaluationSummaryAlertForAnimal(
                         animalInfo.id,
-                        alert,
+                        evaluationSummary,
                         timeStamp
                     )
                     animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
@@ -303,21 +327,6 @@ class SimpleEvaluationViewModel(
             _eventChannel.send(UpdateDatabaseError)
         } finally {
             _isUpdatingDatabase.update { false }
-        }
-    }
-
-    private fun alertForEvaluation(evaluation: SavedEvaluation, evaluationEntries: EvaluationEntries): String? {
-        return when {
-            evaluation.id == SavedEvaluation.ID_SIMPLE_SORT -> {
-                EvaluationAlerts.simpleSort(evaluationEntries)
-            }
-            evaluation.id == SavedEvaluation.ID_SIMPLE_LAMBING -> {
-                EvaluationAlerts.simpleLambing(evaluationEntries)
-            }
-            evaluation.summarizeInAlert -> {
-                EvaluationAlerts.summarizeEvaluation(evaluation, evaluationEntries)
-            }
-            else -> null
         }
     }
 }

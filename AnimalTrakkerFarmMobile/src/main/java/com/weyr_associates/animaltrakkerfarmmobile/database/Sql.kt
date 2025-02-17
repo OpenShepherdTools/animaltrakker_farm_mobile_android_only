@@ -3,18 +3,23 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.temporal.ChronoField
 
 object Sql {
+
+    //TODO: There is likely a more performant check to execute here.
+    const val DB_PRESENCE_CHECK_SQL =
+        "SELECT * FROM animaltrakker_default_settings_table"
 
     const val QUERY_SQLITE_USER_VERSION =
         """SELECT user_version FROM pragma_user_version"""
 
-    const val QUERY_ATRKKR_SERIAL_NUMBER =
-        """SELECT ${DefaultSettingsTable.Columns.USER_SYSTEM_SERIAL_NUMBER}
-            FROM ${DefaultSettingsTable.NAME}
-            WHERE ${DefaultSettingsTable.Columns.ID} = ?
-            LIMIT 1"""
+    const val QUERY_ANIMALTRAKKER_DB_VERSION =
+        """SELECT database_version FROM animaltrakker_metadata_table LIMIT 1"""
+
     /**
      * Use this as opposed to NULL, even for integral
      * columns that do not have a value or are otherwise nullish.
@@ -22,17 +27,48 @@ object Sql {
      * manipulations.
      */
     const val NULLISH = ""
-    const val ID_NULL = 0
+    const val ID_NULL = 0L
+    const val UNKNOWN = "Unknown"
 
     const val ESCAPE_CHAR = '\\'
     const val ESCAPE_CLAUSE = "ESCAPE '$ESCAPE_CHAR'"
 
-    val FORMAT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    val FORMAT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
-    val FORMAT_DATETIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    object Columns {
+        const val COUNT = "count"
+        const val PRIORITY = "priority"
+    }
+
+    val FORMAT_DATE: DateTimeFormatter = DateTimeFormatterBuilder()
+        .appendValue(ChronoField.YEAR, 4)
+        .appendLiteral('-')
+        .appendValue(ChronoField.MONTH_OF_YEAR, 2)
+        .appendLiteral('-')
+        .appendValue(ChronoField.DAY_OF_MONTH, 2)
+        .parseStrict()
+        .toFormatter()
+        .withChronology(IsoChronology.INSTANCE)
+
+    val FORMAT_TIME: DateTimeFormatter = DateTimeFormatterBuilder()
+        .appendValue(ChronoField.HOUR_OF_DAY, 2)
+        .appendLiteral(':')
+        .appendValue(ChronoField.MINUTE_OF_HOUR, 2)
+        .appendLiteral(':')
+        .appendValue(ChronoField.SECOND_OF_MINUTE, 2)
+        .parseStrict()
+        .toFormatter()
+        .withChronology(IsoChronology.INSTANCE)
+
+    val FORMAT_DATETIME: DateTimeFormatter = DateTimeFormatterBuilder()
+        .append(FORMAT_DATE)
+        .appendLiteral(' ')
+        .append(FORMAT_TIME)
+        .parseStrict()
+        .toFormatter()
+        .withChronology(IsoChronology.INSTANCE)
 
     val DEFAULT_TIME = LocalTime.of(0, 0, 0)
 
+    const val FLOAT_PRECISION_DEFAULT = 2
     const val FLOAT_PRECISION_FOR_TRAITS = 2
 
     /**
@@ -79,7 +115,7 @@ object Sql {
         return dateTime.format(FORMAT_DATETIME)
     }
 
-    fun floatWithPrecision(value: Float, places: Int): String {
+    fun floatWithPrecision(value: Float, places: Int = FLOAT_PRECISION_DEFAULT): String {
         require(0 < places)
         return String.format("%.${places}f" ,value)
     }

@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.c
 import com.weyr_associates.animaltrakkerfarmmobile.model.CustomEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.CoroutineScope
@@ -36,7 +37,7 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
     val isEvaluationLoaded = loadedEvaluation.map { it != null }
         .stateIn(coroutineScope, SharingStarted.Lazily, false)
 
-    private val customTraitPreselectedOptions = mutableMapOf<Int,Int>()
+    private val customTraitPreselectedOptions = mutableMapOf<EntityId,EntityId>()
 
     fun loadEvaluation(evaluation: SavedEvaluation) {
         clearEvaluation()
@@ -361,7 +362,7 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         _trait20.update { option }
     }
 
-    fun preselectCustomTraitToOptionId(customTraitId: Int, optionId: Int) {
+    fun preselectCustomTraitToOptionId(customTraitId: EntityId, optionId: EntityId) {
         customTraitPreselectedOptions[customTraitId] = optionId
     }
 
@@ -428,11 +429,11 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
             trait13Score = trait13.value ?: 0f,
             trait14Score = trait14.value ?: 0f,
             trait15Score = trait15.value ?: 0f,
-            trait16OptionId = trait16.value?.id ?: 0,
-            trait17OptionId = trait17.value?.id ?: 0,
-            trait18OptionId = trait18.value?.id ?: 0,
-            trait19OptionId = trait19.value?.id ?: 0,
-            trait20OptionId = trait20.value?.id ?: 0,
+            trait16OptionId = trait16.value?.id ?: EntityId.UNKNOWN,
+            trait17OptionId = trait17.value?.id ?: EntityId.UNKNOWN,
+            trait18OptionId = trait18.value?.id ?: EntityId.UNKNOWN,
+            trait19OptionId = trait19.value?.id ?: EntityId.UNKNOWN,
+            trait20OptionId = trait20.value?.id ?: EntityId.UNKNOWN,
         )
     }
     
@@ -513,8 +514,8 @@ private fun EvalTrait?.extractFieldEntry(): EvaluationField.Entry = when {
     else -> EvaluationField.Entry.REQUIRED
 }
 
-private fun EvalTrait?.extractFieldId(): Int {
-    return this?.id ?: -1
+private fun EvalTrait?.extractFieldId(): EntityId {
+    return this?.id ?: EntityId.UNKNOWN
 }
 
 private fun EvalTrait?.extractFieldName(): String {

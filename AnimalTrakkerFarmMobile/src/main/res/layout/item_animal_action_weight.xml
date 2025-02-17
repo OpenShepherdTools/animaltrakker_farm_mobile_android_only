@@ -40,10 +40,20 @@
         android:id="@+id/button_edit"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/activity_margin"
         android:src="@drawable/ic_edit"
-        app:layout_constraintVertical_bias="0.0"
+        app:layout_constraintEnd_toStartOf="@id/image_more_options"
+        app:layout_constraintTop_toTopOf="@id/text_weight_label"
+        app:layout_constraintBottom_toBottomOf="@id/text_weight_label"/>
+    <ImageView
+        android:id="@+id/image_more_options"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/background_ripple"
+        android:src="@drawable/ic_more_vert"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/text_weight_label"/>
+        app:layout_constraintTop_toTopOf="@id/text_weight_label"
+        app:layout_constraintBottom_toBottomOf="@id/text_weight_label"/>
     <TextView
         style="?atrkkrBasicInfoTextStyle"
         android:id="@+id/text_weight"

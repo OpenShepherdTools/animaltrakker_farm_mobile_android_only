@@ -43,7 +43,7 @@ class SelectLaboratoryDialogFragment : SelectItemDialogFragment<Laboratory>(
 
     private class Factory(
         context: Context
-    ) : EntityItemDelegateFactory<Laboratory, Int>(context) {
+    ) : EntityItemDelegateFactory<Laboratory>(context) {
         override fun createDataSource(): ItemDataSource<Laboratory> {
             return object : EntityItemDataSource<Laboratory>(appContext) {
                 private val laboratoryRepo = LaboratoryRepositoryImpl(databaseHandler)

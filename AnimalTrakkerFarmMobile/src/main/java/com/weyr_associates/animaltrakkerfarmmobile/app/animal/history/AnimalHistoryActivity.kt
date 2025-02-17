@@ -16,7 +16,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAle
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -24,7 +23,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConne
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalHistoryBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 
@@ -45,10 +44,6 @@ class AnimalHistoryActivity : AppCompatActivity() {
 
     private lateinit var requiredPermissionsWatcher: RequiredPermissionsWatcher
     private lateinit var eidReaderConnection: EIDReaderConnection
-
-    private val takeNotesButtonPresenter by lazy {
-        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
-    }
 
     private val showAlertButtonPresenter by lazy {
         ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
@@ -109,8 +104,7 @@ class AnimalHistoryActivity : AppCompatActivity() {
                     TopButtonBar.UI_SCANNER_STATUS or
                     TopButtonBar.UI_SCAN_EID or
                     TopButtonBar.UI_LOOKUP_ANIMAL or
-                    TopButtonBar.UI_SHOW_ALERT or
-                    TopButtonBar.UI_TAKE_NOTE
+                    TopButtonBar.UI_SHOW_ALERT
                 )
                 scanEIDButton.setOnClickListener {
                     eidReaderConnection.toggleScanningEID()
@@ -134,7 +128,6 @@ class AnimalHistoryActivity : AppCompatActivity() {
         collectLatestOnStart(viewModel.animalInfoState) {
             lookupAnimalInfoPresenter.animalInfoState = it
             showAlertButtonPresenter.animalInfoState = it
-            takeNotesButtonPresenter.animalInfoState = it
             binding.containerAnimalHistories.isVisible =
                 it is LookupAnimalInfo.AnimalInfoState.Loaded
         }
@@ -148,7 +141,7 @@ class AnimalHistoryActivity : AppCompatActivity() {
             viewModel.lookupAnimalInfoByEIDNumber(eidNumber)
         }
         observeOneTimeEventsOnStart(viewModel.animalAlertsEvent) { event ->
-            AnimalDialogs.showAnimalAlert(this, event.alertText)
+            AnimalDialogs.showAnimalAlert(this, event.alerts)
         }
     }
 
@@ -194,7 +187,8 @@ class AnimalHistoryActivity : AppCompatActivity() {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return when (modelClass) {
                 AnimalHistoryViewModel::class.java -> {
-                    val databaseHandler = DatabaseHandler.create(appContext)
+                    val databaseHandler = DatabaseManager.getInstance(appContext)
+                        .createDatabaseHandler()
                     val animalRepo = AnimalRepositoryImpl(databaseHandler)
                     @Suppress("UNCHECKED_CAST")
                     AnimalHistoryViewModel(animalRepo) as T

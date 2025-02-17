@@ -9,13 +9,13 @@ object SexTable {
 
     fun sexFromCursor(cursor: Cursor): Sex {
         return Sex(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             name = cursor.getString(Columns.NAME),
             abbreviation = cursor.getString(Columns.ABBREVIATION),
             standard = cursor.getString(Columns.STANDARD),
             standardAbbreviation = cursor.getString(Columns.STANDARD_ABBREVIATION),
             order = cursor.getInt(Columns.ORDER),
-            speciesId = cursor.getInt(Columns.SPECIES_ID)
+            speciesId = cursor.getEntityId(Columns.SPECIES_ID)
         )
     }
 

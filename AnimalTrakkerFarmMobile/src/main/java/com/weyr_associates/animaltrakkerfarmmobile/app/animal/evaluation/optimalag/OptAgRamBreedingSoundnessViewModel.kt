@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.optima
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationAlerts
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
@@ -15,9 +16,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import kotlinx.coroutines.Dispatchers
@@ -49,8 +52,8 @@ class OptAgRamBreedingSoundnessViewModel(
 
     sealed interface Event
 
-    data class AnimalAlert(
-        val alertText: String
+    data class AnimalAlertEvent(
+        val alerts: List<AnimalAlert>
     ) : Event
 
     data object UpdateDatabaseSuccess : Event
@@ -105,9 +108,28 @@ class OptAgRamBreedingSoundnessViewModel(
             )
         }
         viewModelScope.launch {
+            animalInfoState.collectLatest { state ->
+                when (state) {
+                    is AnimalInfoState.Loaded -> {
+                        _tissueSamplesInfo.value?.let { currentTissueSamplesInfo ->
+                            if (currentTissueSamplesInfo.animalBasicInfo.id == state.animalBasicInfo.id) {
+                                _tissueSamplesInfo.update { it?.copy(animalBasicInfo = state.animalBasicInfo) }
+                            } else {
+                                _tissueSamplesInfo.update { null }
+                            }
+                        }
+                    }
+                    else -> {
+                        _tissueSamplesInfo.update { null }
+                    }
+                }
+            }
+        }
+        viewModelScope.launch {
             animalInfoState.filter { it is AnimalInfoState.Loaded }
                 .map { it.requireAs<AnimalInfoState.Loaded>().animalBasicInfo }
                 .collectLatest {
+                    clearData()
                     if (it.sexId != Sex.ID_SHEEP_RAM) {
                         _eventChannel.send(
                             AnimalSpeciesOrSexMismatch(
@@ -116,19 +138,15 @@ class OptAgRamBreedingSoundnessViewModel(
                             )
                         )
                     } else {
-                        it.alert?.let { alertText ->
-                            if (alertText.isNotBlank()) {
-                                _eventChannel.send(AnimalAlert(alertText))
-                            }
+                        if (it.alerts.isNotEmpty()) {
+                            _eventChannel.send(AnimalAlertEvent(it.alerts))
                         }
                     }
-                    clearData()
-                    _tissueSamplesInfo.update { null }
                 }
         }
     }
 
-    override fun lookupAnimalInfoById(animalId: Int) {
+    override fun lookupAnimalInfoById(animalId: EntityId) {
         animalInfoLookup.lookupAnimalInfoById(animalId)
     }
 
@@ -161,6 +179,7 @@ class OptAgRamBreedingSoundnessViewModel(
 
     private suspend fun executeUpdateDatabase() {
         val animalInfoLoaded = animalInfoState.value.takeAs<AnimalInfoState.Loaded>() ?: return
+        val loadedEvaluation = evaluationManager.loadedEvaluation.value ?: return
         val animalInfo = animalInfoLoaded.animalBasicInfo
         val evaluationEntry = evaluationManager.extractEvaluationEntry() ?: return
         val ageInDays = animalInfo.ageInDays()
@@ -169,11 +188,13 @@ class OptAgRamBreedingSoundnessViewModel(
 
             _isUpdatingDatabase.update { true }
 
+            val timeStamp = LocalDateTime.now()
+
             withContext(Dispatchers.IO) {
-                animalRepo.addEvaluationForAnimal(
+                val animalEvaluationId = animalRepo.addEvaluationForAnimal(
                     animalId = animalInfo.id,
                     ageInDays = ageInDays,
-                    timeStamp = LocalDateTime.now(),
+                    timeStamp = timeStamp,
                     trait01Id = evaluationEntry.trait01Id,
                     trait02Id = evaluationEntry.trait02Id,
                     trait03Id = evaluationEntry.trait03Id,
@@ -220,6 +241,19 @@ class OptAgRamBreedingSoundnessViewModel(
                     trait14UnitsId = evaluationEntry.trait14UnitsId,
                     trait15UnitsId = evaluationEntry.trait15UnitsId
                 )
+                val evaluationSummary = EvaluationAlerts.evaluationSummaryFor(
+                    animalEvaluationId,
+                    loadedEvaluation,
+                    evaluationEntry
+                )
+                if (evaluationSummary != null) {
+                    animalRepo.addEvaluationSummaryAlertForAnimal(
+                        animalInfo.id,
+                        evaluationSummary,
+                        timeStamp
+                    )
+                    animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
+                }
             }
             val printLabelDataResult = extractPrintLabelData.forOptimalAgRamBSETissueSamples(
                 animalInfoLoaded.eidNumber,

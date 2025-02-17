@@ -15,36 +15,43 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.DrugTypePresentati
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugActionConfigurationViewModel.DrugActionConfigured
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityIdSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.putExtra
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugForApplicationSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugLocationSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalOffLabelDrugDoseSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityDrugActionConfigurationBinding
-import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
+import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugLocation
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugDose
+import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugSpec
+import kotlinx.coroutines.Job
 import java.util.UUID
 
 class DrugActionConfigurationActivity : AppCompatActivity() {
 
     companion object {
-        fun newIntentToConfigure(context: Context, drugTypeId: Int, excludedDrugIds: Set<Int>) =
+        fun newIntentToConfigure(context: Context, drugTypeId: EntityId, excludedDrugIds: Set<EntityId>) =
             Intent(context, DrugActionConfigurationActivity::class.java).apply {
                 action = ConfigureDrugAction.ACTION_CONFIGURE
                 putExtra(ConfigureDrugAction.EXTRA_DRUG_TYPE_ID, drugTypeId)
-                putExtra(ConfigureDrugAction.EXTRA_EXCLUDED_DRUG_IDS, excludedDrugIds.toIntArray())
+                putExtra(ConfigureDrugAction.EXTRA_EXCLUDED_DRUG_IDS, excludedDrugIds)
             }
 
         fun newIntentToEdit(
             context: Context,
             actionId: UUID,
             configuration: DrugAction.Configuration,
-            excludedDrugIds: Set<Int>
+            excludedDrugIds: Set<EntityId>
         ) = Intent(context, DrugActionConfigurationActivity::class.java).apply {
             action = ConfigureDrugAction.ACTION_EDIT
-            putExtra(ConfigureDrugAction.EXTRA_DRUG_TYPE_ID, configuration.drug.typeId)
+            putExtra(ConfigureDrugAction.EXTRA_DRUG_TYPE_ID, configuration.drugApplicationInfo.drugTypeId)
             putExtra(ConfigureDrugAction.EXTRA_EDIT_ACTION_ID, actionId)
             putExtra(ConfigureDrugAction.EXTRA_DRUG_ACTION_CONFIGURATION, configuration)
-            putExtra(ConfigureDrugAction.EXTRA_EXCLUDED_DRUG_IDS, excludedDrugIds.toIntArray())
+            putExtra(ConfigureDrugAction.EXTRA_EXCLUDED_DRUG_IDS, excludedDrugIds)
         }
     }
 
@@ -60,17 +67,21 @@ class DrugActionConfigurationActivity : AppCompatActivity() {
         intent?.getSerializableExtra(ConfigureDrugAction.EXTRA_EDIT_ACTION_ID)?.takeAs<UUID>()
     }
 
-    private val drugTypeId: Int by lazy {
-        intent?.getIntExtra(ConfigureDrugAction.EXTRA_DRUG_TYPE_ID, -1) ?: -1
+    private val drugTypeId: EntityId by lazy {
+        requireNotNull(intent?.getParcelableExtra(ConfigureDrugAction.EXTRA_DRUG_TYPE_ID)) {
+            "${ConfigureDrugAction.EXTRA_DRUG_TYPE_ID} is a required intent extra."
+        }
     }
 
-    private val excludedDrugIds by lazy {
-        intent?.getIntArrayExtra(ConfigureDrugAction.EXTRA_EXCLUDED_DRUG_IDS)
-            ?.toSet() ?: emptySet()
+    private val excludedDrugIds: Set<EntityId> by lazy {
+        intent?.getEntityIdSet(ConfigureDrugAction.EXTRA_EXCLUDED_DRUG_IDS) ?: emptySet()
     }
 
-    private lateinit var drugSelectionPresenter: ItemSelectionPresenter<Drug>
+    private lateinit var drugSelectionPresenter: ItemSelectionPresenter<DrugApplicationInfo>
     private lateinit var drugLocationSelectionPresenter: ItemSelectionPresenter<DrugLocation>
+
+    private var offLabelDoseSelectionPresenter: ItemSelectionPresenter<OffLabelDrugDose>? = null
+    private var offLabelPresenterJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,11 +90,11 @@ class DrugActionConfigurationActivity : AppCompatActivity() {
         title = resolveTitleFromAction(drugTypeName)
         binding.textDrugLabel.text = drugTypeName
         binding.buttonConfigureDrug.text = resolveConfigureButtonText()
-        drugSelectionPresenter = drugSelectionPresenter(
+        drugSelectionPresenter = drugForApplicationSelectionPresenter(
             drugTypeId = drugTypeId,
             excludedDrugIds = excludedDrugIds,
             button = binding.spinnerButtonSelectDrug,
-            itemDisplayTextProvider = { it.nameAndLot }
+            itemDisplayTextProvider = { it.name }
         ) { drug -> viewModel.updateDrugSelection(drug) }
             .also { it.bindToFlow(this, lifecycleScope, viewModel.drugSelection) }
         drugLocationSelectionPresenter = drugLocationSelectionPresenter(
@@ -92,6 +103,22 @@ class DrugActionConfigurationActivity : AppCompatActivity() {
             .also { it.bindToFlow(this, lifecycleScope, viewModel.drugLocationSelection) }
         binding.buttonConfigureDrug.setOnClickListener {
             viewModel.configure()
+        }
+        collectLatestOnStart(viewModel.drugSelection) { selectedDrug ->
+            binding.spinnerButtonSelectOffLabelDose.isEnabled = selectedDrug != null
+            offLabelDoseSelectionPresenter = optionalOffLabelDrugDoseSelectionPresenter(
+                drugId = selectedDrug?.drugId ?: EntityId.UNKNOWN,
+                button = binding.spinnerButtonSelectOffLabelDose
+            ) { offLabelDrugDose ->
+                viewModel.updateOffLabelDrugDoseSelection(offLabelDrugDose)
+            }.also {
+                offLabelPresenterJob?.cancel()
+                offLabelPresenterJob = it.bindToFlow(
+                    this,
+                    lifecycleScope,
+                    viewModel.offLabelDrugDoseSelection
+                )
+            }
         }
         collectLatestOnStart(viewModel.canConfigure) { canConfigure ->
             binding.buttonConfigureDrug.isEnabled = canConfigure
@@ -140,7 +167,7 @@ class DrugActionConfigurationActivity : AppCompatActivity() {
         }
     }
 
-    private class ViewModelFactory(private val drugTypeId: Int) : ViewModelProvider.Factory {
+    private class ViewModelFactory(private val drugTypeId: EntityId) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
             return when (modelClass) {
                 DrugActionConfigurationViewModel::class.java -> {

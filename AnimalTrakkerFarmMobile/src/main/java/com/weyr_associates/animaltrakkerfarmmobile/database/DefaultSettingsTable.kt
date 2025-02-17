@@ -3,25 +3,22 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.content.Context
 import android.database.Cursor
 import androidx.preference.PreferenceManager
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 
 object DefaultSettingsTable {
 
     const val NAME = "animaltrakker_default_settings_table"
 
-    private const val ID_LOCATION_ID_DEFAULT = 1 //RIGHT EAR
-    private const val ID_COLOR_ID_DEFAULT = 1 //YELLOW
-
     private const val DEFAULT_SETTINGS_QUERY =
         "SELECT * FROM $NAME WHERE ${Columns.ID} = ?"
 
     @JvmStatic
     fun readAsMap(context: Context): Map<String,Int> {
-        DatabaseHandler.create(context).use { databaseHandler ->
+        DatabaseManager.getInstance(context).createDatabaseHandler().use { databaseHandler ->
             return readAsMapFrom(context, databaseHandler)
         }
     }
@@ -35,13 +32,13 @@ object DefaultSettingsTable {
         databaseHandler.readableDatabase.rawQuery(
             DEFAULT_SETTINGS_QUERY,
             arrayOf(activeDefaultSettingsId.toString())
-        )?.use { cursor ->
+        ).use { cursor ->
             if (cursor.moveToFirst()) {
                 return readAsMapFrom(cursor)
             } else {
                 throw IllegalStateException ("No default settings records found.")
             }
-        } ?: throw IllegalStateException("No cursor for default settings query.")
+        }
     }
 
     @JvmStatic
@@ -54,129 +51,94 @@ object DefaultSettingsTable {
         }
     }
 
-    @JvmStatic
-    fun defaultIdLocationFromIdTypeId(defaults: Map<String,Int>, idTypeId: Int): Int = defaults.getOrDefault(
-        when (idTypeId) {
-            IdType.ID_TYPE_ID_FED -> Columns.FED_TAG_LOCATION
-            IdType.ID_TYPE_ID_EID -> Columns.EID_TAG_LOCATION
-            IdType.ID_TYPE_ID_PAINT -> Columns.PAINT_MARK_LOCATION
-            IdType.ID_TYPE_ID_FARM -> Columns.FARM_TAG_LOCATION
-            IdType.ID_TYPE_ID_TATTOO -> Columns.TATTOO_LOCATION
-            IdType.ID_TYPE_ID_TRICH -> Columns.TRICH_TAG_LOCATION
-            IdType.ID_TYPE_ID_NUES -> Columns.NUES_TAG_LOCATION
-            IdType.ID_TYPE_ID_SALE_ORDER -> Columns.SALE_ORDER_TAG_LOCATION
-            IdType.ID_TYPE_ID_BANGS -> Columns.BANGS_TAG_LOCATION
-            else -> ID_LOCATION_ID_DEFAULT
-        },
-        ID_LOCATION_ID_DEFAULT
-    )
-
-    @JvmStatic
-    fun defaultIdColorFromIdTypeId(defaults: Map<String,Int>, idTypeId: Int): Int = defaults.getOrDefault(
-        when (idTypeId) {
-            IdType.ID_TYPE_ID_FED -> Columns.FED_TAG_COLOR_MALE
-            IdType.ID_TYPE_ID_EID -> Columns.EID_TAG_COLOR_MALE
-            IdType.ID_TYPE_ID_PAINT -> Columns.PAINT_MARK_COLOR
-            IdType.ID_TYPE_ID_FARM -> Columns.FARM_TAG_COLOR_MALE
-            IdType.ID_TYPE_ID_TATTOO -> Columns.TATTOO_COLOR
-            IdType.ID_TYPE_ID_TRICH -> Columns.TRICH_TAG_COLOR_MALE
-            IdType.ID_TYPE_ID_NUES -> Columns.NUES_TAG_COLOR_MALE
-            IdType.ID_TYPE_ID_SALE_ORDER -> Columns.SALE_ORDER_TAG_COLOR_MALE
-            IdType.ID_TYPE_ID_BANGS -> Columns.BANGS_TAG_COLOR_MALE
-            else -> ID_COLOR_ID_DEFAULT
-        },
-        ID_COLOR_ID_DEFAULT
-    )
-
     fun defaultSettingsEntryFromCursor(cursor: Cursor) = with (cursor) {
         ItemEntry(
-            id = getInt(Columns.ID),
+            id = getEntityId(Columns.ID),
             name = getString(Columns.NAME)
         )
     }
 
     fun defaultSettingsFromCursor(cursor: Cursor) = with (cursor) {
         DefaultSettings(
-            id = getInt(Columns.ID),
+            id = getEntityId(Columns.ID),
             name = getString(Columns.NAME),
-            ownerContactId = getInt(Columns.OWNER_CONTACT_ID),
-            ownerCompanyId = getInt(Columns.OWNER_COMPANY_ID),
-            ownerPremiseId = getInt(Columns.OWNER_PREMISE_ID),
-            breederContactId = getInt(Columns.BREEDER_CONTACT_ID),
-            breederCompanyId = getInt(Columns.BREEDER_COMPANY_ID),
-            breederPremiseId = getInt(Columns.BREEDER_PREMISE_ID),
-            vetContactId = getInt(Columns.VET_CONTACT_ID),
-            vetPremiseId = getInt(Columns.VET_PREMISE_ID),
-            labCompanyId = getInt(Columns.LAB_COMPANY_ID),
-            labPremiseId = getInt(Columns.LAB_PREMISE_ID),
-            registryCompanyId = getInt(Columns.REGISTRY_COMPANY_ID),
-            registryPremiseId = getInt(Columns.REGISTRY_PREMISE_ID),
-            stateId = getInt(Columns.STATE_ID),
-            countyId = getInt(Columns.COUNTY_ID),
-            flockPrefixId = getInt(Columns.FLOCK_PREFIX_ID),
-            speciesId = getInt(Columns.SPECIES_ID),
-            breedId = getInt(Columns.BREED_ID),
-            sexId = getInt(Columns.SEX_ID),
-            idTypeIdPrimary = getInt(Columns.ID_TYPE_ID_PRIMARY),
-            idTypeIdSecondary = getInt(Columns.ID_TYPE_ID_SECONDARY),
-            idTypeIdTertiary = getInt(Columns.ID_TYPE_ID_TERTIARY),
+            ownerContactId = getEntityId(Columns.OWNER_CONTACT_ID),
+            ownerCompanyId = getEntityId(Columns.OWNER_COMPANY_ID),
+            ownerPremiseId = getEntityId(Columns.OWNER_PREMISE_ID),
+            breederContactId = getEntityId(Columns.BREEDER_CONTACT_ID),
+            breederCompanyId = getEntityId(Columns.BREEDER_COMPANY_ID),
+            breederPremiseId = getEntityId(Columns.BREEDER_PREMISE_ID),
+            vetContactId = getEntityId(Columns.VET_CONTACT_ID),
+            vetPremiseId = getEntityId(Columns.VET_PREMISE_ID),
+            labCompanyId = getEntityId(Columns.LAB_COMPANY_ID),
+            labPremiseId = getEntityId(Columns.LAB_PREMISE_ID),
+            registryCompanyId = getEntityId(Columns.REGISTRY_COMPANY_ID),
+            registryPremiseId = getEntityId(Columns.REGISTRY_PREMISE_ID),
+            stateId = getEntityId(Columns.STATE_ID),
+            countyId = getEntityId(Columns.COUNTY_ID),
+            flockPrefixId = getEntityId(Columns.FLOCK_PREFIX_ID),
+            speciesId = getEntityId(Columns.SPECIES_ID),
+            breedId = getEntityId(Columns.BREED_ID),
+            sexId = getEntityId(Columns.SEX_ID),
+            idTypeIdPrimary = getEntityId(Columns.ID_TYPE_ID_PRIMARY),
+            idTypeIdSecondary = getEntityId(Columns.ID_TYPE_ID_SECONDARY),
+            idTypeIdTertiary = getEntityId(Columns.ID_TYPE_ID_TERTIARY),
             eidKeepMaleFemaleIdColorSame = getBoolean(Columns.EID_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
-            eidColorMale = getInt(Columns.EID_TAG_COLOR_MALE),
-            eidColorFemale = getInt(Columns.EID_TAG_COLOR_FEMALE),
-            eidIdLocation = getInt(Columns.EID_TAG_LOCATION),
+            eidColorMale = getEntityId(Columns.EID_TAG_COLOR_MALE),
+            eidColorFemale = getEntityId(Columns.EID_TAG_COLOR_FEMALE),
+            eidIdLocation = getEntityId(Columns.EID_TAG_LOCATION),
             farmKeepMaleFemaleIdColorSame = getBoolean(Columns.FARM_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
             farmIdBasedOnEid = getBoolean(Columns.FARM_TAG_BASED_ON_EID_TAG),
-            farmIdNumberDigitsFromEid = getBoolean(Columns.FARM_TAG_NUMBER_DIGITS_FROM_EID),
-            farmIdColorMale = getInt(Columns.FARM_TAG_COLOR_MALE),
-            farmIdColorFemale = getInt(Columns.FARM_TAG_COLOR_FEMALE),
-            farmIdLocation = getInt(Columns.FARM_TAG_LOCATION),
+            farmIdNumberDigitsFromEid = getInt(Columns.FARM_TAG_NUMBER_DIGITS_FROM_EID),
+            farmIdColorMale = getEntityId(Columns.FARM_TAG_COLOR_MALE),
+            farmIdColorFemale = getEntityId(Columns.FARM_TAG_COLOR_FEMALE),
+            farmIdLocation = getEntityId(Columns.FARM_TAG_LOCATION),
             fedKeepMaleFemaleIdColorSame = getBoolean(Columns.FED_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
-            fedIdColorMale = getInt(Columns.FED_TAG_COLOR_MALE),
-            fedIdColorFemale = getInt(Columns.FED_TAG_COLOR_FEMALE),
-            fedIdLocation = getInt(Columns.FED_TAG_LOCATION),
+            fedIdColorMale = getEntityId(Columns.FED_TAG_COLOR_MALE),
+            fedIdColorFemale = getEntityId(Columns.FED_TAG_COLOR_FEMALE),
+            fedIdLocation = getEntityId(Columns.FED_TAG_LOCATION),
             nuesMaleFemaleKeepIdColorSame = getBoolean(Columns.NUES_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
-            nuesIdColorMale = getInt(Columns.NUES_TAG_COLOR_MALE),
-            nuesIdColorFemale = getInt(Columns.NUES_TAG_COLOR_FEMALE),
-            nuesIdLocation = getInt(Columns.NUES_TAG_LOCATION),
+            nuesIdColorMale = getEntityId(Columns.NUES_TAG_COLOR_MALE),
+            nuesIdColorFemale = getEntityId(Columns.NUES_TAG_COLOR_FEMALE),
+            nuesIdLocation = getEntityId(Columns.NUES_TAG_LOCATION),
             trichKeepMaleFemaleIdColorSame = getBoolean(Columns.TRICH_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
-            trichIdColorMale = getInt(Columns.TRICH_TAG_COLOR_MALE),
-            trichIdColorFemale = getInt(Columns.TRICH_TAG_COLOR_FEMALE),
-            trichIdLocation = getInt(Columns.TRICH_TAG_LOCATION),
+            trichIdColorMale = getEntityId(Columns.TRICH_TAG_COLOR_MALE),
+            trichIdColorFemale = getEntityId(Columns.TRICH_TAG_COLOR_FEMALE),
+            trichIdLocation = getEntityId(Columns.TRICH_TAG_LOCATION),
             trichIdAutoIncrement = getBoolean(Columns.TRICH_TAG_AUTO_INCREMENT),
             trichNextIdNumber = getInt(Columns.TRICH_TAG_NEXT_TAG_NUMBER),
             bangsIdKeepMaleFemaleIdColorSame = getBoolean(Columns.BANGS_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
-            bangsIdColorMale = getInt(Columns.BANGS_TAG_COLOR_MALE),
-            bangsIdColorFemale = getInt(Columns.BANGS_TAG_COLOR_FEMALE),
-            bangsIdLocation = getInt(Columns.BANGS_TAG_LOCATION),
+            bangsIdColorMale = getEntityId(Columns.BANGS_TAG_COLOR_MALE),
+            bangsIdColorFemale = getEntityId(Columns.BANGS_TAG_COLOR_FEMALE),
+            bangsIdLocation = getEntityId(Columns.BANGS_TAG_LOCATION),
             saleOrderKeepMaleFemaleIdColorSame = getBoolean(Columns.SALE_ORDER_TAG_MALE_COLOR_FEMALE_COLOR_SAME),
-            saleOrderIdColorMale = getInt(Columns.SALE_ORDER_TAG_COLOR_MALE),
-            saleOrderIdColorFemale = getInt(Columns.SALE_ORDER_TAG_COLOR_FEMALE),
-            saleOrderIdLocation = getInt(Columns.SALE_ORDER_TAG_LOCATION),
+            saleOrderIdColorMale = getEntityId(Columns.SALE_ORDER_TAG_COLOR_MALE),
+            saleOrderIdColorFemale = getEntityId(Columns.SALE_ORDER_TAG_COLOR_FEMALE),
+            saleOrderIdLocation = getEntityId(Columns.SALE_ORDER_TAG_LOCATION),
             usePaintMarks = getBoolean(Columns.USE_PAINT_MARKS),
-            paintMarkColor = getInt(Columns.PAINT_MARK_COLOR),
-            paintMarkLocation = getInt(Columns.PAINT_MARK_LOCATION),
-            tattooColor = getInt(Columns.TATTOO_COLOR),
-            tattooLocation = getInt(Columns.TATTOO_LOCATION),
-            freezeBrandLocation = getInt(Columns.FREEZE_BRAND_LOCATION),
-            removeReasonId = getInt(Columns.REMOVE_REASON_ID),
-            tissueSampleTypeId = getInt(Columns.TISSUE_SAMPLE_TYPE_ID),
-            tissueTestId = getInt(Columns.TISSUE_TEST_ID),
-            tissueSampleContainerTypeId = getInt(Columns.TISSUE_CONTAINER_TYPE_ID),
-            birthTypeId = getInt(Columns.BIRTH_TYPE),
-            rearTypeId = getInt(Columns.REAR_TYPE),
+            paintMarkColor = getEntityId(Columns.PAINT_MARK_COLOR),
+            paintMarkLocation = getEntityId(Columns.PAINT_MARK_LOCATION),
+            tattooColor = getEntityId(Columns.TATTOO_COLOR),
+            tattooLocation = getEntityId(Columns.TATTOO_LOCATION),
+            freezeBrandLocation = getEntityId(Columns.FREEZE_BRAND_LOCATION),
+            removeReasonId = getEntityId(Columns.REMOVE_REASON_ID),
+            tissueSampleTypeId = getEntityId(Columns.TISSUE_SAMPLE_TYPE_ID),
+            tissueTestId = getEntityId(Columns.TISSUE_TEST_ID),
+            tissueSampleContainerTypeId = getEntityId(Columns.TISSUE_CONTAINER_TYPE_ID),
+            birthTypeId = getEntityId(Columns.BIRTH_TYPE),
+            rearTypeId = getEntityId(Columns.REAR_TYPE),
             minimumBirthWeight = getFloat(Columns.MINIMUM_BIRTH_WEIGHT),
             maximumBirthWeight = getFloat(Columns.MAXIMUM_BIRTH_WEIGHT),
-            birthWeightUnitsId = getInt(Columns.BIRTH_WEIGHT_UNITS_ID),
-            weightUnitsId = getInt(Columns.WEIGHT_UNITS_ID),
-            salePriceUnitsId = getInt(Columns.SALE_PRICE_UNITS_ID),
+            birthWeightUnitsId = getEntityId(Columns.BIRTH_WEIGHT_UNITS_ID),
+            weightUnitsId = getEntityId(Columns.WEIGHT_UNITS_ID),
+            salePriceUnitsId = getEntityId(Columns.SALE_PRICE_UNITS_ID),
             evaluationUpdateAlert = getInt(Columns.EVALUATION_UPDATE_ALERT),
-            deathReasonId = getInt(Columns.DEATH_REASON_ID),
-            deathReasonContactId = getInt(Columns.DEATH_REASON_CONTACT_ID),
-            deathReasonCompanyId = getInt(Columns.DEATH_REASON_COMPANY_ID),
-            transferReasonId = getInt(Columns.TRANSFER_REASON_ID),
-            transferReasonContactId = getInt(Columns.TRANSFER_REASON_CONTACT_ID),
-            transferReasonCompanyId = getInt(Columns.TRANSFER_REASON_COMPANY_ID),
-            userSystemSerialNumber = getInt(Columns.USER_SYSTEM_SERIAL_NUMBER)
+            deathReasonId = getEntityId(Columns.DEATH_REASON_ID),
+            deathReasonContactId = getEntityId(Columns.DEATH_REASON_CONTACT_ID),
+            deathReasonCompanyId = getEntityId(Columns.DEATH_REASON_COMPANY_ID),
+            transferReasonId = getEntityId(Columns.TRANSFER_REASON_ID),
+            transferReasonContactId = getEntityId(Columns.TRANSFER_REASON_CONTACT_ID),
+            transferReasonCompanyId = getEntityId(Columns.TRANSFER_REASON_COMPANY_ID)
         )
     }
 
@@ -263,7 +225,6 @@ object DefaultSettingsTable {
         const val TRANSFER_REASON_CONTACT_ID = "transfer_reason_id_contactid"
         const val TRANSFER_REASON_COMPANY_ID = "transfer_reason_id_companyid"
         const val TRANSFER_REASON_ID = "id_transferreasonid"
-        const val USER_SYSTEM_SERIAL_NUMBER = "user_system_serial_number"
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }

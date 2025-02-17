@@ -7,8 +7,8 @@ object OwnerUnion {
 
     fun ownerFromCursor(cursor: Cursor): Owner {
         return Owner(
-            id = cursor.getInt(Columns.ID),
-            type = Owner.Type.fromId(cursor.getInt(Columns.TYPE)),
+            id = cursor.getEntityId(Columns.ID),
+            type = Owner.Type.fromCode(cursor.getInt(Columns.TYPE)),
             name = cursor.getString(Columns.NAME),
             order = cursor.getInt(Columns.ORDER)
         )

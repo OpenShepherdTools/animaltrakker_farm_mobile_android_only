@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,7 +64,7 @@ class TakeNotesViewModel(
         }
     }
 
-    fun replaceNote(id: Int, note: PredefinedNote) {
+    fun replaceNote(id: EntityId, note: PredefinedNote) {
         _notes.update {
             val position = it.items.indexOfFirst { item -> item.id == id }
             if (position != -1 && !it.ids.contains(note.id)) {
@@ -74,7 +75,7 @@ class TakeNotesViewModel(
         }
     }
 
-    fun clearNote(id: Int) {
+    fun clearNote(id: EntityId) {
         _notes.update {
             val position = it.items.indexOfFirst { item -> item.id == id }
             if (position != -1) {

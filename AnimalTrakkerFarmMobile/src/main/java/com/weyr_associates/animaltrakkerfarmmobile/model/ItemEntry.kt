@@ -5,6 +5,6 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class ItemEntry(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String
-) : Parcelable, HasIdentity<Int>, HasName
+) : Parcelable, HasIdentity, HasName
