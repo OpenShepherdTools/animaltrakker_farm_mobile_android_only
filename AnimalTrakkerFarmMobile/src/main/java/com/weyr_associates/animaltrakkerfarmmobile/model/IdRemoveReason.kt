@@ -5,11 +5,12 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class IdRemoveReason(
-    override val id: Int,
+    override val id: EntityId,
     val text: String,
     val order: Int
-) : Parcelable, HasIdentity<Int> {
+) : Parcelable, HasIdentity {
     companion object {
-        const val ID_CORRECT_TAG_DATA = 8
+        const val ID_CORRECT_TAG_DATA_RAW = 8L
+        val ID_CORRECT_TAG_DATA = EntityId(ID_CORRECT_TAG_DATA_RAW)
     }
 }

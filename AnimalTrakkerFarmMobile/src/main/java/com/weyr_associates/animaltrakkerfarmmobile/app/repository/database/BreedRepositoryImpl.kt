@@ -6,9 +6,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
-class BreedRepositoryImpl(private val databaseHandler: DatabaseHandler) :
-    com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository {
+class BreedRepositoryImpl(private val databaseHandler: DatabaseHandler) : BreedRepository {
 
     companion object {
 
@@ -22,13 +22,13 @@ class BreedRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 WHERE ${BreedTable.Columns.ID} = ?"""
     }
 
-    override fun queryBreedsForSpecies(speciesId: Int): List<Breed> {
+    override fun queryBreedsForSpecies(speciesId: EntityId): List<Breed> {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_BREEDS, arrayOf(speciesId.toString()))
-            ?.use { it.readAllItems(BreedTable::breedFromCursor) } ?: emptyList()
+            .use { it.readAllItems(BreedTable::breedFromCursor) }
     }
 
-    override fun queryBreed(id: Int): Breed? {
+    override fun queryBreed(id: EntityId): Breed? {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_BREED_BY_ID, arrayOf(id.toString()))
-            ?.use { it.readFirstItem(BreedTable::breedFromCursor) }
+            .use { it.readFirstItem(BreedTable::breedFromCursor) }
     }
 }

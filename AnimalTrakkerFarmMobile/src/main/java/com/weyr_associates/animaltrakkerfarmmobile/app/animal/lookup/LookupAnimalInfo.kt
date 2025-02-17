@@ -5,13 +5,14 @@ import androidx.appcompat.app.AlertDialog
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.SexPresentation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import kotlinx.coroutines.flow.StateFlow
 
 interface LookupAnimalInfo {
 
     sealed interface Lookup {
-        data class ByAnimalId(val animalId: Int) : Lookup
+        data class ByAnimalId(val animalId: EntityId) : Lookup
         data class ByScannedEID(val eidNumber: String) : Lookup
     }
 
@@ -29,7 +30,7 @@ interface LookupAnimalInfo {
 
     val animalInfoState: StateFlow<AnimalInfoState>
 
-    fun lookupAnimalInfoById(animalId: Int)
+    fun lookupAnimalInfoById(animalId: EntityId)
     fun lookupAnimalInfoByEIDNumber(eidNumber: String)
     fun resetAnimalInfo()
 
@@ -70,7 +71,7 @@ interface LookupAnimalInfo {
 
         fun showAnimalSexOrSpeciesMismatch(
             context: Context,
-            requiredSexId: Int,
+            requiredSexId: EntityId,
             sexName: String,
             speciesName: String,
             lookupAnimalInfo: LookupAnimalInfo

@@ -9,7 +9,7 @@ object IdLocationTable {
 
     fun idLocationFromCursor(cursor: Cursor): IdLocation {
         return IdLocation(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             name = cursor.getString(Columns.NAME),
             abbreviation = cursor.getString(Columns.ABBREVIATION),
             order = cursor.getInt(Columns.ORDER)

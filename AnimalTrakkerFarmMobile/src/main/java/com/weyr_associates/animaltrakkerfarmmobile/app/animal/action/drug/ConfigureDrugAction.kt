@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import java.util.UUID
 
 object ConfigureDrugAction {
@@ -17,14 +18,14 @@ object ConfigureDrugAction {
     const val EXTRA_DRUG_ACTION_CONFIGURATION = "EXTRA_DRUG_ACTION_CONFIGURATION"
 
     data class ConfigureRequest(
-        val drugTypeId: Int,
-        val excludedDrugIds: Set<Int>
+        val drugTypeId: EntityId,
+        val excludedDrugIds: Set<EntityId>
     )
 
     data class EditRequest(
         val actionId: UUID,
         val configuration: DrugAction.Configuration,
-        val excludedDrugIds: Set<Int>
+        val excludedDrugIds: Set<EntityId>
     )
 
     data class EditResult(

@@ -9,7 +9,7 @@ object IdRemoveReasonTable {
 
     fun idRemoveReasonFrom(cursor: Cursor): IdRemoveReason {
         return IdRemoveReason(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             text = cursor.getString(Columns.REMOVE_REASON),
             order = cursor.getInt(Columns.ORDER)
         )
@@ -26,7 +26,7 @@ object IdRemoveReasonTable {
     object Sql {
         const val QUERY_ALL_ID_REMOVE_REASONS =
             """SELECT * FROM ${IdRemoveReasonTable.NAME}
-                WHERE ${Columns.ID} != ${IdRemoveReason.ID_CORRECT_TAG_DATA}
+                WHERE ${Columns.ID} != ${IdRemoveReason.ID_CORRECT_TAG_DATA_RAW}
                 ORDER BY ${Columns.ORDER}"""
     }
 }

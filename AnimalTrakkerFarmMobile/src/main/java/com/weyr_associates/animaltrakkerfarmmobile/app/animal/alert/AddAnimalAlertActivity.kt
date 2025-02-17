@@ -12,8 +12,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAddAnimalAlertBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -25,7 +26,7 @@ class AddAnimalAlertActivity : AppCompatActivity() {
     //bothering with a view model here.
 
     companion object {
-        fun newIntent(context: Context, animalId: Int, animalName: String) =
+        fun newIntent(context: Context, animalId: EntityId, animalName: String) =
             Intent(context, AddAnimalAlertActivity::class.java).apply {
                 putExtra(AddAnimalAlert.EXTRA_ANIMAL_ID, animalId)
                 putExtra(AddAnimalAlert.EXTRA_ANIMAL_NAME, animalName)
@@ -36,9 +37,9 @@ class AddAnimalAlertActivity : AppCompatActivity() {
         ActivityAddAnimalAlertBinding.inflate(layoutInflater)
     }
 
-    private val animalId by lazy {
-        requireNotNull(intent).getIntExtra(AddAnimalAlert.EXTRA_ANIMAL_ID, -1)
-            .takeIf { it != -1 } ?: throw IllegalArgumentException("No animal id specified.")
+    private val animalId: EntityId by lazy {
+        requireNotNull(intent).getParcelableExtra<EntityId>(AddAnimalAlert.EXTRA_ANIMAL_ID)
+            ?: throw IllegalArgumentException("No animal id specified.")
     }
 
     private val animalName by lazy {
@@ -68,14 +69,15 @@ class AddAnimalAlertActivity : AppCompatActivity() {
         lifecycleScope.launch {
             isUpdatingDatabase.value = true
             try {
-                DatabaseHandler.create(this@AddAnimalAlertActivity).use { databaseHandler ->
-                    AnimalRepositoryImpl(databaseHandler).run {
-                        addAlertForAnimal(
-                            animalId,
-                            binding.inputAnimalAlert.text.toString().trim(),
-                            LocalDateTime.now())
+                DatabaseManager.getInstance(this@AddAnimalAlertActivity)
+                    .createDatabaseHandler().use { databaseHandler ->
+                        AnimalRepositoryImpl(databaseHandler).run {
+                            addAlertForAnimal(
+                                animalId,
+                                binding.inputAnimalAlert.text.toString().trim(),
+                                LocalDateTime.now())
+                        }
                     }
-                }
                 setResult(
                     Activity.RESULT_OK,
                     Intent().apply {

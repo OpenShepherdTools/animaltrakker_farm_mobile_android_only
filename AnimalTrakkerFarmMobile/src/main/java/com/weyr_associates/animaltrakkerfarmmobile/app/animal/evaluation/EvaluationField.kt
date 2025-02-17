@@ -1,8 +1,10 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation
 
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+
 data class EvaluationField(
     val id: EvaluationFieldId,
-    val traitId: Int = -1,
+    val traitId: EntityId = EntityId.UNKNOWN,
     val traitName: String = "",
     val traitEntry: Entry = Entry.UNCOLLECTED,
 ) {

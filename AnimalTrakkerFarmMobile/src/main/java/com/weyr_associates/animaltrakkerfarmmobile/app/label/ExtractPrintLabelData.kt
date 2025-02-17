@@ -9,6 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.mostRecentDateOnOfType
 import com.weyr_associates.animaltrakkerfarmmobile.model.oldestDateOnOfType
 import kotlinx.parcelize.Parcelize
@@ -39,7 +40,7 @@ class ExtractPrintLabelData(
     }
 
     fun forStandardLabel(
-        secondaryIdType: Int,
+        secondaryIdType: EntityId,
         idBasicInfoItems: List<IdBasicInfo>
     ): Result<PrintLabelData, ExtractPrintLabelDataError> {
 
@@ -76,7 +77,7 @@ class ExtractPrintLabelData(
 
     fun forStandardLabel(
         eidNumber: String,
-        secondaryIdType: Int,
+        secondaryIdType: EntityId,
         idBasicInfoItems: List<IdBasicInfo>
     ): Result<PrintLabelData, ExtractPrintLabelDataError> {
 

@@ -10,8 +10,8 @@ fun Fragment.hideKeyboard() {
     requireActivity().hideKeyboard()
 }
 
-fun Fragment.checkDatabaseIsPresentThen(onPresent: () -> Unit) {
-    requireActivity().checkDatabaseIsPresentThen(onPresent)
+fun Fragment.checkDatabaseValidityThen(onValid: () -> Unit) {
+    requireActivity().checkDatabaseValidityThen(onValid)
 }
 
 inline fun <reified B> viewBinding(): ReadOnlyProperty<Fragment, B> {

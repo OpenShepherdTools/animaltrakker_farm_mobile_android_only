@@ -4,25 +4,32 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.GravityCompat
 import androidx.core.view.isGone
+import androidx.drawerlayout.widget.DrawerLayout.DrawerListener
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
-import androidx.viewpager2.adapter.FragmentStateAdapter
-import com.google.android.material.tabs.TabLayoutMediator
+import androidx.navigation.NavController
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupWithNavController
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationHistoryFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationsHistoryViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryFragmentFactory
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryTabsAdapter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueSampleHistoryFragment
@@ -32,19 +39,21 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTiss
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalDetailedInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.toggle
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalDetailsBinding
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentAnimalDetailsHistoryBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentAnimalDetailsInfoBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 private const val EXTRA_ANIMAL_ID = "EXTRA_ANIMAL_ID"
 
 class AnimalDetailsActivity : AppCompatActivity() {
 
     companion object {
-        fun newIntent(context: Context, animalId: Int) =
+        fun newIntent(context: Context, animalId: EntityId) =
             Intent(context, AnimalDetailsActivity::class.java).apply {
                 putExtra(EXTRA_ANIMAL_ID, animalId)
             }
@@ -58,48 +67,74 @@ class AnimalDetailsActivity : AppCompatActivity() {
         ViewModelFactory(this, extractAnimalIdFrom(this))
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(binding.root)
-        with(binding.viewPagerAnimalDetails) {
-            adapter = AnimalDetailsTabsAdapter(this@AnimalDetailsActivity)
-            isUserInputEnabled = false
-        }
-        TabLayoutMediator(
-            binding.tabsAnimalDetails,
-            binding.viewPagerAnimalDetails,
-            true,
-            false
-        ) { tab, position ->
-            tab.setText(
-                when(position) {
-                    0 -> R.string.text_info
-                    1 -> R.string.text_history
-                    else -> throw IllegalStateException("Invalid position: $position")
-                }
-            )
-        }.attach()
-        collectLatestOnStart(viewModel.animalDetails) { animalDetailsState ->
-            when(animalDetailsState) {
-                is AnimalDetailsViewModel.AnimalDetailsLoaded -> {
-                    title = getString(
-                        R.string.title_activity_animal_details_format,
-                        animalDetailsState.animalDetails.basicInfo.name
-                    )
-                }
-                else -> setTitle(R.string.title_activity_animal_details)
-            }
+    private val drawerCloseBackPressHandler = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            binding.drawerLayout.closeDrawer(GravityCompat.END)
         }
     }
 
-    private class AnimalDetailsTabsAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
-        override fun getItemCount(): Int = 2
+    private val drawerListener = object : DrawerListener {
+        override fun onDrawerOpened(drawerView: View) {
+            drawerCloseBackPressHandler.isEnabled = true
+        }
+        override fun onDrawerClosed(drawerView: View) {
+            drawerCloseBackPressHandler.isEnabled = false
+        }
+        override fun onDrawerSlide(drawerView: View, slideOffset: Float) { /*NO-OP*/ }
+        override fun onDrawerStateChanged(newState: Int) { /*NO-OP*/ }
+    }
 
-        override fun createFragment(position: Int): Fragment {
-            return when(position) {
-                0 -> AnimalDetailsInfoFragment()
-                1 -> AnimalDetailsHistoryFragment()
-                else -> throw IllegalStateException("Invalid position: $position")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(binding.root)
+        val navHostFragment = supportFragmentManager.findFragmentById(
+            R.id.container_nav_host
+        ) as NavHostFragment
+        val navController = navHostFragment.navController.apply {
+            addOnDestinationChangedListener { _, _, _ ->
+                updateTitle(this)
+            }
+        }
+        binding.drawerLayout.addDrawerListener(drawerListener)
+        binding.drawerView.setupWithNavController(navController)
+        binding.drawerView.setCheckedItem(R.id.nav_dst_animal_info)
+        onBackPressedDispatcher.addCallback(this, drawerCloseBackPressHandler)
+        collectLatestOnStart(viewModel.animalDetails) { updateTitle(navController) }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.activity_animal_details, menu)
+        return super.onCreateOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.menu_item_drawer) {
+            binding.drawerLayout.toggle(GravityCompat.END)
+            return true
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
+    private fun updateTitle(navController: NavController) {
+        val animalDetails = viewModel.animalDetails.value
+            .takeAs<AnimalDetailsViewModel.AnimalDetailsLoaded>()?.animalDetails
+        val currentDestination = navController.currentDestination
+        when {
+            animalDetails != null && currentDestination != null -> {
+                title = getString(
+                    R.string.title_activity_animal_details_format,
+                    animalDetails.basicInfo.name
+                )
+                supportActionBar?.subtitle = currentDestination.label
+            }
+            animalDetails != null -> {
+                title = getString(
+                    R.string.title_activity_animal_details_format,
+                    animalDetails.basicInfo.name
+                )
+            }
+            else -> {
+                setTitle(R.string.title_activity_animal_details)
             }
         }
     }
@@ -107,9 +142,9 @@ class AnimalDetailsActivity : AppCompatActivity() {
 
 //Slightly hacky way to get animal id into VM factory
 //for child fragments.
-private fun extractAnimalIdFrom(activity: Activity): Int {
+private fun extractAnimalIdFrom(activity: Activity): EntityId {
     return activity.requireAs<AnimalDetailsActivity>().intent
-        .getIntExtra(EXTRA_ANIMAL_ID, -1)
+        .getParcelableExtra(EXTRA_ANIMAL_ID) ?: EntityId.UNKNOWN
 }
 
 class AnimalDetailsInfoFragment : Fragment(R.layout.fragment_animal_details_info) {
@@ -152,49 +187,24 @@ class AnimalDetailsInfoFragment : Fragment(R.layout.fragment_animal_details_info
     }
 }
 
-class AnimalDetailsHistoryFragment : Fragment(R.layout.fragment_animal_details_history) {
+class AnimalDetailsGeneticsFragment : AnimalGeneticsFragment() {
+    override val viewModel: AnimalGeneticsViewModelContract
+        by activityViewModels<AnimalDetailsViewModel> {
+            ViewModelFactory(
+                requireContext(),
+                extractAnimalIdFrom(requireActivity())
+            )
+        }
+}
 
-    private val binding by viewBinding<FragmentAnimalDetailsHistoryBinding>()
-
-    private val animalHistoryFragmentFactory = object : AnimalHistoryFragmentFactory {
-        override fun createAnimalNotesFragment(): AnimalNotesFragment {
-            return AnimalDetailsNotesFragment()
+class AnimalDetailsAlertsFragment : AnimalAlertsFragment() {
+    override val viewModel: AnimalAlertsViewModelContract
+        by activityViewModels<AnimalDetailsViewModel> {
+            ViewModelFactory(
+                requireContext(),
+                extractAnimalIdFrom(requireActivity())
+            )
         }
-        override fun createAnimalDrugHistoryFragment(): AnimalDrugHistoryFragment {
-            return AnimalDetailsDrugsFragment()
-        }
-        override fun createAnimalTissueSampleHistoryFragment(): AnimalTissueSampleHistoryFragment {
-            return AnimalDetailsTissueSamplesFragment()
-        }
-        override fun createAnimalTissueTestSampleFragment(): AnimalTissueTestHistoryFragment {
-            return AnimalDetailsTissueTestsFragment()
-        }
-        override fun createAnimalEvaluationHistoryFragment(): AnimalEvaluationHistoryFragment {
-            return AnimalDetailsEvaluationsFragment()
-        }
-    }
-
-    private lateinit var animalHistoriesAdapter: AnimalHistoryTabsAdapter
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        animalHistoriesAdapter = AnimalHistoryTabsAdapter(this, animalHistoryFragmentFactory)
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        with(binding.viewPagerAnimalHistory){
-            adapter = animalHistoriesAdapter
-            isUserInputEnabled = false
-        }
-        TabLayoutMediator(
-            binding.tabsAnimalHistory,
-            binding.viewPagerAnimalHistory,
-            true,
-            false,
-            animalHistoriesAdapter,
-        ).attach()
-    }
 }
 
 class AnimalDetailsNotesFragment : AnimalNotesFragment() {
@@ -247,14 +257,15 @@ class AnimalDetailsEvaluationsFragment : AnimalEvaluationHistoryFragment() {
         }
 }
 
-private class ViewModelFactory(context: Context, private val animalId: Int) : ViewModelProvider.Factory {
+private class ViewModelFactory(context: Context, private val animalId: EntityId) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
 
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         return when (modelClass) {
             AnimalDetailsViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 AnimalDetailsViewModel(animalId, animalRepo) as T

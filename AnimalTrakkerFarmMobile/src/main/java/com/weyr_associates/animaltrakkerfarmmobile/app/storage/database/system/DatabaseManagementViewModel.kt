@@ -54,18 +54,18 @@ class DatabaseManagementViewModel(
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
 
-    fun loadSeedDatabase() {
-        loadDatabase { databaseManager.loadSeedDatabase() }
+    fun loadSeedDatabase(ignorePatchVersion: Boolean = false) {
+        loadDatabase { databaseManager.loadSeedDatabase(ignorePatchVersion) }
     }
 
-    fun loadDatabaseFrom(uri: Uri) {
-        loadDatabase { databaseManager.loadDatabaseFromUri(uri) }
+    fun loadDatabaseFrom(uri: Uri, ignorePatchVersion: Boolean = false) {
+        loadDatabase { databaseManager.loadDatabaseFromUri(uri, ignorePatchVersion) }
     }
 
     fun saveDatabaseToDocuments() {
         if (state.value == State.Idle) {
             viewModelScope.launch {
-                if (!databaseManager.isDatabasePresent()) {
+                if (!databaseManager.isDatabaseFilePresent()) {
                     eventsChannel.send(Event.NoDatabaseToBackup)
                     return@launch
                 }

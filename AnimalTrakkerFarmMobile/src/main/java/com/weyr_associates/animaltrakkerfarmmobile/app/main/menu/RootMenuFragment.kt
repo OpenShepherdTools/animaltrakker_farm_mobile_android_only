@@ -7,7 +7,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryActivity
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseIsPresentThen
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ScanAndPrintActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementActivity
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuRootBinding
@@ -17,7 +17,7 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
         super.onViewCreated(view, savedInstanceState)
         with(FragmentMenuRootBinding.bind(view)) {
             btnScanPrint.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(Intent(requireActivity(), ScanAndPrintActivity::class.java))
                 }
             }
@@ -37,7 +37,7 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
                 findNavController().navigate(R.id.nav_dst_menu_animal_movements)
             }
             btnAnimalHistory.setOnClickListener {
-                checkDatabaseIsPresentThen {
+                checkDatabaseValidityThen {
                     startActivity(AnimalHistoryActivity.newIntent(requireContext()))
                 }
             }

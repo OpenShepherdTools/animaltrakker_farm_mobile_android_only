@@ -11,15 +11,19 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.UnitsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.UnitsTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
+import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
+import com.weyr_associates.animaltrakkerfarmmobile.database.put
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.BasicEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.CustomEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitConfig
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationConfiguration
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Trait
@@ -34,19 +38,19 @@ import java.time.LocalDateTime
 
 class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : EvaluationRepository {
 
-    override suspend fun queryTraitsByType(typeId: Int): List<Trait> {
+    override suspend fun queryTraitsByType(typeId: EntityId): List<Trait> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 EvalTraitTable.Sql.QUERY_TRAITS_BY_TYPE,
                 arrayOf(typeId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(EvalTraitTable::traitFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
     override suspend fun querySavedEvaluationsForUser(
-        userId: Int,
+        userId: EntityId,
         userType: UserType
     ): List<ItemEntry> {
         return withContext(Dispatchers.IO) {
@@ -56,13 +60,13 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
                     UserType.COMPANY -> SavedEvaluationTable.Sql.QUERY_SAVED_EVALUATIONS_FOR_COMPANY_USER
                 },
                 arrayOf(userId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(SavedEvaluationTable::itemEntryForSavedEvaluationFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
-    override suspend fun querySavedEvaluationById(id: Int): SavedEvaluation? {
+    override suspend fun querySavedEvaluationById(id: EntityId): SavedEvaluation? {
         return withContext(Dispatchers.IO) {
 
             val scoredTraitCursorDeferred = async {
@@ -110,8 +114,30 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
         }
     }
 
+    override suspend fun queryEvalTraitOptionsForTrait(traitId: EntityId): List<EvalTraitOption> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                QUERY_CUSTOM_TRAIT_OPTIONS_BY_TRAIT_ID,
+                arrayOf(traitId.toString())
+            ).use { cursor ->
+                cursor.readAllItems(::evalTraitOptionFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryEvalTraitOptionById(evalTraitOptionId: EntityId): EvalTraitOption? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                QUERY_CUSTOM_TRAIT_OPTION_BY_ID,
+                arrayOf(evalTraitOptionId.toString())
+            ).use { cursor ->
+                cursor.readFirstItem(::evalTraitOptionFromCursor)
+            }
+        }
+    }
+
     override suspend fun saveEvaluationConfigurationForUser(
-        userId: Int,
+        userId: EntityId,
         userType: UserType,
         configuration: EvaluationConfiguration,
         timeStamp: LocalDateTime
@@ -287,14 +313,14 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
         }
     }
 
-    private suspend fun queryCustomTraitOptionsByCustomTraitId(customTraitId: Int): List<EvalTraitOption> {
+    private suspend fun queryCustomTraitOptionsByCustomTraitId(customTraitId: EntityId): List<EvalTraitOption> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 QUERY_CUSTOM_TRAIT_OPTIONS_BY_TRAIT_ID,
                 arrayOf(customTraitId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::evalTraitOptionFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
@@ -308,7 +334,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
         put(
             traitIdCol,
             if (traitConfig.isConfigurationComplete)
-                requireNotNull(traitConfig.trait).id else Sql.ID_NULL
+                requireNotNull(traitConfig.trait).id.raw else Sql.ID_NULL
         )
         put(traitOptionalCol, traitConfig.isConfigurationComplete && traitConfig.isOptional)
         put(traitDeferredCol, traitConfig.isConfigurationComplete && traitConfig.isDeferred)
@@ -316,7 +342,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
             put(
                 traitUnitsCol,
                 if (traitConfig.isConfigurationComplete)
-                    requireNotNull(traitConfig.units).id else Sql.ID_NULL
+                    requireNotNull(traitConfig.units).id.raw else Sql.ID_NULL
             )
         }
     }
@@ -332,6 +358,10 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
                FROM ${CustomEvalTraitsTable.NAME}
                WHERE ${CustomEvalTraitsTable.Columns.TRAIT_ID} = ?
                ORDER BY ${CustomEvalTraitsTable.Columns.ORDER}"""
+
+        const val QUERY_CUSTOM_TRAIT_OPTION_BY_ID =
+            """SELECT * FROM ${CustomEvalTraitsTable.NAME}
+                WHERE ${CustomEvalTraitsTable.Columns.ID} = ?"""
 
         private const val TRAIT_ID_SCORED_TRAITS_FIRST = 1
         private const val TRAIT_ID_SCORED_TRAITS_LAST = 10
@@ -613,26 +643,26 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
             scoredTraitCursor: Cursor,
             unitsTraitCursor: Cursor,
             customTraitCursor: Cursor,
-            customTraitOptionLookup: suspend (Int) -> List<EvalTraitOption>
+            customTraitOptionLookup: suspend (EntityId) -> List<EvalTraitOption>
         ): SavedEvaluation? {
             scoredTraitCursor.moveToFirst()
             unitsTraitCursor.moveToFirst()
             customTraitCursor.moveToFirst()
             return if(scoredTraitCursor.isFirst) {
-                val contactId = scoredTraitCursor.getInt(SavedEvaluationTable.Columns.CONTACT_ID)
-                val companyId = scoredTraitCursor.getInt(SavedEvaluationTable.Columns.COMPANY_ID)
+                val contactId = scoredTraitCursor.getEntityId(SavedEvaluationTable.Columns.CONTACT_ID)
+                val companyId = scoredTraitCursor.getEntityId(SavedEvaluationTable.Columns.COMPANY_ID)
                 SavedEvaluation(
-                    id = scoredTraitCursor.getInt(SavedEvaluationTable.Columns.ID),
+                    id = scoredTraitCursor.getEntityId(SavedEvaluationTable.Columns.ID),
                     name = scoredTraitCursor.getString(SavedEvaluationTable.Columns.NAME),
                     summarizeInAlert = scoredTraitCursor.getBoolean(SavedEvaluationTable.Columns.SUMMARIZE_IN_ALERT),
                     userId = when {
-                        contactId != 0 -> contactId
-                        companyId != 0 -> companyId
+                        contactId.isValid -> contactId
+                        companyId.isValid -> companyId
                         else -> throw IllegalStateException("Unable to determine user id. Contact and company are both 0.")
                     },
                     userType = when {
-                        contactId != 0 -> UserType.CONTACT
-                        companyId != 0 -> UserType.COMPANY
+                        contactId.isValid -> UserType.CONTACT
+                        companyId.isValid -> UserType.COMPANY
                         else -> throw IllegalStateException("Unable to determine user type. Contact and company are both 0.")
                     },
                     trait01 = scoredTraitCursor.scoredTraitFromCursor(1),
@@ -668,9 +698,9 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
                 return BasicEvalTrait.EMPTY
             }
             return BasicEvalTrait(
-                id = getInt(idColumnName),
+                id = getEntityId(idColumnName),
                 name = getString(FMT_TRAIT_XX_NAME.format(traitId)),
-                typeId = getInt(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
+                typeId = getEntityId(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
                 isOptional = getBoolean(FMT_TRAIT_XX_OPTIONAL.format(traitId)),
                 isDeferred = getBoolean(FMT_TRAIT_XX_DEFERRED.format(traitId))
             )
@@ -687,9 +717,9 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
                 return UnitsEvalTrait.EMPTY
             }
             return UnitsEvalTrait(
-                id = getInt(idColumnName),
+                id = getEntityId(idColumnName),
                 name = getString(FMT_TRAIT_XX_NAME.format(traitId)),
-                typeId = getInt(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
+                typeId = getEntityId(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
                 units = unitOfMeasureFromCursor(traitId),
                 isOptional = getBoolean(FMT_TRAIT_XX_OPTIONAL.format(traitId)),
                 isDeferred = getBoolean(FMT_TRAIT_XX_DEFERRED.format(traitId))
@@ -698,17 +728,17 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
 
         private fun Cursor.unitOfMeasureFromCursor(traitId: Int): UnitOfMeasure {
             return UnitOfMeasure(
-                id = getInt(FMT_TRAIT_XX_UNITS_ID.format(traitId)),
+                id = getEntityId(FMT_TRAIT_XX_UNITS_ID.format(traitId)),
                 name = getString(FMT_TRAIT_XX_UNITS_NAME.format(traitId)),
                 abbreviation = getString(FMT_TRAIT_XX_UNITS_ABBR.format(traitId)),
                 type = UnitOfMeasure.Type(
-                    id = getInt(FMT_TRAIT_XX_UNIT_TYPE_ID.format(traitId)),
+                    id = getEntityId(FMT_TRAIT_XX_UNIT_TYPE_ID.format(traitId)),
                     name = getString(FMT_TRAIT_XX_UNIT_TYPE_NAME.format(traitId))
                 )
             )
         }
 
-        private suspend fun Cursor.customTraitFromCursor(traitId: Int, optionsLookup: suspend (Int) -> List<EvalTraitOption>): CustomEvalTrait {
+        private suspend fun Cursor.customTraitFromCursor(traitId: Int, optionsLookup: suspend (EntityId) -> List<EvalTraitOption>): CustomEvalTrait {
             if (!isFirst) {
                 return CustomEvalTrait.EMPTY
             }
@@ -716,11 +746,11 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
             if (isNull(idColumnName)) {
                 return CustomEvalTrait.EMPTY
             }
-            val customTraitId = getInt(idColumnName)
+            val customTraitId = getEntityId(idColumnName)
             return CustomEvalTrait(
                 id = customTraitId,
                 name = getString(FMT_TRAIT_XX_NAME.format(traitId)),
-                typeId = getInt(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
+                typeId = getEntityId(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
                 isOptional = getBoolean(FMT_TRAIT_XX_OPTIONAL.format(traitId)),
                 isDeferred = getBoolean(FMT_TRAIT_XX_DEFERRED.format(traitId)),
                 options = optionsLookup(customTraitId)
@@ -729,8 +759,8 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
 
         private fun evalTraitOptionFromCursor(cursor: Cursor): EvalTraitOption {
             return EvalTraitOption(
-                id = cursor.getInt(CustomEvalTraitsTable.Columns.ID),
-                traitId = cursor.getInt(CustomEvalTraitsTable.Columns.TRAIT_ID),
+                id = cursor.getEntityId(CustomEvalTraitsTable.Columns.ID),
+                traitId = cursor.getEntityId(CustomEvalTraitsTable.Columns.TRAIT_ID),
                 name = cursor.getString(CustomEvalTraitsTable.Columns.ITEM),
                 order = cursor.getInt(CustomEvalTraitsTable.Columns.ORDER)
             )
