@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import android.content.ContentValues
 import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.awaitAll
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
@@ -43,6 +44,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.OwnerUnion
 import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.ScrapieFlockNumberTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ServiceTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SpeciesTable
@@ -107,6 +109,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.RearType
+import com.weyr_associates.animaltrakkerfarmmobile.model.ScrapieFlockNumber
 import com.weyr_associates.animaltrakkerfarmmobile.model.ServiceType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
@@ -1074,6 +1077,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
     ): EntityId {
         return databaseHandler.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
+            val scrapieFlockId: EntityId? = lookupScrapieFlockNumberId(idTypeId, idNumber)
             insertOrThrow(
                 AnimalIdInfoTable.NAME,
                 null,
@@ -1090,7 +1094,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     put(AnimalIdInfoTable.Columns.DATE_OFF, Sql.NULLISH)
                     put(AnimalIdInfoTable.Columns.TIME_OFF, Sql.NULLISH)
                     put(AnimalIdInfoTable.Columns.REMOVE_REASON_ID, Sql.NULLISH)
-                    put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, Sql.NULLISH)
+                    if (scrapieFlockId != null) {
+                        put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, scrapieFlockId)
+                    } else {
+                        put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, Sql.NULLISH)
+                    }
                     put(AnimalIdInfoTable.Columns.CREATED, createdAtDateTimeString)
                     put(AnimalIdInfoTable.Columns.MODIFIED, createdAtDateTimeString)
                 }
@@ -1106,6 +1114,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         number: String,
         timeStamp: LocalDateTime
     ): Boolean {
+        val scrapieFlockId: EntityId? = lookupScrapieFlockNumberId(typeId, number)
         return 0 < databaseHandler.writableDatabase.update(
             AnimalIdInfoTable.NAME,
             ContentValues().apply {
@@ -1114,6 +1123,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 put(AnimalIdInfoTable.Columns.FEMALE_ID_COLOR_ID, colorId)
                 put(AnimalIdInfoTable.Columns.ID_LOCATION_ID, locationId)
                 put(AnimalIdInfoTable.Columns.NUMBER, number)
+                if (scrapieFlockId != null) {
+                    put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, scrapieFlockId)
+                } else {
+                    put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, Sql.NULLISH)
+                }
                 put(AnimalIdInfoTable.Columns.REMOVE_REASON_ID, IdRemoveReason.ID_CORRECT_TAG_DATA)
                 put(AnimalIdInfoTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
             },
@@ -1138,6 +1152,21 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             "${AnimalIdInfoTable.Columns.ID} = ?",
             arrayOf(id.toString())
         )
+    }
+
+    private fun lookupScrapieFlockNumberId(idTypeId: EntityId, idNumber: String): EntityId? {
+         return if (idTypeId == IdType.ID_TYPE_ID_FED) {
+            val idSplits = idNumber.split(IdFormat.FEDERAL_SCRAPIE_SEPARATOR)
+            val scrapieFlockIdPart = idSplits.takeIf { 1 < it.size }?.let { it[0] }
+            scrapieFlockIdPart?.let {
+                databaseHandler.readableDatabase.rawQuery(
+                    ScrapieFlockNumberTable.Sql.QUERY_SCRAPIE_FLOCK_NUMBER_FROM_NUMBER,
+                    arrayOf(it)
+                ).use { cursor ->
+                    cursor.readFirstItem(ScrapieFlockNumberTable::scrapieFlockNumberFromCursor)
+                }?.id
+            }
+        } else null
     }
 
     override suspend fun addEvaluationForAnimal(

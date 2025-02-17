@@ -51,8 +51,11 @@ object IdFormat {
     }
 
     fun isFederalScrapieIdFormat(idNumber: String): Boolean {
-        return idNumber.all { it.isLetterOrDigit() || it == '-' } &&
-            idNumber.count { it == '-' } <= 1
+        return idNumber.all {
+            it.isLetterOrDigit() || it == FEDERAL_SCRAPIE_SEPARATOR
+        } && idNumber.count { it == FEDERAL_SCRAPIE_SEPARATOR } <= 1
+                && idNumber.indexOf(FEDERAL_SCRAPIE_SEPARATOR) !in
+                    intArrayOf(0, idNumber.length - 1)
     }
 
     fun isFreezeBrandIdFormat(idNumber: String): Boolean {

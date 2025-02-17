@@ -3,11 +3,14 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.federal.SuggestScrapieFlockNumber
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInput
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.asIdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.IdEntryField
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.EIDNumberAlreadyInUse
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdsValidationError
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
@@ -18,6 +21,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,6 +31,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 
 class EditAnimalIdViewModel(
@@ -34,6 +39,7 @@ class EditAnimalIdViewModel(
     private val animalRepository: AnimalRepository,
     private val idTypeRepository: IdTypeRepository,
     private val idValidations: IdValidations,
+    private val suggestScrapieFlockNumber: SuggestScrapieFlockNumber,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : ViewModel() {
 
@@ -110,11 +116,13 @@ class EditAnimalIdViewModel(
 
     fun selectIdType(idType: IdType) {
         _selectedIdType.update { idType }
-        idNumber = ""
-        if (autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
-            idNumber = autoUpdateTrichId.nextTrichNumber.toString()
+        viewModelScope.launch {
+            idNumber = suggestScrapieFlockNumber(idType) ?: ""
+            if (autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
+                idNumber = autoUpdateTrichId.nextTrichNumber.toString()
+            }
+            _eventsChannel.send(IdNumberChanged)
         }
-        viewModelScope.launch { _eventsChannel.send(IdNumberChanged) }
     }
 
     fun selectIdColor(idColor: IdColor) {
@@ -158,6 +166,16 @@ class EditAnimalIdViewModel(
                     acceptScannedEID()
                 }
             }
+        }
+    }
+
+    private suspend fun suggestScrapieFlockNumber(idType: IdType?): String? {
+        if (idType?.id != IdType.ID_TYPE_ID_FED) return null
+        val scrapieFlockNumber = withContext(Dispatchers.Default) {
+            suggestScrapieFlockNumber.retrieveSuggestion()
+        }
+        return scrapieFlockNumber.takeIf { !scrapieFlockNumber.isNullOrBlank() }?.let {
+            "${scrapieFlockNumber}${IdFormat.FEDERAL_SCRAPIE_SEPARATOR}"
         }
     }
 

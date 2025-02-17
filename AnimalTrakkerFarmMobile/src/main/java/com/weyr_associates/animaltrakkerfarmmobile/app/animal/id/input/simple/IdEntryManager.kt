@@ -1,16 +1,23 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.farm.BaseFarmTagOnEIDFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.federal.SuggestScrapieFlockNumber
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInput
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.Event
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.IdEntryField
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.InputEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdFormat
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.IdConfigs
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,12 +27,26 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class IdEntryManager(
     private val coroutineScope: CoroutineScope,
     private val idTypeRepository: IdTypeRepository,
+    private val idColorRepository: IdColorRepository,
+    private val idLocationRepository: IdLocationRepository,
+    private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
+    private val baseFarmTagOnEIDFeature: BaseFarmTagOnEIDFeature,
+    private val suggestScrapieFlockNumber: SuggestScrapieFlockNumber,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : IdEntryEditor {
+
+    private var eidIdType: IdType? = null
+    private var eidIdColor: IdColor? = null
+    private var eidIdLocation: IdLocation? = null
+
+    private var farmIdType: IdType? = null
+    private var farmIdColor: IdColor? = null
+    private var farmIdLocation: IdLocation? = null
 
     private val _isEditable = MutableStateFlow(true)
     override val isEditable = _isEditable.asStateFlow()
@@ -78,6 +99,18 @@ class IdEntryManager(
 
     private val _events = MutableSharedFlow<Event>()
     override val events = _events.asSharedFlow()
+
+    init {
+        coroutineScope.launch {
+            withContext(Dispatchers.IO) {
+                val defaultSettings = loadActiveDefaultSettings()
+                eidIdColor = idColorRepository.queryIdColor(defaultSettings.eidColorMale)
+                eidIdLocation = idLocationRepository.queryIdLocation(defaultSettings.eidIdLocation)
+                farmIdColor = idColorRepository.queryIdColor(defaultSettings.farmIdColorMale)
+                farmIdLocation = idLocationRepository.queryIdLocation(defaultSettings.farmIdLocation)
+            }
+        }
+    }
 
     fun applyConfigs(idConfigs: IdConfigs) {
         selectIdType1(idConfigs.primary.idType)
@@ -188,8 +221,18 @@ class IdEntryManager(
     override fun onEIDScanned(eidString: String) {
         coroutineScope.launch {
             idNumber1 = eidString
-            _selectedIdType1.update { idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_EID) }
+            _selectedIdType1.update { loadEidIdType() }
+            _selectedIdColor1.update { eidIdColor }
+            _selectedIdLocation1.update { eidIdLocation }
             postEvent(InputEvent.IdNumber1Changed)
+            val farmTagEIDNumber = baseFarmTagOnEIDFeature.extractFarmTagPrefixFromEID(eidString)
+            if (!farmTagEIDNumber.isNullOrBlank()) {
+                idNumber2 = farmTagEIDNumber
+                _selectedIdType2.update { loadFarmIdType() }
+                _selectedIdColor2.update { farmIdColor }
+                _selectedIdLocation2.update { farmIdLocation }
+                postEvent(InputEvent.IdNumber2Changed)
+            }
         }
     }
 
@@ -198,25 +241,13 @@ class IdEntryManager(
         if (idType == null) {
             clearIdEntryField(idEntryField)
         } else {
+            suggestScrapieFlockNumber(idType, idEntryField)
             checkAutoPopulateTrich(idType, idEntryField)
         }
     }
 
     private fun clearIdNumberEntry(idEntryField: IdEntryField) {
-        when (idEntryField) {
-            IdEntryField.FIRST -> {
-                idNumber1 = ""
-                postEvent(InputEvent.IdNumber1Changed)
-            }
-            IdEntryField.SECOND -> {
-                idNumber2 = ""
-                postEvent(InputEvent.IdNumber2Changed)
-            }
-            IdEntryField.THIRD -> {
-                idNumber3 = ""
-                postEvent(InputEvent.IdNumber3Changed)
-            }
-        }
+        updateIdNumber("", idEntryField)
     }
 
     private fun clearIdEntryField(idEntryField: IdEntryField) {
@@ -237,25 +268,60 @@ class IdEntryManager(
         }
     }
 
+    private fun suggestScrapieFlockNumber(idType: IdType?, idEntryField: IdEntryField) {
+        if (idType?.id != IdType.ID_TYPE_ID_FED) return
+        coroutineScope.launch {
+            val scrapieFlockNumber = withContext(Dispatchers.Default) {
+                suggestScrapieFlockNumber.retrieveSuggestion()
+            }
+            if (!scrapieFlockNumber.isNullOrBlank()) {
+                updateIdNumber(
+                    idNumber = "${scrapieFlockNumber}${IdFormat.FEDERAL_SCRAPIE_SEPARATOR}",
+                    idEntryField = idEntryField
+                )
+            }
+        }
+    }
+
     private fun checkAutoPopulateTrich(idType: IdType?, idEntryField: IdEntryField) {
         if (idType == null) return
         if (autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
             val nextTrichNumberString = autoUpdateTrichId.nextTrichNumber.toString()
-            when (idEntryField) {
-                IdEntryField.FIRST -> {
-                    idNumber1 = nextTrichNumberString
-                    postEvent(InputEvent.IdNumber1Changed)
-                }
-                IdEntryField.SECOND -> {
-                    idNumber2 = nextTrichNumberString
-                    postEvent(InputEvent.IdNumber2Changed)
-                }
-                IdEntryField.THIRD -> {
-                    idNumber3 = nextTrichNumberString
-                    postEvent(InputEvent.IdNumber3Changed)
-                }
+            updateIdNumber(nextTrichNumberString, idEntryField)
+        }
+    }
+
+    private fun updateIdNumber(idNumber: String, idEntryField: IdEntryField) {
+        when (idEntryField) {
+            IdEntryField.FIRST -> {
+                idNumber1 = idNumber
+                postEvent(InputEvent.IdNumber1Changed)
+            }
+            IdEntryField.SECOND -> {
+                idNumber2 = idNumber
+                postEvent(InputEvent.IdNumber2Changed)
+            }
+            IdEntryField.THIRD -> {
+                idNumber3 = idNumber
+                postEvent(InputEvent.IdNumber3Changed)
             }
         }
+    }
+
+    private suspend fun loadEidIdType(): IdType {
+        return eidIdType ?: requireNotNull(
+            withContext(Dispatchers.IO) {
+                idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_EID)
+            }
+        ).also { eidIdType = it }
+    }
+
+    private suspend fun loadFarmIdType(): IdType {
+        return farmIdType ?: requireNotNull(
+            withContext(Dispatchers.IO) {
+                idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_FARM)
+            }
+        ).also { farmIdType = it }
     }
 
     private fun postEvent(event: Event) {

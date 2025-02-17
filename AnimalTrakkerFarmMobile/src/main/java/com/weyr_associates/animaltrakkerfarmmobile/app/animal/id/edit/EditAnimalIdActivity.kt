@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.federal.SuggestDefaultScrapieFlockNumber
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInputSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidationErrorDialog
@@ -27,6 +28,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermi
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.ScrapieFlockRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
@@ -216,12 +218,17 @@ class EditAnimalIdActivity : AppCompatActivity() {
                     )
                     val animalRepository = AnimalRepositoryImpl(databaseHandler)
                     val idTypeRepository = IdTypeRepositoryImpl(databaseHandler)
+                    val scrapieFlockRepository = ScrapieFlockRepositoryImpl(databaseHandler)
                     @Suppress("UNCHECKED_CAST")
                     EditAnimalIdViewModel(
                         extras.createSavedStateHandle(),
                         animalRepository,
                         idTypeRepository,
                         IdValidations(animalRepository),
+                        SuggestDefaultScrapieFlockNumber(
+                            loadActiveDefaultSettings,
+                            scrapieFlockRepository
+                        ),
                         AutoIncrementNextTrichIdFeature(
                             loadActiveDefaultSettings = loadActiveDefaultSettings,
                             defaultSettingsRepository = defSettingsRepo

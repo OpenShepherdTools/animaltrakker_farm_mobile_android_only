@@ -6,6 +6,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.AddOffspr
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.AddOffspringViewModel.ValidationError.InvalidIdCombination
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.AddOffspringViewModel.ValidationError.InvalidIdNumberFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.AddOffspringViewModel.ValidationError.PartialIdEntry
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.farm.BaseFarmTagOnEIDFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.federal.SuggestAnimalOwnerScrapieFlockNumber
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryManager
@@ -23,8 +25,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.c
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine9
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.ScrapieFlockRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.IdConfigs
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdConfigs
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultWeightUnits
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalName
@@ -57,10 +63,15 @@ class AddOffspringViewModel(
     private val damAnimalId: EntityId,
     private val animalRepository: AnimalRepository,
     private val evaluationRepository: EvaluationRepository,
+    private val scrapieFlockRepository: ScrapieFlockRepository,
+    private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
     private val loadDefaultWeightUnits: LoadDefaultWeightUnits,
     private val loadDefaultIdConfigs: LoadDefaultIdConfigs,
     private val idTypeRepository: IdTypeRepository,
+    private val idColorRepository: IdColorRepository,
+    private val idLocationRepository: IdLocationRepository,
     private val idValidations: IdValidations,
+    private val baseFarmTagOnEIDFeature: BaseFarmTagOnEIDFeature,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature,
     private val addOffspring: AddOffspring
 ) : ViewModel() {
@@ -98,7 +109,20 @@ class AddOffspringViewModel(
     ) : UpdateDatabaseFailure
 
     private var defaultIdConfigs: IdConfigs? = null
-    private val idEntryManager = IdEntryManager(viewModelScope, idTypeRepository, autoUpdateTrichId)
+    private val idEntryManager = IdEntryManager(
+        viewModelScope,
+        idTypeRepository,
+        idColorRepository,
+        idLocationRepository,
+        loadActiveDefaultSettings,
+        baseFarmTagOnEIDFeature,
+        SuggestAnimalOwnerScrapieFlockNumber(
+            damAnimalId,
+            animalRepository,
+            scrapieFlockRepository
+        ),
+        autoUpdateTrichId
+    )
     val idEntryEditor: IdEntryEditor = object : IdEntryEditor by idEntryManager {}
 
     private val _sireAnimalName = MutableStateFlow<AnimalName?>(null)

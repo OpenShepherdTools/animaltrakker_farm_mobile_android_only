@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.AddOffspringViewModel.ValidationError
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.farm.BaseFarmTagOnEIDFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidationErrorDialog
@@ -32,6 +33,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Evalu
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdColorRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdLocationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.ScrapieFlockRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SexRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.UnitOfMeasureRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.evalTraitOptionSelectionPresenter
@@ -315,6 +317,7 @@ class AddOffspringActivity : AppCompatActivity() {
             val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
             val idColorRepo = IdColorRepositoryImpl(databaseHandler)
             val idLocationRepo = IdLocationRepositoryImpl(databaseHandler)
+            val scrapieFlockRepo = ScrapieFlockRepositoryImpl(databaseHandler)
             val idValidations = IdValidations(animalRepo)
             val loadActiveDefaults = LoadActiveDefaultSettings.from(appContext, databaseHandler)
             val loadDefaultIdConfigs = LoadDefaultIdConfigs(
@@ -322,6 +325,7 @@ class AddOffspringActivity : AppCompatActivity() {
             )
             val weightUnitsIdLoader = LoadDefaultWeightUnitsId(loadActiveDefaults)
             val weightUnitsLoader = LoadDefaultWeightUnits(weightUnitsIdLoader, unitsRepo)
+            val baseFarmTagOnEIDFeature = BaseFarmTagOnEIDFeature(loadActiveDefaults)
             val autoUpdateTrichIdFeature = AutoIncrementNextTrichIdFeature(
                 loadActiveDefaultSettings = loadActiveDefaults,
                 defaultSettingsRepository = defaultSettingsRepo
@@ -337,10 +341,15 @@ class AddOffspringActivity : AppCompatActivity() {
                 damAnimalId = damAnimalId,
                 animalRepository = animalRepo,
                 evaluationRepository = evaluationRepo,
+                scrapieFlockRepository = scrapieFlockRepo,
                 loadDefaultWeightUnits = weightUnitsLoader,
                 loadDefaultIdConfigs = loadDefaultIdConfigs,
                 idTypeRepository = idTypeRepo,
+                idColorRepository = idColorRepo,
+                idLocationRepository = idLocationRepo,
                 idValidations = idValidations,
+                loadActiveDefaultSettings = loadActiveDefaults,
+                baseFarmTagOnEIDFeature = baseFarmTagOnEIDFeature,
                 autoUpdateTrichId = autoUpdateTrichIdFeature,
                 addOffspring = addOffspring
             ) as T

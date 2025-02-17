@@ -23,12 +23,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.InputEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.UpdateDatabaseEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.farm.BaseFarmTagOnEIDFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInputSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidationErrorDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -42,21 +44,16 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdLoc
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.OwnerRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.PremiseRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.ScrapieFlockRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SexRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.AbbreviationDisplayTextProvider
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageMonthsSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageYearsSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.breedSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.idColorSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.idLocationSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdColorSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdLocationSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdConfigs
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleAddAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
@@ -102,16 +99,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
                 requestCode
             )
         }
-
-        private const val REQUEST_SELECT_ID_TYPE_1 = "REQUEST_SELECT_TAG_TYPE_1"
-        private const val REQUEST_SELECT_ID_TYPE_2 = "REQUEST_SELECT_TAG_TYPE_2"
-        private const val REQUEST_SELECT_ID_TYPE_3 = "REQUEST_SELECT_TAG_TYPE_3"
-        private const val REQUEST_SELECT_ID_LOCATION_1 = "REQUEST_SELECT_ID_LOCATION_1"
-        private const val REQUEST_SELECT_ID_LOCATION_2 = "REQUEST_SELECT_ID_LOCATION_2"
-        private const val REQUEST_SELECT_ID_LOCATION_3 = "REQUEST_SELECT_ID_LOCATION_3"
-        private const val REQUEST_SELECT_ID_COLOR_1 = "REQUEST_SELECT_ID_COLOR_1"
-        private const val REQUEST_SELECT_ID_COLOR_2 = "REQUEST_SELECT_ID_COLOR_2"
-        private const val REQUEST_SELECT_ID_COLOR_3 = "REQUEST_SELECT_ID_COLOR_3"
     }
 
     private val viewModel: SimpleAddAnimalViewModel
@@ -127,17 +114,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     private lateinit var sexPresenter: ItemSelectionPresenter<Sex>
     private lateinit var ownerPresenter: ItemSelectionPresenter<Owner>
 
-    private lateinit var idType1Presenter: ItemSelectionPresenter<IdType>
-    private lateinit var idColor1Presenter: ItemSelectionPresenter<IdColor>
-    private lateinit var idLocation1Presenter: ItemSelectionPresenter<IdLocation>
-
-    private lateinit var idType2Presenter: ItemSelectionPresenter<IdType>
-    private lateinit var idColor2Presenter: ItemSelectionPresenter<IdColor>
-    private lateinit var idLocation2Presenter: ItemSelectionPresenter<IdLocation>
-
-    private lateinit var idType3Presenter: ItemSelectionPresenter<IdType>
-    private lateinit var idColor3Presenter: ItemSelectionPresenter<IdColor>
-    private lateinit var idLocation3Presenter: ItemSelectionPresenter<IdLocation>
+    private lateinit var idEntryEditorPresenter: IdEntryEditorPresenter
 
     private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
@@ -155,10 +132,14 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         setupBreedAndSexSpinner()
         setupAgeSpinners()
         setupOwnerSpinner()
-        setupIdTypeSpinners()
-        setupTagLocationSpinners()
-        setupTagColorSpinners()
         bindToEvents()
+
+        idEntryEditorPresenter = IdEntryEditorPresenter(
+            binding.idEntryEditor,
+            viewModel.idEntryEditor,
+            this,
+            this.asFragmentResultListenerRegistrar()
+        )
 
         eidReaderConnection = EIDReaderConnection(this, lifecycle)
             .also { lifecycle.addObserver(it) }
@@ -213,27 +194,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
             setText(viewModel.animalName)
             addTextChangedListener {
                 viewModel.animalName = it.toString()
-            }
-        }
-
-        with(binding.inputAnimalId1.inputIdNumber) {
-            setText(viewModel.idNumber1)
-            addTextChangedListener {
-                viewModel.idNumber1 = it.toString()
-            }
-        }
-
-        with(binding.inputAnimalId2.inputIdNumber) {
-            setText(viewModel.idNumber2)
-            addTextChangedListener {
-                viewModel.idNumber2 = it.toString()
-            }
-        }
-
-        with(binding.inputAnimalId3.inputIdNumber) {
-            setText(viewModel.idNumber3)
-            addTextChangedListener {
-                viewModel.idNumber3 = it.toString()
             }
         }
     }
@@ -299,92 +259,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupIdTypeSpinners() {
-        idType1Presenter = idTypeSelectionPresenter(
-            button = binding.inputAnimalId1.spinnerIdType,
-            requestKey = REQUEST_SELECT_ID_TYPE_1
-        ) { idType -> viewModel.selectIdType1(idType) }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType1)
-        }
-        collectLatestOnStart(viewModel.selectedIdType1) { idType ->
-            with(binding.inputAnimalId1.inputIdNumber) {
-                isEnabled = idType != null
-                IdInputSettings.applyTo(this, idType?.id)
-            }
-        }
-        idType2Presenter = optionalIdTypeSelectionPresenter(
-            button = binding.inputAnimalId2.spinnerIdType,
-            requestKey = REQUEST_SELECT_ID_TYPE_2
-        ) { idType -> viewModel.selectIdType2(idType) }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType2)
-        }
-        collectLatestOnStart(viewModel.selectedIdType2) { idType ->
-            with(binding.inputAnimalId2.inputIdNumber) {
-                isEnabled = idType != null
-                IdInputSettings.applyTo(this, idType?.id)
-            }
-        }
-        idType3Presenter = optionalIdTypeSelectionPresenter(
-            button = binding.inputAnimalId3.spinnerIdType,
-            requestKey = REQUEST_SELECT_ID_TYPE_3
-        ) { idType -> viewModel.selectIdType3(idType) }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdType3)
-        }
-        collectLatestOnStart(viewModel.selectedIdType3) { idType ->
-            with(binding.inputAnimalId3.inputIdNumber) {
-                isEnabled = idType != null
-                IdInputSettings.applyTo(this, idType?.id)
-            }
-        }
-    }
-
-    private fun setupTagLocationSpinners() {
-        idLocation1Presenter = idLocationSelectionPresenter(
-            button = binding.inputAnimalId1.spinnerIdLocation,
-            requestKey = REQUEST_SELECT_ID_LOCATION_1,
-            itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { idLocation -> viewModel.selectIdLocation1(idLocation) }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdLocation1)
-        }
-        idLocation2Presenter = optionalIdLocationSelectionPresenter(
-            button = binding.inputAnimalId2.spinnerIdLocation,
-            requestKey = REQUEST_SELECT_ID_LOCATION_2,
-            itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { idLocation -> viewModel.selectIdLocation2(idLocation) }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdLocation2)
-        }
-        idLocation3Presenter = optionalIdLocationSelectionPresenter(
-            button = binding.inputAnimalId3.spinnerIdLocation,
-            requestKey = REQUEST_SELECT_ID_LOCATION_3,
-            itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { idLocation -> viewModel.selectIdLocation3(idLocation) }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdLocation3)
-        }
-    }
-
-    private fun setupTagColorSpinners() {
-        idColor1Presenter = idColorSelectionPresenter(
-            button = binding.inputAnimalId1.spinnerIdColor,
-            requestKey = REQUEST_SELECT_ID_COLOR_1,
-            itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { idColor -> viewModel.selectIdColor1(idColor) }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdColor1)
-        }
-        idColor2Presenter = optionalIdColorSelectionPresenter(
-            button = binding.inputAnimalId2.spinnerIdColor,
-            requestKey = REQUEST_SELECT_ID_COLOR_2,
-            itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { idColor -> viewModel.selectIdColor2(idColor) }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdColor2)
-        }
-        idColor3Presenter = optionalIdColorSelectionPresenter(
-            button = binding.inputAnimalId3.spinnerIdColor,
-            requestKey = REQUEST_SELECT_ID_COLOR_3,
-            itemDisplayTextProvider = AbbreviationDisplayTextProvider
-        ) { idColor -> viewModel.selectIdColor3(idColor) }.also {
-            it.bindToFlow(this, lifecycleScope, viewModel.selectedIdColor3)
-        }
-    }
 
     private fun bindToEvents() {
         lifecycleScope.launch {
@@ -414,18 +288,6 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         when (inputEvent) {
             InputEvent.AnimalNameChanged -> {
                 binding.inputAnimalName.setText(viewModel.animalName)
-            }
-
-            InputEvent.IdNumber1Changed -> {
-                binding.inputAnimalId1.inputIdNumber.setText(viewModel.idNumber1)
-            }
-
-            InputEvent.IdNumber2Changed -> {
-                binding.inputAnimalId2.inputIdNumber.setText(viewModel.idNumber2)
-            }
-
-            InputEvent.IdNumber3Changed -> {
-                binding.inputAnimalId3.inputIdNumber.setText(viewModel.idNumber3)
             }
         }
     }
@@ -511,6 +373,11 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
             SimpleAddAnimalViewModel::class.java -> {
                 val dbh = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
+                val animalRepo = AnimalRepositoryImpl(dbh)
+                val idTypeRepo = IdTypeRepositoryImpl(dbh)
+                val idColorRepo = IdColorRepositoryImpl(dbh)
+                val idLocationRepo = IdLocationRepositoryImpl(dbh)
+                val scrapieFlockRepo = ScrapieFlockRepositoryImpl(dbh)
                 val activeDefSettings = ActiveDefaultSettings(
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )
@@ -519,25 +386,36 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     activeDefaultSettings = activeDefSettings,
                     defSettingsRepo
                 )
-                val animalRepo = AnimalRepositoryImpl(dbh)
+                val loadDefaultIdConfigs = LoadDefaultIdConfigs(
+                    loadActiveDefaultSettings,
+                    idTypeRepository = idTypeRepo,
+                    idColorRepository = idColorRepo,
+                    idLocationRepository = idLocationRepo
+                )
+
                 @Suppress("UNCHECKED_CAST")
                 return SimpleAddAnimalViewModel(
                     savedStateHandle = extras.createSavedStateHandle(),
                     databaseHandler = dbh,
                     loadActiveDefaultSettings = loadActiveDefaultSettings,
+                    loadDefaultIdConfigs = loadDefaultIdConfigs,
                     animalRepo = animalRepo,
                     breedRepo = BreedRepositoryImpl(dbh),
                     sexRepo = SexRepositoryImpl(dbh),
                     ownerRepo = OwnerRepositoryImpl(dbh),
                     premiseRepo = PremiseRepositoryImpl(dbh),
-                    idTypeRepo = IdTypeRepositoryImpl(dbh),
-                    idColorRepo = IdColorRepositoryImpl(dbh),
-                    idLocationRepo = IdLocationRepositoryImpl(dbh),
+                    idTypeRepo = idTypeRepo,
+                    idColorRepo = idColorRepo,
+                    idLocationRepo = idLocationRepo,
                     idValidations = IdValidations(animalRepo),
+                    baseFarmTagOnEIDFeature = BaseFarmTagOnEIDFeature(
+                        loadActiveDefaultSettings
+                    ),
                     autoUpdateTrichId = AutoIncrementNextTrichIdFeature(
                         loadActiveDefaultSettings = loadActiveDefaultSettings,
                         defaultSettingsRepository = defSettingsRepo
-                    )
+                    ),
+                    scrapieFlockRepository = scrapieFlockRepo
                 ) as T
             }
             else -> {
