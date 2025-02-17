@@ -1,11 +1,13 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.farm.BaseFarmTagOnEIDFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.federal.SuggestScrapieFlockNumber
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInput
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.Event
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.IdEntryField
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.InputEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
@@ -34,6 +36,7 @@ class IdEntryManager(
     private val idLocationRepository: IdLocationRepository,
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
     private val baseFarmTagOnEIDFeature: BaseFarmTagOnEIDFeature,
+    private val suggestScrapieFlockNumber: SuggestScrapieFlockNumber,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
 ) : IdEntryEditor {
 
@@ -238,25 +241,13 @@ class IdEntryManager(
         if (idType == null) {
             clearIdEntryField(idEntryField)
         } else {
+            suggestScrapieFlockNumber(idType, idEntryField)
             checkAutoPopulateTrich(idType, idEntryField)
         }
     }
 
     private fun clearIdNumberEntry(idEntryField: IdEntryField) {
-        when (idEntryField) {
-            IdEntryField.FIRST -> {
-                idNumber1 = ""
-                postEvent(InputEvent.IdNumber1Changed)
-            }
-            IdEntryField.SECOND -> {
-                idNumber2 = ""
-                postEvent(InputEvent.IdNumber2Changed)
-            }
-            IdEntryField.THIRD -> {
-                idNumber3 = ""
-                postEvent(InputEvent.IdNumber3Changed)
-            }
-        }
+        updateIdNumber("", idEntryField)
     }
 
     private fun clearIdEntryField(idEntryField: IdEntryField) {
@@ -277,36 +268,59 @@ class IdEntryManager(
         }
     }
 
+    private fun suggestScrapieFlockNumber(idType: IdType?, idEntryField: IdEntryField) {
+        if (idType?.id != IdType.ID_TYPE_ID_FED) return
+        coroutineScope.launch {
+            val scrapieFlockNumber = withContext(Dispatchers.Default) {
+                suggestScrapieFlockNumber.retrieveSuggestion()
+            }
+            if (!scrapieFlockNumber.isNullOrBlank()) {
+                updateIdNumber(
+                    idNumber = "${scrapieFlockNumber}${IdFormat.FEDERAL_SCRAPIE_SEPARATOR}",
+                    idEntryField = idEntryField
+                )
+            }
+        }
+    }
+
     private fun checkAutoPopulateTrich(idType: IdType?, idEntryField: IdEntryField) {
         if (idType == null) return
         if (autoUpdateTrichId.shouldAutoPopulateTrichNumber(idType)) {
             val nextTrichNumberString = autoUpdateTrichId.nextTrichNumber.toString()
-            when (idEntryField) {
-                IdEntryField.FIRST -> {
-                    idNumber1 = nextTrichNumberString
-                    postEvent(InputEvent.IdNumber1Changed)
-                }
-                IdEntryField.SECOND -> {
-                    idNumber2 = nextTrichNumberString
-                    postEvent(InputEvent.IdNumber2Changed)
-                }
-                IdEntryField.THIRD -> {
-                    idNumber3 = nextTrichNumberString
-                    postEvent(InputEvent.IdNumber3Changed)
-                }
+            updateIdNumber(nextTrichNumberString, idEntryField)
+        }
+    }
+
+    private fun updateIdNumber(idNumber: String, idEntryField: IdEntryField) {
+        when (idEntryField) {
+            IdEntryField.FIRST -> {
+                idNumber1 = idNumber
+                postEvent(InputEvent.IdNumber1Changed)
+            }
+            IdEntryField.SECOND -> {
+                idNumber2 = idNumber
+                postEvent(InputEvent.IdNumber2Changed)
+            }
+            IdEntryField.THIRD -> {
+                idNumber3 = idNumber
+                postEvent(InputEvent.IdNumber3Changed)
             }
         }
     }
 
     private suspend fun loadEidIdType(): IdType {
         return eidIdType ?: requireNotNull(
-            idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_EID)
+            withContext(Dispatchers.IO) {
+                idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_EID)
+            }
         ).also { eidIdType = it }
     }
 
     private suspend fun loadFarmIdType(): IdType {
         return farmIdType ?: requireNotNull(
-            idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_FARM)
+            withContext(Dispatchers.IO) {
+                idTypeRepository.queryForIdType(IdType.ID_TYPE_ID_FARM)
+            }
         ).also { farmIdType = it }
     }
 

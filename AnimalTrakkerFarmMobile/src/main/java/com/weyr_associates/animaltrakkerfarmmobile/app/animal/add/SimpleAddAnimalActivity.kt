@@ -44,6 +44,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdLoc
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.OwnerRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.PremiseRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.ScrapieFlockRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SexRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageMonthsSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ageYearsSelectionPresenter
@@ -376,6 +377,7 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                 val idTypeRepo = IdTypeRepositoryImpl(dbh)
                 val idColorRepo = IdColorRepositoryImpl(dbh)
                 val idLocationRepo = IdLocationRepositoryImpl(dbh)
+                val scrapieFlockRepo = ScrapieFlockRepositoryImpl(dbh)
                 val activeDefSettings = ActiveDefaultSettings(
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )
@@ -412,7 +414,8 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     autoUpdateTrichId = AutoIncrementNextTrichIdFeature(
                         loadActiveDefaultSettings = loadActiveDefaultSettings,
                         defaultSettingsRepository = defSettingsRepo
-                    )
+                    ),
+                    scrapieFlockRepository = scrapieFlockRepo
                 ) as T
             }
             else -> {

@@ -106,7 +106,27 @@ object IdInputFilters {
     }
 
     private val FEDERAL_INPUT_FILTER = InputFilter { source, srcStart, srcEnd, destination, dstStart, dstEnd ->
-        null
+        val validChars = source.filter {
+            it.isLetterOrDigit() || it == IdFormat.FEDERAL_SCRAPIE_SEPARATOR
+        }
+        if (validChars.isEmpty()) {
+            return@InputFilter ""
+        }
+        val dstRemaining = destination.removeRange(dstStart, dstEnd)
+        val numSrcSeparators = validChars.count { it == IdFormat.FEDERAL_SCRAPIE_SEPARATOR }
+        val numDstSeparators = dstRemaining.count { it == IdFormat.FEDERAL_SCRAPIE_SEPARATOR }
+        val numSeparators = numSrcSeparators + numDstSeparators
+        return@InputFilter if (1 <= numSeparators) {
+            if (numDstSeparators == 1) {
+                validChars.filter { it != IdFormat.FEDERAL_SCRAPIE_SEPARATOR }
+            } else if (numSrcSeparators == 1) {
+                validChars
+            } else {
+                ""
+            }
+        } else {
+            validChars
+        }
     }
 
     private val FEDERAL_CANADIAN_INPUT_FILTER = InputFilter { source, srcStart, srcEnd, destination, dstStart, dstEnd ->

@@ -33,6 +33,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Evalu
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdColorRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdLocationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.ScrapieFlockRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SexRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.UnitOfMeasureRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.evalTraitOptionSelectionPresenter
@@ -316,6 +317,7 @@ class AddOffspringActivity : AppCompatActivity() {
             val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
             val idColorRepo = IdColorRepositoryImpl(databaseHandler)
             val idLocationRepo = IdLocationRepositoryImpl(databaseHandler)
+            val scrapieFlockRepo = ScrapieFlockRepositoryImpl(databaseHandler)
             val idValidations = IdValidations(animalRepo)
             val loadActiveDefaults = LoadActiveDefaultSettings.from(appContext, databaseHandler)
             val loadDefaultIdConfigs = LoadDefaultIdConfigs(
@@ -339,6 +341,7 @@ class AddOffspringActivity : AppCompatActivity() {
                 damAnimalId = damAnimalId,
                 animalRepository = animalRepo,
                 evaluationRepository = evaluationRepo,
+                scrapieFlockRepository = scrapieFlockRepo,
                 loadDefaultWeightUnits = weightUnitsLoader,
                 loadDefaultIdConfigs = loadDefaultIdConfigs,
                 idTypeRepository = idTypeRepo,

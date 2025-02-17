@@ -9,6 +9,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.InvalidIdNumberFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalViewModel.ValidationError.PartialIdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.farm.BaseFarmTagOnEIDFeature
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.federal.SuggestDefaultScrapieFlockNumber
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryManager
@@ -26,6 +27,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepo
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.OwnerRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.ScrapieFlockRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.IdConfigs
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
@@ -74,7 +76,8 @@ class SimpleAddAnimalViewModel(
     private val idLocationRepo: IdLocationRepository,
     private val idValidations: IdValidations,
     private val baseFarmTagOnEIDFeature: BaseFarmTagOnEIDFeature,
-    private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature
+    private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature,
+    private val scrapieFlockRepository: ScrapieFlockRepository
 ) : ViewModel() {
 
     sealed interface Event
@@ -145,6 +148,10 @@ class SimpleAddAnimalViewModel(
         idLocationRepo,
         loadActiveDefaultSettings,
         baseFarmTagOnEIDFeature,
+        SuggestDefaultScrapieFlockNumber(
+            loadActiveDefaultSettings,
+            scrapieFlockRepository,
+        ),
         autoUpdateTrichId
     )
     val idEntryEditor: IdEntryEditor = object : IdEntryEditor by idEntryManager {}

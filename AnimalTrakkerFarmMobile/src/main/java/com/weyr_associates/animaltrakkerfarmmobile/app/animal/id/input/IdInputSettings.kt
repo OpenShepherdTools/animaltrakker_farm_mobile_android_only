@@ -23,7 +23,7 @@ object IdInputSettings {
                 IdType.ID_TYPE_ID_FED -> {
                     inputType = InputType.TYPE_CLASS_TEXT
                     filters = IdInputFilters.FEDERAL
-                    hint = ""
+                    hint = "flock#-id#"
                 }
                 IdType.ID_TYPE_ID_FED_CANADIAN -> {
                     inputType = InputType.TYPE_CLASS_TEXT
