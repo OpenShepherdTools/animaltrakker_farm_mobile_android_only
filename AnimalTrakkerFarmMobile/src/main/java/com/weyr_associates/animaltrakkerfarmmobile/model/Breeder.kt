@@ -1,16 +1,20 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
 object Breeder {
-    enum class Type(val id: Int) {
-        CONTACT(0),
-        COMPANY(1);
+
+    const val TYPE_ID_CONTACT = 0
+    const val TYPE_ID_COMPANY = 1
+
+    enum class Type(val code: Int) {
+        CONTACT(TYPE_ID_CONTACT),
+        COMPANY(TYPE_ID_COMPANY);
 
         companion object {
-            fun fromId(id: Int): Type = when(id) {
-                CONTACT.id -> CONTACT
-                COMPANY.id -> COMPANY
+            fun fromCode(code: Int): Type = when(code) {
+                CONTACT.code -> CONTACT
+                COMPANY.code -> COMPANY
                 else -> throw IllegalArgumentException(
-                    "$id is not a valid code for ${Type::class.simpleName}."
+                    "$code is not a valid code for ${Type::class.simpleName}."
                 )
             }
         }

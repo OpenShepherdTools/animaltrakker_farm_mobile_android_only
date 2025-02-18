@@ -7,11 +7,13 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.DialogAnimalActionMenuBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionMenuOptionBinding
+import java.text.Normalizer.Form
 
 class AnimalActionMenuBottomSheetDialog(
     context: Context,
     private val title: String,
     private val subtitle: String,
+    private val menuOptions: List<MenuOption>,
     private val onMenuOptionSelected: (MenuOption) -> Unit
 ) : BottomSheetDialog(
     context, R.style.Theme_AnimalTrakkerMobile_BottomSheet_AnimalActionMenu
@@ -31,8 +33,15 @@ class AnimalActionMenuBottomSheetDialog(
         binding.buttonClose.setOnClickListener {
             dismissDelayed()
         }
-        setupViewForOption(binding.menuOptionEdit, MenuOption.EDIT)
-        setupViewForOption(binding.menuOptionDelete, MenuOption.DELETE)
+        setupViews()
+    }
+
+    private fun setupViews() {
+        menuOptions.forEach { menuOption ->
+            ItemAnimalActionMenuOptionBinding.inflate(layoutInflater).apply {
+                setupViewForOption(this, menuOption)
+            }.also { binding.menuOptions.addView(it.root) }
+        }
     }
 
     private fun setupViewForOption(binding: ItemAnimalActionMenuOptionBinding, menuOption: MenuOption) {

@@ -35,7 +35,7 @@
 				android:id="@+id/fileSelectButton_id"
 				android:layout_height="wrap_content"
 				android:text="@string/fileSelectButton_label"
-				android:onClick="fileSelectButton_click"
+				android:visibility="gone"
 			android:layout_width="fill_parent" android:layout_margin="5px"/>
 		</TableRow>
 	</TableLayout>

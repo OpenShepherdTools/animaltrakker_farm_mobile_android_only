@@ -3,9 +3,48 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
 import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+
+/**
+ * Retrieves an entity id value from the [Cursor] based on column index.
+ * Should only be called with columns that are guaranteed to be non-null.
+ *
+ * [EntityId] corresponds to the standard Primary Key type used throughout the database.
+ *
+ * @param columnIndex The column index from which to retrieve an entity id value.
+ * @return The entity id value for the given [columnIndex]
+ */
+fun Cursor.getEntityId(columnIndex: Int): EntityId {
+    return EntityId(getLong(columnIndex))
+}
+
+/**
+ * Retrieves an entity id value from the [Cursor] based on column name.
+ * Should only be called with columns that are guaranteed to be non-null.
+ *
+ * [EntityId] corresponds to the standard Primary Key type used throughout the database.
+ *
+ * @param columnName The column name from which to retrieve an entity id value.
+ * @return The entity id value for the given [columnName]
+ */
+fun Cursor.getEntityId(columnName: String): EntityId {
+    return getEntityId(getColumnIndexOrThrow(columnName))
+}
+
+/**
+ * Retrieves an entity id value from the [Cursor] based on column name.
+ * Can be called for columns that allow null values.
+ *
+ * @param columnName The column name from which to retrieve an entity id value.
+ * @return The entity id value for the given [columnName], or null if the
+ * underlying value is null.
+ */
+fun Cursor.getOptEntityId(columnName: String): EntityId? {
+    return nullOrValueAtIndex(columnName) { columnIndex -> getEntityId(columnIndex) }
+}
 
 /**
  * Treats underlying integer values as booleans.
@@ -61,6 +100,27 @@ fun Cursor.getOptInt(columnName: String): Int? =
     nullOrValueAtIndex(columnName) { columnIndex -> getInt(columnIndex) }
 
 /**
+ * Retrieves an long value from the [Cursor] based on column name.
+ * Should only be called with columns that are guaranteed to be non-null.
+ *
+ * @param columnName The column name from which to retrieve an long value.
+ * @return The long value for the given [columnName]
+ */
+fun Cursor.getLong(columnName: String): Long =
+    getLong(getColumnIndexOrThrow(columnName))
+
+/**
+ * Retrieves an long value from the [Cursor] based on column name.
+ * Can be called for columns that allow null values.
+ *
+ * @param columnName The column name from which to retrieve an long value.
+ * @return The long value for the given [columnName], or null if the
+ * underlying value is null.
+ */
+fun Cursor.getOptLong(columnName: String): Long? =
+    nullOrValueAtIndex(columnName) { columnIndex -> getLong(columnIndex) }
+
+/**
  * Retrieves a float value from the [Cursor] based on column name.
  * Should only be called with columns that are guaranteed to be non-null.
  *
@@ -106,6 +166,13 @@ fun Cursor.getLocalTime(columnName: String): LocalTime {
     return if (isNull(columnName)) Sql.DEFAULT_TIME
     else getString(columnName).takeIf { it.isNotEmpty() }
         ?.let { LocalTime.parse(it, Sql.FORMAT_TIME) } ?: Sql.DEFAULT_TIME
+}
+
+fun Cursor.getOptLocalTime(columnName: String): LocalTime? {
+    return if (!isNull(columnName)) {
+        getString(columnName).takeIf { it.isNotBlank() }
+            ?.let { LocalTime.parse(it, Sql.FORMAT_TIME) }
+    } else { null }
 }
 
 fun Cursor.getLocalDateTime(columnName: String): LocalDateTime {

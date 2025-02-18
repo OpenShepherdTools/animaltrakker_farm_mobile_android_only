@@ -5,10 +5,9 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class Premise(
-    override val id: Int
-) : Parcelable, HasIdentity<Int> {
-
+    override val id: EntityId
+) : Parcelable, HasIdentity {
     companion object {
-        const val ID_PREMISE_UNKNOWN = 82
+        val ID_PREMISE_UNKNOWN = EntityId(82)
     }
 }

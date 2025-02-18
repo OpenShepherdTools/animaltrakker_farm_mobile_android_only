@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.select
 import android.content.Context
 import android.os.Bundle
 import android.widget.Button
-import androidx.annotation.IntDef
 import androidx.annotation.StringDef
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -19,13 +18,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.optionalItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialogFragment.Companion.ACTION_SELECT_ID_TYPE_FOR_ID
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialogFragment.Companion.ACTION_SELECT_ID_TYPE_FOR_SEARCH
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialogFragment.Companion.REQUEST_KEY_SELECT_ID_TYPE
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectIdTypeDialogFragment.Companion.SelectIdTypeAction
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
 
 class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
     IdType::class.java,
@@ -68,18 +68,18 @@ class SelectIdTypeDialogFragment : SelectItemDialogFragment<IdType>(
 
     private class Factory(
         context: Context, @SelectIdTypeAction private val action: String
-    ) : EntityItemDelegateFactory<IdType, Int>(context) {
+    ) : EntityItemDelegateFactory<IdType>(context) {
         override fun createDataSource(): ItemDataSource<IdType> {
             return createDataSource(
                 query = when (action) {
-                    ACTION_SELECT_ID_TYPE_FOR_SEARCH -> { idTypeRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository ->
+                    ACTION_SELECT_ID_TYPE_FOR_SEARCH -> { idTypeRepo: IdTypeRepository ->
                         idTypeRepo.queryIdTypesForSearch()
                     }
-                    else -> { idTypeRepo: com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository ->
+                    else -> { idTypeRepo: IdTypeRepository ->
                         idTypeRepo.queryIdTypes() }
             })
         }
-        private fun createDataSource(query: (com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository) -> List<IdType>): EntityItemDataSource<IdType> {
+        private fun createDataSource(query: (IdTypeRepository) -> List<IdType>): EntityItemDataSource<IdType> {
             return object : EntityItemDataSource<IdType>(appContext) {
                 val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<IdType> {
@@ -186,13 +186,13 @@ fun Fragment.optionalIdTypeSelectionPresenter(
     )
 }
 
-private fun idTypeSelectionPresenter(
+fun idTypeSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    button: Button?,
-    requestKey: String?,
-    hintText: String?,
-    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>?,
-    @SelectIdTypeAction action: String,
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>? = null,
+    @SelectIdTypeAction action: String = ACTION_SELECT_ID_TYPE_FOR_ID,
     onItemSelected: (IdType) -> Unit
 ): ItemSelectionPresenter<IdType> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_TYPE
@@ -206,13 +206,13 @@ private fun idTypeSelectionPresenter(
     ) { SelectIdTypeDialogFragment.newInstance(requestKeyActual, action) }
 }
 
-private fun optionalIdTypeSelectionPresenter(
+fun optionalIdTypeSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    button: Button?,
-    requestKey: String?,
-    hintText: String?,
-    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>?,
-    @SelectIdTypeAction action: String,
+    button: Button? = null,
+    requestKey: String? = null,
+    hintText: String? = null,
+    itemDisplayTextProvider: ItemDisplayTextProvider<IdType>? = null,
+    @SelectIdTypeAction action: String = ACTION_SELECT_ID_TYPE_FOR_ID,
     onItemSelected: (IdType?) -> Unit
 ): ItemSelectionPresenter<IdType> {
     val requestKeyActual = requestKey ?: REQUEST_KEY_SELECT_ID_TYPE

@@ -5,17 +5,17 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class DrugType(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
     val order: Int
-) : Parcelable, HasIdentity<Int>, HasName {
+) : Parcelable, HasIdentity, HasName {
     companion object {
-        const val ID_DEWORMER = 1
-        const val ID_VACCINE = 2
-        const val ID_ANTIBIOTIC = 3
-        const val ID_HORMONE = 4
-        const val ID_COCCIDIOSTAT = 5
-        const val ID_FEED_SUPPLEMENT = 6
-        const val ID_ANALGESIC = 7
+        val ID_DEWORMER = EntityId(1)
+        val ID_VACCINE = EntityId(2)
+        val ID_ANTIBIOTIC = EntityId(3)
+        val ID_HORMONE = EntityId(4)
+        val ID_COCCIDIOSTAT = EntityId(5)
+        val ID_FEED_SUPPLEMENT = EntityId(6)
+        val ID_ANALGESIC = EntityId(7)
     }
 }

@@ -9,21 +9,26 @@ import kotlinx.parcelize.Parcelize
  */
 @Parcelize
 data class Owner(
-    val id: Int,
+    override val id: EntityId,
     val type: Type,
     override val name: String,
     val order: Int
-) : Parcelable, HasName {
-    enum class Type(val id: Int) {
+) : Parcelable, HasIdentity, HasName {
+    enum class Type(val code: Int) {
+
         CONTACT(0),
         COMPANY(1);
 
         companion object {
-            fun fromId(id: Int): Type = when(id) {
-                CONTACT.id -> CONTACT
-                COMPANY.id -> COMPANY
+
+            const val TYPE_ID_CONTACT = 0
+            const val TYPE_ID_COMPANY = 1
+
+            fun fromCode(code: Int): Type = when(code) {
+                CONTACT.code -> CONTACT
+                COMPANY.code -> COMPANY
                 else -> throw IllegalArgumentException(
-                    "$id is not a valid code for ${Type::class.simpleName}."
+                    "$code is not a valid code for ${Type::class.simpleName}."
                 )
             }
         }

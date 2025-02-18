@@ -1,7 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.optimalag
 
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -13,12 +12,12 @@ import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalEvaluationPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
@@ -29,20 +28,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Anima
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityOptAgRamBreedingSoundnessBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 
 class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
-
-    companion object {
-        private const val REQUEST_CODE_LOOKUP_ANIMAL = 200
-        private const val REQUEST_CODE_ADD_AND_SELECT_ANIMAL = 201
-    }
 
     private val viewModel: OptAgRamBreedingSoundnessViewModel by viewModels {
         ViewModelFactory(this)
@@ -52,28 +45,37 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
         ActivityOptAgRamBreedingSoundnessBinding.inflate(layoutInflater)
     }
 
-    private val takeNotesButtonPresenter by lazy {
-        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
-    }
-
     private val showAlertButtonPresenter by lazy {
         ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
     }
 
+    private val selectAnimalLauncher = registerForActivityResult(SelectAnimal.Contract()) { animalId ->
+        animalId?.let { viewModel.lookupAnimalInfoById(animalId) }
+    }
+
+    private val addAnimalAlertLauncher = registerForActivityResult(AddAnimalAlert.Contract()) { result ->
+        if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
+    private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
+        result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
     private val animalEvaluationPresenter by lazy {
         AnimalEvaluationPresenter(binding.animalEvaluation).apply {
+            addAnimalAlertLauncher = this@OptAgRamBreedingSoundnessActivity.addAnimalAlertLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 AnimalDialogs.promptToAddAnimalWithEID(
                     this@OptAgRamBreedingSoundnessActivity,
                     eidNumber,
-                    REQUEST_CODE_ADD_AND_SELECT_ANIMAL
+                    addAndSelectAnimalLauncher
                 )
             }
         }
     }
 
     private val evaluationEditorPresenter by lazy {
-        EvaluationEditorPresenter(binding.animalEvaluation.evaluationEditor)
+        EvaluationEditorPresenter(this, binding.animalEvaluation.evaluationEditor)
     }
 
     private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
@@ -142,41 +144,16 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
             binding.buttonTakeTissueSamples.isEnabled = canTakeSamples
         }
 
-        evaluationEditorPresenter.bindToEditorIn(this, viewModel.evaluationEditor)
+        evaluationEditorPresenter.bindToEditor(viewModel.evaluationEditor)
 
         lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == REQUEST_CODE_LOOKUP_ANIMAL) {
-            if (resultCode == RESULT_OK && data != null && data.hasExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID)) {
-                val selectedAnimalId = data.getIntExtra(SelectAnimal.EXTRA_SELECTED_ANIMAL_ID, -1)
-                if (selectedAnimalId != -1) {
-                    viewModel.lookupAnimalInfoById(selectedAnimalId)
-                }
-            }
-        }
-        else if (requestCode == REQUEST_CODE_ADD_AND_SELECT_ANIMAL) {
-            if (resultCode == RESULT_OK && data != null && data.hasExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID)) {
-                val resultingAnimalId = data.getIntExtra(AddAnimal.EXTRA_RESULTING_ANIMAL_ID, -1)
-                if (resultingAnimalId != -1) {
-                    viewModel.lookupAnimalInfoById(resultingAnimalId)
-                }
-            }
-        } else {
-            super.onActivityResult(requestCode, resultCode, data)
-        }
-    }
-
     private fun onLookupAnimal() {
-        startActivityForResult(
-            Intent(this, SelectAnimalActivity::class.java),
-            REQUEST_CODE_LOOKUP_ANIMAL
-        )
+        selectAnimalLauncher.launch(null)
     }
 
     private fun updateTopBarAnimalActions(animalInfoState: AnimalInfoState) {
-        takeNotesButtonPresenter.animalInfoState = animalInfoState
         showAlertButtonPresenter.animalInfoState = animalInfoState
     }
 
@@ -215,8 +192,8 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
                     Toast.LENGTH_LONG
                 ).show()
             }
-            is OptAgRamBreedingSoundnessViewModel.AnimalAlert -> {
-                AnimalDialogs.showAnimalAlert(this, event.alertText)
+            is OptAgRamBreedingSoundnessViewModel.AnimalAlertEvent -> {
+                AnimalDialogs.showAnimalAlert(this, event.alerts)
             }
         }
     }
@@ -233,7 +210,8 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when (modelClass) {
             OptAgRamBreedingSoundnessViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefaultSettings = ActiveDefaultSettings(sharedPreferences)

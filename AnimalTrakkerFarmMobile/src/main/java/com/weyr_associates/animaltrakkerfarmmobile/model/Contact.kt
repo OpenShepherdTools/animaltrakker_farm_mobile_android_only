@@ -5,12 +5,16 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class Contact(
-    val id: Int,
+    override val id: EntityId,
     val firstName: String,
     val middleName: String,
     val lastName: String,
-    val titleId: Int
-) : Parcelable {
+    val titleId: EntityId
+) : Parcelable, HasIdentity, HasName {
+
+    override val name: String
+        get() = firstAndLastName
+
     val firstAndLastName: String
         get() = "$firstName $lastName"
 }

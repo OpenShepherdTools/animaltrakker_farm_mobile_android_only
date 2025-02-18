@@ -1,34 +1,36 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
 sealed interface EvalTrait {
-    val id: Int
+    val id: EntityId
     val name: String
-    val typeId: Int
+    val typeId: EntityId
     val order: Int
     val isEmpty: Boolean
     val isOptional: Boolean
     val isDeferred: Boolean
 
     companion object {
-        const val TRAIT_ID_RAM_LAMBS_BORN = 68
-        const val TRAIT_ID_WETHER_LAMBS_BORN = 69
-        const val TRAIT_ID_EWE_LAMBS_BORN = 70
-        const val TRAIT_ID_UNK_SEX_LAMBS_BORN = 71
-        const val TRAIT_ID_STILL_BORN_LAMBS_BORN = 72
-        const val TRAIT_ID_ABORTED_LAMBS = 73
-        const val TRAIT_ID_ADOPTED_LAMBS = 74
-        const val UNIT_TRAIT_ID_SCROTAL_CIRCUMFERENCE = 15
-        const val UNIT_TRAIT_ID_WEIGHT = 16
-        const val UNIT_TRAIT_ID_BODY_CONDITION_SCORE = 51
-        const val OPTION_TRAIT_ID_SIMPLE_SORT = 54
-        const val OPTION_TRAIT_ID_CUSTOM_SCROTAL_PALPATION = 80
+        val TRAIT_ID_LAMB_EASE = EntityId(24)
+        val TRAIT_ID_SUCK_REFLEX = EntityId(37)
+        val TRAIT_ID_RAM_LAMBS_BORN = EntityId(68)
+        val TRAIT_ID_WETHER_LAMBS_BORN = EntityId(69)
+        val TRAIT_ID_EWE_LAMBS_BORN = EntityId(70)
+        val TRAIT_ID_UNK_SEX_LAMBS_BORN = EntityId(71)
+        val TRAIT_ID_STILL_BORN_LAMBS_BORN = EntityId(72)
+        val TRAIT_ID_ABORTED_LAMBS = EntityId(73)
+        val TRAIT_ID_ADOPTED_LAMBS = EntityId(74)
+        val UNIT_TRAIT_ID_SCROTAL_CIRCUMFERENCE = EntityId(15)
+        val UNIT_TRAIT_ID_WEIGHT = EntityId(16)
+        val UNIT_TRAIT_ID_BODY_CONDITION_SCORE = EntityId(51)
+        val OPTION_TRAIT_ID_SIMPLE_SORT = EntityId(54)
+        val OPTION_TRAIT_ID_CUSTOM_SCROTAL_PALPATION = EntityId(80)
     }
 }
 
 data class BasicEvalTrait(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
-    override val typeId: Int,
+    override val typeId: EntityId,
     override val isOptional: Boolean,
     override val isDeferred: Boolean,
     override val isEmpty: Boolean = false,
@@ -36,7 +38,7 @@ data class BasicEvalTrait(
 ) : EvalTrait {
     companion object {
         val EMPTY = BasicEvalTrait(
-            id = 0,
+            id = EntityId.UNKNOWN,
             name = "N/A",
             typeId = EvalTraitType.ID_SCORED_1_TO_5,
             isEmpty = true,
@@ -47,9 +49,9 @@ data class BasicEvalTrait(
 }
 
 data class UnitsEvalTrait(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
-    override val typeId: Int,
+    override val typeId: EntityId,
     override val isOptional: Boolean,
     override val isDeferred: Boolean,
     val units: UnitOfMeasure,
@@ -58,7 +60,7 @@ data class UnitsEvalTrait(
 ) : EvalTrait {
     companion object {
         val EMPTY = UnitsEvalTrait(
-            id = 0,
+            id = EntityId.UNKNOWN,
             name = "N/A",
             typeId = EvalTraitType.ID_SCORED_1_TO_5,
             isEmpty = true,
@@ -70,9 +72,9 @@ data class UnitsEvalTrait(
 }
 
 data class CustomEvalTrait(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
-    override val typeId: Int,
+    override val typeId: EntityId,
     override val isOptional: Boolean,
     override val isDeferred: Boolean,
     val options: List<EvalTraitOption>,
@@ -82,7 +84,7 @@ data class CustomEvalTrait(
     companion object {
 
         val EMPTY = CustomEvalTrait(
-            id = 0,
+            id = EntityId.UNKNOWN,
             name = "N/A",
             typeId = EvalTraitType.ID_SCORED_1_TO_5,
             isEmpty = true,

@@ -23,6 +23,12 @@
             android:text="@string/btn_set_defaults"/>
         <Button
             style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_manage_drugs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_manage_drugs"/>
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
             android:id="@+id/btn_add_contacts"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -404,7 +404,7 @@ public class MainActivity extends AppCompatActivity {
         if (mBaaCodeService != null) {
             try {
                 //Stop baa Service from sending tags
-                Message msg = Message.obtain(null, BaacodeReaderService.MSG_NO_TAGS_PLEASE);
+                Message msg = Message.obtain(null, BaacodeReaderService.MSG_NO_BAACODES_PLEASE);
                 msg.replyTo = mMessenger;
                 mBaaCodeService.send(msg);
             } catch (RemoteException e) {

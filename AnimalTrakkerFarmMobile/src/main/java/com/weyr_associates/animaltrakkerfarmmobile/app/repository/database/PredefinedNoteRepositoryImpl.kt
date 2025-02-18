@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PredefinedNoteRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable.Sql.QUERY_PREDEFINED_NOTES_DEFAULTS_ONLY
@@ -8,44 +9,42 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable.
 import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable.Sql.QUERY_PREDEFINED_NOTE_BY_ID
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PredefinedNoteRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class PredefinedNoteRepositoryImpl(
-    private val databaseHandler: DatabaseHandler
-) : com.weyr_associates.animaltrakkerfarmmobile.app.repository.PredefinedNoteRepository {
+class PredefinedNoteRepositoryImpl(private val databaseHandler: DatabaseHandler) : PredefinedNoteRepository {
 
     override suspend fun queryPredefinedNotesDefaultsOnly(): List<PredefinedNote> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 QUERY_PREDEFINED_NOTES_DEFAULTS_ONLY,
                 emptyArray()
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(PredefinedNoteTable::predefinedNoteFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
-    override suspend fun queryPredefinedNotes(userId: Int, userType: UserType): List<PredefinedNote> {
+    override suspend fun queryPredefinedNotes(userId: EntityId, userType: UserType): List<PredefinedNote> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 queryForPredefinedNotesByUserIdForUserType(userType),
                 arrayOf(userId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(PredefinedNoteTable::predefinedNoteFromCursor)
-            } ?: emptyList()
+            }
         }
     }
 
-    override suspend fun queryPredefinedNoteById(id: Int): PredefinedNote? {
+    override suspend fun queryPredefinedNoteById(id: EntityId): PredefinedNote? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 QUERY_PREDEFINED_NOTE_BY_ID,
                 arrayOf(id.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readFirstItem(PredefinedNoteTable::predefinedNoteFromCursor)
             }
         }

@@ -143,7 +143,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/lbl_age_month"
                 tools:text="Months"/>
-            <LinearLayout
+            <include layout="@layout/view_simple_id_entry"
+                android:id="@+id/id_entry_editor"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
@@ -153,15 +154,7 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintVertical_bias="0.0"
                 app:layout_constraintTop_toBottomOf="@id/animal_sex_spinner"
-                app:layout_constraintBottom_toBottomOf="parent">
-                <include layout="@layout/view_animal_id_column_headers"/>
-                <include layout="@layout/view_animal_id_inputs"
-                    android:id="@+id/input_animal_id_1"/>
-                <include layout="@layout/view_animal_id_inputs"
-                    android:id="@+id/input_animal_id_2"/>
-                <include layout="@layout/view_animal_id_inputs"
-                    android:id="@+id/input_animal_id_3"/>
-            </LinearLayout>
+                app:layout_constraintBottom_toBottomOf="parent"/>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

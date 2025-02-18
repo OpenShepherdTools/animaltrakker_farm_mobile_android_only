@@ -1,28 +1,49 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
+import androidx.activity.result.ActivityResultLauncher
 import androidx.core.view.isGone
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalBasicInfoBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoBasicBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 
-class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
+class AnimalBasicInfoPresenter(binding: ViewAnimalInfoBasicBinding? = null) {
 
-    private val animalHeaderPresenter = AnimalBasicInfoHeaderPresenter(binding?.header)
+    private val animalHeaderPresenter = AnimalInfoHeaderPresenter(binding?.header)
+    private val animalFlockBreedPresenter = AnimalFlockBreedPresenter(binding?.animalFlockBreed)
     private val animalWeightPresenter = AnimalWeightPresenter(binding?.animalWeight)
     private val animalIdsPresenter = AnimalIdsPresenter(binding?.animalIds)
 
-    var binding: ViewAnimalBasicInfoBinding? = binding
+    var binding: ViewAnimalInfoBasicBinding? = binding
         set(value) {
             field = value
             animalHeaderPresenter.binding = value?.header
+            animalFlockBreedPresenter.binding = value?.animalFlockBreed
+            animalWeightPresenter.binding = value?.animalWeight
             animalIdsPresenter.binding = value?.animalIds
             bindViews()
         }
 
-    var displayFlockAndBreed: Boolean
-        get() = animalHeaderPresenter.displayFlockAndBreed
-        set(value) { animalHeaderPresenter.displayFlockAndBreed = value }
+    var displayTakeNoteButton: Boolean
+        get() = animalHeaderPresenter.displayTakeNote
+        set(value) { animalHeaderPresenter.displayTakeNote = value }
+
+    var displayAddAlertButton: Boolean
+        get() = animalHeaderPresenter.displayAddAlert
+        set(value) { animalHeaderPresenter.displayAddAlert = value }
+
+    var displayShowAnimalDetailsButton: Boolean
+        get() = animalHeaderPresenter.displayShowDetails
+        set(value) { animalHeaderPresenter.displayShowDetails = value }
+
+    var displayFlockAndBreed: Boolean = true
+        set(value) {
+            if (field != value) {
+                field = value
+                bindViews()
+            }
+        }
 
     var displayAnimalWeight: Boolean = false
         set(value) {
@@ -38,7 +59,6 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
                 field = value
                 bindViews()
             }
-
         }
 
     var animalBasicInfo: AnimalBasicInfo? = null
@@ -53,12 +73,20 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalBasicInfoBinding? = null) {
             bindViews()
         }
 
+    var addAnimalAlertLauncher: ActivityResultLauncher<AddAnimalAlert.Request>?
+        get() = animalHeaderPresenter.addAnimalAlertLauncher
+        set(value) { animalHeaderPresenter.addAnimalAlertLauncher = value }
+
     private fun bindViews() {
         val binding = binding ?: return
         animalHeaderPresenter.animalBasicInfo = animalBasicInfo
+        animalFlockBreedPresenter.animalBasicInfo = if (displayFlockAndBreed)
+            animalBasicInfo else null
         animalWeightPresenter.animalWeight = if (displayAnimalWeight)
             animalWeight else null
-        binding.dividerHeaderAndWeight.isGone = !displayAnimalWeight
+        binding.dividerFlockBreed.isGone = !displayFlockAndBreed
+        binding.animalFlockBreed.root.isGone = !displayFlockAndBreed
+        binding.dividerWeight.isGone = !displayAnimalWeight
         binding.animalWeight.root.isGone = !displayAnimalWeight
         animalIdsPresenter.idBasicInfoItems = if (displayAnimalIdInfo)
             animalBasicInfo?.ids else null

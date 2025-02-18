@@ -6,33 +6,66 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.app.AlertDialog
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertItem
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsAdapter
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.DialogAnimalAlertsBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 
 object AnimalDialogs {
-    fun showAnimalAlert(context: Context, alertText: String) {
+
+    fun showAnimalNotFound(context: Context) {
+        AlertDialog.Builder(context)
+            .setTitle(R.string.dialog_title_animal_not_found)
+            .setMessage(R.string.dialog_message_animal_not_found)
+            .setPositiveButton(R.string.ok) { _, _ -> }
+            .create()
+            .show()
+    }
+
+    fun showAnimalAlert(context: Context, alerts: List<AnimalAlert>) {
+        val binding = DialogAnimalAlertsBinding.inflate(LayoutInflater.from(context))
+        with(binding.recyclerAnimalAlerts) {
+            layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
+            adapter = AnimalAlertsAdapter().apply { submitList(alerts.map { AnimalAlertItem(it) }) }
+        }
         AlertDialog.Builder(context)
             .setTitle(R.string.alert_warning)
-            .setMessage(alertText)
+            .setView(binding.root)
             .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
             .create()
             .show()
     }
 
     fun promptToAddAnimalWithEID(activity: Activity, eidNumber: String, requestCode: Int) {
-        android.app.AlertDialog.Builder(activity)
+        promptToAddAnimalWithEID(activity, eidNumber) {
+            SimpleAddAnimalActivity.startToAddAndSelect(
+                activity,
+                IdType.ID_TYPE_ID_EID,
+                eidNumber,
+                requestCode
+            )
+        }
+    }
+
+    fun promptToAddAnimalWithEID(context: Context, eidNumber: String, launcher: ActivityResultLauncher<AddAnimal.Request>) {
+        promptToAddAnimalWithEID(context, eidNumber) {
+            launcher.launch(AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber))
+        }
+    }
+
+    private fun promptToAddAnimalWithEID(context: Context, eidNumber: String, confirmationHandler: () -> Unit) {
+        AlertDialog.Builder(context)
             .setTitle(R.string.dialog_title_add_animal_from_unknown_eid)
-            .setMessage(activity.getString(R.string.dialog_message_add_animal_from_unknown_eid, eidNumber))
-            .setPositiveButton(R.string.yes_label) { _, _ ->
-                SimpleAddAnimalActivity.startToAddAndSelect(
-                    activity,
-                    IdType.ID_TYPE_ID_EID,
-                    eidNumber,
-                    requestCode
-                )
-            }
+            .setMessage(context.getString(R.string.dialog_message_add_animal_from_unknown_eid, eidNumber))
+            .setPositiveButton(R.string.yes_label) { _, _ -> confirmationHandler.invoke() }
             .setNegativeButton(R.string.no_label) { _, _ -> /*NO-OP*/ }
             .create()
             .show()
@@ -70,3 +103,4 @@ object AnimalDialogs {
         dialog.show()
     }
 }
+

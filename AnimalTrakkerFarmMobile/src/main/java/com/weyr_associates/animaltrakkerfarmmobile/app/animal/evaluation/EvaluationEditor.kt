@@ -13,53 +13,32 @@ interface EvaluationEditor {
 
     data object FieldValuesCleared : Event
 
-    data class FieldValueChanged(val field: EvaluationField) : Event
+    data class FieldValueChanged(val field: EvaluationFieldId) : Event
 
     val events: Flow<Event>
 
     // Entry Requirements
 
-    val trait01Entry: EvaluationFieldEntry
-    val trait02Entry: EvaluationFieldEntry
-    val trait03Entry: EvaluationFieldEntry
-    val trait04Entry: EvaluationFieldEntry
-    val trait05Entry: EvaluationFieldEntry
-    val trait06Entry: EvaluationFieldEntry
-    val trait07Entry: EvaluationFieldEntry
-    val trait08Entry: EvaluationFieldEntry
-    val trait09Entry: EvaluationFieldEntry
-    val trait10Entry: EvaluationFieldEntry
-    val trait11Entry: EvaluationFieldEntry
-    val trait12Entry: EvaluationFieldEntry
-    val trait13Entry: EvaluationFieldEntry
-    val trait14Entry: EvaluationFieldEntry
-    val trait15Entry: EvaluationFieldEntry
-    val trait16Entry: EvaluationFieldEntry
-    val trait17Entry: EvaluationFieldEntry
-    val trait18Entry: EvaluationFieldEntry
-    val trait19Entry: EvaluationFieldEntry
-    val trait20Entry: EvaluationFieldEntry
-
-    val trait01Name: String
-    val trait02Name: String
-    val trait03Name: String
-    val trait04Name: String
-    val trait05Name: String
-    val trait06Name: String
-    val trait07Name: String
-    val trait08Name: String
-    val trait09Name: String
-    val trait10Name: String
-    val trait11Name: String
-    val trait12Name: String
-    val trait13Name: String
-    val trait14Name: String
-    val trait15Name: String
-    val trait16Name: String
-    val trait17Name: String
-    val trait18Name: String
-    val trait19Name: String
-    val trait20Name: String
+    val trait01Field: EvaluationField
+    val trait02Field: EvaluationField
+    val trait03Field: EvaluationField
+    val trait04Field: EvaluationField
+    val trait05Field: EvaluationField
+    val trait06Field: EvaluationField
+    val trait07Field: EvaluationField
+    val trait08Field: EvaluationField
+    val trait09Field: EvaluationField
+    val trait10Field: EvaluationField
+    val trait11Field: EvaluationField
+    val trait12Field: EvaluationField
+    val trait13Field: EvaluationField
+    val trait14Field: EvaluationField
+    val trait15Field: EvaluationField
+    val trait16Field: EvaluationField
+    val trait17Field: EvaluationField
+    val trait18Field: EvaluationField
+    val trait19Field: EvaluationField
+    val trait20Field: EvaluationField
 
     val trait11Units: UnitOfMeasure
     val trait12Units: UnitOfMeasure

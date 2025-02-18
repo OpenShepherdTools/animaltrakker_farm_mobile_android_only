@@ -5,41 +5,41 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class Sex(
-    override val id: Int,
+    override val id: EntityId,
     override val name: String,
     override val abbreviation: String,
     val standard: String,
     val standardAbbreviation: String,
     val order: Int,
-    val speciesId: Int
-) : Parcelable, HasIdentity<Int>, HasName, HasAbbreviation {
+    val speciesId: EntityId
+) : Parcelable, HasIdentity, HasName, HasAbbreviation {
     companion object {
-        const val ID_SHEEP_RAM = 1
-        const val ID_SHEEP_EWE = 2
-        const val ID_SHEEP_WETHER = 3
-        const val ID_SHEEP_UNKNOWN = 4
-        const val ID_GOAT_BUCK = 5
-        const val ID_GOAT_DOE = 6
-        const val ID_GOAT_WETHER = 7
-        const val ID_GOAT_UNKNOWN = 8
-        const val ID_CATTLE_BULL = 9
-        const val ID_CATTLE_COW = 10
-        const val ID_CATTLE_STEER = 11
-        const val ID_CATTLE_UNKNOWN = 12
-        const val ID_HORSE_STALLION = 13
-        const val ID_HORSE_MARE = 14
-        const val ID_HORSE_GELDING = 15
-        const val ID_HORSE_UNKNOWN = 16
-        const val ID_DONKEY_JACK = 17
-        const val ID_DONKEY_JENNY = 18
-        const val ID_DONKEY_GELDING = 19
-        const val ID_DONKEY_UNKNOWN = 20
-        const val ID_PIG_BOAR = 21
-        const val ID_PIG_SOW = 22
-        const val ID_PIG_BARROW = 23
-        const val ID_PIG_UNKNOWN = 24
+        val ID_SHEEP_RAM = EntityId(1)
+        val ID_SHEEP_EWE = EntityId(2)
+        val ID_SHEEP_WETHER = EntityId(3)
+        val ID_SHEEP_UNKNOWN = EntityId(4)
+        val ID_GOAT_BUCK = EntityId(5)
+        val ID_GOAT_DOE = EntityId(6)
+        val ID_GOAT_WETHER = EntityId(7)
+        val ID_GOAT_UNKNOWN = EntityId(8)
+        val ID_CATTLE_BULL = EntityId(9)
+        val ID_CATTLE_COW = EntityId(10)
+        val ID_CATTLE_STEER = EntityId(11)
+        val ID_CATTLE_UNKNOWN = EntityId(12)
+        val ID_HORSE_STALLION = EntityId(13)
+        val ID_HORSE_MARE = EntityId(14)
+        val ID_HORSE_GELDING = EntityId(15)
+        val ID_HORSE_UNKNOWN = EntityId(16)
+        val ID_DONKEY_JACK = EntityId(17)
+        val ID_DONKEY_JENNY = EntityId(18)
+        val ID_DONKEY_GELDING = EntityId(19)
+        val ID_DONKEY_UNKNOWN = EntityId(20)
+        val ID_PIG_BOAR = EntityId(21)
+        val ID_PIG_SOW = EntityId(22)
+        val ID_PIG_BARROW = EntityId(23)
+        val ID_PIG_UNKNOWN = EntityId(24)
 
-        fun speciesIdFromSexId(sexId: Int): Int = when (sexId) {
+        fun speciesIdFromSexId(sexId: EntityId): EntityId = when (sexId) {
             ID_SHEEP_RAM,
             ID_SHEEP_EWE,
             ID_SHEEP_WETHER,
@@ -64,10 +64,10 @@ data class Sex(
             ID_PIG_SOW,
             ID_PIG_BARROW,
             ID_PIG_UNKNOWN -> Species.ID_PIG
-            else -> 0
+            else -> EntityId.UNKNOWN
         }
 
-        fun isFemale(sexId: Int): Boolean = when (sexId) {
+        fun isFemale(sexId: EntityId): Boolean = when (sexId) {
             ID_SHEEP_EWE,
             ID_GOAT_DOE,
             ID_CATTLE_COW,
@@ -77,7 +77,7 @@ data class Sex(
             else -> false
         }
 
-        fun isMale(sexId: Int): Boolean = when (sexId) {
+        fun isMale(sexId: EntityId): Boolean = when (sexId) {
             ID_SHEEP_RAM,
             ID_GOAT_BUCK,
             ID_CATTLE_BULL,
@@ -87,7 +87,7 @@ data class Sex(
             else -> false
         }
 
-        fun isCastrate(sexId: Int): Boolean = when (sexId) {
+        fun isCastrate(sexId: EntityId): Boolean = when (sexId) {
             ID_SHEEP_WETHER,
             ID_GOAT_WETHER,
             ID_CATTLE_STEER,

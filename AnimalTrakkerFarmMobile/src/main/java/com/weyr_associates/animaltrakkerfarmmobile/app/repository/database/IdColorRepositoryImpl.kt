@@ -6,9 +6,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
-class IdColorRepositoryImpl(private val databaseHandler: DatabaseHandler) :
-    com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdColorRepository {
+class IdColorRepositoryImpl(private val databaseHandler: DatabaseHandler) : IdColorRepository {
 
     companion object {
         private const val SQL_QUERY_ID_COLORS =
@@ -22,11 +22,11 @@ class IdColorRepositoryImpl(private val databaseHandler: DatabaseHandler) :
 
     override fun queryIdColors(): List<IdColor> {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_ID_COLORS, null)
-            ?.use { it.readAllItems(IdColorTable::idColorFromCursor) } ?: emptyList()
+            .use { it.readAllItems(IdColorTable::idColorFromCursor) }
     }
 
-    override fun queryIdColor(id: Int): IdColor? {
+    override fun queryIdColor(id: EntityId): IdColor? {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_ID_COLOR_BY_ID, arrayOf(id.toString()))
-            ?.use { it.readFirstItem(IdColorTable::idColorFromCursor) }
+            .use { it.readFirstItem(IdColorTable::idColorFromCursor) }
     }
 }

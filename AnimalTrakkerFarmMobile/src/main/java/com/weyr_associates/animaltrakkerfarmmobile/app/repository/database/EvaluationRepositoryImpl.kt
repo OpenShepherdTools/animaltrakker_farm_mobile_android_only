@@ -1,21 +1,32 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
+import android.content.ContentValues
 import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.CustomEvalTraitsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.EvalTraitTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.SavedEvaluationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.UnitsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.UnitsTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
+import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
+import com.weyr_associates.animaltrakkerfarmmobile.database.put
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.BasicEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.CustomEvalTrait
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitConfig
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationConfiguration
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
+import com.weyr_associates.animaltrakkerfarmmobile.model.Trait
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitsEvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserType
@@ -23,10 +34,39 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
+import java.time.LocalDateTime
 
-class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
-    com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository {
-    override suspend fun querySavedEvaluationById(id: Int): SavedEvaluation? {
+class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : EvaluationRepository {
+
+    override suspend fun queryTraitsByType(typeId: EntityId): List<Trait> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                EvalTraitTable.Sql.QUERY_TRAITS_BY_TYPE,
+                arrayOf(typeId.toString())
+            ).use { cursor ->
+                cursor.readAllItems(EvalTraitTable::traitFromCursor)
+            }
+        }
+    }
+
+    override suspend fun querySavedEvaluationsForUser(
+        userId: EntityId,
+        userType: UserType
+    ): List<ItemEntry> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                when(userType) {
+                    UserType.CONTACT -> SavedEvaluationTable.Sql.QUERY_SAVED_EVALUATIONS_FOR_CONTACT_USER
+                    UserType.COMPANY -> SavedEvaluationTable.Sql.QUERY_SAVED_EVALUATIONS_FOR_COMPANY_USER
+                },
+                arrayOf(userId.toString())
+            ).use { cursor ->
+                cursor.readAllItems(SavedEvaluationTable::itemEntryForSavedEvaluationFromCursor)
+            }
+        }
+    }
+
+    override suspend fun querySavedEvaluationById(id: EntityId): SavedEvaluation? {
         return withContext(Dispatchers.IO) {
 
             val scoredTraitCursorDeferred = async {
@@ -72,18 +112,238 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 }
             }
         }
-
-
     }
 
-    private suspend fun queryCustomTraitOptionsByCustomTraitId(customTraitId: Int): List<EvalTraitOption> {
+    override suspend fun queryEvalTraitOptionsForTrait(traitId: EntityId): List<EvalTraitOption> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                QUERY_CUSTOM_TRAIT_OPTIONS_BY_TRAIT_ID,
+                arrayOf(traitId.toString())
+            ).use { cursor ->
+                cursor.readAllItems(::evalTraitOptionFromCursor)
+            }
+        }
+    }
+
+    override suspend fun queryEvalTraitOptionById(evalTraitOptionId: EntityId): EvalTraitOption? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                QUERY_CUSTOM_TRAIT_OPTION_BY_ID,
+                arrayOf(evalTraitOptionId.toString())
+            ).use { cursor ->
+                cursor.readFirstItem(::evalTraitOptionFromCursor)
+            }
+        }
+    }
+
+    override suspend fun saveEvaluationConfigurationForUser(
+        userId: EntityId,
+        userType: UserType,
+        configuration: EvaluationConfiguration,
+        timeStamp: LocalDateTime
+    ) {
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        return databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                insert(
+                    SavedEvaluationTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(SavedEvaluationTable.Columns.NAME, configuration.name)
+                        put(SavedEvaluationTable.Columns.SUMMARIZE_IN_ALERT, configuration.saveSummaryAsAlert)
+                        when(userType) {
+                            UserType.COMPANY -> {
+                                put(SavedEvaluationTable.Columns.COMPANY_ID, userId)
+                                put(SavedEvaluationTable.Columns.CONTACT_ID, Sql.ID_NULL)
+                            }
+                            UserType.CONTACT -> {
+                                put(SavedEvaluationTable.Columns.CONTACT_ID, userId)
+                                put(SavedEvaluationTable.Columns.COMPANY_ID, Sql.ID_NULL)
+                            }
+                        }
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_01_ID,
+                            SavedEvaluationTable.Columns.TRAIT_01_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_01_DEFERRED,
+                            null,
+                            configuration.trait01
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_02_ID,
+                            SavedEvaluationTable.Columns.TRAIT_02_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_02_DEFERRED,
+                            null,
+                            configuration.trait02
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_03_ID,
+                            SavedEvaluationTable.Columns.TRAIT_03_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_03_DEFERRED,
+                            null,
+                            configuration.trait03
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_04_ID,
+                            SavedEvaluationTable.Columns.TRAIT_04_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_04_DEFERRED,
+                            null,
+                            configuration.trait04
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_05_ID,
+                            SavedEvaluationTable.Columns.TRAIT_05_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_05_DEFERRED,
+                            null,
+                            configuration.trait05
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_06_ID,
+                            SavedEvaluationTable.Columns.TRAIT_06_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_06_DEFERRED,
+                            null,
+                            configuration.trait06
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_07_ID,
+                            SavedEvaluationTable.Columns.TRAIT_07_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_07_DEFERRED,
+                            null,
+                            configuration.trait07
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_08_ID,
+                            SavedEvaluationTable.Columns.TRAIT_08_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_08_DEFERRED,
+                            null,
+                            configuration.trait08
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_09_ID,
+                            SavedEvaluationTable.Columns.TRAIT_09_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_09_DEFERRED,
+                            null,
+                            configuration.trait09
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_10_ID,
+                            SavedEvaluationTable.Columns.TRAIT_10_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_10_DEFERRED,
+                            null,
+                            configuration.trait10
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_11_ID,
+                            SavedEvaluationTable.Columns.TRAIT_11_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_11_DEFERRED,
+                            SavedEvaluationTable.Columns.TRAIT_11_UNITS_ID,
+                            configuration.trait11
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_12_ID,
+                            SavedEvaluationTable.Columns.TRAIT_12_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_12_DEFERRED,
+                            SavedEvaluationTable.Columns.TRAIT_12_UNITS_ID,
+                            configuration.trait12
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_13_ID,
+                            SavedEvaluationTable.Columns.TRAIT_13_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_13_DEFERRED,
+                            SavedEvaluationTable.Columns.TRAIT_13_UNITS_ID,
+                            configuration.trait13
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_14_ID,
+                            SavedEvaluationTable.Columns.TRAIT_14_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_14_DEFERRED,
+                            SavedEvaluationTable.Columns.TRAIT_14_UNITS_ID,
+                            configuration.trait14
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_15_ID,
+                            SavedEvaluationTable.Columns.TRAIT_15_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_15_DEFERRED,
+                            SavedEvaluationTable.Columns.TRAIT_15_UNITS_ID,
+                            configuration.trait15
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_16_ID,
+                            SavedEvaluationTable.Columns.TRAIT_16_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_16_DEFERRED,
+                            null,
+                            configuration.trait16
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_17_ID,
+                            SavedEvaluationTable.Columns.TRAIT_17_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_17_DEFERRED,
+                            null,
+                            configuration.trait17
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_18_ID,
+                            SavedEvaluationTable.Columns.TRAIT_18_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_18_DEFERRED,
+                            null,
+                            configuration.trait18
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_19_ID,
+                            SavedEvaluationTable.Columns.TRAIT_19_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_19_DEFERRED,
+                            null,
+                            configuration.trait19
+                        )
+                        putTraitConfig(
+                            SavedEvaluationTable.Columns.TRAIT_20_ID,
+                            SavedEvaluationTable.Columns.TRAIT_20_OPTIONAL,
+                            SavedEvaluationTable.Columns.TRAIT_20_DEFERRED,
+                            null,
+                            configuration.trait20
+                        )
+                        put(SavedEvaluationTable.Columns.CREATED, timeStampString)
+                        put(SavedEvaluationTable.Columns.MODIFIED, timeStampString)
+                    }
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    private suspend fun queryCustomTraitOptionsByCustomTraitId(customTraitId: EntityId): List<EvalTraitOption> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 QUERY_CUSTOM_TRAIT_OPTIONS_BY_TRAIT_ID,
                 arrayOf(customTraitId.toString())
-            )?.use { cursor ->
+            ).use { cursor ->
                 cursor.readAllItems(::evalTraitOptionFromCursor)
-            } ?: emptyList()
+            }
+        }
+    }
+
+    private fun ContentValues.putTraitConfig(
+        traitIdCol: String,
+        traitOptionalCol: String,
+        traitDeferredCol: String,
+        traitUnitsCol: String?,
+        traitConfig: EvalTraitConfig
+    ) {
+        put(
+            traitIdCol,
+            if (traitConfig.isConfigurationComplete)
+                requireNotNull(traitConfig.trait).id.raw else Sql.ID_NULL
+        )
+        put(traitOptionalCol, traitConfig.isConfigurationComplete && traitConfig.isOptional)
+        put(traitDeferredCol, traitConfig.isConfigurationComplete && traitConfig.isDeferred)
+        if (traitUnitsCol != null) {
+            put(
+                traitUnitsCol,
+                if (traitConfig.isConfigurationComplete)
+                    requireNotNull(traitConfig.units).id.raw else Sql.ID_NULL
+            )
         }
     }
 
@@ -98,6 +358,10 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                FROM ${CustomEvalTraitsTable.NAME}
                WHERE ${CustomEvalTraitsTable.Columns.TRAIT_ID} = ?
                ORDER BY ${CustomEvalTraitsTable.Columns.ORDER}"""
+
+        const val QUERY_CUSTOM_TRAIT_OPTION_BY_ID =
+            """SELECT * FROM ${CustomEvalTraitsTable.NAME}
+                WHERE ${CustomEvalTraitsTable.Columns.ID} = ?"""
 
         private const val TRAIT_ID_SCORED_TRAITS_FIRST = 1
         private const val TRAIT_ID_SCORED_TRAITS_LAST = 10
@@ -148,6 +412,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
         private fun projectionForScoreTraitDataForEvaluationMainQuery() = buildString {
             appendLine("${SavedEvaluationTable.Columns.ID},")
             appendLine("${SavedEvaluationTable.Columns.NAME},")
+            appendLine("${SavedEvaluationTable.Columns.SUMMARIZE_IN_ALERT},")
             appendLine("${SavedEvaluationTable.Columns.CONTACT_ID},")
             appendLine("${SavedEvaluationTable.Columns.COMPANY_ID},")
             for (traitId: Int in TRAIT_ID_SCORED_TRAITS_FIRST .. TRAIT_ID_SCORED_TRAITS_LAST) {
@@ -208,6 +473,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
         private fun projectionForUnitsTraitDataForEvaluationMainQuery() = buildString {
             appendLine("${SavedEvaluationTable.Columns.ID},")
             appendLine("${SavedEvaluationTable.Columns.NAME},")
+            appendLine("${SavedEvaluationTable.Columns.SUMMARIZE_IN_ALERT},")
             appendLine("${SavedEvaluationTable.Columns.CONTACT_ID},")
             appendLine("${SavedEvaluationTable.Columns.COMPANY_ID},")
             for (traitId: Int in TRAIT_ID_UNITS_TRAITS_FIRST .. TRAIT_ID_UNITS_TRAITS_LAST) {
@@ -291,6 +557,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
         private fun projectionForCustomTraitDataForEvaluationMainQuery() = buildString {
             appendLine("${SavedEvaluationTable.Columns.ID},")
             appendLine("${SavedEvaluationTable.Columns.NAME},")
+            appendLine("${SavedEvaluationTable.Columns.SUMMARIZE_IN_ALERT},")
             appendLine("${SavedEvaluationTable.Columns.CONTACT_ID},")
             appendLine("${SavedEvaluationTable.Columns.COMPANY_ID},")
             for (traitId: Int in TRAIT_ID_CUSTOM_TRAITS_FIRST .. TRAIT_ID_CUSTOM_TRAITS_LAST) {
@@ -344,6 +611,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
             appendLine("SELECT")
             appendLine("${SavedEvaluationTable.Columns.ID},")
             appendLine("${SavedEvaluationTable.Columns.NAME},")
+            appendLine("${SavedEvaluationTable.Columns.SUMMARIZE_IN_ALERT},")
             appendLine("${SavedEvaluationTable.Columns.CONTACT_ID},")
             appendLine("${SavedEvaluationTable.Columns.COMPANY_ID},")
             for(traitId: Int in traitIdRangeStart .. traitIdRangeEnd) {
@@ -375,25 +643,26 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
             scoredTraitCursor: Cursor,
             unitsTraitCursor: Cursor,
             customTraitCursor: Cursor,
-            customTraitOptionLookup: suspend (Int) -> List<EvalTraitOption>
+            customTraitOptionLookup: suspend (EntityId) -> List<EvalTraitOption>
         ): SavedEvaluation? {
             scoredTraitCursor.moveToFirst()
             unitsTraitCursor.moveToFirst()
             customTraitCursor.moveToFirst()
             return if(scoredTraitCursor.isFirst) {
-                val contactId = scoredTraitCursor.getInt(SavedEvaluationTable.Columns.CONTACT_ID)
-                val companyId = scoredTraitCursor.getInt(SavedEvaluationTable.Columns.COMPANY_ID)
+                val contactId = scoredTraitCursor.getEntityId(SavedEvaluationTable.Columns.CONTACT_ID)
+                val companyId = scoredTraitCursor.getEntityId(SavedEvaluationTable.Columns.COMPANY_ID)
                 SavedEvaluation(
-                    id = scoredTraitCursor.getInt(SavedEvaluationTable.Columns.ID),
+                    id = scoredTraitCursor.getEntityId(SavedEvaluationTable.Columns.ID),
                     name = scoredTraitCursor.getString(SavedEvaluationTable.Columns.NAME),
+                    summarizeInAlert = scoredTraitCursor.getBoolean(SavedEvaluationTable.Columns.SUMMARIZE_IN_ALERT),
                     userId = when {
-                        contactId != 0 -> contactId
-                        companyId != 0 -> companyId
+                        contactId.isValid -> contactId
+                        companyId.isValid -> companyId
                         else -> throw IllegalStateException("Unable to determine user id. Contact and company are both 0.")
                     },
                     userType = when {
-                        contactId != 0 -> UserType.CONTACT
-                        companyId != 0 -> UserType.COMPANY
+                        contactId.isValid -> UserType.CONTACT
+                        companyId.isValid -> UserType.COMPANY
                         else -> throw IllegalStateException("Unable to determine user type. Contact and company are both 0.")
                     },
                     trait01 = scoredTraitCursor.scoredTraitFromCursor(1),
@@ -429,9 +698,9 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 return BasicEvalTrait.EMPTY
             }
             return BasicEvalTrait(
-                id = getInt(idColumnName),
+                id = getEntityId(idColumnName),
                 name = getString(FMT_TRAIT_XX_NAME.format(traitId)),
-                typeId = getInt(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
+                typeId = getEntityId(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
                 isOptional = getBoolean(FMT_TRAIT_XX_OPTIONAL.format(traitId)),
                 isDeferred = getBoolean(FMT_TRAIT_XX_DEFERRED.format(traitId))
             )
@@ -448,9 +717,9 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
                 return UnitsEvalTrait.EMPTY
             }
             return UnitsEvalTrait(
-                id = getInt(idColumnName),
+                id = getEntityId(idColumnName),
                 name = getString(FMT_TRAIT_XX_NAME.format(traitId)),
-                typeId = getInt(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
+                typeId = getEntityId(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
                 units = unitOfMeasureFromCursor(traitId),
                 isOptional = getBoolean(FMT_TRAIT_XX_OPTIONAL.format(traitId)),
                 isDeferred = getBoolean(FMT_TRAIT_XX_DEFERRED.format(traitId))
@@ -459,17 +728,17 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
 
         private fun Cursor.unitOfMeasureFromCursor(traitId: Int): UnitOfMeasure {
             return UnitOfMeasure(
-                id = getInt(FMT_TRAIT_XX_UNITS_ID.format(traitId)),
+                id = getEntityId(FMT_TRAIT_XX_UNITS_ID.format(traitId)),
                 name = getString(FMT_TRAIT_XX_UNITS_NAME.format(traitId)),
                 abbreviation = getString(FMT_TRAIT_XX_UNITS_ABBR.format(traitId)),
                 type = UnitOfMeasure.Type(
-                    id = getInt(FMT_TRAIT_XX_UNIT_TYPE_ID.format(traitId)),
+                    id = getEntityId(FMT_TRAIT_XX_UNIT_TYPE_ID.format(traitId)),
                     name = getString(FMT_TRAIT_XX_UNIT_TYPE_NAME.format(traitId))
                 )
             )
         }
 
-        private suspend fun Cursor.customTraitFromCursor(traitId: Int, optionsLookup: suspend (Int) -> List<EvalTraitOption>): CustomEvalTrait {
+        private suspend fun Cursor.customTraitFromCursor(traitId: Int, optionsLookup: suspend (EntityId) -> List<EvalTraitOption>): CustomEvalTrait {
             if (!isFirst) {
                 return CustomEvalTrait.EMPTY
             }
@@ -477,11 +746,11 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
             if (isNull(idColumnName)) {
                 return CustomEvalTrait.EMPTY
             }
-            val customTraitId = getInt(idColumnName)
+            val customTraitId = getEntityId(idColumnName)
             return CustomEvalTrait(
                 id = customTraitId,
                 name = getString(FMT_TRAIT_XX_NAME.format(traitId)),
-                typeId = getInt(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
+                typeId = getEntityId(FMT_TRAIT_XX_TYPE_ID.format(traitId)),
                 isOptional = getBoolean(FMT_TRAIT_XX_OPTIONAL.format(traitId)),
                 isDeferred = getBoolean(FMT_TRAIT_XX_DEFERRED.format(traitId)),
                 options = optionsLookup(customTraitId)
@@ -490,8 +759,8 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) :
 
         private fun evalTraitOptionFromCursor(cursor: Cursor): EvalTraitOption {
             return EvalTraitOption(
-                id = cursor.getInt(CustomEvalTraitsTable.Columns.ID),
-                traitId = cursor.getInt(CustomEvalTraitsTable.Columns.TRAIT_ID),
+                id = cursor.getEntityId(CustomEvalTraitsTable.Columns.ID),
+                traitId = cursor.getEntityId(CustomEvalTraitsTable.Columns.TRAIT_ID),
                 name = cursor.getString(CustomEvalTraitsTable.Columns.ITEM),
                 order = cursor.getInt(CustomEvalTraitsTable.Columns.ORDER)
             )

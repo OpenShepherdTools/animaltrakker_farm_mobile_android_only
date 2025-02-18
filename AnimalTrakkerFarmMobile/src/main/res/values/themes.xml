@@ -8,6 +8,7 @@
         <item name="atrkkrActionButtonStyle">@style/Widget.AnimalTrakker.ActionButton</item>
         <item name="atrkkrActionImageButtonStyle">@style/Widget.AnimalTrakker.ActionImageButton</item>
         <item name="atrkkrTopButtonStyle">@style/Widget.AnimalTrakker.TopButton</item>
+        <item name="atrkkrSectionLabelStyle">@style/Widget.AnimalTrakker.SectionLabel</item>
         <item name="atrkkrInputLabelStyle">@style/Widget.AnimalTrakker.InputLabel</item>
         <item name="atrkkrInputFieldStyle">@style/Widget.AnimalTrakker.InputField</item>
         <item name="atrkkrSpinnerButtonStyle">@style/Widget.AnimalTrakker.SpinnerButton</item>
@@ -17,7 +18,10 @@
         <item name="atrkkrTopButtonBarStyle">@style/Widget.AnimalTrakker.TopButtonBar</item>
         <item name="atrkkrItemTitleStyle">@style/Widget.AnimalTrakker.Item.Title</item>
         <item name="atrkkrItemSubtitleStyle">@style/Widget.AnimalTrakker.Item.Subtitle</item>
+        <item name="atrkkrItemContentStyle">@style/Widget.AnimalTrakker.Item.Content</item>
         <item name="atrkkrItemCaptionStyle">@style/Widget.AnimalTrakker.Item.Caption</item>
+        <item name="atrkkrSwitchStyle">@style/Widget.AnimalTrakker.Switch</item>
+        <item name="atrkkrCheckBoxStyle">@style/Widget.AnimalTrakker.CheckBox</item>
     </style>
     <style name="Theme.AnimalTrakkerMobile.Modal">
         <item name="homeAsUpIndicator">@drawable/ic_home_as_up_close</item>

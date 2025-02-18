@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal
 
 import android.content.Context
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 
@@ -18,7 +19,7 @@ object SexPresentation {
         )
     }
 
-    fun sexNameFor(context: Context, sexId: Int): String {
+    fun sexNameFor(context: Context, sexId: EntityId): String {
         return context.getString(
             when (sexId) {
                 Sex.ID_SHEEP_RAM -> R.string.text_sex_ram

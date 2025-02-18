@@ -8,6 +8,8 @@ import androidx.fragment.app.FragmentActivity
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.EntityItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
@@ -18,6 +20,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDia
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SexRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectSexDialogFragment.Companion.REQUEST_KEY_SELECT_SEX
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 
@@ -29,11 +32,11 @@ class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
 
     companion object {
         @JvmStatic
-        fun newInstance(speciesId: Int, requestKey: String = REQUEST_KEY_SELECT_SEX) =
+        fun newInstance(speciesId: EntityId, requestKey: String = REQUEST_KEY_SELECT_SEX) =
             SelectSexDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
-                    putInt(EXTRA_SPECIES_ID, speciesId)
+                    putEntityId(EXTRA_SPECIES_ID, speciesId)
                 }
             }
 
@@ -42,13 +45,13 @@ class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
     }
 
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<Sex> {
-        return Factory(context, requireArguments().getInt(EXTRA_SPECIES_ID))
+        return Factory(context, requireArguments().getEntityId(EXTRA_SPECIES_ID))
     }
 
     private class Factory(
         context: Context,
-        private val speciesId: Int
-    ) : EntityItemDelegateFactory<Sex, Int>(context) {
+        private val speciesId: EntityId
+    ) : EntityItemDelegateFactory<Sex>(context) {
         override fun createDataSource(): ItemDataSource<Sex> {
             return object : EntityItemDataSource<Sex>(appContext) {
                 private val sexRepo = SexRepositoryImpl(databaseHandler)
@@ -63,7 +66,7 @@ class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
 // region Launch Helpers
 
 fun FragmentActivity.sexSelectionPresenter(
-    speciesId: Int,
+    speciesId: EntityId,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -82,7 +85,7 @@ fun FragmentActivity.sexSelectionPresenter(
 }
 
 fun Fragment.sexSelectionPresenter(
-    speciesId: Int,
+    speciesId: EntityId,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -102,7 +105,7 @@ fun Fragment.sexSelectionPresenter(
 
 private fun sexSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    speciesId: Int,
+    speciesId: EntityId,
     button: Button?,
     requestKey: String?,
     hintText: String?,

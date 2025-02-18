@@ -23,19 +23,23 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar.Companion.UI_ACTION_UPDATE_DATABASE
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar.Companion.UI_CLEAR_DATA
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOnlyIdentity
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectPredefinedNoteDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectPredefinedNoteDialogFragment.Companion.REQUEST_KEY_SELECT_PREDEFINED_NOTE
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityTakeNotesBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemPredefinedNoteBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -43,12 +47,13 @@ class TakeNotesActivity : AppCompatActivity() {
 
     companion object {
         @JvmStatic
-        fun newIntent(context: Context, animalId: Int): Intent {
+        fun newIntent(context: Context, animalId: EntityId): Intent {
             return Intent(context, TakeNotesActivity::class.java).apply {
                 putExtra(TakeNotes.EXTRA_ANIMAL_ID, animalId)
             }
         }
 
+        private const val EXTRA_REPLACING_NOTE_ID = "EXTRA_REPLACING_NOTE_ID"
         private const val TAG_FRAGMENT_SELECT_NOTE = "TAG_FRAGMENT_SELECT_NOTE"
     }
 
@@ -65,8 +70,17 @@ class TakeNotesActivity : AppCompatActivity() {
         ViewModelFactory(this)
     }
 
-    private val onNoteSelected = FragmentResultListener { requestKey, result ->
-        handleNoteSelected(requestKey, result.selectedItem())
+    private val onNoteSelected = FragmentResultListener { _, result ->
+        val selectedNote: PredefinedNote = result.selectedItem()
+        val associatedData: Bundle? = result.getBundle(SelectItem.EXTRA_ASSOCIATED_DATA)
+        if (associatedData == null) {
+            viewModel.addNote(selectedNote)
+        } else {
+            viewModel.replaceNote(
+                associatedData.getEntityId(EXTRA_REPLACING_NOTE_ID),
+                selectedNote
+            )
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -127,53 +141,30 @@ class TakeNotesActivity : AppCompatActivity() {
                 }
             }
         }
-    }
-
-    private fun addNewNote() {
-        selectNote(REQUEST_KEY_SELECT_PREDEFINED_NOTE)
-    }
-
-    private fun selectNoteToReplace(id: Int) {
-        selectNote(requestKeyForSelectionToReplace(id))
-    }
-
-    private fun clearNote(id: Int) {
-        viewModel.clearNote(id)
-    }
-
-    private fun selectNote(requestKey: String) {
         supportFragmentManager.setFragmentResultListener(
-            requestKey,
+            REQUEST_KEY_SELECT_PREDEFINED_NOTE,
             this,
             onNoteSelected
         )
+    }
+
+    private fun addNewNote() {
         SelectPredefinedNoteDialogFragment.newInstance(
-            requestKey = requestKey,
             excludedNoteIds = viewModel.notes.value.ids
         ).show(supportFragmentManager, TAG_FRAGMENT_SELECT_NOTE)
     }
 
-    private fun requestKeyForSelectionToReplace(id: Int): String {
-        return "${REQUEST_KEY_SELECT_PREDEFINED_NOTE}|$id"
+    private fun selectNoteToReplace(id: EntityId) {
+        SelectPredefinedNoteDialogFragment.newInstance(
+            excludedNoteIds = viewModel.notes.value.ids,
+            associatedData = Bundle().apply {
+                putEntityId(EXTRA_REPLACING_NOTE_ID, id)
+            }
+        ).show(supportFragmentManager, TAG_FRAGMENT_SELECT_NOTE)
     }
 
-    private fun handleNoteSelected(requestKey: String, note: PredefinedNote) {
-        when (requestKey) {
-            REQUEST_KEY_SELECT_PREDEFINED_NOTE -> {
-                viewModel.addNote(note)
-            }
-            else -> {
-                val splits = requestKey.split("|")
-                if (splits.size != 2 || splits[0] != REQUEST_KEY_SELECT_PREDEFINED_NOTE) {
-                    //If we are here we have something very
-                    //different from our request key scheme allows.
-                    return
-                }
-                //We expect, based on our scheme, for this to be an integer.
-                val id = splits[1].toIntOrNull() ?: return
-                viewModel.replaceNote(id, note)
-            }
-        }
+    private fun clearNote(id: EntityId) {
+        viewModel.clearNote(id)
     }
 
     private fun handleEvent(event: TakeNotesViewModel.Event) {
@@ -211,8 +202,8 @@ class TakeNotesActivity : AppCompatActivity() {
 }
 
 private class PredefinedNoteAdapter(
-    private val onUpdateNote: (Int) -> Unit,
-    private val onClearNote: (Int) -> Unit
+    private val onUpdateNote: (EntityId) -> Unit,
+    private val onClearNote: (EntityId) -> Unit
 ) : ListAdapter<PredefinedNote, PredefinedNoteViewHolder>(
     itemCallbackUsingOnlyIdentity()
 ) {
@@ -233,8 +224,8 @@ private class PredefinedNoteAdapter(
 
 private class PredefinedNoteViewHolder(
     private val binding: ItemPredefinedNoteBinding,
-    private val onUpdateNote: (Int) -> Unit,
-    private val onClearNote: (Int) -> Unit
+    private val onUpdateNote: (EntityId) -> Unit,
+    private val onClearNote: (EntityId) -> Unit
 ) : ViewHolder(binding.root) {
 
     fun bind(note: PredefinedNote) {
@@ -281,12 +272,12 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         return when (modelClass) {
             TakeNotesViewModel::class.java -> {
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 @Suppress("UNCHECKED_CAST")
                 TakeNotesViewModel(
                     extras.createSavedStateHandle(),
-                    com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl(
-                        DatabaseHandler.create(appContext)
-                    )
+                    AnimalRepositoryImpl(databaseHandler)
                 ) as T
             }
             else -> throw IllegalStateException("ViewModel of type ${modelClass.simpleName} not supported.")

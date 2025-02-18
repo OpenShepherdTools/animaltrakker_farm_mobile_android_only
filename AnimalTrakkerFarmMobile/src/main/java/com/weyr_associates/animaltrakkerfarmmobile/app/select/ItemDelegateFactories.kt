@@ -8,8 +8,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOn
 import com.weyr_associates.animaltrakkerfarmmobile.model.HasIdentity
 import com.weyr_associates.animaltrakkerfarmmobile.model.HasName
 
-abstract class EntityItemDelegateFactory<T, ID>(context: Context) : ItemDelegateFactory<T>
-        where T : HasIdentity<ID>, T : HasName, ID : Comparable<ID> {
+abstract class EntityItemDelegateFactory<T>(context: Context) : ItemDelegateFactory<T>
+        where T : HasIdentity, T : HasName {
 
     protected val appContext: Context = context.applicationContext
 

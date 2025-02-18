@@ -9,7 +9,7 @@ object DrugLocationTable {
 
     fun drugLocationFromCursor(cursor: Cursor): DrugLocation {
         return DrugLocation(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             name = cursor.getString(Columns.NAME),
             abbreviation = cursor.getString(Columns.ABBREVIATION),
             order = cursor.getInt(Columns.ORDER)

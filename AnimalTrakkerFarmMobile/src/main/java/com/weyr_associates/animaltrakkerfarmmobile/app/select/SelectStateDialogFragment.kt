@@ -44,7 +44,7 @@ class SelectStateDialogFragment : SelectItemDialogFragment<State>(
 
     private class Factory(
         context: Context
-    ) : EntityItemDelegateFactory<State, Int>(context) {
+    ) : EntityItemDelegateFactory<State>(context) {
         override fun createDataSource(): ItemDataSource<State> {
             return object : EntityItemDataSource<State>(appContext) {
                 private val stateRepo = StateRepositoryImpl(databaseHandler)

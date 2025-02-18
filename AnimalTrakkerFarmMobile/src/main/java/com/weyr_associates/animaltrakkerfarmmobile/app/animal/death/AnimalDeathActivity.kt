@@ -14,10 +14,10 @@ import androidx.lifecycle.lifecycleScope
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotesButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
@@ -28,7 +28,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Anima
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.dateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.deathReasonSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalDeathBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -51,8 +51,8 @@ class AnimalDeathActivity : AppCompatActivity() {
     private lateinit var requiredPermissionsWatcher: RequiredPermissionsWatcher
     private lateinit var eidReaderConnection: EIDReaderConnection
 
-    private val takeNotesButtonPresenter by lazy {
-        TakeNotesButtonPresenter(this, binding.buttonPanelTop.takeNoteButton)
+    private val addAnimalAlertLauncher = registerForActivityResult(AddAnimalAlert.Contract()) { result ->
+        if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
     private val showAlertButtonPresenter by lazy {
@@ -61,6 +61,7 @@ class AnimalDeathActivity : AppCompatActivity() {
 
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
+            addAnimalAlertLauncher = this@AnimalDeathActivity.addAnimalAlertLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 addScannedAnimalLauncher.launch(
                     AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber)
@@ -126,7 +127,6 @@ class AnimalDeathActivity : AppCompatActivity() {
         collectLatestOnStart(viewModel.animalInfoState) { animalInfoState ->
             lookupAnimalInfoPresenter.animalInfoState = animalInfoState
             showAlertButtonPresenter.animalInfoState = animalInfoState
-            takeNotesButtonPresenter.animalInfoState = animalInfoState
             when (animalInfoState) {
                 is LookupAnimalInfo.AnimalInfoState.Loaded -> {
                     binding.containerAnimalDeathInputs.isVisible =
@@ -160,8 +160,8 @@ class AnimalDeathActivity : AppCompatActivity() {
 
     private fun handleEvent(event: AnimalDeathViewModel.Event) {
         when (event) {
-            is AnimalDeathViewModel.AnimalAlert -> {
-                AnimalDialogs.showAnimalAlert(this, event.alertText)
+            is AnimalDeathViewModel.AnimalAlertEvent -> {
+                AnimalDialogs.showAnimalAlert(this, event.alerts)
             }
             AnimalDeathViewModel.UpdateDatabaseSuccess -> {
                 Toast.makeText(
@@ -188,7 +188,8 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when (modelClass) {
             AnimalDeathViewModel::class.java -> {
-                val databaseHandler = DatabaseHandler.create(appContext)
+                val databaseHandler = DatabaseManager.getInstance(appContext)
+                    .createDatabaseHandler()
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 AnimalDeathViewModel(

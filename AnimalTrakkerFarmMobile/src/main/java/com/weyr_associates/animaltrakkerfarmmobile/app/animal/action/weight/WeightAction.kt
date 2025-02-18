@@ -8,6 +8,7 @@ data class WeightAction(
     val weight: Float? = null,
     val units: UnitOfMeasure,
     val isScanning: Boolean = false,
+    val isFixedInConfiguration: Boolean = false,
     override val actionId: UUID = UUID.randomUUID()
 ) : AnimalAction {
     override val isComplete: Boolean

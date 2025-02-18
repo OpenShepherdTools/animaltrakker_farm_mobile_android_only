@@ -9,11 +9,11 @@ object UnitsTable {
 
     fun unitOfMeasureFromCursor(cursor: Cursor): UnitOfMeasure {
         return UnitOfMeasure(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             name = cursor.getString(Columns.NAME),
             abbreviation = cursor.getString(Columns.ABBREVIATION),
             type = UnitOfMeasure.Type(
-                id = cursor.getInt(UnitsTypeTable.Columns.ID),
+                id = cursor.getEntityId(UnitsTypeTable.Columns.ID),
                 name = cursor.getString(UnitsTypeTable.Columns.NAME)
             ),
             order = cursor.getInt(Columns.ORDER)
@@ -31,6 +31,21 @@ object UnitsTable {
     }
 
     object Sql {
+        const val QUERY_UNITS_OF_MEASURE =
+            """SELECT * FROM ${UnitsTable.NAME}
+                JOIN ${UnitsTypeTable.NAME} ON
+                    ${UnitsTypeTable.NAME}.${UnitsTypeTable.Columns.ID} =
+                    ${UnitsTable.NAME}.${UnitsTable.Columns.TYPE_ID}
+                ORDER BY ${Columns.ORDER}"""
+
+        const val QUERY_UNITS_OF_MEASURE_BY_TYPE =
+            """SELECT * FROM ${UnitsTable.NAME}
+                JOIN ${UnitsTypeTable.NAME} ON
+                    ${UnitsTypeTable.NAME}.${UnitsTypeTable.Columns.ID} =
+                    ${UnitsTable.NAME}.${UnitsTable.Columns.TYPE_ID}
+                WHERE ${UnitsTable.NAME}.${UnitsTable.Columns.TYPE_ID} = ?
+                ORDER BY ${Columns.ORDER}"""
+
         const val QUERY_UNIT_OF_MEASURE_BY_ID =
             """SELECT * FROM ${UnitsTable.NAME}
                 JOIN ${UnitsTypeTable.NAME} ON

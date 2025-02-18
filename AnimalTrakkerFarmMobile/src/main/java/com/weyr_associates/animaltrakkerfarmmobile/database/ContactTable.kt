@@ -9,11 +9,11 @@ object ContactTable {
 
     fun contactFromCursor(cursor: Cursor): Contact {
         return Contact(
-            id = cursor.getInt(Columns.ID),
+            id = cursor.getEntityId(Columns.ID),
             firstName = cursor.getString(Columns.FIRST_NAME),
             middleName = cursor.getString(Columns.MIDDLE_NAME),
             lastName = cursor.getString(Columns.LAST_NAME),
-            titleId = cursor.getInt(Columns.TITLE_ID)
+            titleId = cursor.getEntityId(Columns.TITLE_ID)
         )
     }
 
