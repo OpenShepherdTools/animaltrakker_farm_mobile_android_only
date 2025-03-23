@@ -12,8 +12,8 @@ data class IdColor(
 ) : Parcelable, HasIdentity, HasName, HasAbbreviation {
     companion object {
 
-        const val ID_COLOR_ID_UNKNOWN_RAW = "00000000-0000-0000-0000-000000000014" //TODO: UUID CONSTANT
-        const val ID_COLOR_ID_NOT_APPLICABLE_RAW = "00000000-0000-0000-0000-000000000015" //TODO: UUID CONSTANT
+        const val ID_COLOR_ID_UNKNOWN_RAW = "150a3eaf-3f93-4e98-8246-d3b26856dfb8" //LEGACY ID = 14
+        const val ID_COLOR_ID_NOT_APPLICABLE_RAW = "066e24f7-a1ef-4c7e-b388-f9b0223c8053" //LEGACY ID = 15
 
         val ID_COLOR_ID_UNKNOWN = EntityId(ID_COLOR_ID_UNKNOWN_RAW)
         val ID_COLOR_ID_NOT_APPLICABLE = EntityId(ID_COLOR_ID_NOT_APPLICABLE_RAW)

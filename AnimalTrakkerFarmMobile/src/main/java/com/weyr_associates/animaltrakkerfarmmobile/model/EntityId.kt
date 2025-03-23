@@ -17,7 +17,7 @@ value class EntityId(
     constructor(raw: String) : this(UUID.fromString(raw))
 
     companion object {
-        const val UNKNOWN_RAW = "00000000-0000-0000-0000-000000000000" //TODO: UUID CONSTANT
+        const val UNKNOWN_RAW = "00000000-0000-0000-0000-000000000000"
         val UNKNOWN = EntityId(UNKNOWN_RAW)
 
         fun generate(): EntityId = EntityId(UUID.randomUUID())

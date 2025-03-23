@@ -164,7 +164,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     DrugWithdrawalTable,
                     null,
                     ContentValues().apply {
-                        put(DrugWithdrawalTable.Columns.DRUG_ID, drugId) //TODO: UUID Conversion - Gotta look up the drugId UUID before using it here.
+                        put(DrugWithdrawalTable.Columns.DRUG_ID, drugId)
                         put(DrugWithdrawalTable.Columns.SPECIES_ID, speciesId)
                         put(DrugWithdrawalTable.Columns.OFFICIAL_DRUG_DOSAGE, officialDrugDose)
                         put(DrugWithdrawalTable.Columns.USER_DRUG_DOSAGE, userDrugDose)

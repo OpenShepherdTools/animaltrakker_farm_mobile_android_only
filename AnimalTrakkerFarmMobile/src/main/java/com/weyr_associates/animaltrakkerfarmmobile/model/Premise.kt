@@ -8,7 +8,7 @@ data class Premise(
     override val id: EntityId
 ) : Parcelable, HasIdentity {
     companion object {
-        const val ID_PREMISE_UNKNOWN_RAW = "00000000-0000-0000-0000-000000000082" //TODO: UUID CONSTANT
+        const val ID_PREMISE_UNKNOWN_RAW = "4a04fcfe-889f-4cd9-8abe-bdd59807ad07" //LEGACY ID = 82
         val ID_PREMISE_UNKNOWN = EntityId(ID_PREMISE_UNKNOWN_RAW)
     }
 }
