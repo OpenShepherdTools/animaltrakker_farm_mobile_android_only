@@ -112,7 +112,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.RearType
-import com.weyr_associates.animaltrakkerfarmmobile.model.ScrapieFlockNumber
 import com.weyr_associates.animaltrakkerfarmmobile.model.ServiceType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
@@ -862,9 +861,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             AnimalOwnershipHistoryTable.Columns.TRANSFER_REASON_ID,
                             TransferReason.ID_NATURAL_ADDITION
                         )
-                        put(AnimalOwnershipHistoryTable.Columns.SELL_PRICE, 0)
+                        put(AnimalOwnershipHistoryTable.Columns.SALE_PRICE, 0)
                         put(
-                            AnimalOwnershipHistoryTable.Columns.SELL_PRICE_UNITS_ID,
+                            AnimalOwnershipHistoryTable.Columns.SALE_PRICE_UNITS_ID,
                             UnitOfMeasure.SALE_PRICE_US_DOLLARS
                         )
                         put(

@@ -37,8 +37,8 @@ object AnimalOwnershipHistoryTable : TableSpec {
         const val FROM_COMPANY_ID = "from_id_companyid"
         const val TO_COMPANY_ID = "to_id_companyid"
         const val TRANSFER_REASON_ID = "id_transferreasonid"
-        const val SELL_PRICE = "sell_price"
-        const val SELL_PRICE_UNITS_ID = "sell_price_id_unitsid"
+        const val SALE_PRICE = "sale_price"
+        const val SALE_PRICE_UNITS_ID = "sale_price_id_unitsid"
         const val CREATED = "created"
         const val MODIFIED = "modified"
     }
@@ -55,8 +55,8 @@ object AnimalOwnershipHistoryTable : TableSpec {
                 ${Columns.FROM_CONTACT_ID},
                 ${Columns.FROM_COMPANY_ID},
                 ${Columns.TRANSFER_REASON_ID}, 
-                ${Columns.SELL_PRICE}, 
-                ${Columns.SELL_PRICE_UNITS_ID}
+                ${Columns.SALE_PRICE}, 
+                ${Columns.SALE_PRICE_UNITS_ID}
             FROM $NAME
             GROUP BY ${Columns.ANIMAL_ID}"""
 
@@ -70,8 +70,8 @@ object AnimalOwnershipHistoryTable : TableSpec {
                 ${Columns.FROM_CONTACT_ID},
                 ${Columns.FROM_COMPANY_ID},
                 ${Columns.TRANSFER_REASON_ID}, 
-                ${Columns.SELL_PRICE}, 
-                ${Columns.SELL_PRICE_UNITS_ID}
+                ${Columns.SALE_PRICE}, 
+                ${Columns.SALE_PRICE_UNITS_ID}
             FROM $NAME
             WHERE ${Columns.ANIMAL_ID} = ?1
             GROUP BY ${Columns.ANIMAL_ID}"""

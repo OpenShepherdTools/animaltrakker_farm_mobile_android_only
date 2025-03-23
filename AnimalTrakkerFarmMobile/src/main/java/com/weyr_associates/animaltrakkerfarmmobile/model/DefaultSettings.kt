@@ -18,7 +18,6 @@ data class DefaultSettings(
     val stateId: EntityId,
     val countyId: EntityId,
     val flockPrefixId: EntityId,
-    val speciesId: EntityId,
     val breedId: EntityId,
     val sexId: EntityId,
     val idTypeIdPrimary: EntityId,
@@ -73,13 +72,10 @@ data class DefaultSettings(
     val birthWeightUnitsId: EntityId,
     val weightUnitsId: EntityId,
     val salePriceUnitsId: EntityId,
-    val evaluationUpdateAlert: Int,
     val deathReasonId: EntityId,
     val deathReasonContactId: EntityId,
     val deathReasonCompanyId: EntityId,
-    val transferReasonId: EntityId,
-    val transferReasonContactId: EntityId,
-    val transferReasonCompanyId: EntityId
+    val transferReasonId: EntityId
 ) {
     companion object {
 
@@ -133,6 +129,9 @@ data class DefaultSettings(
             breederCompanyId.isValid -> Breeder.Type.COMPANY.code
             else -> null
         }
+
+    val speciesId: EntityId
+        get() = Sex.speciesIdFromSexId(sexId)
 
     fun defaultIdColorFromIdType(idTypeId: EntityId): EntityId =
         when (idTypeId) {

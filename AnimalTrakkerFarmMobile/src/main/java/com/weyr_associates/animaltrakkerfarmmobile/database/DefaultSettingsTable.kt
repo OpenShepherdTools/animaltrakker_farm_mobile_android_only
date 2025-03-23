@@ -77,7 +77,6 @@ object DefaultSettingsTable : TableSpec {
             stateId = getEntityId(Columns.STATE_ID),
             countyId = getEntityId(Columns.COUNTY_ID),
             flockPrefixId = getEntityId(Columns.FLOCK_PREFIX_ID),
-            speciesId = getEntityId(Columns.SPECIES_ID),
             breedId = getEntityId(Columns.BREED_ID),
             sexId = getEntityId(Columns.SEX_ID),
             idTypeIdPrimary = getEntityId(Columns.ID_TYPE_ID_PRIMARY),
@@ -132,13 +131,10 @@ object DefaultSettingsTable : TableSpec {
             birthWeightUnitsId = getEntityId(Columns.BIRTH_WEIGHT_UNITS_ID),
             weightUnitsId = getEntityId(Columns.WEIGHT_UNITS_ID),
             salePriceUnitsId = getEntityId(Columns.SALE_PRICE_UNITS_ID),
-            evaluationUpdateAlert = getInt(Columns.EVALUATION_UPDATE_ALERT),
             deathReasonId = getEntityId(Columns.DEATH_REASON_ID),
             deathReasonContactId = getEntityId(Columns.DEATH_REASON_CONTACT_ID),
             deathReasonCompanyId = getEntityId(Columns.DEATH_REASON_COMPANY_ID),
-            transferReasonId = getEntityId(Columns.TRANSFER_REASON_ID),
-            transferReasonContactId = getEntityId(Columns.TRANSFER_REASON_CONTACT_ID),
-            transferReasonCompanyId = getEntityId(Columns.TRANSFER_REASON_COMPANY_ID)
+            transferReasonId = getEntityId(Columns.TRANSFER_REASON_ID)
         )
     }
 
@@ -160,7 +156,6 @@ object DefaultSettingsTable : TableSpec {
         const val STATE_ID = "id_stateid"
         const val COUNTY_ID = "id_countyid"
         const val FLOCK_PREFIX_ID = "id_flockprefixid"
-        const val SPECIES_ID = "id_speciesid"
         const val BREED_ID = "id_breedid"
         const val SEX_ID = "id_sexid"
         const val ID_TYPE_ID_PRIMARY = "id_idtypeid_primary"
@@ -218,12 +213,9 @@ object DefaultSettingsTable : TableSpec {
         const val BIRTH_WEIGHT_UNITS_ID = "birth_weight_id_unitsid"
         const val WEIGHT_UNITS_ID = "weight_id_unitsid"
         const val SALE_PRICE_UNITS_ID = "sale_price_id_unitsid"
-        const val EVALUATION_UPDATE_ALERT = "evaluation_update_alert"
         const val DEATH_REASON_CONTACT_ID = "death_reason_id_contactid"
         const val DEATH_REASON_COMPANY_ID = "death_reason_id_companyid"
         const val DEATH_REASON_ID = "id_deathreasonid"
-        const val TRANSFER_REASON_CONTACT_ID = "transfer_reason_id_contactid"
-        const val TRANSFER_REASON_COMPANY_ID = "transfer_reason_id_companyid"
         const val TRANSFER_REASON_ID = "id_transferreasonid"
         const val CREATED = "created"
         const val MODIFIED = "modified"

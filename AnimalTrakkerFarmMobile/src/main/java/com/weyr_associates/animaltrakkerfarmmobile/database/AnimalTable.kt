@@ -8,6 +8,7 @@ object AnimalTable : TableSpec {
         const val ID = "id_animalid"
         const val NAME = "animal_name"
         const val SEX_ID = "id_sexid"
+        const val SEX_CHANGE_DATE = "sex_change_date"
         const val BIRTH_DATE = "birth_date"
         const val BIRTH_TIME = "birth_time"
         const val BIRTH_TYPE_ID = "id_birthtypeid"
