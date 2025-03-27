@@ -32,7 +32,7 @@ class AutoIncrementNextTrichIdFeature(
     fun configureFromSettings(defaults: DefaultSettings) {
         activeDefaultSettingsId = defaults.id
         shouldAutoIncrementTrichNumber = defaults.trichIdAutoIncrement
-        nextTrichNumber = defaults.trichNextIdNumber
+        nextTrichNumber = defaults.trichNextIdNumber ?: 0
     }
 
     fun shouldAutoPopulateTrichNumber(idType: IdType): Boolean {

@@ -11,12 +11,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 class SexRepositoryImpl(private val databaseHandler: DatabaseHandler) : SexRepository {
 
     companion object {
-        private const val SQL_QUERY_SEXES_BY_SPECIES_ID =
+        private val SQL_QUERY_SEXES_BY_SPECIES_ID get() =
             """SELECT * FROM ${SexTable.NAME}
                 WHERE ${SexTable.Columns.SPECIES_ID} = ?
                 ORDER BY ${SexTable.Columns.ORDER}"""
 
-        private const val SQL_QUERY_SEXES_BY_ID =
+        private val SQL_QUERY_SEXES_BY_ID get() =
             """SELECT * FROM ${SexTable.NAME}
                 WHERE ${SexTable.Columns.ID} = ?"""
     }

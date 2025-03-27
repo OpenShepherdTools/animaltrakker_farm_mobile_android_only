@@ -10,11 +10,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.StateRepositor
 class StateRepositoryImpl(private val databaseHandler: DatabaseHandler) :
     com.weyr_associates.animaltrakkerfarmmobile.app.repository.StateRepository {
     companion object {
-        const val SQL_QUERY_STATES =
+        val SQL_QUERY_STATES get() =
             """SELECT * FROM ${StatesTable.NAME}
                 ORDER BY ${StatesTable.Columns.ORDER}"""
 
-        const val SQL_QUERY_STATE_BY_ID =
+        val SQL_QUERY_STATE_BY_ID get() =
             """SELECT * FROM ${StatesTable.NAME}
                 where ${StatesTable.Columns.ID} = ?"""
     }

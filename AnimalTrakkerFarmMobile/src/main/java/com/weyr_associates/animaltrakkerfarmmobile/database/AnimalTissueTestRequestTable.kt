@@ -5,19 +5,19 @@ object AnimalTissueTestRequestTable : TableSpec {
     const val NAME = "animal_tissue_test_request_table"
 
     object Columns {
-        const val ID = "id_animaltissuetestrequestid"
-        const val SAMPLE_TAKEN_ID = "id_animaltissuesampletakenid"
-        const val TEST_ID = "id_tissuetestid"
-        const val LABORATORY_ID = "id_companylaboratoryid"
-        const val LABORATORY_ACCESSION_ID = "tissue_sample_lab_accession_id"
-        const val TEST_RESULTS = "tissue_test_results"
-        const val TEST_RESULTS_DATE = "tissue_test_results_date"
-        const val TEST_RESULTS_TIME = "tissue_test_results_time"
-        const val ANIMAL_EXTERNAL_FILE_ID = "id_tissue_test_results_id_animalexternalfileid"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_animaltissuetestrequestid")
+        val SAMPLE_TAKEN_ID = Column.NotNull("id_animaltissuesampletakenid")
+        val TEST_ID = Column.NotNull("id_tissuetestid")
+        val LABORATORY_ID = Column.NotNull("id_companylaboratoryid")
+        val LABORATORY_ACCESSION_ID = Column.Nullable("tissue_sample_lab_accession_id")
+        val TEST_RESULTS = Column.Nullable("tissue_test_results")
+        val TEST_RESULTS_DATE = Column.Nullable("tissue_test_results_date")
+        val TEST_RESULTS_TIME = Column.Nullable("tissue_test_results_time")
+        val ANIMAL_EXTERNAL_FILE_ID = Column.Nullable("id_tissue_test_results_id_animalexternalfileid")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

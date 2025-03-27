@@ -30,7 +30,7 @@ class PremiseRepositoryImpl(private val databaseHandler: DatabaseHandler) : Prem
     }
 
     companion object {
-        const val SQL_QUERY_CONTACT_CURRENT_PHYSICAL_PREMISE =
+        val SQL_QUERY_CONTACT_CURRENT_PHYSICAL_PREMISE get() =
             """SELECT ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
                 FROM ${PremiseTable.NAME}
                 INNER JOIN ${ContactPremiseTable.NAME}
@@ -43,7 +43,7 @@ class PremiseRepositoryImpl(private val databaseHandler: DatabaseHandler) : Prem
                 ORDER BY ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.USAGE_START} DESC
                 LIMIT 1"""
 
-        const val SQL_QUERY_COMPANY_CURRENT_PHYSICAL_PREMISE =
+        val SQL_QUERY_COMPANY_CURRENT_PHYSICAL_PREMISE get() =
             """SELECT ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
                 FROM ${CompanyPremiseTable.NAME}
                 INNER JOIN ${PremiseTable.NAME}

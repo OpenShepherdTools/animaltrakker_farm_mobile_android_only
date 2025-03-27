@@ -21,6 +21,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.insertWithPKOrThrow
 import com.weyr_associates.animaltrakkerfarmmobile.database.put
+import com.weyr_associates.animaltrakkerfarmmobile.database.putNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
@@ -371,7 +372,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
 
     companion object {
 
-        const val SQL_QUERY_AVAILABLE_DRUGS_BY_TYPE =
+        val SQL_QUERY_AVAILABLE_DRUGS_BY_TYPE get() =
             """SELECT * FROM ${DrugLotTable.NAME}
                 JOIN ${DrugTable.NAME}
                 ON ${DrugLotTable.NAME}.${DrugLotTable.Columns.DRUG_ID} =
@@ -379,7 +380,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 WHERE ${DrugTable.Columns.TYPE_ID} = ?
                 AND ${DrugLotTable.Columns.IS_GONE} = 0"""
 
-        const val SQL_QUERY_DRUG_DOSAGE_SPECS_FOR_DRUG =
+        val SQL_QUERY_DRUG_DOSAGE_SPECS_FOR_DRUG get() =
             """SELECT * FROM ${DrugWithdrawalTable.NAME}
                 JOIN ${DrugTable.NAME} ON ${DrugTable.NAME}.${DrugTable.Columns.ID}
                     = ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID}
@@ -387,7 +388,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     = ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.SPECIES_ID}
                 WHERE ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID} = ?"""
 
-        const val SQL_QUERY_DRUG_DOSAGE_SPEC_FOR_DRUG_FOR_SPECIES =
+        val SQL_QUERY_DRUG_DOSAGE_SPEC_FOR_DRUG_FOR_SPECIES get() =
             """SELECT * FROM ${DrugWithdrawalTable.NAME}
                 JOIN ${DrugTable.NAME} ON ${DrugTable.NAME}.${DrugTable.Columns.ID}
                     = ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID}
@@ -396,7 +397,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 WHERE ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID} = ?
                 AND ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.SPECIES_ID} = ?"""
 
-        const val SQL_QUERY_OFF_LABEL_DOSES_BASE =
+        val SQL_QUERY_OFF_LABEL_DOSES_BASE get() =
             """SELECT
                     ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.ID},
                     ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.DRUG_ID},
@@ -420,14 +421,14 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 ON ${ContactVeterinarianTable.NAME}.${ContactVeterinarianTable.Columns.CONTACT_ID}
                     = ${ContactTable.NAME}.${ContactTable.Columns.ID}"""
 
-        const val SQL_QUERY_OFF_LABEL_DOSES_FOR_DRUG =
+        val SQL_QUERY_OFF_LABEL_DOSES_FOR_DRUG get() =
                 """$SQL_QUERY_OFF_LABEL_DOSES_BASE
                     WHERE ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.DRUG_ID} = ?1
                     AND ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_USE_START} <= ?2
                     AND (${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_USE_END} IS NULL
                     OR ?2 <= ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_USE_END})"""
 
-        const val SQL_QUERY_OFF_LABEL_DOSE =
+        val SQL_QUERY_OFF_LABEL_DOSE get() =
             """$SQL_QUERY_OFF_LABEL_DOSES_BASE
                 WHERE ${OffLabelDrugTable.Columns.ID} = ?"""
 

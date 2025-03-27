@@ -17,24 +17,24 @@ object TissueSampleContainerTypeTable : TableSpec {
     }
 
     object Columns {
-        const val ID = "id_tissuesamplecontainertypeid"
-        const val NAME = "tissue_sample_container_name"
-        const val ABBREVIATION = "tissue_sample_container_abbrev"
-        const val ORDER = "tissue_sample_container_display_order"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_tissuesamplecontainertypeid")
+        val NAME = Column.NotNull("tissue_sample_container_name")
+        val ABBREVIATION = Column.NotNull("tissue_sample_container_abbrev")
+        val ORDER = Column.NotNull("tissue_sample_container_display_order")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     object Sql {
-        const val SQL_QUERY_TISSUE_SAMPLE_CONTAINER_TYPES =
+        val SQL_QUERY_TISSUE_SAMPLE_CONTAINER_TYPES get() =
             """SELECT * FROM ${TissueSampleContainerTypeTable.NAME}
                 ORDER BY ${TissueSampleContainerTypeTable.Columns.ORDER}"""
 
-        const val SQL_QUERY_TISSUE_SAMPLE_CONTAINER_TYPE_BY_ID =
+        val SQL_QUERY_TISSUE_SAMPLE_CONTAINER_TYPE_BY_ID get() =
             """SELECT * FROM ${TissueSampleContainerTypeTable.NAME}
                 WHERE ${TissueSampleContainerTypeTable.Columns.ID} = ?"""
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

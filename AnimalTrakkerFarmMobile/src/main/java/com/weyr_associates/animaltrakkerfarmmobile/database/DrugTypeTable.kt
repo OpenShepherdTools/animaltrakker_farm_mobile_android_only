@@ -16,19 +16,19 @@ object DrugTypeTable : TableSpec {
     }
 
     object Columns {
-        const val ID = "id_drugtypeid"
-        const val NAME = "drug_type"
-        const val ORDER = "drug_type_display_order"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_drugtypeid")
+        val NAME = Column.NotNull("drug_type")
+        val ORDER = Column.NotNull("drug_type_display_order")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     object Sql {
-        const val QUERY_ALL_DRUG_TYPES =
+        val QUERY_ALL_DRUG_TYPES get() =
             """SELECT * FROM ${DrugTypeTable.NAME}
                 ORDER BY ${Columns.ORDER}"""
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

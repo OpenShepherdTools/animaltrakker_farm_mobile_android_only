@@ -17,14 +17,14 @@ object IdTypeTable : TableSpec {
     }
 
     object Columns {
-        const val ID = "id_idtypeid"
-        const val NAME = "id_type_name"
-        const val ABBREVIATION = "id_type_abbrev"
-        const val ORDER = "id_type_display_order"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_idtypeid")
+        val NAME = Column.NotNull("id_type_name")
+        val ABBREVIATION = Column.NotNull("id_type_abbrev")
+        val ORDER = Column.NotNull("id_type_display_order")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

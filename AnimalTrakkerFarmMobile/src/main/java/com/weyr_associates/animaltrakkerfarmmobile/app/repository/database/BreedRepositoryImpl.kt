@@ -12,12 +12,12 @@ class BreedRepositoryImpl(private val databaseHandler: DatabaseHandler) : BreedR
 
     companion object {
 
-        private const val SQL_QUERY_BREEDS =
+        private val SQL_QUERY_BREEDS get() =
             """SELECT * FROM ${BreedTable.NAME}
                 WHERE ${BreedTable.Columns.SPECIES_ID} = ?
                 ORDER BY ${BreedTable.Columns.ORDER}"""
 
-        private const val SQL_QUERY_BREED_BY_ID =
+        private val SQL_QUERY_BREED_BY_ID get() =
             """SELECT * FROM ${BreedTable.NAME}
                 WHERE ${BreedTable.Columns.ID} = ?"""
     }

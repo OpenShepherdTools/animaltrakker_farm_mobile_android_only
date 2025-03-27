@@ -7,9 +7,9 @@ import kotlinx.parcelize.Parcelize
 data class Contact(
     override val id: EntityId,
     val firstName: String,
-    val middleName: String,
+    val middleName: String?,
     val lastName: String,
-    val titleId: EntityId
+    val titleId: EntityId?
 ) : Parcelable, HasIdentity, HasName {
 
     override val name: String

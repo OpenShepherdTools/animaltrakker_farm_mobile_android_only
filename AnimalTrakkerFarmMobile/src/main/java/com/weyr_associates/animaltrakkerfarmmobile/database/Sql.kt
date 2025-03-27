@@ -26,6 +26,7 @@ object Sql {
      * Keeps the codebase in sync with web and desktop database
      * manipulations.
      */
+    @Deprecated("Don't use", ReplaceWith("null"), DeprecationLevel.ERROR)
     const val NULLISH = ""
     const val ID_NULL = 0L
     const val UNKNOWN = "Unknown"
@@ -34,8 +35,8 @@ object Sql {
     const val ESCAPE_CLAUSE = "ESCAPE '$ESCAPE_CHAR'"
 
     object Columns {
-        const val COUNT = "count"
-        const val PRIORITY = "priority"
+        val COUNT = Column.NotNull("count")
+        val PRIORITY = Column.NotNull("priority")
     }
 
     val FORMAT_DATE: DateTimeFormatter = DateTimeFormatterBuilder()

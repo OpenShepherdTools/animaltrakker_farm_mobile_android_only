@@ -5,20 +5,20 @@ object DrugLotTable : TableSpec {
     const val NAME = "drug_lot_table"
 
     object Columns {
-        const val ID = "id_druglotid"
-        const val DRUG_ID = "id_drugid"
-        const val LOT = "drug_lot"
-        const val EXPIRATION_DATE = "drug_expire_date"
-        const val PURCHASE_DATE = "drug_purchase_date"
-        const val AMOUNT_PURCHASED = "drug_amount_purchased"
-        const val COST = "drug_cost"
-        const val COST_UNITS_ID = "id_drug_cost_id_unitsid"
-        const val DISPOSE_DATE = "drug_dispose_date"
-        const val IS_GONE = "drug_gone"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_druglotid")
+        val DRUG_ID = Column.NotNull("id_drugid")
+        val LOT = Column.NotNull("drug_lot")
+        val EXPIRATION_DATE = Column.Nullable("drug_expire_date")
+        val PURCHASE_DATE = Column.Nullable("drug_purchase_date")
+        val AMOUNT_PURCHASED = Column.Nullable("drug_amount_purchased")
+        val COST = Column.Nullable("drug_cost")
+        val COST_UNITS_ID = Column.Nullable("id_drug_cost_id_unitsid")
+        val DISPOSE_DATE = Column.Nullable("drug_dispose_date")
+        val IS_GONE = Column.NotNull("drug_gone")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

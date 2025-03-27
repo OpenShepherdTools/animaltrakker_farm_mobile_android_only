@@ -38,6 +38,29 @@ data class UnitOfMeasure(
             type = Type.NONE,
             order = Int.MAX_VALUE
         )
+
+        fun from(
+            id: EntityId?,
+            name: String?,
+            abbreviation: String?,
+            type: Type?
+        ): UnitOfMeasure? {
+            return if (
+                id == null ||
+                name == null ||
+                abbreviation == null ||
+                type == null
+            ) {
+                null
+            } else {
+                UnitOfMeasure(
+                    id = id,
+                    name = name,
+                    abbreviation = abbreviation,
+                    type = type
+                )
+            }
+        }
     }
 
     @Parcelize
@@ -46,6 +69,7 @@ data class UnitOfMeasure(
         val name: String,
         val order: Int = Int.MAX_VALUE
     ) : Parcelable {
+
         companion object {
             val NONE = Type(
                 id = EntityId.UNKNOWN,
@@ -60,7 +84,22 @@ data class UnitOfMeasure(
             val ID_WEIGHT = EntityId(ID_WEIGHT_RAW)
             val ID_CURRENCY = EntityId(ID_CURRENCY_RAW)
             val ID_TIME = EntityId(ID_TIME_RAW)
+
+            fun from(
+                id: EntityId?,
+                name: String?
+            ): Type? {
+                return if (
+                    id == null ||
+                    name == null
+                ) {
+                    null
+                } else {
+                    Type(id, name)
+                }
+            }
         }
+
         val isWeight: Boolean
             get() = when (id) {
                 ID_WEIGHT -> true

@@ -11,15 +11,15 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 class ContactRepositoryImpl(private val databaseHandler: DatabaseHandler) : ContactRepository {
 
     companion object {
-        private const val SQL_QUERY_CONTACTS =
+        private val SQL_QUERY_CONTACTS get() =
             """SELECT * FROM ${ContactTable.NAME}
                 ORDER BY ${ContactTable.Columns.LAST_NAME} ASC"""
 
-        private const val SQL_QUERY_CONTACT_BY_ID =
+        private val SQL_QUERY_CONTACT_BY_ID get() =
             """SELECT * FROM ${ContactTable.NAME}
                 WHERE ${ContactTable.Columns.ID} = ?"""
 
-        private const val SQL_QUERY_VETERINARIANS =
+        private val SQL_QUERY_VETERINARIANS get() =
             """SELECT * FROM ${ContactTable.NAME}
                 JOIN ${ContactVeterinarianTable.NAME}
                 ON ${ContactTable.NAME}.${ContactTable.Columns.ID} = ${ContactVeterinarianTable.NAME}.${ContactVeterinarianTable.Columns.CONTACT_ID}
@@ -28,16 +28,16 @@ class ContactRepositoryImpl(private val databaseHandler: DatabaseHandler) : Cont
 
     override fun queryContacts(): List<Contact> {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_CONTACTS, null)
-            ?.use { it.readAllItems(ContactTable::contactFromCursor) } ?: emptyList()
+            .use { it.readAllItems(ContactTable::contactFromCursor) }
     }
 
     override fun queryVeterinarians(): List<Contact> {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_VETERINARIANS, null)
-            ?.use { it.readAllItems(ContactTable::contactFromCursor) } ?: emptyList()
+            .use { it.readAllItems(ContactTable::contactFromCursor) }
     }
 
     override fun queryContact(id: Int): Contact? {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_CONTACT_BY_ID, arrayOf(id.toString()))
-            ?.use { it.readFirstItem(ContactTable::contactFromCursor) }
+            .use { it.readFirstItem(ContactTable::contactFromCursor) }
     }
 }

@@ -11,25 +11,25 @@ object ContactTable : TableSpec {
         return Contact(
             id = cursor.getEntityId(Columns.ID),
             firstName = cursor.getString(Columns.FIRST_NAME),
-            middleName = cursor.getString(Columns.MIDDLE_NAME),
+            middleName = cursor.getOptString(Columns.MIDDLE_NAME),
             lastName = cursor.getString(Columns.LAST_NAME),
-            titleId = cursor.getEntityId(Columns.TITLE_ID)
+            titleId = cursor.getOptEntityId(Columns.TITLE_ID)
         )
     }
 
     object Columns {
-        const val ID = "id_contactid"
-        const val LAST_NAME = "contact_last_name"
-        const val FIRST_NAME = "contact_first_name"
-        const val MIDDLE_NAME = "contact_middle_name"
-        const val TITLE_ID = "id_contacttitleid"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_contactid")
+        val LAST_NAME = Column.NotNull("contact_last_name")
+        val FIRST_NAME = Column.NotNull("contact_first_name")
+        val MIDDLE_NAME = Column.Nullable("contact_middle_name")
+        val TITLE_ID = Column.Nullable("id_contacttitleid")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
 
-        const val FULL_NAME_ALIAS = "contact_full_name"
-        const val FULL_NAME_PROJECTION = """$NAME.$FIRST_NAME || ' ' || $NAME.$LAST_NAME"""
+        val FULL_NAME_ALIAS = Column.NotNull("contact_full_name")
+        val FULL_NAME_PROJECTION get() = """$NAME.$FIRST_NAME || ' ' || $NAME.$LAST_NAME"""
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

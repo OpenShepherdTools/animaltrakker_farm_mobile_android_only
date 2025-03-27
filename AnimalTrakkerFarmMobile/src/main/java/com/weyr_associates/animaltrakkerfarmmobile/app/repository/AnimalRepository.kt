@@ -71,7 +71,7 @@ interface AnimalRepository {
 
     fun queryAnimalCurrentOwnership(animalId: EntityId): AnimalOwnership?
 
-    fun queryAnimalCurrentPremise(animalId: EntityId): EntityId
+    fun queryAnimalCurrentPremise(animalId: EntityId): EntityId?
 
     suspend fun queryAnimalLifetime(animalId: EntityId): AnimalLifetime?
 
@@ -164,7 +164,7 @@ interface AnimalRepository {
         birthTime: LocalTime? = null,
         birthOrder: Int? = null,
         birthTypeId: EntityId,
-        rearTypeId: EntityId,
+        rearTypeId: EntityId?,
         ownerId: EntityId,
         ownerType: Owner.Type,
         ownerPremiseId: EntityId,

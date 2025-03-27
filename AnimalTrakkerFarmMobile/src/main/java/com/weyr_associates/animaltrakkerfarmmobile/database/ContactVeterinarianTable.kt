@@ -5,12 +5,12 @@ object ContactVeterinarianTable : TableSpec {
     const val NAME = "contact_veterinarian_table"
 
     object Columns {
-        const val ID = "id_contactveterinarianid"
-        const val CONTACT_ID = "id_contactid"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_contactveterinarianid")
+        val CONTACT_ID = Column.NotNull("id_contactid")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

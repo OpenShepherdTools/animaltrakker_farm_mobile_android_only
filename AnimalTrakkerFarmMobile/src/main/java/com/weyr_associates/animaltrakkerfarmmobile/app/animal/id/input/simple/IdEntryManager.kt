@@ -104,10 +104,10 @@ class IdEntryManager(
         coroutineScope.launch {
             withContext(Dispatchers.IO) {
                 val defaultSettings = loadActiveDefaultSettings()
-                eidIdColor = idColorRepository.queryIdColor(defaultSettings.eidColorMale)
-                eidIdLocation = idLocationRepository.queryIdLocation(defaultSettings.eidIdLocation)
-                farmIdColor = idColorRepository.queryIdColor(defaultSettings.farmIdColorMale)
-                farmIdLocation = idLocationRepository.queryIdLocation(defaultSettings.farmIdLocation)
+                eidIdColor = defaultSettings.eidColorMale?.let { idColorRepository.queryIdColor(it) }
+                eidIdLocation = defaultSettings.eidIdLocation?.let { idLocationRepository.queryIdLocation(it) }
+                farmIdColor = defaultSettings.farmIdColorMale?.let { idColorRepository.queryIdColor(it) }
+                farmIdLocation = defaultSettings.farmIdLocation?.let { idLocationRepository.queryIdLocation(it) }
             }
         }
     }

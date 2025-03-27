@@ -22,10 +22,10 @@ class AnimalParentagePresenter(binding: ViewAnimalInfoSectionParentageBinding? =
         val parentage = animalParentage
         if (parentage != null) {
             with(binding) {
-                textSireFlockName.text = parentage.sireFlockPrefix
-                textSireAnimalName.text = parentage.sireName
-                textDamFlockName.text = parentage.damFlockPrefix
-                textDamAnimalName.text = parentage.damName
+                textSireFlockName.text = parentage.sireInfo?.flockPrefix
+                textSireAnimalName.text = parentage.sireInfo?.name
+                textDamFlockName.text = parentage.damInfo?.flockPrefix
+                textDamAnimalName.text = parentage.damInfo?.name
             }
         } else {
             with(binding) {

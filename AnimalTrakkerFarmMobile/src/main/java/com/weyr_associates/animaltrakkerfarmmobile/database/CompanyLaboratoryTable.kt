@@ -5,14 +5,14 @@ object CompanyLaboratoryTable : TableSpec {
     const val NAME = "company_laboratory_table"
 
     object Columns {
-        const val ID = "id_companylaboratoryid"
-        const val COMPANY_ID = "id_companyid"
-        const val LICENSE_NUMBER = "lab_license_number"
-        const val ORDER = "laboratory_display_order"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_companylaboratoryid")
+        val COMPANY_ID = Column.NotNull("id_companyid")
+        val LICENSE_NUMBER = Column.NotNull("lab_license_number")
+        val ORDER = Column.NotNull("laboratory_display_order")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

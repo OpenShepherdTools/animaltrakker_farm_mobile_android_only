@@ -12,28 +12,28 @@ object EvalTraitTable : TableSpec {
             id = cursor.getEntityId(Columns.ID),
             name = cursor.getString(Columns.NAME),
             typeId = cursor.getEntityId(Columns.TYPE_ID),
-            unitsTypeId = cursor.getEntityId(Columns.UNITS_TYPE_ID),
+            unitsTypeId = cursor.getOptEntityId(Columns.UNITS_TYPE_ID),
             order = cursor.getInt(Columns.ORDER)
         )
     }
 
     object Columns {
-        const val ID = "id_evaluationtraitid"
-        const val NAME = "trait_name"
-        const val TYPE_ID = "id_evaluationtraittypeid"
-        const val UNITS_TYPE_ID = "id_unitstypeid"
-        const val ORDER = "evaluation_trait_display_order"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_evaluationtraitid")
+        val NAME = Column.NotNull("trait_name")
+        val TYPE_ID = Column.NotNull("id_evaluationtraittypeid")
+        val UNITS_TYPE_ID = Column.Nullable("id_unitstypeid")
+        val ORDER = Column.NotNull("evaluation_trait_display_order")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     object Sql {
-        const val QUERY_TRAITS_BY_TYPE =
+        val QUERY_TRAITS_BY_TYPE get() =
             """SELECT * FROM ${EvalTraitTable.NAME}
                 WHERE ${Columns.TYPE_ID} = ?
                 ORDER BY ${Columns.ORDER}"""
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

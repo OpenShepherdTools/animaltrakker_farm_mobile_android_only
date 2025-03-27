@@ -5,11 +5,11 @@ object PremiseTable : TableSpec {
     const val NAME = "premise_table"
 
     object Columns {
-        const val ID = "id_premiseid"
-        const val TYPE_ID = "id_premisetypeid"
+        val ID = Column.NotNull("id_premiseid")
+        val TYPE_ID = Column.NotNull("id_premisetypeid")
 
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

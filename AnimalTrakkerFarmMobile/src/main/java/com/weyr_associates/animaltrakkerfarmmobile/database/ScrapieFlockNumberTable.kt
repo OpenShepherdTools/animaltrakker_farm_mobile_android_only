@@ -16,15 +16,15 @@ object ScrapieFlockNumberTable {
     }
 
     object Columns {
-        const val ID = "id_scrapieflocknumberid"
-        const val NUMBER = "scrapie_flockid"
-        const val ORDER = "scrapie_flock_display_order"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_scrapieflocknumberid")
+        val NUMBER = Column.NotNull("scrapie_flockid")
+        val ORDER = Column.NotNull("scrapie_flock_display_order")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     object Sql {
-        const val QUERY_SCRAPIE_FLOCK_NUMBER_FROM_NUMBER =
+        val QUERY_SCRAPIE_FLOCK_NUMBER_FROM_NUMBER get() =
             """SELECT * FROM ${ScrapieFlockNumberTable.NAME}
                 WHERE ${ScrapieFlockNumberTable.Columns.NUMBER} = ?
                 LIMIT 1"""

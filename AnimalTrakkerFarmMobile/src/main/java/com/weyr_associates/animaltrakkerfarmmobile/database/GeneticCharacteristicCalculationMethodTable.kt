@@ -5,13 +5,13 @@ object GeneticCharacteristicCalculationMethodTable : TableSpec {
     const val NAME = "genetic_characteristic_calculation_method_table"
 
     object Columns {
-        const val ID = "id_geneticcharacteristiccalculationmethodid"
-        const val NAME = "genetic_characteristic_calculation_method"
-        const val ORDER = "genetic_characteristic_calculation_method_display_order"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_geneticcharacteristiccalculationmethodid")
+        val NAME = Column.NotNull("genetic_characteristic_calculation_method")
+        val ORDER = Column.NotNull("genetic_characteristic_calculation_method_display_order")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

@@ -20,31 +20,31 @@ object SpeciesTable : TableSpec {
     }
 
     object Columns {
-        const val ID = "id_speciesid"
-        const val COMMON_NAME = "species_common_name"
-        const val GENERIC_NAME = "species_generic_name"
-        const val SCIENTIFIC_FAMILY = "species_scientific_family"
-        const val SCIENTIFIC_SUBFAMILY = "species_scientific_sub_family"
-        const val SCIENTIFIC_NAME = "species_scientific_name"
-        const val EARLY_MALE_BREEDING_AGE_IN_DAYS = "early_male_breeding_age_days"
-        const val EARLY_FEMALE_BREEDING_AGE_IN_DAYS = "early_female_breeding_age_days"
-        const val EARLY_GESTATION_LENGTH_DAYS = "early_gestation_length_days"
-        const val LATE_GESTATION_LENGTH_DAYS = "late_gestation_length_days"
-        const val TYPICAL_GESTATION_LENGTH_DAYS = "typical_gestation_length_days"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_speciesid")
+        val COMMON_NAME = Column.NotNull("species_common_name")
+        val GENERIC_NAME = Column.NotNull("species_generic_name")
+        val SCIENTIFIC_FAMILY = Column.NotNull("species_scientific_family")
+        val SCIENTIFIC_SUBFAMILY = Column.Nullable("species_scientific_sub_family")
+        val SCIENTIFIC_NAME = Column.NotNull("species_scientific_name")
+        val EARLY_MALE_BREEDING_AGE_IN_DAYS = Column.NotNull("early_male_breeding_age_days")
+        val EARLY_FEMALE_BREEDING_AGE_IN_DAYS = Column.NotNull("early_female_breeding_age_days")
+        val EARLY_GESTATION_LENGTH_DAYS = Column.NotNull("early_gestation_length_days")
+        val LATE_GESTATION_LENGTH_DAYS = Column.NotNull("late_gestation_length_days")
+        val TYPICAL_GESTATION_LENGTH_DAYS = Column.NotNull("typical_gestation_length_days")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     object Sql {
-        const val SQL_QUERY_ALL_SPECIES =
+        val SQL_QUERY_ALL_SPECIES get() =
             """SELECT * FROM ${SpeciesTable.NAME}
                 ORDER BY ${SpeciesTable.Columns.COMMON_NAME}"""
 
-        const val SQL_QUERY_SPECIES_BY_ID =
+        val SQL_QUERY_SPECIES_BY_ID get() =
             """SELECT * FROM ${SpeciesTable.NAME}
                 WHERE ${SpeciesTable.Columns.ID} = ?"""
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

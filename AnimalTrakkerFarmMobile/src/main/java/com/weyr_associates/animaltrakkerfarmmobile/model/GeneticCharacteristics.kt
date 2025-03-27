@@ -46,7 +46,7 @@ data class AnimalGeneticCharacteristic(
     val geneticCharacteristic: GeneticCharacteristic,
     val calculationMethod: GeneticCharacteristic.CalculationMethod,
     val date: LocalDate,
-    val time: LocalTime
+    val time: LocalTime?
 ) : Parcelable {
     @IgnoredOnParcel
     val dateTime: LocalDateTime by lazy {

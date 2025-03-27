@@ -18,15 +18,15 @@ object StatesTable : TableSpec {
     }
 
     object Columns {
-        const val ID = "id_stateid"
-        const val NAME = "state_name"
-        const val ABBREVIATION = "state_abbrev"
-        const val COUNTRY_ID = "id_countryid"
-        const val ORDER = "state_display_order"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_stateid")
+        val NAME = Column.NotNull("state_name")
+        val ABBREVIATION = Column.NotNull("state_abbrev")
+        val COUNTRY_ID = Column.NotNull("id_countryid")
+        val ORDER = Column.NotNull("state_display_order")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

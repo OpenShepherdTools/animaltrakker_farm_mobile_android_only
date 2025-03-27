@@ -40,14 +40,16 @@ class ExtractPrintLabelData(
     }
 
     fun forStandardLabel(
-        secondaryIdType: EntityId,
+        secondaryIdType: EntityId?,
         idBasicInfoItems: List<IdBasicInfo>
     ): Result<PrintLabelData, ExtractPrintLabelDataError> {
 
         val eidInfo = idBasicInfoItems.mostRecentDateOnOfType(IdType.ID_TYPE_ID_EID)
             ?: return Result.Failure(NoEIDFound)
 
-        val secondaryIdInfo = idBasicInfoItems.mostRecentDateOnOfType(secondaryIdType)
+        val secondaryIdInfo = secondaryIdType?.let {
+            idBasicInfoItems.mostRecentDateOnOfType(it)
+        }
 
         val labelText = preferences.getString(
             PrintLabel.PREFS_KEY_PRINT_LABEL_TEXT,
@@ -77,11 +79,13 @@ class ExtractPrintLabelData(
 
     fun forStandardLabel(
         eidNumber: String,
-        secondaryIdType: EntityId,
+        secondaryIdType: EntityId?,
         idBasicInfoItems: List<IdBasicInfo>
     ): Result<PrintLabelData, ExtractPrintLabelDataError> {
 
-        val secondaryIdInfo = idBasicInfoItems.mostRecentDateOnOfType(secondaryIdType)
+        val secondaryIdInfo = secondaryIdType?.let {
+            idBasicInfoItems.mostRecentDateOnOfType(it)
+        }
 
         val labelText = preferences.getString(
             PrintLabel.PREFS_KEY_PRINT_LABEL_TEXT,

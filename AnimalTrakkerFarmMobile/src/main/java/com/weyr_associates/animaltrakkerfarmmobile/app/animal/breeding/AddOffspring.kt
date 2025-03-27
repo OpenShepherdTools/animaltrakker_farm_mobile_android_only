@@ -232,7 +232,7 @@ class AddOffspring(
 
     private fun resolveOffspringName(
         damId: EntityId,
-        registryCompanyId: EntityId,
+        registryCompanyId: EntityId?,
         isStillborn: Boolean,
         sexId: EntityId,
         animalIds: List<IdEntry>,
@@ -241,7 +241,9 @@ class AddOffspring(
     ): String {
         val damName = animalRepository.queryAnimalName(damId)?.name ?: "Unknown"
         val sex = requireNotNull(sexRepository.querySex(sexId))
-        val flockPrefix = animalRepository.queryAnimalFlockPrefix(damId, registryCompanyId)
+        val flockPrefix = registryCompanyId?.let {
+            animalRepository.queryAnimalFlockPrefix(damId, registryCompanyId)
+        } ?: ""
         val year = timeStamp.year
         val yearAndFlockPrefix = if (flockPrefix.isNotEmpty()) "${year}_${flockPrefix}" else "$year"
         return if (isStillborn) {

@@ -27,22 +27,22 @@ object BirthTypeTable : TableSpec {
     }
 
     object Columns {
-        const val ID = "id_birthtypeid"
-        const val NAME = "birth_type"
-        const val ABBREVIATION = "birth_type_abbrev"
-        const val ORDER = "birth_type_display_order"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_birthtypeid")
+        val NAME = Column.NotNull("birth_type")
+        val ABBREVIATION = Column.NotNull("birth_type_abbrev")
+        val ORDER = Column.NotNull("birth_type_display_order")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
 
-        const val REAR_TYPE_NAME = "rear_type_name"
+        val REAR_TYPE_NAME = Column.NotNull("rear_type_name")
     }
 
     object Sql {
-        const val QUERY_ALL_BIRTH_TYPES =
+        val QUERY_ALL_BIRTH_TYPES get() =
             """SELECT * FROM ${BirthTypeTable.NAME}
                 ORDER BY ${BirthTypeTable.Columns.ORDER}"""
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

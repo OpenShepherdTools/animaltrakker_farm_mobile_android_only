@@ -16,7 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 class LaboratoryRepositoryImpl(private val databaseHandler: DatabaseHandler) : LaboratoryRepository {
 
     companion object {
-        private const val SQL_BASE_QUERY_LABORATORY_TABLE =
+        private val SQL_BASE_QUERY_LABORATORY_TABLE get() =
             """SELECT ${CompanyLaboratoryTable.NAME}.${CompanyLaboratoryTable.Columns.ID}, 
                     ${CompanyTable.NAME}.${CompanyTable.Columns.ID}, 
                     ${CompanyTable.NAME}.${CompanyTable.Columns.NAME}, 
@@ -26,15 +26,15 @@ class LaboratoryRepositoryImpl(private val databaseHandler: DatabaseHandler) : L
                 INNER JOIN ${CompanyTable.NAME}
                     ON ${CompanyTable.NAME}.${CompanyTable.Columns.ID} = ${CompanyLaboratoryTable.NAME}.${CompanyLaboratoryTable.Columns.COMPANY_ID}"""
 
-        const val SQL_QUERY_LABORATORIES =
+        val SQL_QUERY_LABORATORIES get() =
             """$SQL_BASE_QUERY_LABORATORY_TABLE
                 ORDER BY ${CompanyLaboratoryTable.NAME}.${CompanyLaboratoryTable.Columns.ORDER}"""
 
-        const val SQL_QUERY_LABORATORY_BY_ID =
+        val SQL_QUERY_LABORATORY_BY_ID get() =
             """$SQL_BASE_QUERY_LABORATORY_TABLE
                 WHERE ${CompanyLaboratoryTable.NAME}.${CompanyLaboratoryTable.Columns.ID} = ?"""
 
-        const val SQL_QUERY_LABORATORY_BY_COMPANY_ID =
+        val SQL_QUERY_LABORATORY_BY_COMPANY_ID get() =
             """$SQL_BASE_QUERY_LABORATORY_TABLE
                 WHERE ${CompanyTable.NAME}.${CompanyTable.Columns.ID} = ?"""
 

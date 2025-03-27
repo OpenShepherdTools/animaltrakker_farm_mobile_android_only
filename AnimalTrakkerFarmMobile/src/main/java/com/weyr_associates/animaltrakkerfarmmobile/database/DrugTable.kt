@@ -18,31 +18,31 @@ object DrugTable : TableSpec {
     }
 
     object Columns {
-        const val ID = "id_drugid"
-        const val TYPE_ID = "id_drugtypeid"
-        const val TRADE_NAME = "trade_drug_name"
-        const val GENERIC_NAME = "generic_drug_name"
-        const val IS_REMOVABLE = "drug_removable"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_drugid")
+        val TYPE_ID = Column.NotNull("id_drugtypeid")
+        val TRADE_NAME = Column.NotNull("trade_drug_name")
+        val GENERIC_NAME = Column.NotNull("generic_drug_name")
+        val IS_REMOVABLE = Column.NotNull("drug_removable")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     object Sql {
 
-        const val QUERY_ALL_DRUGS =
+        val QUERY_ALL_DRUGS get() =
             """SELECT * FROM ${DrugTable.NAME}
                 ORDER BY LOWER(${DrugTable.Columns.TRADE_NAME})"""
 
-        const val QUERY_DRUGS_BY_TYPE =
+        val QUERY_DRUGS_BY_TYPE get() =
             """SELECT * FROM ${DrugTable.NAME}
                 WHERE ${DrugTable.Columns.TYPE_ID} = ?
                 ORDER BY LOWER(${DrugTable.Columns.TRADE_NAME})"""
 
-        const val QUERY_DRUG_BY_ID =
+        val QUERY_DRUG_BY_ID get() =
             """SELECT * FROM ${DrugTable.NAME}
                 WHERE ${DrugTable.Columns.ID} = ?"""
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

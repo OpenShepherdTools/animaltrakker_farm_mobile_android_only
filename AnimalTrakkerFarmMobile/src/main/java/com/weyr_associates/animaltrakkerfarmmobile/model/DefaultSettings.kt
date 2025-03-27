@@ -3,78 +3,78 @@ package com.weyr_associates.animaltrakkerfarmmobile.model
 data class DefaultSettings(
     val id: EntityId,
     val name: String,
-    val ownerContactId: EntityId,
-    val ownerCompanyId: EntityId,
+    val ownerContactId: EntityId?,
+    val ownerCompanyId: EntityId?,
     val ownerPremiseId: EntityId,
-    val breederContactId: EntityId,
-    val breederCompanyId: EntityId,
+    val breederContactId: EntityId?,
+    val breederCompanyId: EntityId?,
     val breederPremiseId: EntityId,
-    val vetContactId: EntityId,
-    val vetPremiseId: EntityId,
-    val labCompanyId: EntityId,
-    val labPremiseId: EntityId,
-    val registryCompanyId: EntityId,
-    val registryPremiseId: EntityId,
+    val vetContactId: EntityId?,
+    val vetPremiseId: EntityId?,
+    val labCompanyId: EntityId?,
+    val labPremiseId: EntityId?,
+    val registryCompanyId: EntityId?,
+    val registryPremiseId: EntityId?,
     val stateId: EntityId,
-    val countyId: EntityId,
-    val flockPrefixId: EntityId,
+    val countyId: EntityId?,
+    val flockPrefixId: EntityId?,
     val breedId: EntityId,
     val sexId: EntityId,
     val idTypeIdPrimary: EntityId,
-    val idTypeIdSecondary: EntityId,
-    val idTypeIdTertiary: EntityId,
+    val idTypeIdSecondary: EntityId?,
+    val idTypeIdTertiary: EntityId?,
     val eidKeepMaleFemaleIdColorSame: Boolean,
-    val eidColorMale: EntityId,
-    val eidColorFemale: EntityId,
-    val eidIdLocation: EntityId,
+    val eidColorMale: EntityId?,
+    val eidColorFemale: EntityId?,
+    val eidIdLocation: EntityId?,
     val farmKeepMaleFemaleIdColorSame: Boolean,
     val farmIdBasedOnEid: Boolean,
     val farmIdNumberDigitsFromEid: Int,
-    val farmIdColorMale: EntityId,
-    val farmIdColorFemale: EntityId,
-    val farmIdLocation: EntityId,
+    val farmIdColorMale: EntityId?,
+    val farmIdColorFemale: EntityId?,
+    val farmIdLocation: EntityId?,
     val fedKeepMaleFemaleIdColorSame: Boolean,
-    val fedIdColorMale: EntityId,
-    val fedIdColorFemale: EntityId,
-    val fedIdLocation: EntityId,
+    val fedIdColorMale: EntityId?,
+    val fedIdColorFemale: EntityId?,
+    val fedIdLocation: EntityId?,
     val nuesMaleFemaleKeepIdColorSame: Boolean,
-    val nuesIdColorMale: EntityId,
-    val nuesIdColorFemale: EntityId,
-    val nuesIdLocation: EntityId,
+    val nuesIdColorMale: EntityId?,
+    val nuesIdColorFemale: EntityId?,
+    val nuesIdLocation: EntityId?,
     val trichKeepMaleFemaleIdColorSame: Boolean,
-    val trichIdColorMale: EntityId,
-    val trichIdColorFemale: EntityId,
-    val trichIdLocation: EntityId,
+    val trichIdColorMale: EntityId?,
+    val trichIdColorFemale: EntityId?,
+    val trichIdLocation: EntityId?,
     val trichIdAutoIncrement: Boolean,
-    val trichNextIdNumber: Int,
+    val trichNextIdNumber: Int?,
     val bangsIdKeepMaleFemaleIdColorSame: Boolean,
-    val bangsIdColorMale: EntityId,
-    val bangsIdColorFemale: EntityId,
-    val bangsIdLocation: EntityId,
+    val bangsIdColorMale: EntityId?,
+    val bangsIdColorFemale: EntityId?,
+    val bangsIdLocation: EntityId?,
     val saleOrderKeepMaleFemaleIdColorSame: Boolean,
-    val saleOrderIdColorMale: EntityId,
-    val saleOrderIdColorFemale: EntityId,
-    val saleOrderIdLocation: EntityId,
+    val saleOrderIdColorMale: EntityId?,
+    val saleOrderIdColorFemale: EntityId?,
+    val saleOrderIdLocation: EntityId?,
     val usePaintMarks: Boolean,
-    val paintMarkColor: EntityId,
-    val paintMarkLocation: EntityId,
-    val tattooColor: EntityId,
-    val tattooLocation: EntityId,
-    val freezeBrandLocation: EntityId,
+    val paintMarkColor: EntityId?,
+    val paintMarkLocation: EntityId?,
+    val tattooColor: EntityId?,
+    val tattooLocation: EntityId?,
+    val freezeBrandLocation: EntityId?,
     val removeReasonId: EntityId,
-    val tissueSampleTypeId: EntityId,
-    val tissueTestId: EntityId,
+    val tissueSampleTypeId: EntityId?,
+    val tissueTestId: EntityId?,
     val tissueSampleContainerTypeId: EntityId,
     val birthTypeId: EntityId,
-    val rearTypeId: EntityId,
+    val rearTypeId: EntityId?,
     val minimumBirthWeight: Float,
     val maximumBirthWeight: Float,
     val birthWeightUnitsId: EntityId,
     val weightUnitsId: EntityId,
-    val salePriceUnitsId: EntityId,
+    val salePriceUnitsId: EntityId?,
     val deathReasonId: EntityId,
-    val deathReasonContactId: EntityId,
-    val deathReasonCompanyId: EntityId,
+    val deathReasonContactId: EntityId?,
+    val deathReasonCompanyId: EntityId?,
     val transferReasonId: EntityId
 ) {
     companion object {
@@ -90,50 +90,50 @@ data class DefaultSettings(
 
     val userId: EntityId?
         get() = when {
-            ownerContactId.isValid -> ownerContactId
-            ownerCompanyId.isValid -> ownerCompanyId
+            ownerContactId != null && ownerContactId.isValid -> ownerContactId
+            ownerCompanyId != null && ownerCompanyId.isValid -> ownerCompanyId
             else -> null
         }
 
     val userType: UserType?
         get() = when {
-            ownerContactId.isValid -> UserType.CONTACT
-            ownerCompanyId.isValid -> UserType.COMPANY
+            ownerContactId != null && ownerContactId.isValid -> UserType.CONTACT
+            ownerCompanyId != null && ownerCompanyId.isValid -> UserType.COMPANY
             else -> null
         }
 
     val ownerId: EntityId?
         get() = when {
-            ownerContactId.isValid -> ownerContactId
-            ownerCompanyId.isValid -> ownerCompanyId
+            ownerContactId != null && ownerContactId.isValid -> ownerContactId
+            ownerCompanyId != null && ownerCompanyId.isValid -> ownerCompanyId
             else -> null
         }
 
     val ownerType: Int?
         get() = when {
-            ownerContactId.isValid -> Owner.Type.CONTACT.code
-            ownerCompanyId.isValid -> Owner.Type.COMPANY.code
+            ownerContactId != null && ownerContactId.isValid -> Owner.Type.CONTACT.code
+            ownerCompanyId != null && ownerCompanyId.isValid -> Owner.Type.COMPANY.code
         else -> null
     }
 
     val breederId: EntityId?
         get() = when {
-            breederContactId.isValid -> breederContactId
-            breederCompanyId.isValid -> breederCompanyId
+            breederContactId != null && breederContactId.isValid -> breederContactId
+            breederCompanyId != null && breederCompanyId.isValid -> breederCompanyId
             else -> null
         }
 
     val breederType: Int?
         get() = when {
-            breederContactId.isValid -> Breeder.Type.CONTACT.code
-            breederCompanyId.isValid -> Breeder.Type.COMPANY.code
+            breederContactId != null && breederContactId.isValid -> Breeder.Type.CONTACT.code
+            breederCompanyId != null && breederCompanyId.isValid -> Breeder.Type.COMPANY.code
             else -> null
         }
 
     val speciesId: EntityId
         get() = Sex.speciesIdFromSexId(sexId)
 
-    fun defaultIdColorFromIdType(idTypeId: EntityId): EntityId =
+    fun defaultIdColorFromIdType(idTypeId: EntityId): EntityId? =
         when (idTypeId) {
             IdType.ID_TYPE_ID_FED -> fedIdColorMale
             IdType.ID_TYPE_ID_EID -> eidColorMale
@@ -147,7 +147,7 @@ data class DefaultSettings(
             else -> ID_COLOR_ID_DEFAULT
         }
 
-    fun defaultIdLocationFromIdType(idTypeId: EntityId): EntityId =
+    fun defaultIdLocationFromIdType(idTypeId: EntityId): EntityId? =
         when (idTypeId) {
             IdType.ID_TYPE_ID_FED -> fedIdLocation
             IdType.ID_TYPE_ID_EID -> eidIdLocation

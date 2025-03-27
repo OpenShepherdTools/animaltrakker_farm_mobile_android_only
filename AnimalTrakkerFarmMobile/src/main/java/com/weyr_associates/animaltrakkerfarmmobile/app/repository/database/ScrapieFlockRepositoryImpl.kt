@@ -41,7 +41,7 @@ class ScrapieFlockRepositoryImpl(val databaseHandler: DatabaseHandler) : Scrapie
 
 
     private object Sql {
-        const val QUERY_ACTIVE_SCRAPIE_FLOCK_NUMBER_FOR_CONTACT_OWNER =
+        val QUERY_ACTIVE_SCRAPIE_FLOCK_NUMBER_FOR_CONTACT_OWNER get() =
             """SELECT ${ScrapieFlockNumberTable.NAME}.*
                 FROM ${ScrapieFlockNumberTable.NAME}
                 JOIN ${ScrapieFlockOwnerTable.NAME} ON
@@ -53,7 +53,7 @@ class ScrapieFlockRepositoryImpl(val databaseHandler: DatabaseHandler) : Scrapie
                 AND ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.END_USE_DATE} IS NULL
                 LIMIT 1"""
 
-        const val QUERY_ACTIVE_SCRAPIE_FLOCK_NUMBER_FOR_COMPANY_OWNER =
+        val QUERY_ACTIVE_SCRAPIE_FLOCK_NUMBER_FOR_COMPANY_OWNER get() =
             """SELECT ${ScrapieFlockNumberTable.NAME}.*
                 FROM ${ScrapieFlockNumberTable.NAME}
                 JOIN ${ScrapieFlockOwnerTable.NAME} ON

@@ -5,25 +5,25 @@ object AnimalRegistrationTable : TableSpec {
     const val NAME = "animal_registration_table"
 
     object Columns {
-        const val ID = "id_animalregistrationid"
-        const val ANIMAL_ID = "id_animalid"
-        const val ANIMAL_NAME = "animal_name"
-        const val REGISTRATION_NUMBER = "registration_number"
-        const val ID_REGISTRY_COMPANY_ID = "id_registry_id_companyid"
-        const val ANIMAL_REGISTRATION_TYPE_ID = "id_animalregistrationtypeid"
-        const val FLOCK_BOOK_ID = "id_flockbookid"
-        const val REGISTRATION_DATE = "registration_date"
-        const val REGISTRATION_DESCRIPTION = "registration_description"
-        const val BREEDER_CONTACT_ID = "id_breeder_id_contactid"
-        const val BREEDER_COMPANY_ID = "id_breeder_id_companyid"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_animalregistrationid")
+        val ANIMAL_ID = Column.NotNull("id_animalid")
+        val ANIMAL_NAME = Column.NotNull("animal_name")
+        val REGISTRATION_NUMBER = Column.Nullable("registration_number")
+        val ID_REGISTRY_COMPANY_ID = Column.Nullable("id_registry_id_companyid")
+        val ANIMAL_REGISTRATION_TYPE_ID = Column.Nullable("id_animalregistrationtypeid")
+        val FLOCK_BOOK_ID = Column.Nullable("id_flockbookid")
+        val REGISTRATION_DATE = Column.Nullable("registration_date")
+        val REGISTRATION_DESCRIPTION = Column.Nullable("registration_description")
+        val BREEDER_CONTACT_ID = Column.Nullable("id_breeder_id_contactid")
+        val BREEDER_COMPANY_ID = Column.Nullable("id_breeder_id_companyid")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
 
-        const val BREEDER_ID = "id_breederid"
-        const val BREEDER_NAME = "breeder_name"
-        const val BREEDER_TYPE_ID = "breeder_type_id"
+        val BREEDER_ID = Column.NotNull("id_breederid")
+        val BREEDER_NAME = Column.NotNull("breeder_name")
+        val BREEDER_TYPE_ID = Column.NotNull("breeder_type_id")
     }
 
     override val name: String = NAME
-    override val primaryKeyColumnName: String = Columns.ID
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

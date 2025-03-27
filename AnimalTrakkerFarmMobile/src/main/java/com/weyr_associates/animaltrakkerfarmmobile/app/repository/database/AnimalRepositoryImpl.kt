@@ -25,6 +25,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueSampleTa
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueTestRequestTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.BirthTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.Column
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
@@ -59,6 +60,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalDate
 import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalTime
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.database.getOptFloat
+import com.weyr_associates.animaltrakkerfarmmobile.database.getOptInt
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalDate
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalTime
 import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
@@ -67,7 +70,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.insertWithPK
 import com.weyr_associates.animaltrakkerfarmmobile.database.insertWithPKOrThrow
 import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.put
-import com.weyr_associates.animaltrakkerfarmmobile.database.putOrNull
+import com.weyr_associates.animaltrakkerfarmmobile.database.putNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
@@ -94,9 +97,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
+import com.weyr_associates.animaltrakkerfarmmobile.model.BreederInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.CoatColorCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
@@ -111,6 +116,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
+import com.weyr_associates.animaltrakkerfarmmobile.model.ParentInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.RearType
 import com.weyr_associates.animaltrakkerfarmmobile.model.ServiceType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
@@ -206,14 +212,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override fun queryAnimalCurrentPremise(animalId: EntityId): EntityId {
+    override fun queryAnimalCurrentPremise(animalId: EntityId): EntityId? {
         return databaseHandler.readableDatabase.rawQuery(
             AnimalLocationHistoryTable.Sql.QUERY_ANIMAL_CURRENT_LOCATION_PREMISE_ID,
             arrayOf(animalId.toString())
         ).use { cursor ->
-            cursor.takeIf { it.moveToFirst() }?.getEntityId(
+            cursor.takeIf { it.moveToFirst() }?.getOptEntityId(
                 AnimalLocationHistoryTable.Columns.TO_PREMISE_ID
-            ) ?: EntityId.UNKNOWN
+            )
         }
     }
 
@@ -623,8 +629,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     null,
                     ContentValues().apply {
                         put(AnimalFemaleBreedingTable.Columns.ANIMAL_ID, animalId)
-                        put(AnimalFemaleBreedingTable.Columns.MALE_BREEDING_ID, Sql.ID_NULL)
-                        put(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES, Sql.NULLISH)
+                        putNull(AnimalFemaleBreedingTable.Columns.MALE_BREEDING_ID)
+                        putNull(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES)
                         put(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE, Sql.formatDate(birthDate))
                         put(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME, Sql.formatTime(birthTime ?: Sql.DEFAULT_TIME))
                         put(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH, speciesInfo.typicalGestationLengthDays)
@@ -711,7 +717,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         val sireId: EntityId,
         val serviceTypeId: EntityId,
         val dateIn: LocalDate,
-        val dateOut: LocalDate
+        val dateOut: LocalDate?
     ) {
         companion object {
             fun fromCursor(cursor: Cursor): MaleServiceRecord {
@@ -719,7 +725,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     sireId = cursor.getEntityId(AnimalMaleBreedingTable.Columns.ANIMAL_ID),
                     serviceTypeId = cursor.getEntityId(AnimalMaleBreedingTable.Columns.SERVICE_TYPE_ID),
                     dateIn = cursor.getLocalDate(AnimalMaleBreedingTable.Columns.DATE_IN),
-                    dateOut = cursor.getLocalDate(AnimalMaleBreedingTable.Columns.DATE_OUT)
+                    dateOut = cursor.getOptLocalDate(AnimalMaleBreedingTable.Columns.DATE_OUT)
                 )
             }
         }
@@ -741,9 +747,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
         val today = LocalDate.now()
         val likelySireRecord = maleServiceRecords.firstOrNull { record ->
-            val earliestGestation = record.dateIn.plusDays(animalSpecies.earlyGestationLengthDays.toLong())
-            val latestGestation = record.dateOut.plusDays(animalSpecies.lateGestationLengthDays.toLong())
-            today.isAfter(earliestGestation) && today.isBefore(latestGestation)
+            if (record.dateOut == null) {
+                false
+            } else {
+                val earliestGestation =
+                    record.dateIn.plusDays(animalSpecies.earlyGestationLengthDays.toLong())
+                val latestGestation =
+                    record.dateOut.plusDays(animalSpecies.lateGestationLengthDays.toLong())
+                today.isAfter(earliestGestation) && today.isBefore(latestGestation)
+            }
         }
         if (likelySireRecord != null) {
             return sireInfoFor(likelySireRecord.sireId, likelySireRecord.serviceTypeId)
@@ -784,7 +796,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         birthTime: LocalTime?,
         birthOrder: Int?,
         birthTypeId: EntityId,
-        rearTypeId: EntityId,
+        rearTypeId: EntityId?,
         ownerId: EntityId,
         ownerType: Owner.Type,
         ownerPremiseId: EntityId,
@@ -797,7 +809,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         return databaseHandler.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStampOn)
             val birthDateString = Sql.formatDate(birthDate)
-            val birthTimeString = Sql.formatTime(birthTime ?: Sql.DEFAULT_TIME)
+            val birthTimeString = birthTime?.let { Sql.formatTime(birthTime) }
             beginTransaction()
             try {
                 val animalId = insertWithPKOrThrow(
@@ -813,14 +825,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             put(AnimalTable.Columns.BIRTH_WEIGHT, Sql.floatWithPrecision(weight))
                             put(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID, weightUnitsId)
                         } else {
-                            put(AnimalTable.Columns.BIRTH_WEIGHT, Sql.NULLISH)
-                            put(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID, Sql.ID_NULL)
+                            putNull(AnimalTable.Columns.BIRTH_WEIGHT)
+                            putNull(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID)
                         }
                         put(AnimalTable.Columns.BIRTH_ORDER, birthOrder ?: 0)
                         put(AnimalTable.Columns.REAR_TYPE_ID, rearTypeId)
-                        put(AnimalTable.Columns.WEANED_DATE, Sql.NULLISH)
-                        put(AnimalTable.Columns.DEATH_DATE, Sql.NULLISH)
-                        put(AnimalTable.Columns.DEATH_REASON_ID, Sql.ID_NULL)
+                        putNull(AnimalTable.Columns.WEANED_DATE)
+                        putNull(AnimalTable.Columns.DEATH_DATE)
+                        putNull(AnimalTable.Columns.DEATH_REASON_ID)
                         put(
                             AnimalTable.Columns.SIRE_ID,
                             sireId ?: Animal.unknownSireIdForSpecies(
@@ -833,10 +845,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                 Sex.speciesIdFromSexId(sexId)
                             )
                         )
-                        put(AnimalTable.Columns.FOSTER_DAM_ID, Sql.ID_NULL)
-                        put(AnimalTable.Columns.SURROGATE_DAM_ID, Sql.ID_NULL)
-                        put(AnimalTable.Columns.IS_HAND_REARED, Sql.NULLISH)
-                        put(AnimalTable.Columns.MANAGEMENT_GROUP_ID, Sql.ID_NULL)
+                        putNull(AnimalTable.Columns.FOSTER_DAM_ID)
+                        putNull(AnimalTable.Columns.SURROGATE_DAM_ID)
+                        put(AnimalTable.Columns.IS_HAND_REARED, Sql.booleanValue(false))
+                        putNull(AnimalTable.Columns.MANAGEMENT_GROUP_ID)
                         put(AnimalTable.Columns.CREATED, createdAtDateTimeString)
                         put(AnimalTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
@@ -847,25 +859,24 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalOwnershipHistoryTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalOwnershipHistoryTable.Columns.TRANSFER_DATE, birthDateString)
-                        put(AnimalOwnershipHistoryTable.Columns.FROM_CONTACT_ID, Sql.ID_NULL)
-                        put(AnimalOwnershipHistoryTable.Columns.FROM_COMPANY_ID, Sql.ID_NULL)
-                        put(
-                            AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID,
-                            if (ownerType.isContact) ownerId else EntityId.UNKNOWN
-                        )
-                        put(
-                            AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID,
-                            if (ownerType.isCompany) ownerId else EntityId.UNKNOWN
-                        )
+                        putNull(AnimalOwnershipHistoryTable.Columns.FROM_CONTACT_ID)
+                        putNull(AnimalOwnershipHistoryTable.Columns.FROM_COMPANY_ID)
+                        if (ownerType.isContact) {
+                            put(AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID, ownerId)
+                        } else {
+                            putNull(AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID)
+                        }
+                        if (ownerType.isCompany) {
+                            put(AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID, ownerId)
+                        } else {
+                            putNull(AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID)
+                        }
                         put(
                             AnimalOwnershipHistoryTable.Columns.TRANSFER_REASON_ID,
                             TransferReason.ID_NATURAL_ADDITION
                         )
-                        put(AnimalOwnershipHistoryTable.Columns.SALE_PRICE, 0)
-                        put(
-                            AnimalOwnershipHistoryTable.Columns.SALE_PRICE_UNITS_ID,
-                            UnitOfMeasure.SALE_PRICE_US_DOLLARS
-                        )
+                        putNull(AnimalOwnershipHistoryTable.Columns.SALE_PRICE)
+                        putNull(AnimalOwnershipHistoryTable.Columns.SALE_PRICE_UNITS_ID)
                         put(
                             AnimalOwnershipHistoryTable.Columns.CREATED,
                             createdAtDateTimeString
@@ -881,7 +892,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     null,
                     ContentValues().apply {
                         put(AnimalLocationHistoryTable.Columns.ANIMAL_ID, animalId)
-                        put(AnimalLocationHistoryTable.Columns.FROM_PREMISE_ID, Sql.ID_NULL)
+                        putNull(AnimalLocationHistoryTable.Columns.FROM_PREMISE_ID)
                         put(AnimalLocationHistoryTable.Columns.TO_PREMISE_ID, ownerPremiseId)
                         put(AnimalLocationHistoryTable.Columns.MOVEMENT_DATE, birthDateString)
                         put(AnimalLocationHistoryTable.Columns.CREATED, createdAtDateTimeString)
@@ -907,22 +918,22 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalRegistrationTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalRegistrationTable.Columns.ANIMAL_NAME, animalName)
-                        put(AnimalRegistrationTable.Columns.REGISTRATION_NUMBER, Sql.NULLISH)
-                        put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, 700)
-                        put(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID, Sql.ID_NULL)
-                        put(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID, Sql.ID_NULL)
-                        put(AnimalRegistrationTable.Columns.REGISTRATION_DATE, Sql.NULLISH)
-                        put(AnimalRegistrationTable.Columns.REGISTRATION_DESCRIPTION, Sql.NULLISH)
+                        putNull(AnimalRegistrationTable.Columns.REGISTRATION_NUMBER)
+                        putNull(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID)
+                        putNull(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID)
+                        putNull(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID)
+                        putNull(AnimalRegistrationTable.Columns.REGISTRATION_DATE)
+                        putNull(AnimalRegistrationTable.Columns.REGISTRATION_DESCRIPTION)
                         put(
                             AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID,
                             if (breederTypeCode == Breeder.Type.CONTACT.code) breederId
                             else EntityId.UNKNOWN
-                        )
+                        ) //TODO: EntityId.UNKNOWN usage
                         put(
                             AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID,
                             if (breederTypeCode == Breeder.Type.COMPANY.code) breederId
                             else EntityId.UNKNOWN
-                        )
+                        ) //TODO: EntityId.UNKNOWN usage
                         put(AnimalRegistrationTable.Columns.CREATED, createdAtDateTimeString)
                         put(AnimalRegistrationTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
@@ -972,7 +983,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         null,
                         ContentValues().apply {
                             put(AnimalNoteTable.Columns.ANIMAL_ID, animalId)
-                            put(AnimalNoteTable.Columns.NOTE_TEXT, Sql.NULLISH)
+                            putNull(AnimalNoteTable.Columns.NOTE_TEXT)
                             put(AnimalNoteTable.Columns.PREDEFINED_NOTE_ID, predefinedNoteId)
                             put(AnimalNoteTable.Columns.NOTE_DATE, Sql.formatDate(timeStamp))
                             put(AnimalNoteTable.Columns.NOTE_TIME, Sql.formatTime(timeStamp))
@@ -988,7 +999,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         ContentValues().apply {
                             put(AnimalNoteTable.Columns.ANIMAL_ID, animalId)
                             put(AnimalNoteTable.Columns.NOTE_TEXT, customNote)
-                            put(AnimalNoteTable.Columns.PREDEFINED_NOTE_ID, Sql.NULLISH)
+                            putNull(AnimalNoteTable.Columns.PREDEFINED_NOTE_ID)
                             put(AnimalNoteTable.Columns.NOTE_DATE, Sql.formatDate(timeStamp))
                             put(AnimalNoteTable.Columns.NOTE_TIME, Sql.formatTime(timeStamp))
                             put(AnimalNoteTable.Columns.CREATED, createdAtDateTimeString)
@@ -1094,14 +1105,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     put(AnimalIdInfoTable.Columns.IS_OFFICIAL_ID, Sql.booleanValue(isOfficial))
                     put(AnimalIdInfoTable.Columns.DATE_ON, Sql.formatDate(timeStampOn))
                     put(AnimalIdInfoTable.Columns.TIME_ON, Sql.formatTime(timeStampOn))
-                    put(AnimalIdInfoTable.Columns.DATE_OFF, Sql.NULLISH)
-                    put(AnimalIdInfoTable.Columns.TIME_OFF, Sql.NULLISH)
-                    put(AnimalIdInfoTable.Columns.REMOVE_REASON_ID, Sql.NULLISH)
-                    if (scrapieFlockId != null) {
-                        put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, scrapieFlockId)
-                    } else {
-                        put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, Sql.NULLISH)
-                    }
+                    putNull(AnimalIdInfoTable.Columns.DATE_OFF)
+                    putNull(AnimalIdInfoTable.Columns.TIME_OFF)
+                    putNull(AnimalIdInfoTable.Columns.REMOVE_REASON_ID)
+                    put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, scrapieFlockId)
                     put(AnimalIdInfoTable.Columns.CREATED, createdAtDateTimeString)
                     put(AnimalIdInfoTable.Columns.MODIFIED, createdAtDateTimeString)
                 }
@@ -1127,11 +1134,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 put(AnimalIdInfoTable.Columns.FEMALE_ID_COLOR_ID, colorId)
                 put(AnimalIdInfoTable.Columns.ID_LOCATION_ID, locationId)
                 put(AnimalIdInfoTable.Columns.NUMBER, number)
-                if (scrapieFlockId != null) {
-                    put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, scrapieFlockId)
-                } else {
-                    put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, Sql.NULLISH)
-                }
+                put(AnimalIdInfoTable.Columns.SCRAPIE_FLOCK_ID, scrapieFlockId)
                 put(AnimalIdInfoTable.Columns.REMOVE_REASON_ID, IdRemoveReason.ID_CORRECT_TAG_DATA)
                 put(AnimalIdInfoTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
             },
@@ -1231,8 +1234,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ContentValues().apply {
                     put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
                     put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, ageInDays)
-                    put(AnimalEvaluationTable.Columns.ANIMAL_RANK, Sql.NULLISH)
-                    put(AnimalEvaluationTable.Columns.NUMBER_RANKED, Sql.NULLISH)
+                    putNull(AnimalEvaluationTable.Columns.ANIMAL_RANK)
+                    putNull(AnimalEvaluationTable.Columns.NUMBER_RANKED)
                     put(AnimalEvaluationTable.Columns.EVAL_DATE, Sql.formatDate(timeStamp))
                     put(AnimalEvaluationTable.Columns.EVAL_TIME, Sql.formatTime(timeStamp))
                     put(AnimalEvaluationTable.Columns.CREATED, createdAtDateTimeString)
@@ -1339,11 +1342,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTissueTestRequestTable.Columns.SAMPLE_TAKEN_ID, tissueSampleTakenId)
                         put(AnimalTissueTestRequestTable.Columns.TEST_ID, tissueTestId)
                         put(AnimalTissueTestRequestTable.Columns.LABORATORY_ID, laboratoryId)
-                        put(AnimalTissueTestRequestTable.Columns.LABORATORY_ACCESSION_ID, Sql.NULLISH)
-                        put(AnimalTissueTestRequestTable.Columns.TEST_RESULTS, Sql.NULLISH)
-                        put(AnimalTissueTestRequestTable.Columns.TEST_RESULTS_DATE, Sql.NULLISH)
-                        put(AnimalTissueTestRequestTable.Columns.TEST_RESULTS_TIME, Sql.NULLISH)
-                        put(AnimalTissueTestRequestTable.Columns.ANIMAL_EXTERNAL_FILE_ID, -1)
+                        putNull(AnimalTissueTestRequestTable.Columns.LABORATORY_ACCESSION_ID)
+                        putNull(AnimalTissueTestRequestTable.Columns.TEST_RESULTS)
+                        putNull(AnimalTissueTestRequestTable.Columns.TEST_RESULTS_DATE)
+                        putNull(AnimalTissueTestRequestTable.Columns.TEST_RESULTS_TIME)
+                        putNull(AnimalTissueTestRequestTable.Columns.ANIMAL_EXTERNAL_FILE_ID)
                         put(AnimalTissueTestRequestTable.Columns.CREATED, createdAtDateTimeString)
                         put(AnimalTissueTestRequestTable.Columns.MODIFIED, createdAtDateTimeString)
                     }
@@ -1385,7 +1388,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalLocationHistoryTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalLocationHistoryTable.Columns.MOVEMENT_DATE, deathDateString)
                         put(AnimalLocationHistoryTable.Columns.FROM_PREMISE_ID, animalLastPremiseId)
-                        put(AnimalLocationHistoryTable.Columns.TO_PREMISE_ID, 0)
+                        putNull(AnimalLocationHistoryTable.Columns.TO_PREMISE_ID)
                         put(AnimalLocationHistoryTable.Columns.CREATED, timeStampString)
                         put(AnimalLocationHistoryTable.Columns.MODIFIED, timeStampString)
                     }
@@ -1421,63 +1424,63 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, ageInDays)
-                        put(AnimalEvaluationTable.Columns.ANIMAL_RANK, Sql.NULLISH)
-                        put(AnimalEvaluationTable.Columns.NUMBER_RANKED, Sql.NULLISH)
+                        putNull(AnimalEvaluationTable.Columns.ANIMAL_RANK)
+                        putNull(AnimalEvaluationTable.Columns.NUMBER_RANKED)
                         put(AnimalEvaluationTable.Columns.EVAL_DATE, dateString)
                         put(AnimalEvaluationTable.Columns.EVAL_TIME, timeString)
                         put(AnimalEvaluationTable.Columns.CREATED, timeStampString)
                         put(AnimalEvaluationTable.Columns.MODIFIED, timeStampString)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_01, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_02, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_03, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_04, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_05, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_06, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_07, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_08, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_09, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_10, 0)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_01)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_02)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_03)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_04)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_05)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_06)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_07)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_08)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_09)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_10)
                         put(
                             AnimalEvaluationTable.Columns.TRAIT_ID_11,
                             EvalTrait.UNIT_TRAIT_ID_WEIGHT
                         )
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_12, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_13, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_14, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_15, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_16, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_17, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_18, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_19, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_20, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_01, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_02, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_03, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_04, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_05, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_06, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_07, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_08, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_09, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_10, 0)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_12)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_13)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_14)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_15)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_16)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_17)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_18)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_19)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_20)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_01)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_02)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_03)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_04)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_05)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_06)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_07)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_08)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_09)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_10)
                         put(
                             AnimalEvaluationTable.Columns.TRAIT_SCORE_11,
                             Sql.floatForUnitEvalTrait(weight)
                         )
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_12, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_13, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_14, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_15, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_16, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_17, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_18, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_19, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_20, 0)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_12)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_13)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_14)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_15)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_16)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_17)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_18)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_19)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_20)
                         put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11, weightUnits.id)
-                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_12, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_13, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15, 0)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_12)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_13)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15)
                     }
                 )
                 setTransactionSuccessful()
@@ -1508,78 +1511,78 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, 0)
-                        put(AnimalEvaluationTable.Columns.ANIMAL_RANK, Sql.NULLISH)
-                        put(AnimalEvaluationTable.Columns.NUMBER_RANKED, Sql.NULLISH)
+                        putNull(AnimalEvaluationTable.Columns.ANIMAL_RANK)
+                        putNull(AnimalEvaluationTable.Columns.NUMBER_RANKED)
                         put(AnimalEvaluationTable.Columns.EVAL_DATE, dateString)
                         put(AnimalEvaluationTable.Columns.EVAL_TIME, timeString)
                         put(AnimalEvaluationTable.Columns.CREATED, timeStampString)
                         put(AnimalEvaluationTable.Columns.MODIFIED, timeStampString)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_01, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_02, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_03, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_04, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_05, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_06, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_07, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_08, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_09, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_10, 0)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_01)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_02)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_03)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_04)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_05)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_06)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_07)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_08)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_09)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_10)
                         if (birthWeight != null && birthWeightUnitsId != null) {
                             put(
                                 AnimalEvaluationTable.Columns.TRAIT_ID_11,
                                 EvalTrait.UNIT_TRAIT_ID_WEIGHT
                             )
                         } else {
-                            put(AnimalEvaluationTable.Columns.TRAIT_ID_11, 0)
+                            putNull(AnimalEvaluationTable.Columns.TRAIT_ID_11)
                         }
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_12, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_13, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_14, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_15, 0)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_12)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_13)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_14)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_15)
                         put(AnimalEvaluationTable.Columns.TRAIT_ID_16, EvalTrait.TRAIT_ID_LAMB_EASE)
                         put(
                             AnimalEvaluationTable.Columns.TRAIT_ID_17,
                             EvalTrait.TRAIT_ID_SUCK_REFLEX
                         )
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_18, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_19, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_ID_20, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_01, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_02, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_03, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_04, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_05, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_06, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_07, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_08, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_09, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_10, 0)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_18)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_19)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_ID_20)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_01)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_02)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_03)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_04)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_05)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_06)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_07)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_08)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_09)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_10)
                         if (birthWeight != null && birthWeightUnitsId != null) {
                             put(
                                 AnimalEvaluationTable.Columns.TRAIT_SCORE_11,
                                 Sql.floatForUnitEvalTrait(birthWeight)
                             )
                         } else {
-                            put(AnimalEvaluationTable.Columns.TRAIT_SCORE_11, 0)
+                            putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_11)
                         }
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_12, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_13, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_14, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_15, 0)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_12)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_13)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_14)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_15)
                         put(AnimalEvaluationTable.Columns.TRAIT_SCORE_16, lambEaseId)
                         put(AnimalEvaluationTable.Columns.TRAIT_SCORE_17, suckReflexId)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_18, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_19, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_SCORE_20, 0)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_18)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_19)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_SCORE_20)
                         if (birthWeight != null && birthWeightUnitsId != null) {
                             put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11, birthWeightUnitsId)
                         } else {
-                            put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11, 0)
+                            putNull(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_11)
                         }
-                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_12, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_13, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14, 0)
-                        put(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15, 0)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_12)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_13)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_14)
+                        putNull(AnimalEvaluationTable.Columns.TRAIT_UNITS_ID_15)
                     }
                 )
                 setTransactionSuccessful()
@@ -1611,7 +1614,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalDrugTable.Columns.DRUG_LOT_ID, drugLotId)
                         put(AnimalDrugTable.Columns.LOCATION_ID, drugLocationId)
                         put(AnimalDrugTable.Columns.DOSAGE, drugDosage)
-                        putOrNull(AnimalDrugTable.Columns.OFF_LABEL_DRUG_ID, offLabelDrugDoseId)
+                        put(AnimalDrugTable.Columns.OFF_LABEL_DRUG_ID, offLabelDrugDoseId)
                         put(AnimalDrugTable.Columns.DATE_ON, dateString)
                         put(AnimalDrugTable.Columns.TIME_ON, timeString)
                         putNull(AnimalDrugTable.Columns.DATE_OFF)
@@ -1659,15 +1662,12 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             null,
                             ContentValues().apply {
                                 put(AnimalFemaleBreedingTable.Columns.ANIMAL_ID, weanedDamId)
-                                put(AnimalFemaleBreedingTable.Columns.MALE_BREEDING_ID, Sql.ID_NULL)
-                                put(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES, Sql.NULLISH)
-                                put(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE, Sql.NULLISH)
-                                put(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME, Sql.NULLISH)
-                                put(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH, Sql.NULLISH)
-                                put(
-                                    AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN,
-                                    Sql.NULLISH
-                                )
+                                putNull(AnimalFemaleBreedingTable.Columns.MALE_BREEDING_ID)
+                                putNull(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES)
+                                putNull(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE)
+                                putNull(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME)
+                                putNull(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH)
+                                put(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN, 0)
                                 put(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED, 0)
                                 put(AnimalFemaleBreedingTable.Columns.CREATED, timeStampString)
                                 put(AnimalFemaleBreedingTable.Columns.MODIFIED, timeStampString)
@@ -1719,7 +1719,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         val calculationMethodId = cursor.getEntityId(GeneticCharacteristicCalculationMethodTable.Columns.ID)
         val calculationMethodName = cursor.getString(GeneticCharacteristicCalculationMethodTable.Columns.NAME)
         val date = cursor.getLocalDate(AnimalGeneticCharacteristicTable.Columns.DATE)
-        val time = cursor.getLocalTime(AnimalGeneticCharacteristicTable.Columns.TIME)
+        val time = cursor.getOptLocalTime(AnimalGeneticCharacteristicTable.Columns.TIME)
         val codonFromId = Codon.fromId(characteristicId)
         val characteristic: GeneticCharacteristic? = when {
             codonFromId != null -> {
@@ -1800,17 +1800,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     companion object {
 
-        private const val COLUMN_NAME_EID_EXISTS = "eid_exists"
-        private const val COLUMN_FEMALE_BREEDING_EXISTS = "female_breeding_exists"
+        private val COLUMN_NAME_EID_EXISTS = Column.NotNull("eid_exists")
+        private val COLUMN_FEMALE_BREEDING_EXISTS = Column.NotNull("female_breeding_exists")
 
-        private const val SQL_QUERY_ANIMAL_NAME =
+        private val SQL_QUERY_ANIMAL_NAME get() =
             """SELECT
                 ${AnimalTable.Columns.ID},
                 ${AnimalTable.Columns.NAME}
                 FROM ${AnimalTable.NAME}
                 WHERE ${AnimalTable.Columns.ID} = ?"""
 
-        private const val SQL_QUERY_ANIMAL_IDS =
+        private val SQL_QUERY_ANIMAL_IDS get() =
             """SELECT * FROM ${AnimalIdInfoTable.NAME}
                 JOIN ${IdColorTable.NAME} 
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.MALE_ID_COLOR_ID} = ${IdColorTable.NAME}.${IdColorTable.Columns.ID}
@@ -1824,7 +1824,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     OR ${AnimalIdInfoTable.Columns.DATE_OFF} = ''
                 )"""
 
-        private const val SQL_QUERY_FLOCK_PREFIX_FOR_ANIMAL =
+        private val SQL_QUERY_FLOCK_PREFIX_FOR_ANIMAL get() =
             """SELECT
                 ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.PREFIX}
                 FROM ${FlockPrefixTable.NAME}
@@ -1834,7 +1834,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 WHERE ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.ANIMAL_ID} = ?1
                 AND ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.REGISTRY_COMPANY_ID} = ?2"""
 
-        private const val SQL_QUERY_ANIMAL_SPECIES_ID =
+        private val SQL_QUERY_ANIMAL_SPECIES_ID get() =
             """SELECT 
                 ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID}
                 FROM ${AnimalTable.NAME}
@@ -1845,7 +1845,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?
                 LIMIT 1"""
 
-        private const val SQL_QUERY_ANIMAL_SPECIES =
+        private val SQL_QUERY_ANIMAL_SPECIES get() =
             """SELECT *FROM ${AnimalTable.NAME}
                 JOIN ${SexTable.NAME} ON ${SexTable.NAME}.${SexTable.Columns.ID} = 
                     ${AnimalTable.NAME}.${AnimalTable.Columns.SEX_ID}
@@ -1854,14 +1854,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?
                 LIMIT 1"""
 
-        private const val SQL_QUERY_EXISTENCE_OF_EID =
+        private val SQL_QUERY_EXISTENCE_OF_EID get() =
             """SELECT EXISTS (
                 SELECT 1 FROM ${AnimalIdInfoTable.NAME}
                 WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = "${IdType.ID_TYPE_ID_EID_RAW}"
                     AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
                 ) AS ${COLUMN_NAME_EID_EXISTS}"""
 
-        private const val SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID =
+        private val SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID get() =
             """SELECT EXISTS (
                 SELECT 1 FROM ${AnimalIdInfoTable.NAME}
                 WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = "${IdType.ID_TYPE_ID_EID_RAW}"
@@ -1869,34 +1869,34 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     AND ${AnimalIdInfoTable.Columns.ID} != ?
                 ) AS ${COLUMN_NAME_EID_EXISTS}"""
 
-        private const val SQL_QUERY_EXISTENCE_OF_FEMALE_BREEDING =
+        private val SQL_QUERY_EXISTENCE_OF_FEMALE_BREEDING get() =
             """SELECT EXISTS (
                 SELECT 1 FROM ${AnimalFemaleBreedingTable.NAME}
                 WHERE ${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?)
                 AS ${COLUMN_FEMALE_BREEDING_EXISTS}"""
 
-        private const val SQL_PREPEND_BIRTHED_ANIMAL_SEX_ABBR_TO_BIRTHING_NOTES =
+        private val SQL_PREPEND_BIRTHED_ANIMAL_SEX_ABBR_TO_BIRTHING_NOTES get() =
             """UPDATE ${AnimalFemaleBreedingTable.NAME}
                 SET ${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} =
                 ?2 || COALESCE(${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES}, ' '),
                 ${AnimalFemaleBreedingTable.Columns.MODIFIED} = ?3
                 WHERE ${AnimalFemaleBreedingTable.Columns.ID} = ?1"""
 
-        private const val  SQL_INCREMENT_FEMALE_BREEDING_NUMBER_BORN =
+        private val SQL_INCREMENT_FEMALE_BREEDING_NUMBER_BORN get() =
             """UPDATE ${AnimalFemaleBreedingTable.NAME}
                 SET ${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN} =
                 ${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN} + 1,
                 ${AnimalFemaleBreedingTable.Columns.MODIFIED} = ?2
                 WHERE ${AnimalFemaleBreedingTable.Columns.ID} = ?1"""
 
-        private const val SQL_INCREMENT_FEMALE_BREEDING_NUMBER_WEANED =
+        private val SQL_INCREMENT_FEMALE_BREEDING_NUMBER_WEANED get() =
             """UPDATE ${AnimalFemaleBreedingTable.NAME}
                 SET ${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED} =
                 ${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED} + 1,
                 ${AnimalFemaleBreedingTable.Columns.MODIFIED} = ?2
                 WHERE ${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?1"""
 
-        private const val SQL_QUERY_DAM_ID_FOR_WEANING =
+        private val SQL_QUERY_DAM_ID_FOR_WEANING get() =
             """SELECT
                 COALESCE(
                     CASE
@@ -1922,7 +1922,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 FROM ${AnimalTable.NAME}
                 WHERE ${AnimalTable.Columns.ID} = ?"""
 
-        private const val SQL_QUERY_ANIMAL_NOTE_HISTORY =
+        private val SQL_QUERY_ANIMAL_NOTE_HISTORY get() =
             """SELECT
                 ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.ID},
                 ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.ANIMAL_ID},
@@ -1939,7 +1939,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ORDER BY ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_DATE} DESC,
                     ${AnimalNoteTable.NAME}.${AnimalNoteTable.Columns.NOTE_TIME} DESC"""
 
-        private const val SQL_QUERY_ANIMAL_DRUG_HISTORY =
+        private val SQL_QUERY_ANIMAL_DRUG_HISTORY get() =
             """SELECT
                 ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.ID},
                 ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.ANIMAL_ID},
@@ -1961,7 +1961,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ORDER BY ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.DATE_ON} DESC,
                     ${AnimalDrugTable.NAME}.${AnimalDrugTable.Columns.TIME_ON} DESC"""
 
-        private const val SQL_QUERY_ANIMAL_TISSUE_SAMPLE_HISTORY =
+        private val SQL_QUERY_ANIMAL_TISSUE_SAMPLE_HISTORY get() =
             """SELECT
                 ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ID},
                 ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ANIMAL_ID},
@@ -1978,7 +1978,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ORDER BY ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE} DESC,
                     ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME} DESC"""
 
-        private const val SQL_QUERY_ANIMAL_TISSUE_TEST_HISTORY =
+        private val SQL_QUERY_ANIMAL_TISSUE_TEST_HISTORY get() =
             """SELECT
                 ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.ID},
                 ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.ANIMAL_ID},
@@ -2006,7 +2006,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ORDER BY ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE} DESC,
                     ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME} DESC"""
 
-        private const val SQL_QUERY_ANIMAL_PARENTAGE =
+        private val SQL_QUERY_ANIMAL_PARENTAGE get() =
             """WITH
                 cte_animal_trait_ids AS (
                     SELECT 
@@ -2213,7 +2213,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     LEFT OUTER JOIN cte_sire_owner_ids
                     LEFT OUTER JOIN cte_dam_owner_ids"""
 
-        const val SQL_QUERY_ANIMAL_BREEDING_FOR_ANIMAL =
+        val SQL_QUERY_ANIMAL_BREEDING_FOR_ANIMAL get() =
             """SELECT
                  ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ID},
                  ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID},
@@ -2228,7 +2228,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 WHERE ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID} = ?
                 ORDER BY ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_PERCENTAGE} DESC"""
 
-        private const val SQL_QUERY_ANIMAL_BREEDERS =
+        private val SQL_QUERY_ANIMAL_BREEDERS get() =
             """WITH
                 cte_animal_trait_ids AS (
                     SELECT
@@ -2464,13 +2464,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     LEFT OUTER JOIN cte_sire_breeder_ids
                     LEFT OUTER JOIN cte_dam_breeder_ids"""
 
-        const val SQL_QUERY_ANIMAL_ALERTS =
+        val SQL_QUERY_ANIMAL_ALERTS get() =
             """SELECT * FROM ${AnimalAlertTable.NAME}
                 WHERE ${AnimalAlertTable.Columns.ANIMAL_ID} = ?
                 ORDER BY ${AnimalAlertTable.Columns.ALERT_DATE} DESC,
                     ${AnimalAlertTable.Columns.ALERT_TIME} DESC"""
 
-        const val SQL_QUERY_GENETIC_CHARACTERISTICS =
+        val SQL_QUERY_GENETIC_CHARACTERISTICS get() =
             """SELECT * FROM ${AnimalGeneticCharacteristicTable.NAME}
                 JOIN ${GeneticCharacteristicCalculationMethodTable.NAME}
                 ON ${AnimalGeneticCharacteristicTable.NAME}.${AnimalGeneticCharacteristicTable.Columns.CALCULATION_ID} =
@@ -2483,7 +2483,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalGeneticCharacteristicTable.Columns.DATE} DESC,
                 ${AnimalGeneticCharacteristicTable.Columns.TIME} DESC"""
 
-        const val SQL_QUERY_CODON_CHARACTERISTIC_FOR_ANIMAL =
+        val SQL_QUERY_CODON_CHARACTERISTIC_FOR_ANIMAL get() =
             """SELECT
                  ${AnimalGeneticCharacteristicTable.Columns.ID},
                  ${AnimalGeneticCharacteristicTable.Columns.ANIMAL_ID},
@@ -2503,7 +2503,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 AND ${AnimalGeneticCharacteristicTable.Columns.TABLE_ID} = ?2
                 ORDER BY ${Sql.Columns.PRIORITY} DESC"""
 
-        const val SQL_QUERY_FEMALE_BREEDING_HISTORY =
+        val SQL_QUERY_FEMALE_BREEDING_HISTORY get() =
             """SELECT
                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ID},
                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID},
@@ -2539,7 +2539,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} <> ''
                 ORDER BY EVENT_DATE DESC, EVENT_TIME DESC"""
 
-        private const val SQL_QUERY_ANIMAL_FEMALE_BREEDING =
+        private val SQL_QUERY_ANIMAL_FEMALE_BREEDING get() =
             """SELECT
                  ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ID},
                  ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID},
@@ -2568,7 +2568,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${ServiceTypeTable.NAME}.${ServiceTypeTable.Columns.ID}
                 WHERE ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?"""
 
-        private const val SQL_QUERY_POTENTIAL_SIRES_BY_DAM_ID =
+        private val SQL_QUERY_POTENTIAL_SIRES_BY_DAM_ID get() =
             """SELECT
                 ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ID},
                 ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ANIMAL_ID},
@@ -2584,13 +2584,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         ${ServiceTypeTable.NAME}.${ServiceTypeTable.Columns.ID}
                 WHERE ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?"""
 
-        private const val SQL_QUERY_IDS_OF_OFFSPRING_BORN_TO_DAM_IN_YEAR =
+        private val SQL_QUERY_IDS_OF_OFFSPRING_BORN_TO_DAM_IN_YEAR get() =
             """SELECT ${AnimalTable.Columns.ID}
                 FROM ${AnimalTable.NAME}
                 WHERE ${AnimalTable.Columns.DAM_ID} = ?1
                 AND STRFTIME('%Y', ${AnimalTable.Columns.BIRTH_DATE}) = ?2"""
 
-        private const val SQL_QUERY_STILLBORNS_OF_SEX_FROM_DAM_IN_YEAR =
+        private val SQL_QUERY_STILLBORNS_OF_SEX_FROM_DAM_IN_YEAR get() =
             """SELECT COUNT(*) AS ${Sql.Columns.COUNT}
                 FROM ${AnimalTable.NAME}
                 WHERE ${AnimalTable.Columns.DAM_ID} = ?1
@@ -2610,15 +2610,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 WHERE ${codonTable.Columns.ID} = ?"""
         }
 
-        private const val SQL_QUERY_HORN_TYPE_CHARACTERISTIC =
+        private val SQL_QUERY_HORN_TYPE_CHARACTERISTIC get() =
             """SELECT * FROM ${GeneticHornTypeTable.NAME}
                 WHERE ${GeneticHornTypeTable.Columns.ID} = ?"""
 
-        private const val SQL_QUERY_COAT_COLOR_CHARACTERISTIC =
+        private val SQL_QUERY_COAT_COLOR_CHARACTERISTIC get() =
             """SELECT * FROM ${GeneticCoatColorTable.NAME}
                 WHERE ${GeneticCoatColorTable.Columns.ID} = ?"""
 
-        private const val SQL_QUERY_ANIMAL_BREEDS_PARTITIONED_ANIMAL_ID =
+        private val SQL_QUERY_ANIMAL_BREEDS_PARTITIONED_ANIMAL_ID get() =
             """SELECT
                 ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID},
                 ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.BREED_ID},
@@ -2645,7 +2645,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
          * "animals" do not adhere to the data contract
          * for animal data.
          */
-        private const val SQL_QUERY_ANIMAL_BASIC_INFO =
+        private val SQL_QUERY_ANIMAL_BASIC_INFO get() =
             """SELECT ${AnimalTable.NAME}.${AnimalTable.Columns.ID},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.NAME},
                     ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE},
@@ -2725,7 +2725,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ) AS ${AnimalBreedTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalBreedTable.NAME}.${AnimalBreedTable.Columns.ANIMAL_ID}"""
 
-        private const val ORDER_BY_FOR_ANIMAL_BASIC_INFO =
+        private val ORDER_BY_FOR_ANIMAL_BASIC_INFO get() =
             """ORDER BY
                 ${AnimalTable.NAME}.${AnimalTable.Columns.NAME} ASC,
                 ${AnimalTable.NAME}.${AnimalTable.Columns.ID} ASC,
@@ -2737,14 +2737,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
          * data contract for real animals (animal entries used to track unknown
          * sires, dams, or other marker "objects" in genealogy trees, etc).
          */
-        private const val QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS =
+        private val QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS get() =
             """${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE} IS NOT NULL AND
                ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE} != ''"""
 
-        private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES =
+        private val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES get() =
             """${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ?1"""
 
-        private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE =
+        private val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE get() =
             """${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
                     SELECT ${AnimalIdInfoTable.Columns.ANIMAL_ID}
                     FROM ${AnimalIdInfoTable.NAME}
@@ -2753,14 +2753,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         LIKE '%' || ?3 || '%' ${Sql.ESCAPE_CLAUSE}
                 )"""
 
-        private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE =
+        private val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE get() =
             """${SQL_QUERY_ANIMAL_BASIC_INFO}
                 WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS} 
                 AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
                 AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ID_TYPE}
                 ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
-        private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD =
+        private val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD get() =
             """${SQL_QUERY_ANIMAL_BASIC_INFO}
                 WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS} 
                 AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
@@ -2768,18 +2768,18 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 AND ${SexTable.Columns.STANDARD_ABBREVIATION} = ?4
                 ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
-        private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME =
+        private val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME get() =
             """${AnimalTable.Columns.NAME}
                 LIKE '%' || ?2 || '%' ${Sql.ESCAPE_CLAUSE}"""
 
-        private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME =
+        private val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME get() =
             """${SQL_QUERY_ANIMAL_BASIC_INFO}
                 WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
                 AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
                 AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_NAME}
                 ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
-        private const val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD =
+        private val SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD get() =
             """${SQL_QUERY_ANIMAL_BASIC_INFO}
                 WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
                 AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES}
@@ -2787,16 +2787,16 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 AND ${SexTable.Columns.STANDARD_ABBREVIATION} = ?3
                 ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
-        private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID =
+        private val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID get() =
             """${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 
-        private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID =
+        private val SQL_QUERY_ANIMAL_BASIC_INFO_BY_ANIMAL_ID get() =
             """${SQL_QUERY_ANIMAL_BASIC_INFO}
                 WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
                 AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_ANIMAL_ID}
                 ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
-        private const val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID =
+        private val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID get() =
             """${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
                     SELECT ${AnimalIdInfoTable.Columns.ANIMAL_ID}
                     FROM ${AnimalIdInfoTable.NAME}
@@ -2804,13 +2804,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
                 )"""
 
-        private const val SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID =
+        private val SQL_QUERY_ANIMAL_BASIC_INFO_BY_EID get() =
             """${SQL_QUERY_ANIMAL_BASIC_INFO}
                 WHERE ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}
                 AND ${QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_EID}
                 ${ORDER_BY_FOR_ANIMAL_BASIC_INFO}"""
 
-        private const val SQL_QUERY_ANIMAL_LIFETIME =
+        private val SQL_QUERY_ANIMAL_LIFETIME get() =
             """SELECT
                 ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE},
                 ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE},
@@ -2826,7 +2826,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         END = ${DeathReasonTable.NAME}.${DeathReasonTable.Columns.ID}
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 
-        private const val SQL_QUERY_ANIMAL_REARING =
+        private val SQL_QUERY_ANIMAL_REARING get() =
             """SELECT
                 ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_ORDER},
                 ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID},
@@ -2848,7 +2848,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         END = TABLE_REAR_TYPE.${BirthTypeTable.Columns.ID}
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 
-        private const val SQL_QUERY_ANIMAL_EVALUATIONS = """
+        private val SQL_QUERY_ANIMAL_EVALUATIONS get() = """
             SELECT
                 ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ID},
                 ${AnimalEvaluationTable.NAME}.${AnimalEvaluationTable.Columns.ANIMAL_ID},
@@ -3007,7 +3007,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             val animalBasicInfo = AnimalBasicInfo(
                 id = cursor.getEntityId(AnimalTable.Columns.ID),
                 name = cursor.getString(AnimalTable.Columns.NAME),
-                flockPrefix = cursor.getOptString(FlockPrefixTable.Columns.PREFIX),
+                flockPrefix = cursor.getString(FlockPrefixTable.Columns.PREFIX),
                 ownerName = when {
                     !cursor.isNull(CompanyTable.Columns.NAME) -> {
                         cursor.getString(CompanyTable.Columns.NAME)
@@ -3028,7 +3028,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 sexAbbreviation = cursor.getString(SexTable.Columns.ABBREVIATION),
                 sexStandardName = cursor.getString(SexTable.Columns.STANDARD),
                 sexStandardAbbreviation = cursor.getString(SexTable.Columns.STANDARD_ABBREVIATION),
-                birthDate = cursor.getLocalDate(AnimalTable.Columns.BIRTH_DATE),
+                birthDate = cursor.getOptLocalDate(AnimalTable.Columns.BIRTH_DATE),
                 deathDate = cursor.getOptLocalDate(AnimalTable.Columns.DEATH_DATE),
                 weanedDate = cursor.getOptLocalDate(AnimalTable.Columns.WEANED_DATE)
             )
@@ -3080,28 +3080,28 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             )
         }
 
-        private fun animalWeightFromCursor(cursor: Cursor): AnimalWeight {
-            return AnimalWeight(
-                animalId = cursor.getInt(AnimalLastEvaluationOfTrait.Columns.ANIMAL_ID),
-                weight = cursor.getFloat(AnimalLastEvaluationOfTrait.Columns.TRAIT_VALUE),
-                unitsId = cursor.getInt(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_ID),
-                unitsName = cursor.getString(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_NAME),
-                unitsAbbreviation = cursor.getString(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_ABBREV),
-                weighedOn = cursor.getLocalDate(AnimalLastEvaluationOfTrait.Columns.TRAIT_EVAL_DATE)
+        private fun animalWeightFromCursor(cursor: Cursor): AnimalWeight? {
+            return AnimalWeight.from(
+                animalId = cursor.getOptInt(AnimalLastEvaluationOfTrait.Columns.ANIMAL_ID),
+                weight = cursor.getOptFloat(AnimalLastEvaluationOfTrait.Columns.TRAIT_VALUE),
+                unitsId = cursor.getOptInt(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_ID),
+                unitsName = cursor.getOptString(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_NAME),
+                unitsAbbreviation = cursor.getOptString(AnimalLastEvaluationOfTrait.Columns.TRAIT_UNITS_ABBREV),
+                weighedOn = cursor.getOptLocalDate(AnimalLastEvaluationOfTrait.Columns.TRAIT_EVAL_DATE)
             )
         }
 
         private fun animalNoteFromCursor(cursor: Cursor): AnimalNote {
-            val noteText = cursor.getString(AnimalNoteTable.Columns.NOTE_TEXT)
-            val predefinedNoteId = cursor.getInt(AnimalNoteTable.Columns.PREDEFINED_NOTE_ID)
+            val noteText = cursor.getOptString(AnimalNoteTable.Columns.NOTE_TEXT)
+            val predefinedNoteId = cursor.getOptEntityId(AnimalNoteTable.Columns.PREDEFINED_NOTE_ID)
             val predefinedNoteText = cursor.getOptString(PredefinedNoteTable.Columns.NOTE_TEXT)
             return AnimalNote(
                 id = cursor.getEntityId(AnimalNoteTable.Columns.ID),
                 animalId = cursor.getInt(AnimalNoteTable.Columns.ANIMAL_ID),
                 noteText = when {
-                    predefinedNoteId != 0 && predefinedNoteText != null -> predefinedNoteText
+                    predefinedNoteId != null && predefinedNoteText != null -> predefinedNoteText
                     else -> noteText
-                },
+                } ?: "",
                 noteDate = cursor.getLocalDate(AnimalNoteTable.Columns.NOTE_DATE),
                 noteTime = cursor.getLocalTime(AnimalNoteTable.Columns.NOTE_TIME),
                 predefinedNoteId = predefinedNoteId
@@ -3114,7 +3114,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 animalId = cursor.getInt(AnimalDrugTable.Columns.ANIMAL_ID),
                 drugId = cursor.getInt(AnimalDrugTable.Columns.DRUG_LOT_ID),
                 eventDate = cursor.getLocalDate(AnimalDrugTable.Columns.DATE_ON),
-                eventTime = cursor.getLocalTime(AnimalDrugTable.Columns.TIME_ON),
+                eventTime = cursor.getOptLocalTime(AnimalDrugTable.Columns.TIME_ON),
                 tradeDrugName = cursor.getString(DrugTable.Columns.TRADE_NAME),
                 drugLot = cursor.getString(DrugLotTable.Columns.LOT)
             )
@@ -3127,7 +3127,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 tissueSampleTypeId = cursor.getInt(AnimalTissueSampleTakenTable.Columns.SAMPLE_TYPE_ID),
                 tissueSampleName = cursor.getString(TissueSampleTypeTable.Columns.NAME),
                 eventDate = cursor.getLocalDate(AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE),
-                eventTime = cursor.getLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME)
+                eventTime = cursor.getOptLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME)
             )
         }
 
@@ -3139,20 +3139,20 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 tissueTestName = cursor.getString(TissueTestTable.Columns.NAME),
                 labCompanyName = cursor.getString(CompanyTable.Columns.NAME),
                 eventDate = cursor.getLocalDate(AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE),
-                eventTime = cursor.getLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME)
+                eventTime = cursor.getOptLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME)
             )
         }
 
         private fun animalLifetimeFromCursor(cursor: Cursor): AnimalLifetime {
             val deathDate = cursor.getOptLocalDate(AnimalTable.Columns.DEATH_DATE)
             return AnimalLifetime(
-                birthDate = cursor.getLocalDate(AnimalTable.Columns.BIRTH_DATE),
+                birthDate = cursor.getOptLocalDate(AnimalTable.Columns.BIRTH_DATE),
                 death = when (deathDate) {
                     null -> null
                     else -> AnimalDeath(
                         date = deathDate,
-                        reasonId = cursor.getInt(AnimalTable.Columns.DEATH_REASON_ID),
-                        reason = cursor.getString(DeathReasonTable.Columns.REASON)
+                        reasonId = cursor.getOptInt(AnimalTable.Columns.DEATH_REASON_ID),
+                        reason = cursor.getOptString(DeathReasonTable.Columns.REASON)
                     )
                 }
             )
@@ -3160,48 +3160,94 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
         private fun animalRearingFromCursor(cursor: Cursor): AnimalRearing {
             return AnimalRearing(
-                birthOrder = cursor.getInt(AnimalTable.Columns.BIRTH_ORDER),
+                birthOrder = cursor.getOptInt(AnimalTable.Columns.BIRTH_ORDER) ?: 0,
                 birthTypeId = cursor.getInt(AnimalTable.Columns.BIRTH_TYPE_ID),
                 birthType = cursor.getString(BirthTypeTable.Columns.NAME),
-                rearTypeId = cursor.getInt(AnimalTable.Columns.REAR_TYPE_ID),
+                rearTypeId = cursor.getOptInt(AnimalTable.Columns.REAR_TYPE_ID),
                 rearType = cursor.getOptString(BirthTypeTable.Columns.REAR_TYPE_NAME)
             )
         }
 
         private fun animalParentageFromCursor(cursor: Cursor): AnimalParentage {
             return AnimalParentage(
-                sireAnimalId = cursor.getInt(AnimalTable.Columns.SIRE_ID),
-                sireName = cursor.getString("_SIRE_${AnimalTable.Columns.NAME}"),
-                sireOwnerType = Owner.Type.fromCode(cursor.getInt("_SIRE_${OwnerUnion.Columns.TYPE}")),
-                sireOwnerId = cursor.getInt("_SIRE_${OwnerUnion.Columns.ID}"),
-                sireOwnerName = cursor.getString("_SIRE_${OwnerUnion.Columns.NAME}"),
-                sireFlockPrefixId = cursor.getInt("_SIRE_${FlockPrefixTable.Columns.ID}"),
-                sireFlockPrefix = cursor.getString("_SIRE_${FlockPrefixTable.Columns.PREFIX}"),
-                damAnimalId = cursor.getInt(AnimalTable.Columns.DAM_ID),
-                damName = cursor.getString("_DAM_${AnimalTable.Columns.NAME}"),
-                damOwnerType = Owner.Type.fromCode(cursor.getInt("_DAM_${OwnerUnion.Columns.TYPE}")),
-                damOwnerId = cursor.getInt("_DAM_${OwnerUnion.Columns.ID}"),
-                damOwnerName = cursor.getString("_DAM_${OwnerUnion.Columns.NAME}"),
-                damFlockPrefixId = cursor.getInt("_DAM_${FlockPrefixTable.Columns.ID}"),
-                damFlockPrefix = cursor.getString("_DAM_${FlockPrefixTable.Columns.PREFIX}")
+                sireInfo = ParentInfo.from(
+                    animalId = cursor.getOptEntityId(AnimalTable.Columns.SIRE_ID),
+                    name = cursor.getOptString(Column.Nullable("_SIRE_${AnimalTable.Columns.NAME}")),
+                    ownerType = cursor.getOptInt(Column.Nullable("_SIRE_${OwnerUnion.Columns.TYPE}"))?.let {
+                        Owner.Type.fromCode(it)
+                    },
+                    ownerId = cursor.getOptInt(Column.Nullable("_SIRE_${OwnerUnion.Columns.ID}")),
+                    ownerName = cursor.getOptString(Column.Nullable("_SIRE_${OwnerUnion.Columns.NAME}")),
+                    flockPrefixId = cursor.getOptInt(Column.Nullable("_SIRE_${FlockPrefixTable.Columns.ID}")),
+                    flockPrefix = cursor.getOptString(Column.Nullable("_SIRE_${FlockPrefixTable.Columns.PREFIX}"))
+                ),
+                damInfo = ParentInfo.from(
+                    animalId = cursor.getOptEntityId(AnimalTable.Columns.DAM_ID),
+                    name = cursor.getOptString(Column.Nullable("_DAM_${AnimalTable.Columns.NAME}")),
+                    ownerType = cursor.getOptInt(Column.Nullable("_DAM_${OwnerUnion.Columns.TYPE}"))?.let {
+                        Owner.Type.fromCode(it)
+                    },
+                    ownerId = cursor.getOptInt(Column.Nullable("_DAM_${OwnerUnion.Columns.ID}")),
+                    ownerName = cursor.getOptString(Column.Nullable("_DAM_${OwnerUnion.Columns.NAME}")),
+                    flockPrefixId = cursor.getOptInt(Column.Nullable("_DAM_${FlockPrefixTable.Columns.ID}")),
+                    flockPrefix = cursor.getOptString(Column.Nullable("_DAM_${FlockPrefixTable.Columns.PREFIX}"))
+                )
             )
         }
 
         private fun animalBreedersFromCursor(cursor: Cursor): AnimalBreeders {
             return AnimalBreeders(
-                animalId = cursor.getInt(AnimalTable.Columns.ID),
-                breederId = cursor.getInt(AnimalRegistrationTable.Columns.BREEDER_ID),
-                breederType = Breeder.Type.fromCode(cursor.getInt(AnimalRegistrationTable.Columns.BREEDER_TYPE_ID)),
-                breederName = cursor.getString(AnimalRegistrationTable.Columns.BREEDER_NAME),
-                sireId = cursor.getInt(AnimalTable.Columns.SIRE_ID),
-                sireBreederId = cursor.getInt("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}"),
-                sireBreederType = Breeder.Type.fromCode(cursor.getInt("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID}")),
-                sireBreederName = cursor.getString("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_NAME}"),
-                damId = cursor.getInt(AnimalTable.Columns.DAM_ID),
-                damBreederId = cursor.getInt("_DAM_${AnimalRegistrationTable.Columns.BREEDER_ID}"),
-                damBreederType = Breeder.Type.fromCode(cursor.getInt("_DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID}")),
-                damBreederName = cursor.getString("_DAM_${AnimalRegistrationTable.Columns.BREEDER_NAME}"),
+                animalBreederInfo = BreederInfo.from(
+                    animalId = cursor.getOptEntityId(AnimalTable.Columns.ID),
+                    breederId = cursor.getOptEntityId(AnimalRegistrationTable.Columns.BREEDER_ID),
+                    breederType = Breeder.Type.fromCode(cursor.getInt(AnimalRegistrationTable.Columns.BREEDER_TYPE_ID)),
+                    breederName = cursor.getString(AnimalRegistrationTable.Columns.BREEDER_NAME)
+                ),
+                sireBreederInfo = BreederInfo.from(
+                    animalId = cursor.getOptEntityId(AnimalTable.Columns.SIRE_ID),
+                    breederId = cursor.getOptEntityId(Column.Nullable("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}")),
+                    breederType = cursor.getOptInt(Column.Nullable("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID}"))?.let {
+                        Breeder.Type.fromCode(it)
+                    },
+                    breederName = cursor.getOptString(Column.Nullable("_SIRE_${AnimalRegistrationTable.Columns.BREEDER_NAME}")),
+                ),
+                damBreederInfo = BreederInfo.from(
+                    animalId = cursor.getOptEntityId(AnimalTable.Columns.DAM_ID),
+                    breederId = cursor.getOptEntityId(Column.Nullable("_DAM_${AnimalRegistrationTable.Columns.BREEDER_ID}")),
+                    breederType = cursor.getOptInt(Column.Nullable("_DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID}"))?.let {
+                        Breeder.Type.fromCode(it)
+                    },
+                    breederName = cursor.getOptString(Column.Nullable("_DAM_${AnimalRegistrationTable.Columns.BREEDER_NAME}")),
+                )
             )
+        }
+
+        private fun traitIdColumnFor(traitNumber: Int): Column.Nullable {
+            return Column.Nullable("trait_${traitNumber}_id")
+        }
+
+        private fun traitNameColumnFor(traitNumber: Int): Column.Nullable {
+            return Column.Nullable("trait_${traitNumber}_name")
+        }
+
+        private fun traitScoreColumnFor(traitNumber: Int): Column.Nullable {
+            return Column.Nullable("trait_${traitNumber}_score")
+        }
+
+        private fun traitUnitsIdColumnFor(traitNumber: Int): Column.Nullable {
+            return Column.Nullable("trait_${traitNumber}_units_id")
+        }
+
+        private fun traitUnitsAbbrColumnFor(traitNumber: Int): Column.Nullable {
+            return Column.Nullable("trait_${traitNumber}_units_abbrev")
+        }
+
+        private fun traitOptionIdColumnFor(traitNumber: Int): Column.Nullable {
+            return Column.Nullable("trait_${traitNumber}_option_id")
+        }
+
+        private fun traitOptionNameColumnFor(traitNumber: Int): Column.Nullable {
+            return Column.Nullable("trait_${traitNumber}_option_name")
         }
 
         private fun animalEvaluationFromCursor(cursor: Cursor): AnimalEvaluation {
@@ -3209,35 +3255,39 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             val entries = mutableListOf<AnimalEvaluation.Entry?>()
 
             fun captureScoredTraitFor(traitNumber: Int, cursor: Cursor): AnimalEvaluation.ScoreEntry? {
-                val traitId = cursor.getEntityId("trait_${traitNumber}_id")
-                    .takeIf { it.isValid } ?: return null
-                val traitName = cursor.getOptString("trait_${traitNumber}_name")
+                val traitId = cursor.getOptEntityId(traitIdColumnFor(traitNumber))
+                    .takeIf { it?.isValid == true } ?: return null
+                val traitName = cursor.getOptString(traitNameColumnFor(traitNumber))
                     ?: "Unknown Trait: $traitId"
-                val traitScore = cursor.getInt("trait_${traitNumber}_score")
+                val traitScore = cursor.getOptInt(traitScoreColumnFor(traitNumber)) ?: 0
                 return AnimalEvaluation.ScoreEntry(traitId, traitName, traitScore)
             }
 
             fun captureUnitsTraitFor(traitNumber: Int, cursor: Cursor): AnimalEvaluation.UnitsEntry? {
-                val traitId = cursor.getEntityId("trait_${traitNumber}_id")
-                    .takeIf { it.isValid } ?: return null
-                val traitName = cursor.getOptString("trait_${traitNumber}_name")
+                val traitId = cursor.getOptEntityId(traitIdColumnFor(traitNumber))
+                    .takeIf { it?.isValid == true } ?: return null
+                val traitName = cursor.getOptString(traitNameColumnFor(traitNumber))
                     ?: "Unknown Trait: $traitId"
-                val traitScore = cursor.getFloat("trait_${traitNumber}_score")
-                val unitsId = cursor.getInt("trait_${traitNumber}_units_id")
-                val unitsAbbr = cursor.getOptString("trait_${traitNumber}_units_abbrev")
+                val traitScore = cursor.getOptFloat(traitScoreColumnFor(traitNumber))
+                val unitsId = cursor.getOptInt(traitUnitsIdColumnFor(traitNumber))
+                val unitsAbbr = cursor.getOptString(traitUnitsAbbrColumnFor(traitNumber))
                     ?: "???:$unitsId"
-                return AnimalEvaluation.UnitsEntry(traitId, traitName, traitScore, unitsId, unitsAbbr)
+                return if (traitScore != null && unitsId != null) {
+                    AnimalEvaluation.UnitsEntry(traitId, traitName, traitScore, unitsId, unitsAbbr)
+                } else { null }
             }
 
             fun captureOptionTraitFor(traitNumber: Int, cursor: Cursor): AnimalEvaluation.OptionEntry? {
-                val traitId = cursor.getEntityId("trait_${traitNumber}_id")
-                    .takeIf { it.isValid } ?: return null
-                val traitName = cursor.getOptString("trait_${traitNumber}_name")
+                val traitId = cursor.getOptEntityId(traitIdColumnFor(traitNumber))
+                    .takeIf { it?.isValid == true } ?: return null
+                val traitName = cursor.getOptString(traitNameColumnFor(traitNumber))
                     ?: "Unknown Trait: $traitId"
-                val optionId = cursor.getInt("trait_${traitNumber}_option_id")
-                val optionName = cursor.getOptString("trait_${traitNumber}_option_name")
+                val optionId = cursor.getOptInt(traitOptionIdColumnFor(traitNumber))
+                val optionName = cursor.getOptString(traitOptionNameColumnFor(traitNumber))
                     ?: "Unknown Option: $optionId"
-                return AnimalEvaluation.OptionEntry(traitId, traitName, optionId, optionName)
+                return if (optionId != null) {
+                    AnimalEvaluation.OptionEntry(traitId, traitName, optionId, optionName)
+                } else { null }
             }
 
             for (traitNumber: Int in 1..10) {
@@ -3254,8 +3304,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 id = cursor.getEntityId(AnimalEvaluationTable.Columns.ID),
                 animalId = cursor.getInt(AnimalEvaluationTable.Columns.ANIMAL_ID),
                 traits = entries.filterNotNull(),
-                rank = cursor.getInt(AnimalEvaluationTable.Columns.ANIMAL_RANK),
-                numberRanked = cursor.getInt(AnimalEvaluationTable.Columns.NUMBER_RANKED),
+                animalRank = AnimalEvaluation.Rank.from(
+                    rank = cursor.getOptInt(AnimalEvaluationTable.Columns.ANIMAL_RANK),
+                    numberRanked = cursor.getOptInt(AnimalEvaluationTable.Columns.NUMBER_RANKED),
+                ),
                 evalDate = cursor.getLocalDate(AnimalEvaluationTable.Columns.EVAL_DATE),
                 evalTime = cursor.getLocalTime(AnimalEvaluationTable.Columns.EVAL_TIME)
             )
@@ -3307,9 +3359,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             return FemaleBreedingHistoryEntry(
                 femaleBreedingId = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ID),
                 animalId = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ANIMAL_ID),
-                birthingNotes = cursor.getString(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES),
-                eventDate = cursor.getLocalDate("EVENT_DATE"),
-                eventTime = cursor.getLocalTime("EVENT_TIME"),
+                birthingNotes = cursor.getOptString(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES),
+                eventDate = cursor.getLocalDate(Column.NotNull("EVENT_DATE")),
+                eventTime = cursor.getLocalTime(Column.NotNull("EVENT_TIME")),
             )
         }
 
@@ -3328,19 +3380,19 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             return AnimalFemaleBreeding(
                 id = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ID),
                 animalId = cursor.getEntityId(
-                    "${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID}"
+                    Column.NotNull("${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID}")
                 ),
                 birthingDate = cursor.getOptLocalDate(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE),
                 birthingTime = cursor.getOptLocalTime(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME),
                 birthingNotes = cursor.getOptString(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES) ?: "",
                 numberOfAnimalsBorn = cursor.getInt(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_BORN),
                 numberOfAnimalsWeaned = cursor.getInt(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED),
-                gestationLength = cursor.getInt(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH),
+                gestationLength = cursor.getOptInt(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH),
                 maleBreeding = cursor.takeIf { !it.isNull(AnimalMaleBreedingTable.Columns.ID) }?.let {
                     AnimalMaleBreeding(
                         id = cursor.getEntityId(AnimalMaleBreedingTable.Columns.ID),
                         animalId = cursor.getEntityId(
-                            "${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ANIMAL_ID}"
+                            Column.NotNull("${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ANIMAL_ID}")
                         ),
                         dateIn = cursor.getLocalDate(AnimalMaleBreedingTable.Columns.DATE_IN),
                         timeIn = cursor.getLocalTime(AnimalMaleBreedingTable.Columns.TIME_IN),

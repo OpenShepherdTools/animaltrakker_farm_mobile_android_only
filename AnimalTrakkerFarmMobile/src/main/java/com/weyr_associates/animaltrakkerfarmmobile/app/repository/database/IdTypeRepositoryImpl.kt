@@ -11,16 +11,16 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 class IdTypeRepositoryImpl(private val databaseHandler: DatabaseHandler) : IdTypeRepository {
 
     companion object {
-        const val SQL_QUERY_ID_TYPES =
+        val SQL_QUERY_ID_TYPES get() =
             """SELECT * FROM ${IdTypeTable.NAME}
                 WHERE ${IdTypeTable.Columns.ID} != "${IdType.ID_TYPE_ID_NAME_RAW}"
                 ORDER BY ${IdTypeTable.Columns.ORDER}"""
 
-        const val SQL_QUERY_ID_TYPES_FOR_SEARCH =
+        val SQL_QUERY_ID_TYPES_FOR_SEARCH get() =
             """SELECT * FROM ${IdTypeTable.NAME}
                 ORDER BY ${IdTypeTable.Columns.ORDER}"""
 
-        const val SQL_QUERY_ID_TYPE_BY_ID =
+        val SQL_QUERY_ID_TYPE_BY_ID get() =
             """SELECT * FROM ${IdTypeTable.NAME}
                 WHERE ${IdTypeTable.Columns.ID} = ?"""
     }

@@ -61,6 +61,31 @@ data class BasicEvalTrait(
             isOptional = false,
             isDeferred = false
         )
+        fun from(
+            id: EntityId?,
+            name: String?,
+            typeId: EntityId?,
+            isOptional: Boolean?,
+            isDeferred: Boolean?,
+        ): BasicEvalTrait? {
+            return if (
+                id == null ||
+                name == null ||
+                typeId == null ||
+                isOptional == null ||
+                isDeferred == null
+            ) {
+                null
+            } else {
+                BasicEvalTrait(
+                    id = id,
+                    name = name,
+                    typeId = typeId,
+                    isOptional = isOptional,
+                    isDeferred = isDeferred
+                )
+            }
+        }
     }
 }
 
@@ -84,6 +109,34 @@ data class UnitsEvalTrait(
             isDeferred = false,
             units = UnitOfMeasure.NONE
         )
+        fun from(
+            id: EntityId?,
+            name: String?,
+            typeId: EntityId?,
+            isOptional: Boolean?,
+            isDeferred: Boolean?,
+            units: UnitOfMeasure?
+        ): UnitsEvalTrait? {
+            return if (
+                id == null ||
+                name == null ||
+                typeId == null ||
+                isOptional == null ||
+                isDeferred == null ||
+                units == null
+            ) {
+                null
+            } else {
+                UnitsEvalTrait(
+                    id = id,
+                    name = name,
+                    typeId = typeId,
+                    isOptional = isOptional,
+                    isDeferred = isDeferred,
+                    units = units
+                )
+            }
+        }
     }
 }
 
@@ -108,5 +161,34 @@ data class CustomEvalTrait(
             isDeferred = false,
             options = emptyList()
         )
+
+        fun from(
+            id: EntityId?,
+            name: String?,
+            typeId: EntityId?,
+            isOptional: Boolean?,
+            isDeferred: Boolean?,
+            options: List<EvalTraitOption>?
+        ): CustomEvalTrait? {
+            return if (
+                id == null ||
+                name == null ||
+                typeId == null ||
+                isOptional == null ||
+                isDeferred == null ||
+                options == null
+            ) {
+                null
+            } else {
+                CustomEvalTrait(
+                    id = id,
+                    name = name,
+                    typeId = typeId,
+                    isOptional = isOptional,
+                    isDeferred = isDeferred,
+                    options = options
+                )
+            }
+        }
     }
 }

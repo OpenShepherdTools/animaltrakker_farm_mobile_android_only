@@ -56,9 +56,10 @@ class SelectGeneticCoatColorDialogFragment : SelectItemDialogFragment<GeneticCoa
                     LoadDefaultRegistryCompanyId.from(appContext, databaseHandler)
                 }
                 override suspend fun queryItems(filterText: String): List<GeneticCoatColor> {
-                    return geneticsRepo.queryCoatColorsByRegistry(resolveRegistryCompanyId())
+                    return resolveRegistryCompanyId()?.let { geneticsRepo.queryCoatColorsByRegistry(it) }
+                        ?: emptyList()
                 }
-                private suspend fun resolveRegistryCompanyId(): EntityId {
+                private suspend fun resolveRegistryCompanyId(): EntityId? {
                     val registryCompanyId = resolvedRegistryCompanyID
                     if (registryCompanyId != null) {
                         return registryCompanyId

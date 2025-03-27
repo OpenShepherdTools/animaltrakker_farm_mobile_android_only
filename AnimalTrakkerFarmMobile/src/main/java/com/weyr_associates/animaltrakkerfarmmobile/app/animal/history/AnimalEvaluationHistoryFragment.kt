@@ -91,9 +91,9 @@ abstract class AnimalEvaluationHistoryFragment : Fragment(R.layout.fragment_anim
         }
 
         private fun updateTraitsDisplay(animalEval: AnimalEvaluation) {
-            val requiresRankItem = 0 < animalEval.rank && 0 < animalEval.numberRanked
+            val animalRank = animalEval.animalRank
             val numRequiredTraitViews = animalEval.traits.size +
-                    if (requiresRankItem) 1 else 0
+                    if (animalRank != null) 1 else 0
             while (traitItemViewCache.size < numRequiredTraitViews) {
                 traitItemViewCache.add(
                     ItemAnimalEvalTraitBinding.inflate(
@@ -106,8 +106,9 @@ abstract class AnimalEvaluationHistoryFragment : Fragment(R.layout.fragment_anim
                     ?.let { animalEval.traits[index] }
                 if (evalTrait != null) {
                     traitItemViewBinding.bind(evalTrait)
-                } else if (requiresRankItem && index == animalEval.traits.size) {
-                    traitItemViewBinding.bind(animalEval.rank, animalEval.numberRanked)
+                } else if (animalRank != null && index == animalEval.traits.size) {
+
+                    traitItemViewBinding.bind(animalRank.rank, animalRank.numberRanked)
                 } else {
                     traitItemViewBinding.collapse()
                 }
