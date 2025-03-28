@@ -115,7 +115,7 @@ class SimpleAddAnimalViewModel(
     private var breederId = EntityId.UNKNOWN
     private var breederTypeId = 0
     private var birthTypeId = EntityId.UNKNOWN
-    private var rearTypeId = EntityId.UNKNOWN
+    private var rearTypeId: EntityId? = null
     private var ownerPremiseId = EntityId.UNKNOWN
 
     private val _animalName = MutableStateFlow("")
@@ -475,7 +475,7 @@ class SimpleAddAnimalViewModel(
         sexId: EntityId,
         birthDate: LocalDate,
         birthTypeId: EntityId,
-        rearTypeId: EntityId,
+        rearTypeId: EntityId?,
         ownerId: EntityId,
         ownerType: Owner.Type,
         ownerPremiseId: EntityId,

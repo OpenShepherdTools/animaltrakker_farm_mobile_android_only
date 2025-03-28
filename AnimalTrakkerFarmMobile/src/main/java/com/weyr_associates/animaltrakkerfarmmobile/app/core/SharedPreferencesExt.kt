@@ -4,7 +4,7 @@ import android.content.SharedPreferences
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 fun SharedPreferences.getEntityId(key: String): EntityId {
-    return EntityId(getLong(key, EntityId.UNKNOWN.raw))
+    return EntityId(requireNotNull(getString(key, EntityId.UNKNOWN_RAW)))
 }
 
 fun SharedPreferences.getEntityId(key: String, defValue: EntityId): EntityId {
@@ -12,6 +12,6 @@ fun SharedPreferences.getEntityId(key: String, defValue: EntityId): EntityId {
 }
 
 fun SharedPreferences.Editor.putEntityId(key: String, value: EntityId): SharedPreferences.Editor {
-    putLong(key, value.raw)
+    putString(key, value.raw.toString())
     return this
 }

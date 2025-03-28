@@ -12,5 +12,5 @@ data class AnimalNote(
     val noteText: String,
     val noteDate: LocalDate,
     val noteTime: LocalTime,
-    val predefinedNoteId: Int = -1
+    val predefinedNoteId: EntityId? = null
 ) : Parcelable, HasIdentity

@@ -1,19 +1,22 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object AnimalTissueSampleTakenTable {
+object AnimalTissueSampleTakenTable : TableSpec {
 
     const val NAME = "animal_tissue_sample_taken_table"
 
     object Columns {
-        const val ID = "id_animaltissuesampletakenid"
-        const val ANIMAL_ID = "id_animalid"
-        const val SAMPLE_TYPE_ID = "id_tissuesampletypeid"
-        const val SAMPLE_DATE = "tissue_sample_date"
-        const val SAMPLE_TIME = "tissue_sample_time"
-        const val CONTAINER_TYPE_ID = "id_tissuesamplecontainertypeid"
-        const val CONTAINER_ID = "tissue_sample_container_id"
-        const val CONTAINER_EXP_DATE = "tissue_sample_container_exp_date"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_animaltissuesampletakenid")
+        val ANIMAL_ID = Column.NotNull("id_animalid")
+        val SAMPLE_TYPE_ID = Column.NotNull("id_tissuesampletypeid")
+        val SAMPLE_DATE = Column.NotNull("tissue_sample_date")
+        val SAMPLE_TIME = Column.Nullable("tissue_sample_time")
+        val CONTAINER_TYPE_ID = Column.NotNull("id_tissuesamplecontainertypeid")
+        val CONTAINER_ID = Column.Nullable("tissue_sample_container_id")
+        val CONTAINER_EXP_DATE = Column.Nullable("tissue_sample_container_exp_date")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

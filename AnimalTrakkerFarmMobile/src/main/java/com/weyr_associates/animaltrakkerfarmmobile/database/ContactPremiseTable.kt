@@ -1,16 +1,19 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object ContactPremiseTable {
+object ContactPremiseTable : TableSpec {
 
     const val NAME = "contact_premise_table"
 
     object Columns {
-        const val ID = "id_contactpremiseid"
-        const val CONTACT_ID = "id_contactid"
-        const val PREMISE_ID = "id_premiseid"
-        const val USAGE_START = "start_premise_use"
-        const val USAGE_END = "end_premise_use"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_contactpremiseid")
+        val CONTACT_ID = Column.NotNull("id_contactid")
+        val PREMISE_ID = Column.NotNull("id_premiseid")
+        val USAGE_START = Column.NotNull("start_premise_use")
+        val USAGE_END = Column.Nullable("end_premise_use")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

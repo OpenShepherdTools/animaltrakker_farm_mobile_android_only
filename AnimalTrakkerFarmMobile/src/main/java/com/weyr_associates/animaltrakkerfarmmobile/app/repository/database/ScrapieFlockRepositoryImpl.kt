@@ -41,27 +41,25 @@ class ScrapieFlockRepositoryImpl(val databaseHandler: DatabaseHandler) : Scrapie
 
 
     private object Sql {
-        const val QUERY_ACTIVE_SCRAPIE_FLOCK_NUMBER_FOR_CONTACT_OWNER =
+        val QUERY_ACTIVE_SCRAPIE_FLOCK_NUMBER_FOR_CONTACT_OWNER get() =
             """SELECT ${ScrapieFlockNumberTable.NAME}.*
                 FROM ${ScrapieFlockNumberTable.NAME}
                 JOIN ${ScrapieFlockOwnerTable.NAME} ON
 	                ${ScrapieFlockNumberTable.NAME}.${ScrapieFlockNumberTable.Columns.ID} = 
                     ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.SCRAPIE_FLOCK_ID}
                 WHERE ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_CONTACT_ID} = ?
-                AND (${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_COMPANY_ID} = 0 OR
-                    ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_COMPANY_ID} IS NULL)
+                AND ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_COMPANY_ID} IS NULL
                 AND ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.END_USE_DATE} IS NULL
                 LIMIT 1"""
 
-        const val QUERY_ACTIVE_SCRAPIE_FLOCK_NUMBER_FOR_COMPANY_OWNER =
+        val QUERY_ACTIVE_SCRAPIE_FLOCK_NUMBER_FOR_COMPANY_OWNER get() =
             """SELECT ${ScrapieFlockNumberTable.NAME}.*
                 FROM ${ScrapieFlockNumberTable.NAME}
                 JOIN ${ScrapieFlockOwnerTable.NAME} ON
 	                ${ScrapieFlockNumberTable.NAME}.${ScrapieFlockNumberTable.Columns.ID} = 
                     ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.SCRAPIE_FLOCK_ID}
                 WHERE ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_COMPANY_ID} = ?
-                AND (${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_CONTACT_ID} = 0 OR
-                    ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_CONTACT_ID} IS NULL)
+                AND ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_CONTACT_ID} IS NULL
                 AND ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.END_USE_DATE} IS NULL
                 LIMIT 1"""
     }

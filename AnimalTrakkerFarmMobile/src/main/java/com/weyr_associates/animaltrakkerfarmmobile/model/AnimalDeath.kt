@@ -7,6 +7,6 @@ import java.time.LocalDate
 @Parcelize
 data class AnimalDeath(
     val date: LocalDate,
-    val reasonId: Int,
-    val reason: String
+    val reasonId: Int?,
+    val reason: String?
 ) : Parcelable

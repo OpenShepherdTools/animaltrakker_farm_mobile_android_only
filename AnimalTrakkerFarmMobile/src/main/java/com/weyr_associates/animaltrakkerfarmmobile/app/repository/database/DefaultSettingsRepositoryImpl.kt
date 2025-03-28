@@ -9,25 +9,26 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DefaultSettingsRepository
+import com.weyr_associates.animaltrakkerfarmmobile.database.put
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import java.time.LocalDateTime
 
 class DefaultSettingsRepositoryImpl(private val databaseHandler: DatabaseHandler) : DefaultSettingsRepository {
 
     companion object {
-        const val SQL_QUERY_DEFAULT_SETTINGS_ENTRIES =
+        val SQL_QUERY_DEFAULT_SETTINGS_ENTRIES get() =
             """SELECT ${DefaultSettingsTable.Columns.ID},
                     ${DefaultSettingsTable.Columns.NAME}
                FROM ${DefaultSettingsTable.NAME}
                ORDER BY ${DefaultSettingsTable.Columns.NAME}"""
 
-        const val SQL_QUERY_DEFAULT_SETTINGS_ENTRY_BY_ID =
+        val SQL_QUERY_DEFAULT_SETTINGS_ENTRY_BY_ID get() =
             """SELECT ${DefaultSettingsTable.Columns.ID},
                     ${DefaultSettingsTable.Columns.NAME}
                FROM ${DefaultSettingsTable.NAME}
                WHERE ${DefaultSettingsTable.Columns.ID} = ?"""
 
-        const val SQL_QUERY_DEFAULT_SETTINGS_BY_ID =
+        val SQL_QUERY_DEFAULT_SETTINGS_BY_ID get() =
             """SELECT * FROM ${DefaultSettingsTable.NAME}
                 WHERE ${DefaultSettingsTable.Columns.ID} = ?"""
     }

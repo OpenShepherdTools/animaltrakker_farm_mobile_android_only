@@ -3,16 +3,16 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 object AnimalLastEvaluationOfTrait {
 
     object Columns {
-        const val ANIMAL_ID = "id_animalid"
-        const val TRAIT_VALUE = "trait_value"
-        const val TRAIT_UNITS_ID = "trait_units_id"
-        const val TRAIT_UNITS_NAME = "trait_units_name"
-        const val TRAIT_UNITS_ABBREV = "trait_units_abbrev"
-        const val TRAIT_EVAL_DATE = "trait_eval_date"
-        const val TRAIT_EVAL_TIME = "trait_eval_time"
+        val ANIMAL_ID = Column.NotNull("id_animalid")
+        val TRAIT_VALUE = Column.Nullable("trait_value")
+        val TRAIT_UNITS_ID = Column.Nullable("trait_units_id")
+        val TRAIT_UNITS_NAME = Column.Nullable("trait_units_name")
+        val TRAIT_UNITS_ABBREV = Column.Nullable("trait_units_abbrev")
+        val TRAIT_EVAL_DATE = Column.NotNull("trait_eval_date")
+        val TRAIT_EVAL_TIME = Column.NotNull("trait_eval_time")
     }
 
-    const val SQL_QUERY_ANIMAL_LAST_EVALUATION_OF_UNIT_TRAIT =
+    val SQL_QUERY_ANIMAL_LAST_EVALUATION_OF_UNIT_TRAIT get() =
         """SELECT
              ${Columns.ANIMAL_ID},
              ${AnimalEvaluationTable.Columns.TRAIT_SCORE_11} AS ${Columns.TRAIT_VALUE}, 

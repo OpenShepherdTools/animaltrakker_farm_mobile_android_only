@@ -98,7 +98,7 @@ class TissueSampleViewModel(
     }
 
     private lateinit var defaultSpecies: Species
-    private var secondaryIdTypeId: EntityId = EntityId.UNKNOWN
+    private var secondaryIdTypeId: EntityId? = null
 
     private val _eventFlow = MutableSharedFlow<Event>()
     private val _eventChannel = Channel<Event>()
@@ -267,15 +267,21 @@ class TissueSampleViewModel(
             speciesRepo.querySpeciesById(defaults.speciesId)
         }
         val laboratoryDeferred = viewModelScope.async {
-            laboratoryRepository.queryLaboratoryByCompanyId(
-                savedStateHandle[TissueSample.EXTRA_DEFAULT_LAB_COMPANY_ID] ?: defaults.labCompanyId
-            )
+            val labCompanyId = savedStateHandle[TissueSample.EXTRA_DEFAULT_LAB_COMPANY_ID]
+                ?: defaults.labCompanyId
+            labCompanyId?.let {
+                laboratoryRepository.queryLaboratoryByCompanyId(it)
+            }
         }
         val tissueSampleTypeDeferred = viewModelScope.async {
-            tissueSampleTypeRepository.queryTissueSampleTypeById(defaults.tissueSampleTypeId)
+            defaults.tissueSampleTypeId?.let {
+                tissueSampleTypeRepository.queryTissueSampleTypeById(it)
+            }
         }
         val tissueTestTypeDeferred = viewModelScope.async {
-            tissueTestRepository.queryTissueTestById(defaults.tissueTestId)
+            defaults.tissueTestId?.let {
+                tissueTestRepository.queryTissueTestById(it)
+            }
         }
         val tissueSampleContainerTypeDeferred = viewModelScope.async {
             tissueSampleContainerTypeRepository.queryTissueSampleContainerTypeById(defaults.tissueSampleContainerTypeId)

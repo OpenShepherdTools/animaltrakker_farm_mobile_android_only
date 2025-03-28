@@ -46,7 +46,7 @@ data class AnimalGeneticCharacteristic(
     val geneticCharacteristic: GeneticCharacteristic,
     val calculationMethod: GeneticCharacteristic.CalculationMethod,
     val date: LocalDate,
-    val time: LocalTime
+    val time: LocalTime?
 ) : Parcelable {
     @IgnoredOnParcel
     val dateTime: LocalDateTime by lazy {
@@ -56,13 +56,22 @@ data class AnimalGeneticCharacteristic(
 
 sealed interface GeneticCharacteristic : Parcelable {
     companion object {
-        val ID_CODON_112 = EntityId(1)
-        val ID_CODON_136 = EntityId(2)
-        val ID_CODON_141 = EntityId(3)
-        val ID_CODON_154 = EntityId(4)
-        val ID_CODON_171 = EntityId(5)
-        val ID_HORN_TYPE = EntityId(6)
-        val ID_COAT_COLOR = EntityId(7)
+
+        const val ID_CODON_112_RAW = "91d9cd52-817c-446a-b6a3-d5c30dfb7ad6" //LEGACY ID = 1
+        const val ID_CODON_136_RAW = "6612a679-deaf-44ec-ad3a-ea752f422840" //LEGACY ID = 2
+        const val ID_CODON_141_RAW = "3d52128e-81c0-40b1-b10e-14a6ece16acc" //LEGACY ID = 3
+        const val ID_CODON_154_RAW = "1ae30219-33da-42e2-b43a-0b840a062679" //LEGACY ID = 4
+        const val ID_CODON_171_RAW = "82270054-40c2-4cfd-ba38-b82dec380821" //LEGACY ID = 5
+        const val ID_HORN_TYPE_RAW = "52fee8a5-9b2d-4df7-b872-362eb9e2bc16" //LEGACY ID = 6
+        const val ID_COAT_COLOR_RAW = "0972486b-7b99-427e-b942-fa5ec88c2678" //LEGACY ID = 7
+
+        val ID_CODON_112 = EntityId(ID_CODON_112_RAW)
+        val ID_CODON_136 = EntityId(ID_CODON_136_RAW)
+        val ID_CODON_141 = EntityId(ID_CODON_141_RAW)
+        val ID_CODON_154 = EntityId(ID_CODON_154_RAW)
+        val ID_CODON_171 = EntityId(ID_CODON_171_RAW)
+        val ID_HORN_TYPE = EntityId(ID_HORN_TYPE_RAW)
+        val ID_COAT_COLOR = EntityId(ID_COAT_COLOR_RAW)
     }
 
     enum class Type(val id: Int) {
@@ -80,13 +89,13 @@ sealed interface GeneticCharacteristic : Parcelable {
 
         companion object {
 
-            const val ID_DNA_RAW = 1L
+            const val ID_DNA_RAW = "3fdbbcd5-cbde-4da7-8747-3400aee4005d" //LEGACY ID = 1
             val ID_DNA = EntityId(ID_DNA_RAW)
 
-            const val ID_PEDIGREE_RAW = 2L
+            const val ID_PEDIGREE_RAW = "1d809cb1-718b-41b2-bbb4-a79da6091624" //LEGACY ID = 2
             val ID_PEDIGREE = EntityId(ID_PEDIGREE_RAW)
 
-            const val ID_OBSERVATION_RAW = 3L
+            const val ID_OBSERVATION_RAW = "1ae4b983-104a-4e8e-b269-ff3790608c8d" //LEGACY ID = 3
             val ID_OBSERVATION = EntityId(ID_OBSERVATION_RAW)
         }
     }
@@ -133,12 +142,19 @@ data class CodonCharacteristic(
         //  ID_136_VV        5               VV
         //  ID_136___        6               ??
 
-        val ID_136_AA = EntityId(1)
-        val ID_136_A_ = EntityId(2)
-        val ID_136_AV = EntityId(3)
-        val ID_136_V_ = EntityId(4)
-        val ID_136_VV = EntityId(5)
-        val ID_136___ = EntityId(6)
+        val ID_136_AA_RAW = "797d50c6-2265-40e0-915b-99559245ff38" //LEGACY ID = 1
+        val ID_136_A__RAW = "719f52a6-fa07-4479-9284-cb3264eebe0f" //LEGACY ID = 2
+        val ID_136_AV_RAW = "cf5dce03-96e7-45e6-96c3-36551c9e7b01" //LEGACY ID = 3
+        val ID_136_V__RAW = "6f2a588f-38ab-4b57-b3f8-862769a01c85" //LEGACY ID = 4
+        val ID_136_VV_RAW = "385820e9-3171-4836-abc7-c323f922e69c" //LEGACY ID = 5
+        val ID_136____RAW = "57649339-9cbb-4c58-ac17-1f7e02c377b1" //LEGACY ID = 6
+
+        val ID_136_AA = EntityId(ID_136_AA_RAW)
+        val ID_136_A_ = EntityId(ID_136_A__RAW)
+        val ID_136_AV = EntityId(ID_136_AV_RAW)
+        val ID_136_V_ = EntityId(ID_136_V__RAW)
+        val ID_136_VV = EntityId(ID_136_VV_RAW)
+        val ID_136___ = EntityId(ID_136____RAW)
 
         //  Constant         id_codon141id   codon141alleles
         //  ------------------------------------------------
@@ -149,12 +165,19 @@ data class CodonCharacteristic(
         //  ID_141_L_        5               L?
         //  ID_141_LL        6               LL
 
-        val ID_141___ = EntityId(1)
-        val ID_141_FF = EntityId(2)
-        val ID_141_F_ = EntityId(3)
-        val ID_141_FL = EntityId(4)
-        val ID_141_L_ = EntityId(5)
-        val ID_141_LL = EntityId(6)
+        val ID_141____RAW = "5121aef6-4de5-43f7-afb7-7cfcf45746e3" //LEGACY ID = 1
+        val ID_141_FF_RAW = "efc2380a-a897-4957-b874-1c2283a178b4" //LEGACY ID = 2
+        val ID_141_F__RAW = "b14e669a-2bbf-4df3-a016-c092ed302fe0" //LEGACY ID = 3
+        val ID_141_FL_RAW = "d8f50e03-a24a-43bc-a413-f2dadf7515c0" //LEGACY ID = 4
+        val ID_141_L__RAW = "5c3941d5-fe39-4f58-8c50-8a344b5e3ffa" //LEGACY ID = 5
+        val ID_141_LL_RAW = "30138deb-a385-49c4-89c9-427fc4020d0e" //LEGACY ID = 6
+
+        val ID_141___ = EntityId(ID_141____RAW)
+        val ID_141_FF = EntityId(ID_141_FF_RAW)
+        val ID_141_F_ = EntityId(ID_141_F__RAW)
+        val ID_141_FL = EntityId(ID_141_FL_RAW)
+        val ID_141_L_ = EntityId(ID_141_L__RAW)
+        val ID_141_LL = EntityId(ID_141_LL_RAW)
 
         //  Constant         id_codon154id   codon154alleles
         //  ------------------------------------------------
@@ -165,12 +188,19 @@ data class CodonCharacteristic(
         //  ID_154_HH        5               HH
         //  ID_154_H_        6               H?
 
-        val ID_154___ = EntityId(1)
-        val ID_154_RR = EntityId(2)
-        val ID_154_RH = EntityId(3)
-        val ID_154_R_ = EntityId(4)
-        val ID_154_HH = EntityId(5)
-        val ID_154_H_ = EntityId(6)
+        val ID_154____RAW = "2a8c03f8-6736-424b-a6b0-ac9f48eaa170" //LEGACY ID = 1
+        val ID_154_RR_RAW = "82d79342-0dbc-4723-b8d4-c135e66541ef" //LEGACY ID = 2
+        val ID_154_RH_RAW = "01ffdede-601e-498f-8e3b-f8d905830e4c" //LEGACY ID = 3
+        val ID_154_R__RAW = "02d66e08-a189-4127-a083-08488a081863" //LEGACY ID = 4
+        val ID_154_HH_RAW = "22a18722-d5eb-478c-bc09-943a9af41162" //LEGACY ID = 5
+        val ID_154_H__RAW = "23b669ab-6639-4d76-87ff-f0e7d3476241" //LEGACY ID = 6
+
+        val ID_154___ = EntityId(ID_154____RAW)
+        val ID_154_RR = EntityId(ID_154_RR_RAW)
+        val ID_154_RH = EntityId(ID_154_RH_RAW)
+        val ID_154_R_ = EntityId(ID_154_R__RAW)
+        val ID_154_HH = EntityId(ID_154_HH_RAW)
+        val ID_154_H_ = EntityId(ID_154_H__RAW)
 
         //  Constant         id_codon171id   codon171alleles
         //  ------------------------------------------------
@@ -195,21 +225,37 @@ data class CodonCharacteristic(
         //  that is what we are testing for now.
         //  Further research could allow for changes and the code can be modified then
 
-        val ID_171_QQ = EntityId(1)
-        val ID_171_Q_ = EntityId(2)
-        val ID_171_QR = EntityId(3)
-        val ID_171_R_ = EntityId(4)
-        val ID_171_RR = EntityId(5)
-        val ID_171___ = EntityId(6)
-        val ID_171_HH = EntityId(7)
-        val ID_171_QH = EntityId(8)
-        val ID_171_H_ = EntityId(9)
-        val ID_171_RH = EntityId(10)
-        val ID_171_KK = EntityId(11)
-        val ID_171_QK = EntityId(12)
-        val ID_171_RK = EntityId(13)
-        val ID_171_K_ = EntityId(14)
-        val ID_171_HK = EntityId(15)
+        val ID_171_QQ_RAW = "c0bcd357-50b9-4112-9c00-fa0b9e58498d" //LEGACY ID = 1
+        val ID_171_Q__RAW = "713c758b-60b3-499f-9869-aa9058c0fce6" //LEGACY ID = 2
+        val ID_171_QR_RAW = "084bfbf1-75c8-446e-875d-437230be3e3e" //LEGACY ID = 3
+        val ID_171_R__RAW = "20016fc6-ba2c-45f7-9663-8536eb2124df" //LEGACY ID = 4
+        val ID_171_RR_RAW = "6fa2dd89-98da-4b0c-a62a-867fa42f2515" //LEGACY ID = 5
+        val ID_171____RAW = "14947401-f58d-4995-b378-d62bf056c57d" //LEGACY ID = 6
+        val ID_171_HH_RAW = "eca8cd5f-907e-4842-b032-d8f4d397355e" //LEGACY ID = 7
+        val ID_171_QH_RAW = "63bb11a3-f22a-43fc-9996-2ed253398632" //LEGACY ID = 8
+        val ID_171_H__RAW = "436e9f81-b639-4264-942c-23f0b0c43dfe" //LEGACY ID = 9
+        val ID_171_RH_RAW = "b664abf9-6d96-44fe-8040-5876ee2997d7" //LEGACY ID = 10
+        val ID_171_KK_RAW = "993d6455-11e2-48f2-a49a-782f1897d0d8" //LEGACY ID = 11
+        val ID_171_QK_RAW = "9a712570-30a5-4c38-9b96-37d85ea22207" //LEGACY ID = 12
+        val ID_171_RK_RAW = "fffd6b51-d3d7-4e9f-a12f-4071e5e406ec" //LEGACY ID = 13
+        val ID_171_K__RAW = "234f4e31-e087-40d8-89f9-fb2f274e9bcd" //LEGACY ID = 14
+        val ID_171_HK_RAW = "de636060-7952-4108-8459-7e7a3bc226d4" //LEGACY ID = 15
+
+        val ID_171_QQ = EntityId(ID_171_QQ_RAW)
+        val ID_171_Q_ = EntityId(ID_171_Q__RAW)
+        val ID_171_QR = EntityId(ID_171_QR_RAW)
+        val ID_171_R_ = EntityId(ID_171_R__RAW)
+        val ID_171_RR = EntityId(ID_171_RR_RAW)
+        val ID_171___ = EntityId(ID_171____RAW)
+        val ID_171_HH = EntityId(ID_171_HH_RAW)
+        val ID_171_QH = EntityId(ID_171_QH_RAW)
+        val ID_171_H_ = EntityId(ID_171_H__RAW)
+        val ID_171_RH = EntityId(ID_171_RH_RAW)
+        val ID_171_KK = EntityId(ID_171_KK_RAW)
+        val ID_171_QK = EntityId(ID_171_QK_RAW)
+        val ID_171_RK = EntityId(ID_171_RK_RAW)
+        val ID_171_K_ = EntityId(ID_171_K__RAW)
+        val ID_171_HK = EntityId(ID_171_HK_RAW)
     }
 }
 @Parcelize

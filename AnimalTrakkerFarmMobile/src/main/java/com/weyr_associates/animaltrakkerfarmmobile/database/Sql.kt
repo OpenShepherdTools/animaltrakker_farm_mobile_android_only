@@ -20,22 +20,14 @@ object Sql {
     const val QUERY_ANIMALTRAKKER_DB_VERSION =
         """SELECT database_version FROM animaltrakker_metadata_table LIMIT 1"""
 
-    /**
-     * Use this as opposed to NULL, even for integral
-     * columns that do not have a value or are otherwise nullish.
-     * Keeps the codebase in sync with web and desktop database
-     * manipulations.
-     */
-    const val NULLISH = ""
-    const val ID_NULL = 0L
     const val UNKNOWN = "Unknown"
 
     const val ESCAPE_CHAR = '\\'
     const val ESCAPE_CLAUSE = "ESCAPE '$ESCAPE_CHAR'"
 
     object Columns {
-        const val COUNT = "count"
-        const val PRIORITY = "priority"
+        val COUNT = Column.NotNull("count")
+        val PRIORITY = Column.NotNull("priority")
     }
 
     val FORMAT_DATE: DateTimeFormatter = DateTimeFormatterBuilder()

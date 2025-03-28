@@ -11,11 +11,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 class IdLocationRepositoryImpl(private val databaseHandler: DatabaseHandler) : IdLocationRepository {
 
     companion object {
-        const val SQL_QUERY_ID_LOCATIONS =
+        val SQL_QUERY_ID_LOCATIONS get() =
             """SELECT * FROM ${IdLocationTable.NAME}
                 ORDER BY ${IdLocationTable.Columns.ORDER}"""
 
-        const val SQL_QUERY_ID_LOCATION_BY_ID =
+        val SQL_QUERY_ID_LOCATION_BY_ID get() =
             """SELECT * FROM ${IdLocationTable.NAME}
                 WHERE ${IdLocationTable.Columns.ID} = ?"""
     }

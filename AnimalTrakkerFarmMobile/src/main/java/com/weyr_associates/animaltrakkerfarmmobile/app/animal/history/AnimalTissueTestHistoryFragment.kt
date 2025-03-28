@@ -77,7 +77,7 @@ abstract class AnimalTissueTestHistoryFragment : Fragment(R.layout.fragment_tiss
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(tissueTestEvent: TissueTestEvent) {
             binding.textEventDate.text = tissueTestEvent.eventDate.formatForDisplay()
-            binding.textEventTime.text = tissueTestEvent.eventTime.formatForDisplay()
+            binding.textEventTime.text = tissueTestEvent.eventTime?.formatForDisplay()
             binding.textTissueTestName.text = tissueTestEvent.tissueTestName
             binding.textLaboratoryName.text = tissueTestEvent.labCompanyName
         }

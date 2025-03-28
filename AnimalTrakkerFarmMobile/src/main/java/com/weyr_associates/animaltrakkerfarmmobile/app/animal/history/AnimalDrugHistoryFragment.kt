@@ -78,7 +78,7 @@ abstract class AnimalDrugHistoryFragment : Fragment(R.layout.fragment_animal_dru
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(animalDrugEvent: AnimalDrugEvent) {
             binding.textEventDate.text = animalDrugEvent.eventDate.formatForDisplay()
-            binding.textEventTime.text = animalDrugEvent.eventTime.formatForDisplay()
+            binding.textEventTime.text = animalDrugEvent.eventTime?.formatForDisplay()
             @SuppressLint("SetTextI18n")
             binding.textEventDescription.text = "${animalDrugEvent.tradeDrugName} ${animalDrugEvent.drugLot}"
         }

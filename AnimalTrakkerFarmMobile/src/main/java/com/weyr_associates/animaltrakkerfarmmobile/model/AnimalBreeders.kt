@@ -5,16 +5,38 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class AnimalBreeders(
-    val animalId: Int,
-    val breederId: Int,
+    val animalBreederInfo: BreederInfo?,
+    val sireBreederInfo: BreederInfo?,
+    val damBreederInfo: BreederInfo?
+) : Parcelable
+
+@Parcelize
+data class BreederInfo(
+    val animalId: EntityId,
+    val breederId: EntityId,
     val breederType: Breeder.Type,
     val breederName: String,
-    val sireId: Int,
-    val sireBreederId: Int,
-    val sireBreederType: Breeder.Type,
-    val sireBreederName: String,
-    val damId: Int,
-    val damBreederId: Int,
-    val damBreederType: Breeder.Type,
-    val damBreederName: String
-) : Parcelable
+) : Parcelable {
+    companion object {
+        fun from(
+            animalId: EntityId?,
+            breederId: EntityId?,
+            breederType: Breeder.Type?,
+            breederName: String?,
+        ): BreederInfo? {
+            return if (animalId == null ||
+                breederId == null ||
+                breederType == null ||
+                breederName == null) {
+                null
+            } else {
+                BreederInfo(
+                    animalId,
+                    breederId,
+                    breederType,
+                    breederName
+                )
+            }
+        }
+    }
+}

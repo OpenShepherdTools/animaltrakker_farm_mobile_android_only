@@ -5,15 +5,15 @@ object AnimalMaleBreedingTable {
     const val NAME = "animal_male_breeding_table"
 
     object Columns {
-        const val ID = "id_animalmalebreedingid"
-        const val ANIMAL_ID = "id_animalid"
-        const val DATE_IN = "date_male_in"
-        const val TIME_IN = "time_male_in"
-        const val DATE_OUT = "date_male_out"
-        const val TIME_OUT = "time_male_out"
-        const val SERVICE_TYPE_ID = "id_servicetypeid"
-        const val STORED_SEMEN_ID = "id_animalstoredsemenid"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_animalmalebreedingid")
+        val ANIMAL_ID = Column.NotNull("id_animalid")
+        val DATE_IN = Column.NotNull("date_male_in")
+        val TIME_IN = Column.NotNull("time_male_in")
+        val DATE_OUT = Column.Nullable("date_male_out")
+        val TIME_OUT = Column.Nullable("time_male_out")
+        val SERVICE_TYPE_ID = Column.NotNull("id_servicetypeid")
+        val STORED_SEMEN_ID = Column.Nullable("id_animalstoredsemenid")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 }

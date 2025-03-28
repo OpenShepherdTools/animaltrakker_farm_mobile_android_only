@@ -11,11 +11,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 class IdColorRepositoryImpl(private val databaseHandler: DatabaseHandler) : IdColorRepository {
 
     companion object {
-        private const val SQL_QUERY_ID_COLORS =
+        private val SQL_QUERY_ID_COLORS =
             """SELECT * FROM ${IdColorTable.NAME}
                 ORDER BY ${IdColorTable.Columns.ORDER}"""
 
-        private const val SQL_QUERY_ID_COLOR_BY_ID =
+        private val SQL_QUERY_ID_COLOR_BY_ID =
             """SELECT * FROM ${IdColorTable.NAME}
                 WHERE ${IdColorTable.Columns.ID} = ?"""
     }

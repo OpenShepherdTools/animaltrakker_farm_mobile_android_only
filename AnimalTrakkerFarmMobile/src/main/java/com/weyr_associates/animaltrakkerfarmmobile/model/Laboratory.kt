@@ -12,6 +12,7 @@ data class Laboratory(
     val order: Int
 ) : Parcelable, HasIdentity, HasName {
     companion object {
-        val LAB_COMPANY_ID_OPTIMAL_LIVESTOCK = EntityId(660)
+        const val LAB_COMPANY_ID_OPTIMAL_LIVESTOCK_RAW = "e76333d0-4787-4aa0-b816-0ddbf273a634" //LEGACY ID = 660
+        val LAB_COMPANY_ID_OPTIMAL_LIVESTOCK = EntityId(LAB_COMPANY_ID_OPTIMAL_LIVESTOCK_RAW)
     }
 }

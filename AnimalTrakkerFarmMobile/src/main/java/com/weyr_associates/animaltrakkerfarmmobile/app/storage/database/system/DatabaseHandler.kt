@@ -15,6 +15,11 @@ class DatabaseHandler(context: Context?, dbName: String?) :
         //NO-OP
     }
 
+    override fun onConfigure(db: SQLiteDatabase) {
+        super.onConfigure(db)
+        db.setForeignKeyConstraintsEnabled(true)
+    }
+
     companion object {
 
         private const val DATABASE_VERSION = 5

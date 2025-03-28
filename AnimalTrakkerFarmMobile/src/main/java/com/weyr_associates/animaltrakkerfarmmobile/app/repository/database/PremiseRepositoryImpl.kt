@@ -30,29 +30,29 @@ class PremiseRepositoryImpl(private val databaseHandler: DatabaseHandler) : Prem
     }
 
     companion object {
-        const val SQL_QUERY_CONTACT_CURRENT_PHYSICAL_PREMISE =
+        val SQL_QUERY_CONTACT_CURRENT_PHYSICAL_PREMISE get() =
             """SELECT ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
                 FROM ${PremiseTable.NAME}
                 INNER JOIN ${ContactPremiseTable.NAME}
                     ON ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.PREMISE_ID} =
                         ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
                 WHERE ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.CONTACT_ID} = ?
-                AND (${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_PHYSICAL} OR
-                    ${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_BOTH})
-                AND ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.USAGE_END} = ''
+                AND (${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = '${PremiseType.ID_PHYSICAL}' OR
+                    ${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = '${PremiseType.ID_BOTH}')
+                AND ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.USAGE_END} IS NULL
                 ORDER BY ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.USAGE_START} DESC
                 LIMIT 1"""
 
-        const val SQL_QUERY_COMPANY_CURRENT_PHYSICAL_PREMISE =
+        val SQL_QUERY_COMPANY_CURRENT_PHYSICAL_PREMISE get() =
             """SELECT ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
                 FROM ${CompanyPremiseTable.NAME}
                 INNER JOIN ${PremiseTable.NAME}
                     ON ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.PREMISE_ID} =
                         ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
                 WHERE ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.COMPANY_ID} = ?
-                AND (${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_PHYSICAL} OR
-                    ${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_BOTH})
-                AND ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.USAGE_END} = ''
+                AND (${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = '${PremiseType.ID_PHYSICAL}' OR
+                    ${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = '${PremiseType.ID_BOTH}')
+                AND ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.USAGE_END} IS NULL
                 ORDER BY ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.USAGE_START} DESC
                 LIMIT 1"""
 

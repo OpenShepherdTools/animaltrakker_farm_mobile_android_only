@@ -1,25 +1,28 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database
 
-object AnimalIdInfoTable {
+object AnimalIdInfoTable : TableSpec {
 
     const val NAME = "animal_id_info_table"
 
     object Columns {
-        const val ID = "id_animalidinfoid"
-        const val ANIMAL_ID = "id_animalid"
-        const val ID_TYPE_ID = "id_idtypeid"
-        const val MALE_ID_COLOR_ID = "id_male_id_idcolorid"
-        const val FEMALE_ID_COLOR_ID = "id_female_id_idcolorid"
-        const val ID_LOCATION_ID = "id_idlocationid"
-        const val DATE_ON = "id_date_on"
-        const val TIME_ON = "id_time_on"
-        const val DATE_OFF = "id_date_off"
-        const val TIME_OFF = "id_time_off"
-        const val NUMBER = "id_number"
-        const val SCRAPIE_FLOCK_ID = "id_scrapieflockid"
-        const val IS_OFFICIAL_ID = "official_id"
-        const val REMOVE_REASON_ID = "id_idremovereasonid"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_animalidinfoid")
+        val ANIMAL_ID = Column.NotNull("id_animalid")
+        val ID_TYPE_ID = Column.NotNull("id_idtypeid")
+        val MALE_ID_COLOR_ID = Column.NotNull("id_male_id_idcolorid")
+        val FEMALE_ID_COLOR_ID = Column.NotNull("id_female_id_idcolorid")
+        val ID_LOCATION_ID = Column.NotNull("id_idlocationid")
+        val DATE_ON = Column.NotNull("id_date_on")
+        val TIME_ON = Column.NotNull("id_time_on")
+        val DATE_OFF = Column.Nullable("id_date_off")
+        val TIME_OFF = Column.Nullable("id_time_off")
+        val NUMBER = Column.NotNull("id_number")
+        val SCRAPIE_FLOCK_ID = Column.Nullable("id_scrapieflockid")
+        val IS_OFFICIAL_ID = Column.NotNull("official_id")
+        val REMOVE_REASON_ID = Column.Nullable("id_idremovereasonid")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

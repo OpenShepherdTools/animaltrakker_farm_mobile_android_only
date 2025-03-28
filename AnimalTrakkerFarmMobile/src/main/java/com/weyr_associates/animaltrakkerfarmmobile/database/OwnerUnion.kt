@@ -15,7 +15,7 @@ object OwnerUnion {
     }
 
     object Sql {
-        const val SQL_QUERY_ALL_OWNERS =
+        val SQL_QUERY_ALL_OWNERS get() =
             """SELECT ${Columns.ID},
                 ${Columns.TYPE},
                 ${Columns.NAME},
@@ -47,15 +47,15 @@ object OwnerUnion {
                     FROM ${ContactTable.NAME}
                 )"""
 
-        const val SQL_QUERY_OWNER_BY_ID_AND_TYPE =
+        val SQL_QUERY_OWNER_BY_ID_AND_TYPE get() =
                     """SELECT * FROM ($SQL_QUERY_ALL_OWNERS)
                         WHERE ${Columns.ID} = ? AND ${Columns.TYPE} = ?"""
     }
 
     object Columns {
-        const val ID = "id_ownerid"
-        const val TYPE = "owner_type"
-        const val NAME = "owner_name"
-        const val ORDER = "owner_display_order"
+        val ID = Column.NotNull("id_ownerid")
+        val TYPE = Column.NotNull("owner_type")
+        val NAME = Column.NotNull("owner_name")
+        val ORDER = Column.NotNull("owner_display_order")
     }
 }

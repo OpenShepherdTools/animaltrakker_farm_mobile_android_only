@@ -12,6 +12,7 @@ data class Breed(
     val speciesId: EntityId
 ) : Parcelable, HasIdentity, HasName, HasAbbreviation {
     companion object {
-        val ID_UNKNOWN_BREED = EntityId(6)
+        val ID_UNKNOWN_BREED_RAW = "159efdfe-d990-472b-867e-df4493431aef" //LEGACY ID = 6
+        val ID_UNKNOWN_BREED = EntityId(ID_UNKNOWN_BREED_RAW)
     }
 }

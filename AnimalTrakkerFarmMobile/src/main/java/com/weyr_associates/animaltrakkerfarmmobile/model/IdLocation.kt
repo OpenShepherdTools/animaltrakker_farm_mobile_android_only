@@ -11,6 +11,7 @@ data class IdLocation(
     val order: Int
 ) : Parcelable, HasIdentity, HasName, HasAbbreviation {
     companion object {
-        val ID_LOCATION_ID_UNKNOWN = EntityId(6)
+        const val ID_LOCATION_ID_UNKNOWN_RAW = "f022b548-7daf-470a-9299-a61be69d059e" //LEGACY ID = 6
+        val ID_LOCATION_ID_UNKNOWN = EntityId(ID_LOCATION_ID_UNKNOWN_RAW)
     }
 }

@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 
-object BreedTable {
+object BreedTable : TableSpec {
 
     const val NAME = "breed_table"
 
@@ -19,12 +19,15 @@ object BreedTable {
     }
 
     object Columns {
-        const val ID = "id_breedid"
-        const val NAME = "breed_name"
-        const val ABBREVIATION = "breed_abbrev"
-        const val ORDER = "breed_display_order"
-        const val SPECIES_ID = "id_speciesid"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_breedid")
+        val NAME = Column.NotNull("breed_name")
+        val ABBREVIATION = Column.NotNull("breed_abbrev")
+        val ORDER = Column.NotNull("breed_display_order")
+        val SPECIES_ID = Column.NotNull("id_speciesid")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

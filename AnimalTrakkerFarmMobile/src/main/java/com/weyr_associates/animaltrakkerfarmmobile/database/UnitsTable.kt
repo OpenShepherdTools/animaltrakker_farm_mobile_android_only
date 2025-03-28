@@ -3,7 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 
-object UnitsTable {
+object UnitsTable : TableSpec {
 
     const val NAME = "units_table"
 
@@ -21,24 +21,24 @@ object UnitsTable {
     }
 
     object Columns {
-        const val ID = "id_unitsid"
-        const val NAME = "units_name"
-        const val ABBREVIATION = "units_abbrev"
-        const val TYPE_ID = "id_unitstypeid"
-        const val ORDER = "units_display_order"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_unitsid")
+        val NAME = Column.NotNull("units_name")
+        val ABBREVIATION = Column.NotNull("units_abbrev")
+        val TYPE_ID = Column.NotNull("id_unitstypeid")
+        val ORDER = Column.NotNull("units_display_order")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     object Sql {
-        const val QUERY_UNITS_OF_MEASURE =
+        val QUERY_UNITS_OF_MEASURE get() =
             """SELECT * FROM ${UnitsTable.NAME}
                 JOIN ${UnitsTypeTable.NAME} ON
                     ${UnitsTypeTable.NAME}.${UnitsTypeTable.Columns.ID} =
                     ${UnitsTable.NAME}.${UnitsTable.Columns.TYPE_ID}
                 ORDER BY ${Columns.ORDER}"""
 
-        const val QUERY_UNITS_OF_MEASURE_BY_TYPE =
+        val QUERY_UNITS_OF_MEASURE_BY_TYPE get() =
             """SELECT * FROM ${UnitsTable.NAME}
                 JOIN ${UnitsTypeTable.NAME} ON
                     ${UnitsTypeTable.NAME}.${UnitsTypeTable.Columns.ID} =
@@ -46,11 +46,14 @@ object UnitsTable {
                 WHERE ${UnitsTable.NAME}.${UnitsTable.Columns.TYPE_ID} = ?
                 ORDER BY ${Columns.ORDER}"""
 
-        const val QUERY_UNIT_OF_MEASURE_BY_ID =
+        val QUERY_UNIT_OF_MEASURE_BY_ID get() =
             """SELECT * FROM ${UnitsTable.NAME}
                 JOIN ${UnitsTypeTable.NAME} ON
                     ${UnitsTypeTable.NAME}.${UnitsTypeTable.Columns.ID} =
                     ${UnitsTable.NAME}.${UnitsTable.Columns.TYPE_ID}
                 WHERE ${UnitsTable.Columns.ID} = ?"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

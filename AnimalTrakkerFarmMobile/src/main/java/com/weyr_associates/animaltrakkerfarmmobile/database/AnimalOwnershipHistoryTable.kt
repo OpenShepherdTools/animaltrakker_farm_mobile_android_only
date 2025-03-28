@@ -5,47 +5,47 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalOwnership
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 
-object AnimalOwnershipHistoryTable {
+object AnimalOwnershipHistoryTable : TableSpec {
 
     const val NAME = "animal_ownership_history_table"
 
     fun animalOwnershipFromCursor(cursor: Cursor): AnimalOwnership {
-        val toContactId = cursor.getEntityId(AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID)
-        val toCompanyId = cursor.getEntityId(AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID)
+        val toContactId = cursor.getOptEntityId(AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID)
+        val toCompanyId = cursor.getOptEntityId(AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID)
         val ownerType = when {
-            toContactId != EntityId.UNKNOWN -> Owner.Type.CONTACT
-            toCompanyId != EntityId.UNKNOWN -> Owner.Type.COMPANY
+            toContactId != null -> Owner.Type.CONTACT
+            toCompanyId != null -> Owner.Type.COMPANY
             else -> throw IllegalStateException("Owner type indeterminate.")
         }
         return AnimalOwnership(
             id = cursor.getEntityId(AnimalOwnershipHistoryTable.Columns.ID),
             animalId = cursor.getEntityId(AnimalOwnershipHistoryTable.Columns.ANIMAL_ID),
             ownerId = when (ownerType) {
-                Owner.Type.CONTACT -> toContactId
-                Owner.Type.COMPANY -> toCompanyId
+                Owner.Type.CONTACT -> requireNotNull(toContactId)
+                Owner.Type.COMPANY -> requireNotNull(toCompanyId)
             },
             ownerType = ownerType
         )
     }
 
     object Columns {
-        const val ID = "id_animalownershiphistoryid"
-        const val ANIMAL_ID = "id_animalid"
-        const val TRANSFER_DATE = "transfer_date"
-        const val FROM_CONTACT_ID = "from_id_contactid"
-        const val TO_CONTACT_ID = "to_id_contactid"
-        const val FROM_COMPANY_ID = "from_id_companyid"
-        const val TO_COMPANY_ID = "to_id_companyid"
-        const val TRANSFER_REASON_ID = "id_transferreasonid"
-        const val SELL_PRICE = "sell_price"
-        const val SELL_PRICE_UNITS_ID = "sell_price_id_unitsid"
-        const val CREATED = "created"
-        const val MODIFIED = "modified"
+        val ID = Column.NotNull("id_animalownershiphistoryid")
+        val ANIMAL_ID = Column.NotNull("id_animalid")
+        val TRANSFER_DATE = Column.NotNull("transfer_date")
+        val FROM_CONTACT_ID = Column.Nullable("from_id_contactid")
+        val TO_CONTACT_ID = Column.Nullable("to_id_contactid")
+        val FROM_COMPANY_ID = Column.Nullable("from_id_companyid")
+        val TO_COMPANY_ID = Column.Nullable("to_id_companyid")
+        val TRANSFER_REASON_ID = Column.NotNull("id_transferreasonid")
+        val SALE_PRICE = Column.Nullable("sale_price")
+        val SALE_PRICE_UNITS_ID = Column.Nullable("sale_price_id_unitsid")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     object Sql {
 
-        const val SQL_CURRENT_ANIMAL_OWNERSHIP =
+        val SQL_CURRENT_ANIMAL_OWNERSHIP get() =
             """SELECT ${Columns.ID}, 
 	            ${Columns.ANIMAL_ID}, 
 	            MAX(${Columns.TRANSFER_DATE})
@@ -55,12 +55,12 @@ object AnimalOwnershipHistoryTable {
                 ${Columns.FROM_CONTACT_ID},
                 ${Columns.FROM_COMPANY_ID},
                 ${Columns.TRANSFER_REASON_ID}, 
-                ${Columns.SELL_PRICE}, 
-                ${Columns.SELL_PRICE_UNITS_ID}
+                ${Columns.SALE_PRICE}, 
+                ${Columns.SALE_PRICE_UNITS_ID}
             FROM $NAME
             GROUP BY ${Columns.ANIMAL_ID}"""
 
-        const val QUERY_CURRENT_ANIMAL_OWNERSHIP_BY_ANIMAL_ID =
+        val QUERY_CURRENT_ANIMAL_OWNERSHIP_BY_ANIMAL_ID get() =
             """SELECT ${Columns.ID}, 
 	            ${Columns.ANIMAL_ID}, 
 	            MAX(${Columns.TRANSFER_DATE})
@@ -70,10 +70,13 @@ object AnimalOwnershipHistoryTable {
                 ${Columns.FROM_CONTACT_ID},
                 ${Columns.FROM_COMPANY_ID},
                 ${Columns.TRANSFER_REASON_ID}, 
-                ${Columns.SELL_PRICE}, 
-                ${Columns.SELL_PRICE_UNITS_ID}
+                ${Columns.SALE_PRICE}, 
+                ${Columns.SALE_PRICE_UNITS_ID}
             FROM $NAME
             WHERE ${Columns.ANIMAL_ID} = ?1
             GROUP BY ${Columns.ANIMAL_ID}"""
     }
+
+    override val name: String = NAME
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }

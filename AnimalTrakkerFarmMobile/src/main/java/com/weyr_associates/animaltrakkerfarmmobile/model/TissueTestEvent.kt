@@ -13,5 +13,5 @@ data class TissueTestEvent(
     val tissueTestName: String,
     val labCompanyName: String,
     val eventDate: LocalDate,
-    val eventTime: LocalTime
+    val eventTime: LocalTime?
 ) : Parcelable, HasIdentity

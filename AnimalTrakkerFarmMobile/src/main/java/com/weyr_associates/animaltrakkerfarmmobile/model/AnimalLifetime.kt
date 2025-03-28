@@ -6,6 +6,6 @@ import java.time.LocalDate
 
 @Parcelize
 data class AnimalLifetime(
-    val birthDate: LocalDate,
+    val birthDate: LocalDate?,
     val death: AnimalDeath?
 ) : Parcelable
