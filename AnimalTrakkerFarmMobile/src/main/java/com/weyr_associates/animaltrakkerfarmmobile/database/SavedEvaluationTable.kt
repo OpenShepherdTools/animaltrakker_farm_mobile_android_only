@@ -15,7 +15,7 @@ object SavedEvaluationTable : TableSpec {
     }
 
     object Columns {
-        val ID = Column.NotNull("id_savedevaluationstableid")
+        val ID = Column.NotNull("id_savedevaluationsid")
         val NAME = Column.NotNull("evaluation_name")
         val IS_SYSTEM_ONLY = Column.NotNull("is_system_only")
         val SUMMARIZE_IN_ALERT = Column.NotNull("add_alert_summary")

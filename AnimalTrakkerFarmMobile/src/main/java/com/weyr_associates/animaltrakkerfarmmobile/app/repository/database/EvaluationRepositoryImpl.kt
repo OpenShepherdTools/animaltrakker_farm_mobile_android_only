@@ -161,11 +161,11 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
                         when(userType) {
                             UserType.COMPANY -> {
                                 put(SavedEvaluationTable.Columns.COMPANY_ID, userId)
-                                put(SavedEvaluationTable.Columns.CONTACT_ID, Sql.ID_NULL)
+                                putNull(SavedEvaluationTable.Columns.CONTACT_ID)
                             }
                             UserType.CONTACT -> {
                                 put(SavedEvaluationTable.Columns.CONTACT_ID, userId)
-                                put(SavedEvaluationTable.Columns.COMPANY_ID, Sql.ID_NULL)
+                                putNull(SavedEvaluationTable.Columns.COMPANY_ID)
                             }
                         }
                         putTraitConfig(

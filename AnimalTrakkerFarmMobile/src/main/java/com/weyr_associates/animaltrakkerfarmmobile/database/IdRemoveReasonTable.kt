@@ -26,7 +26,7 @@ object IdRemoveReasonTable : TableSpec {
     object Sql {
         val QUERY_ALL_ID_REMOVE_REASONS get() =
             """SELECT * FROM ${IdRemoveReasonTable.NAME}
-                WHERE ${Columns.ID} != ${IdRemoveReason.ID_CORRECT_TAG_DATA_RAW}
+                WHERE ${Columns.ID} != '${IdRemoveReason.ID_CORRECT_TAG_DATA_RAW}'
                 ORDER BY ${Columns.ORDER}"""
     }
 

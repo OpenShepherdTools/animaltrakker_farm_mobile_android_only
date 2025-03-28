@@ -20,15 +20,6 @@ object Sql {
     const val QUERY_ANIMALTRAKKER_DB_VERSION =
         """SELECT database_version FROM animaltrakker_metadata_table LIMIT 1"""
 
-    /**
-     * Use this as opposed to NULL, even for integral
-     * columns that do not have a value or are otherwise nullish.
-     * Keeps the codebase in sync with web and desktop database
-     * manipulations.
-     */
-    @Deprecated("Don't use", ReplaceWith("null"), DeprecationLevel.ERROR)
-    const val NULLISH = ""
-    const val ID_NULL = 0L
     const val UNKNOWN = "Unknown"
 
     const val ESCAPE_CHAR = '\\'

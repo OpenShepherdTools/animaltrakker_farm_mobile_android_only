@@ -37,9 +37,9 @@ class PremiseRepositoryImpl(private val databaseHandler: DatabaseHandler) : Prem
                     ON ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.PREMISE_ID} =
                         ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
                 WHERE ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.CONTACT_ID} = ?
-                AND (${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_PHYSICAL} OR
-                    ${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_BOTH})
-                AND ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.USAGE_END} = ''
+                AND (${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = '${PremiseType.ID_PHYSICAL}' OR
+                    ${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = '${PremiseType.ID_BOTH}')
+                AND ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.USAGE_END} IS NULL
                 ORDER BY ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.USAGE_START} DESC
                 LIMIT 1"""
 
@@ -50,9 +50,9 @@ class PremiseRepositoryImpl(private val databaseHandler: DatabaseHandler) : Prem
                     ON ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.PREMISE_ID} =
                         ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
                 WHERE ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.COMPANY_ID} = ?
-                AND (${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_PHYSICAL} OR
-                    ${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_BOTH})
-                AND ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.USAGE_END} = ''
+                AND (${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = '${PremiseType.ID_PHYSICAL}' OR
+                    ${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = '${PremiseType.ID_BOTH}')
+                AND ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.USAGE_END} IS NULL
                 ORDER BY ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.USAGE_START} DESC
                 LIMIT 1"""
 

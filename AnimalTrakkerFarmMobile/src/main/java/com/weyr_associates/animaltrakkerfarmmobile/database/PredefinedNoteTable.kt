@@ -50,18 +50,18 @@ object PredefinedNoteTable : TableSpec {
         val QUERY_PREDEFINED_NOTES_FOR_CONTACT_USER_AND_DEFAULTS get() =
             """$QUERY_PREDEFINED_NOTES_ALL
                 WHERE ${PredefinedNoteTable.Columns.CONTACT_ID} = ?
-                    OR ${PredefinedNoteTable.Columns.COMPANY_ID} = ${Company.ID_GENERIC}
+                    OR ${PredefinedNoteTable.Columns.COMPANY_ID} = '${Company.ID_GENERIC_RAW}'
                 $ORDER_BY_PREDEFINED_NOTE_ORDER"""
 
         val QUERY_PREDEFINED_NOTES_FOR_COMPANY_USER_AND_DEFAULTS get() =
             """$QUERY_PREDEFINED_NOTES_ALL
                 WHERE ${PredefinedNoteTable.Columns.COMPANY_ID} = ?
-                    OR ${PredefinedNoteTable.Columns.COMPANY_ID} = ${Company.ID_GENERIC}
+                    OR ${PredefinedNoteTable.Columns.COMPANY_ID} = '${Company.ID_GENERIC_RAW}'
                 $ORDER_BY_PREDEFINED_NOTE_ORDER"""
 
         val QUERY_PREDEFINED_NOTES_DEFAULTS_ONLY get() =
             """$QUERY_PREDEFINED_NOTES_ALL
-                WHERE ${PredefinedNoteTable.Columns.COMPANY_ID} = ${Company.ID_GENERIC}
+                WHERE ${PredefinedNoteTable.Columns.COMPANY_ID} = '${Company.ID_GENERIC_RAW}'
                 $ORDER_BY_PREDEFINED_NOTE_ORDER
             """
 

@@ -1819,10 +1819,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 JOIN ${IdTypeTable.NAME}
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID}
                 WHERE ${AnimalIdInfoTable.Columns.ANIMAL_ID} = ?
-                AND (
-                    ${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
-                    OR ${AnimalIdInfoTable.Columns.DATE_OFF} = ''
-                )"""
+                AND ${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL"""
 
         private val SQL_QUERY_FLOCK_PREFIX_FOR_ANIMAL get() =
             """SELECT
@@ -1857,14 +1854,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         private val SQL_QUERY_EXISTENCE_OF_EID get() =
             """SELECT EXISTS (
                 SELECT 1 FROM ${AnimalIdInfoTable.NAME}
-                WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = "${IdType.ID_TYPE_ID_EID_RAW}"
+                WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = '${IdType.ID_TYPE_ID_EID_RAW}'
                     AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
                 ) AS ${COLUMN_NAME_EID_EXISTS}"""
 
         private val SQL_QUERY_EXISTENCE_OF_EID_EXCEPT_FOR_ID get() =
             """SELECT EXISTS (
                 SELECT 1 FROM ${AnimalIdInfoTable.NAME}
-                WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = "${IdType.ID_TYPE_ID_EID_RAW}"
+                WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = '${IdType.ID_TYPE_ID_EID_RAW}'
                     AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
                     AND ${AnimalIdInfoTable.Columns.ID} != ?
                 ) AS ${COLUMN_NAME_EID_EXISTS}"""
@@ -1899,25 +1896,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         private val SQL_QUERY_DAM_ID_FOR_WEANING get() =
             """SELECT
                 COALESCE(
-                    CASE
-                        WHEN ${AnimalTable.Columns.FOSTER_DAM_ID} = 0 THEN NULL
-                        WHEN ${AnimalTable.Columns.FOSTER_DAM_ID} = '' THEN NULL
-                        WHEN ${AnimalTable.Columns.FOSTER_DAM_ID} = ' ' THEN NULL
-                        ELSE ${AnimalTable.Columns.FOSTER_DAM_ID}
-                    END,
-                    CASE
-                        WHEN ${AnimalTable.Columns.SURROGATE_DAM_ID} = 0 THEN NULL
-                        WHEN ${AnimalTable.Columns.SURROGATE_DAM_ID} = '' THEN NULL
-                        WHEN ${AnimalTable.Columns.SURROGATE_DAM_ID} = ' ' THEN NULL
-                        ELSE ${AnimalTable.Columns.SURROGATE_DAM_ID}
-                    END,
-                    CASE
-                        WHEN ${AnimalTable.Columns.DAM_ID} = 0 THEN NULL
-                        WHEN ${AnimalTable.Columns.DAM_ID} = '' THEN NULL
-                        WHEN ${AnimalTable.Columns.DAM_ID} = ' ' THEN NULL
-                        ELSE ${AnimalTable.Columns.DAM_ID}
-                    END,
-                    0
+                    ${AnimalTable.Columns.FOSTER_DAM_ID}, 
+                    ${AnimalTable.Columns.SURROGATE_DAM_ID}, 
+                    ${AnimalTable.Columns.DAM_ID}
                 ) AS ${AnimalTable.Columns.DAM_ID}
                 FROM ${AnimalTable.NAME}
                 WHERE ${AnimalTable.Columns.ID} = ?"""
@@ -2022,38 +2003,36 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 cte_animal_default_parent_ids AS (
                     SELECT 
                     CASE
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 1 THEN 14754
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 2 THEN 14854
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 3 THEN 14856
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 4 THEN 14858
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 5 THEN 14860
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 6 THEN 14862
-                        ELSE 0
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_SHEEP_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_SHEEP_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_GOAT_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_GOAT_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_CATTLE_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_CATTLE_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_HORSE_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_HORSE_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_DONKEY_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_DONKEY_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_PIG_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_PIG_RAW}'
+                        ELSE '${EntityId.UNKNOWN_RAW}'
                     END AS _DEFAULT_${AnimalTable.Columns.SIRE_ID},
                     CASE
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 1 THEN 14755
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 2 THEN 14855
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 3 THEN 14857
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 4 THEN 14859
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 5 THEN 14861
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 6 THEN 14863
-                        ELSE 0
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_SHEEP_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_SHEEP_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_GOAT_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_GOAT_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_CATTLE_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_CATTLE_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_HORSE_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_HORSE_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_DONKEY_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_DONKEY_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_PIG_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_PIG_RAW}'
+                        ELSE '${EntityId.UNKNOWN_RAW}'
                     END	AS _DEFAULT_${AnimalTable.Columns.DAM_ID}
                     FROM cte_animal_trait_ids
                     LIMIT 1
                 ),
                 cte_lookup_parent_ids AS (
                     SELECT
-                        CASE 
-                            WHEN ${AnimalTable.Columns.SIRE_ID} == 0 OR ${AnimalTable.Columns.SIRE_ID} == '' 
-                                THEN (SELECT _DEFAULT_${AnimalTable.Columns.SIRE_ID} FROM cte_animal_default_parent_ids)
-                            ELSE ${AnimalTable.Columns.SIRE_ID}
-                        END AS _LOOKUP_${AnimalTable.Columns.SIRE_ID},
-                        CASE
-                            WHEN ${AnimalTable.Columns.DAM_ID} == 0 OR ${AnimalTable.Columns.DAM_ID} == ''
-                                THEN (SELECT _DEFAULT_${AnimalTable.Columns.DAM_ID} FROM cte_animal_default_parent_ids)
-                            ELSE ${AnimalTable.Columns.DAM_ID}
-                        END AS _LOOKUP_${AnimalTable.Columns.DAM_ID}
+                        COALESCE(
+                            ${AnimalTable.Columns.SIRE_ID}, 
+                            (SELECT _DEFAULT_${AnimalTable.Columns.SIRE_ID} FROM cte_animal_default_parent_ids)
+                        ) AS _LOOKUP_${AnimalTable.Columns.SIRE_ID},
+                        COALESCE(
+                            ${AnimalTable.Columns.DAM_ID},
+                            (SELECT _DEFAULT_${AnimalTable.Columns.DAM_ID} FROM cte_animal_default_parent_ids)
+                        ) AS _LOOKUP_${AnimalTable.Columns.DAM_ID}
                     FROM cte_animal_trait_ids
                     LIMIT 1
                 ),
@@ -2085,20 +2064,16 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     SELECT
                         ${AnimalOwnershipHistoryTable.Columns.ID},
                         CASE
-                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != 0
-                                AND ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != ''
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} IS NOT NULL
                             THEN ${Owner.Type.TYPE_ID_CONTACT}
-                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != 0
-                                AND ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != ''
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${Owner.Type.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS _SIRE_${OwnerUnion.Columns.TYPE},
                         CASE
-                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != 0
-                                AND ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != ''
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID}
-                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != 0
-                                AND ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != ''
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID}
                             ELSE -1
                         END AS _SIRE_${OwnerUnion.Columns.ID}
@@ -2112,20 +2087,16 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     SELECT
                         ${AnimalOwnershipHistoryTable.Columns.ID},
                         CASE
-                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != 0
-                                AND ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != ''
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} IS NOT NULL
                             THEN ${Owner.Type.TYPE_ID_CONTACT}
-                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != 0
-                                AND ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != ''
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${Owner.Type.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS _DAM_${OwnerUnion.Columns.TYPE},
                         CASE
-                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != 0
-                                AND ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} != ''
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID}
-                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != 0
-                                AND ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} != ''
+                            WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID}
                             ELSE -1
                         END AS _DAM_${OwnerUnion.Columns.ID}
@@ -2149,8 +2120,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                     FROM cte_lookup_parent_ids)
                         ),
                         CASE
-                            WHEN ${AnimalTable.Columns.SIRE_ID} != 0
-                                AND ${AnimalTable.Columns.SIRE_ID} != ''
+                            WHEN ${AnimalTable.Columns.SIRE_ID} IS NOT NULL
                             THEN 'Missing Sire (' || ${AnimalTable.Columns.SIRE_ID} || ')'
                             ELSE 'Unspecified Sire'
                         END
@@ -2164,8 +2134,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                     FROM cte_lookup_parent_ids)
                         ),
                         CASE 
-                            WHEN ${AnimalTable.Columns.DAM_ID} != 0
-                                AND ${AnimalTable.Columns.DAM_ID} != '' 
+                            WHEN ${AnimalTable.Columns.DAM_ID} IS NOT NULL
                             THEN 'Missing Dam (' || ${AnimalTable.Columns.DAM_ID} || ')' 
                             ELSE 'Unspecified Dam' 
                         END
@@ -2173,14 +2142,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     _SIRE_${OwnerUnion.Columns.TYPE},
                     _SIRE_${OwnerUnion.Columns.ID},
                     CASE
-                        WHEN _SIRE_${OwnerUnion.Columns.TYPE} == 0 
+                        WHEN _SIRE_${OwnerUnion.Columns.TYPE} == ${Owner.Type.TYPE_ID_CONTACT}
                         THEN (
                             SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
                                 AS _SIRE_${OwnerUnion.Columns.NAME}
                             FROM ${ContactTable.NAME} 
-                            WHERE ${ContactTable.Columns.ID} = _SIRE_${OwnerUnion.Columns.ID}
-                        )
-                        WHEN _SIRE_${OwnerUnion.Columns.TYPE} == 1
+                            WHERE ${ContactTable.Columns.ID} = _SIRE_${OwnerUnion.Columns.ID})
+                        WHEN _SIRE_${OwnerUnion.Columns.TYPE} == ${Owner.Type.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME} 
                             FROM ${CompanyTable.NAME} 
@@ -2190,22 +2158,22 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     _DAM_${OwnerUnion.Columns.TYPE},
                     _DAM_${OwnerUnion.Columns.ID},
                     CASE 
-                        WHEN _DAM_${OwnerUnion.Columns.TYPE} == 0 
+                        WHEN _DAM_${OwnerUnion.Columns.TYPE} == ${Owner.Type.TYPE_ID_CONTACT}
                         THEN (
                             SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME} 
                             FROM ${ContactTable.NAME} 
                             WHERE ${ContactTable.Columns.ID} = _DAM_${OwnerUnion.Columns.ID})
-                        WHEN _DAM_${OwnerUnion.Columns.TYPE} == 1 
+                        WHEN _DAM_${OwnerUnion.Columns.TYPE} == ${Owner.Type.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME}
                             FROM ${CompanyTable.NAME} 
                             WHERE ${CompanyTable.Columns.ID} = _DAM_${OwnerUnion.Columns.ID})
                         ELSE 'Unknown Dam Owner'
                     END AS _DAM_${OwnerUnion.Columns.NAME},
-                    COALESCE(_SIRE_${FlockPrefixTable.Columns.ID}, ${Sql.ID_NULL}) AS _SIRE_${FlockPrefixTable.Columns.ID},
-                    COALESCE(_SIRE_${FlockPrefixTable.Columns.PREFIX}, '${Sql.UNKNOWN}') AS _SIRE_${FlockPrefixTable.Columns.PREFIX},
-                    COALESCE(_DAM_${FlockPrefixTable.Columns.ID}, ${Sql.ID_NULL}) _DAM_${FlockPrefixTable.Columns.ID},
-                    COALESCE(_DAM_${FlockPrefixTable.Columns.PREFIX}, '${Sql.UNKNOWN}') AS _DAM_${FlockPrefixTable.Columns.PREFIX}
+                    _SIRE_${FlockPrefixTable.Columns.ID},
+                    _SIRE_${FlockPrefixTable.Columns.PREFIX},
+                    _DAM_${FlockPrefixTable.Columns.ID},
+                    _DAM_${FlockPrefixTable.Columns.PREFIX}
                     FROM cte_animal_trait_ids
                     LEFT OUTER JOIN cte_lookup_parent_ids 
                     LEFT OUTER JOIN cte_sire_flock_info
@@ -2245,38 +2213,36 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 cte_animal_default_parent_ids AS (
                     SELECT 
                     CASE
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 1 THEN 14754
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 2 THEN 14854
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 3 THEN 14856
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 4 THEN 14858
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 5 THEN 14860
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 6 THEN 14862
-                        ELSE 0
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_SHEEP_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_SHEEP_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_GOAT_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_GOAT_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_CATTLE_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_CATTLE_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_HORSE_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_HORSE_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_DONKEY_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_DONKEY_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_PIG_RAW}' THEN '${Animal.ID_UNKNOWN_SIRE_PIG_RAW}'
+                        ELSE '${EntityId.UNKNOWN_RAW}'
                     END AS _DEFAULT_${AnimalTable.Columns.SIRE_ID},
                     CASE
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 1 THEN 14755
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 2 THEN 14855
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 3 THEN 14857
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 4 THEN 14859
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 5 THEN 14861
-                        WHEN ${SexTable.Columns.SPECIES_ID} == 6 THEN 14863
-                        ELSE 0
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_SHEEP_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_SHEEP_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_GOAT_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_GOAT_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_CATTLE_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_CATTLE_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_HORSE_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_HORSE_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_DONKEY_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_DONKEY_RAW}'
+                        WHEN ${SexTable.Columns.SPECIES_ID} == '${Species.ID_PIG_RAW}' THEN '${Animal.ID_UNKNOWN_DAM_PIG_RAW}'
+                        ELSE '${EntityId.UNKNOWN_RAW}'
                     END	AS _DEFAULT_${AnimalTable.Columns.DAM_ID}
                     FROM cte_animal_trait_ids
                     LIMIT 1
                 ),
                 cte_lookup_parent_ids AS (
-                    SELECT
-                        CASE 
-                            WHEN ${AnimalTable.Columns.SIRE_ID} == 0 OR ${AnimalTable.Columns.SIRE_ID} == '' 
-                                THEN (SELECT _DEFAULT_${AnimalTable.Columns.SIRE_ID} FROM cte_animal_default_parent_ids)
-                            ELSE ${AnimalTable.Columns.SIRE_ID}
-                        END AS _LOOKUP_${AnimalTable.Columns.SIRE_ID},
-                        CASE
-                            WHEN ${AnimalTable.Columns.DAM_ID} == 0 OR ${AnimalTable.Columns.DAM_ID} == ''
-                                THEN (SELECT _DEFAULT_${AnimalTable.Columns.DAM_ID} FROM cte_animal_default_parent_ids)
-                            ELSE ${AnimalTable.Columns.DAM_ID}
-                        END AS _LOOKUP_${AnimalTable.Columns.DAM_ID}
+                    SELECT 
+                        COALESCE(
+                            ${AnimalTable.Columns.SIRE_ID},
+                            (SELECT _DEFAULT_${AnimalTable.Columns.SIRE_ID} FROM cte_animal_default_parent_ids)
+                        ) AS _LOOKUP_${AnimalTable.Columns.SIRE_ID},
+                        COALESCE(
+                            ${AnimalTable.Columns.DAM_ID},
+                            (SELECT _DEFAULT_${AnimalTable.Columns.DAM_ID} FROM cte_animal_default_parent_ids)
+                        ) AS _LOOKUP_${AnimalTable.Columns.DAM_ID}
                     FROM cte_animal_trait_ids
                     LIMIT 1
                 ),
@@ -2284,39 +2250,23 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     SELECT
                         ${AnimalRegistrationTable.Columns.ID},
                         CASE
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
                             THEN ${Breeder.TYPE_ID_CONTACT}
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
                             THEN ${Breeder.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                         CASE
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
                             THEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID}
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
                             THEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID}
                             ELSE -1
                         END AS ${AnimalRegistrationTable.Columns.BREEDER_ID}
                     FROM ${AnimalRegistrationTable.NAME} 
-                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = 
-                        (SELECT ${AnimalTable.Columns.ID} FROM cte_animal_trait_ids)
-                            AND (
-                                    (
-                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0 AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
-                                    )
-                                    OR
-                                    (
-                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0 AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''                                
-                                    )
-                                )
+                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = (SELECT ${AnimalTable.Columns.ID} FROM cte_animal_trait_ids)
+                        AND (${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
+                                OR ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL)
                     ORDER BY ${AnimalRegistrationTable.Columns.REGISTRATION_DATE} DESC
                     LIMIT 1
                 ),
@@ -2324,39 +2274,23 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     SELECT
                         ${AnimalRegistrationTable.Columns.ID},
                         CASE
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
                             THEN ${Breeder.TYPE_ID_CONTACT}
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
                             THEN ${Breeder.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                         CASE
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
                             THEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID}
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
                             THEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID}
                             ELSE -1
                         END AS _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}
                     FROM ${AnimalRegistrationTable.NAME} 
-                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = 
-                        (SELECT ${AnimalTable.Columns.SIRE_ID} FROM cte_animal_trait_ids)
-                            AND (
-                                    (
-                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0 AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
-                                    )
-                                    OR
-                                    (
-                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0 AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''                                
-                                    )
-                                )
+                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = (SELECT ${AnimalTable.Columns.SIRE_ID} FROM cte_animal_trait_ids)
+                        AND (${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
+                                OR ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL)
                     ORDER BY ${AnimalRegistrationTable.Columns.REGISTRATION_DATE} DESC
                     LIMIT 1
                 ),
@@ -2364,39 +2298,23 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     SELECT
                         ${AnimalRegistrationTable.Columns.ID},
                         CASE
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
                             THEN ${Breeder.TYPE_ID_CONTACT}
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
                             THEN ${Breeder.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                         CASE
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
                             THEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID}
-                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0
-                                AND ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''
+                            WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
                             THEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID}
                             ELSE -1
                         END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID}
                     FROM ${AnimalRegistrationTable.NAME} 
-                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = 
-                        (SELECT ${AnimalTable.Columns.DAM_ID} FROM cte_animal_trait_ids)
-                            AND (
-                                    (
-                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != 0 AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} != ''
-                                    )
-                                    OR
-                                    (
-                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != 0 AND
-                                        ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} != ''                                
-                                    )
-                                )
+                    WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = (SELECT ${AnimalTable.Columns.DAM_ID} FROM cte_animal_trait_ids)
+                        AND (${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
+                            OR ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL)
                     ORDER BY ${AnimalRegistrationTable.Columns.REGISTRATION_DATE} DESC
                     LIMIT 1
                 )
@@ -2409,7 +2327,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                     ${AnimalRegistrationTable.Columns.BREEDER_ID},
                     CASE
-                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 0 
+                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_CONTACT}
                         THEN (
                             SELECT 
                                 CASE 
@@ -2417,10 +2335,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                                     THEN ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
                                     ELSE ${ContactTable.Columns.LAST_NAME}
                                 END
-                            FROM ${ContactTable.NAME} 
+                            FROM ${ContactTable.NAME}
                             WHERE ${ContactTable.Columns.ID} = ${AnimalRegistrationTable.Columns.BREEDER_ID}
                         )
-                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 1
+                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME} 
                             FROM ${CompanyTable.NAME} 
@@ -2430,13 +2348,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                     _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID},
                     CASE
-                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 0 
+                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_CONTACT}
                         THEN (
                             SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
                             FROM ${ContactTable.NAME} 
                             WHERE ${ContactTable.Columns.ID} = _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}
                         )
-                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 1
+                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME} 
                             FROM ${CompanyTable.NAME} 
@@ -2446,12 +2364,12 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                     _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID},
                     CASE 
-                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 0 
+                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_CONTACT}
                         THEN (
                             SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME} 
                             FROM ${ContactTable.NAME} 
                             WHERE ${ContactTable.Columns.ID} = _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID})
-                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == 1 
+                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME}
                             FROM ${CompanyTable.NAME} 
@@ -2491,11 +2409,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                  ${AnimalGeneticCharacteristicTable.Columns.VALUE_ID},
                  CASE
                     WHEN ${AnimalGeneticCharacteristicTable.Columns.CALCULATION_ID}
-                        = ${GeneticCharacteristic.CalculationMethod.ID_DNA_RAW} THEN 3
+                        = '${GeneticCharacteristic.CalculationMethod.ID_DNA_RAW}' THEN 3
                     WHEN ${AnimalGeneticCharacteristicTable.Columns.CALCULATION_ID}
-                        = ${GeneticCharacteristic.CalculationMethod.ID_PEDIGREE_RAW} THEN 2
+                        = '${GeneticCharacteristic.CalculationMethod.ID_PEDIGREE_RAW}' THEN 2
                     WHEN ${AnimalGeneticCharacteristicTable.Columns.CALCULATION_ID} 
-                        = ${GeneticCharacteristic.CalculationMethod.ID_OBSERVATION_RAW} THEN 1
+                        = '${GeneticCharacteristic.CalculationMethod.ID_OBSERVATION_RAW}' THEN 1
                     ELSE 0
                  END AS ${Sql.Columns.PRIORITY}
                 FROM ${AnimalGeneticCharacteristicTable.NAME}
@@ -2524,15 +2442,11 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 AND (
                         (
                             ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE} IS NOT NULL
-                            AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE} <> ''
-                            AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_TIME} IS NOT NULL
-                            AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE} <> ''
+\                            AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_TIME} IS NOT NULL
                         ) OR 
                         (
                             ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_OUT} IS NOT NULL
-                            AND ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_OUT} <> ''
                             AND ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.TIME_OUT} IS NOT NULL
-                            AND ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.TIME_OUT} <> '' 
                         )
                     )
                 AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} IS NOT NULL
@@ -2595,7 +2509,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 FROM ${AnimalTable.NAME}
                 WHERE ${AnimalTable.Columns.DAM_ID} = ?1
                 AND ${AnimalTable.Columns.SEX_ID} = ?2
-                AND ${AnimalTable.Columns.DEATH_REASON_ID} = ${DeathReason.ID_DEATH_REASON_STILLBORN_RAW}
+                AND ${AnimalTable.Columns.DEATH_REASON_ID} = '${DeathReason.ID_DEATH_REASON_STILLBORN_RAW}'
                 AND STRFTIME('%Y', ${AnimalTable.Columns.BIRTH_DATE}) = ?3"""
 
         private fun sqlQueryForCodonCharacteristic(codonTable: GeneticCodonTable): String {
@@ -2683,10 +2597,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN (
                     SELECT * FROM ${AnimalIdInfoTable.NAME}
-                    WHERE (
-                        ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
-                        OR ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} = ''
-                    )
+                    WHERE ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
                 ) AS ${AnimalIdInfoTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ANIMAL_ID}
                 LEFT OUTER JOIN ${IdColorTable.NAME} 
@@ -2738,8 +2649,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
          * sires, dams, or other marker "objects" in genealogy trees, etc).
          */
         private val QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS get() =
-            """${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE} IS NOT NULL AND
-               ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE} != ''"""
+            """${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE} IS NOT NULL"""
 
         private val QUALIFIER_FOR_ANIMAL_BASIC_INFO_BY_SPECIES get() =
             """${SexTable.NAME}.${SexTable.Columns.SPECIES_ID} = ?1"""
@@ -2800,7 +2710,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             """${AnimalTable.NAME}.${AnimalTable.Columns.ID} IN (
                     SELECT ${AnimalIdInfoTable.Columns.ANIMAL_ID}
                     FROM ${AnimalIdInfoTable.NAME}
-                    WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = "${IdType.ID_TYPE_ID_EID_RAW}"
+                    WHERE ${AnimalIdInfoTable.Columns.ID_TYPE_ID} = '${IdType.ID_TYPE_ID_EID_RAW}'
                     AND ${AnimalIdInfoTable.Columns.NUMBER} = ?
                 )"""
 
@@ -2819,9 +2729,9 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     AS ${DeathReasonTable.Columns.REASON}
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN ${DeathReasonTable.NAME}
-                ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE} != ''
-                            AND ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID} == ''
-                        THEN ${DeathReason.ID_DEATH_REASON_UNKNOWN_RAW}
+                ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_DATE} IS NOT NULL
+                            AND ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID} IS NULL
+                        THEN '${DeathReason.ID_DEATH_REASON_UNKNOWN_RAW}'
                         ELSE ${AnimalTable.NAME}.${AnimalTable.Columns.DEATH_REASON_ID}
                         END = ${DeathReasonTable.NAME}.${DeathReasonTable.Columns.ID}
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
@@ -2837,14 +2747,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     AS ${BirthTypeTable.Columns.REAR_TYPE_NAME}
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_BIRTH_TYPE
-                    ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID} != 0
+                    ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID} IS NOT NULL
                         THEN ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_TYPE_ID}
-                        ELSE ${BirthType.ID_UNKNOWN_RAW}
+                        ELSE '${BirthType.ID_UNKNOWN_RAW}'
                         END = TABLE_BIRTH_TYPE.${BirthTypeTable.Columns.ID}
                 LEFT OUTER JOIN ${BirthTypeTable.NAME} AS TABLE_REAR_TYPE
-                    ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID} != 0
+                    ON CASE WHEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID} IS NOT NULL
                         THEN ${AnimalTable.NAME}.${AnimalTable.Columns.REAR_TYPE_ID}
-                        ELSE ${RearType.ID_UNKNOWN_RAW}
+                        ELSE '${RearType.ID_UNKNOWN_RAW}'
                         END = TABLE_REAR_TYPE.${BirthTypeTable.Columns.ID}
                 WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ?"""
 

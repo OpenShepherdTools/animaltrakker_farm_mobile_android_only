@@ -48,8 +48,7 @@ class ScrapieFlockRepositoryImpl(val databaseHandler: DatabaseHandler) : Scrapie
 	                ${ScrapieFlockNumberTable.NAME}.${ScrapieFlockNumberTable.Columns.ID} = 
                     ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.SCRAPIE_FLOCK_ID}
                 WHERE ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_CONTACT_ID} = ?
-                AND (${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_COMPANY_ID} = 0 OR
-                    ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_COMPANY_ID} IS NULL)
+                AND ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_COMPANY_ID} IS NULL
                 AND ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.END_USE_DATE} IS NULL
                 LIMIT 1"""
 
@@ -60,8 +59,7 @@ class ScrapieFlockRepositoryImpl(val databaseHandler: DatabaseHandler) : Scrapie
 	                ${ScrapieFlockNumberTable.NAME}.${ScrapieFlockNumberTable.Columns.ID} = 
                     ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.SCRAPIE_FLOCK_ID}
                 WHERE ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_COMPANY_ID} = ?
-                AND (${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_CONTACT_ID} = 0 OR
-                    ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_CONTACT_ID} IS NULL)
+                AND ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.OWNER_CONTACT_ID} IS NULL
                 AND ${ScrapieFlockOwnerTable.NAME}.${ScrapieFlockOwnerTable.Columns.END_USE_DATE} IS NULL
                 LIMIT 1"""
     }

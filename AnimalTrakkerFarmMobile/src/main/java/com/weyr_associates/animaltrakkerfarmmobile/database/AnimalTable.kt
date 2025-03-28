@@ -32,8 +32,7 @@ object AnimalTable : TableSpec {
     object Sql {
         val QUERY_COUNT_ALL_ANIMALS get() =
             """SELECT COUNT(*) FROM ${AnimalTable.NAME}
-               WHERE ${Columns.BIRTH_DATE} IS NOT NULL
-               AND ${Columns.BIRTH_DATE} != ''"""
+               WHERE ${Columns.BIRTH_DATE} IS NOT NULL"""
     }
 
     override val name: String = NAME

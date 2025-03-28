@@ -13,7 +13,7 @@ class IdTypeRepositoryImpl(private val databaseHandler: DatabaseHandler) : IdTyp
     companion object {
         val SQL_QUERY_ID_TYPES get() =
             """SELECT * FROM ${IdTypeTable.NAME}
-                WHERE ${IdTypeTable.Columns.ID} != "${IdType.ID_TYPE_ID_NAME_RAW}"
+                WHERE ${IdTypeTable.Columns.ID} != '${IdType.ID_TYPE_ID_NAME_RAW}'
                 ORDER BY ${IdTypeTable.Columns.ORDER}"""
 
         val SQL_QUERY_ID_TYPES_FOR_SEARCH get() =
