@@ -2917,7 +2917,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             val animalBasicInfo = AnimalBasicInfo(
                 id = cursor.getEntityId(AnimalTable.Columns.ID),
                 name = cursor.getString(AnimalTable.Columns.NAME),
-                flockPrefix = cursor.getString(FlockPrefixTable.Columns.PREFIX),
+                flockPrefix = cursor.getOptString(FlockPrefixTable.Columns.PREFIX),
                 ownerName = when {
                     !cursor.isNull(CompanyTable.Columns.NAME) -> {
                         cursor.getString(CompanyTable.Columns.NAME)
@@ -3229,7 +3229,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             val alertDate = cursor.getLocalDate(AnimalAlertTable.Columns.ALERT_DATE)
             val alertTime = cursor.getLocalTime(AnimalAlertTable.Columns.ALERT_TIME)
             val alertContent = cursor.getString(AnimalAlertTable.Columns.ALERT_CONTENT)
-            return when (val alertTypeId = cursor.getInt(AnimalAlertTable.Columns.ALERT_TYPE_ID)) {
+            return when (val alertTypeId = cursor.getEntityId(AnimalAlertTable.Columns.ALERT_TYPE_ID)) {
                 AnimalAlert.Type.USER_DEFINED.typeId -> {
                     UserDefinedAlert(
                         id = id,
