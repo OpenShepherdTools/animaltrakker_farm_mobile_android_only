@@ -1180,51 +1180,51 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         animalId: EntityId,
         ageInDays: Long,
         timeStamp: LocalDateTime,
-        trait01Id: EntityId,
-        trait01Score: Int,
-        trait02Id: EntityId,
-        trait02Score: Int,
-        trait03Id: EntityId,
-        trait03Score: Int,
-        trait04Id: EntityId,
-        trait04Score: Int,
-        trait05Id: EntityId,
-        trait05Score: Int,
-        trait06Id: EntityId,
-        trait06Score: Int,
-        trait07Id: EntityId,
-        trait07Score: Int,
-        trait08Id: EntityId,
-        trait08Score: Int,
-        trait09Id: EntityId,
-        trait09Score: Int,
-        trait10Id: EntityId,
-        trait10Score: Int,
-        trait11Id: EntityId,
-        trait11Score: Float,
-        trait11UnitsId: EntityId,
-        trait12Id: EntityId,
-        trait12Score: Float,
-        trait12UnitsId: EntityId,
-        trait13Id: EntityId,
-        trait13Score: Float,
-        trait13UnitsId: EntityId,
-        trait14Id: EntityId,
-        trait14Score: Float,
-        trait14UnitsId: EntityId,
-        trait15Id: EntityId,
-        trait15Score: Float,
-        trait15UnitsId: EntityId,
-        trait16Id: EntityId,
-        trait16OptionId: EntityId,
-        trait17Id: EntityId,
-        trait17OptionId: EntityId,
-        trait18Id: EntityId,
-        trait18OptionId: EntityId,
-        trait19Id: EntityId,
-        trait19OptionId: EntityId,
-        trait20Id: EntityId,
-        trait20OptionId: EntityId
+        trait01Id: EntityId?,
+        trait01Score: Int?,
+        trait02Id: EntityId?,
+        trait02Score: Int?,
+        trait03Id: EntityId?,
+        trait03Score: Int?,
+        trait04Id: EntityId?,
+        trait04Score: Int?,
+        trait05Id: EntityId?,
+        trait05Score: Int?,
+        trait06Id: EntityId?,
+        trait06Score: Int?,
+        trait07Id: EntityId?,
+        trait07Score: Int?,
+        trait08Id: EntityId?,
+        trait08Score: Int?,
+        trait09Id: EntityId?,
+        trait09Score: Int?,
+        trait10Id: EntityId?,
+        trait10Score: Int?,
+        trait11Id: EntityId?,
+        trait11Score: Float?,
+        trait11UnitsId: EntityId?,
+        trait12Id: EntityId?,
+        trait12Score: Float?,
+        trait12UnitsId: EntityId?,
+        trait13Id: EntityId?,
+        trait13Score: Float?,
+        trait13UnitsId: EntityId?,
+        trait14Id: EntityId?,
+        trait14Score: Float?,
+        trait14UnitsId: EntityId?,
+        trait15Id: EntityId?,
+        trait15Score: Float?,
+        trait15UnitsId: EntityId?,
+        trait16Id: EntityId?,
+        trait16OptionId: EntityId?,
+        trait17Id: EntityId?,
+        trait17OptionId: EntityId?,
+        trait18Id: EntityId?,
+        trait18OptionId: EntityId?,
+        trait19Id: EntityId?,
+        trait19OptionId: EntityId?,
+        trait20Id: EntityId?,
+        trait20OptionId: EntityId?
     ): EntityId {
         return databaseHandler.writableDatabase.run {
             val createdAtDateTimeString = Sql.formatDateTime(timeStamp)
@@ -1272,23 +1272,23 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_10, trait10Score)
                     put(
                         AnimalEvaluationTable.Columns.TRAIT_SCORE_11,
-                        Sql.floatForUnitEvalTrait(trait11Score)
+                        Sql.optFloatForUnitEvalTrait(trait11Score)
                     )
                     put(
                         AnimalEvaluationTable.Columns.TRAIT_SCORE_12,
-                        Sql.floatForUnitEvalTrait(trait12Score)
+                        Sql.optFloatForUnitEvalTrait(trait12Score)
                     )
                     put(
                         AnimalEvaluationTable.Columns.TRAIT_SCORE_13,
-                        Sql.floatForUnitEvalTrait(trait13Score)
+                        Sql.optFloatForUnitEvalTrait(trait13Score)
                     )
                     put(
                         AnimalEvaluationTable.Columns.TRAIT_SCORE_14,
-                        Sql.floatForUnitEvalTrait(trait14Score)
+                        Sql.optFloatForUnitEvalTrait(trait14Score)
                     )
                     put(
                         AnimalEvaluationTable.Columns.TRAIT_SCORE_15,
-                        Sql.floatForUnitEvalTrait(trait15Score)
+                        Sql.optFloatForUnitEvalTrait(trait15Score)
                     )
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_16, trait16OptionId)
                     put(AnimalEvaluationTable.Columns.TRAIT_SCORE_17, trait17OptionId)

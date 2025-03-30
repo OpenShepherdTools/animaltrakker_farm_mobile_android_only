@@ -293,6 +293,7 @@ class EvaluationEditorPresenter(
     }
 
     private fun configureScoredTraitsHandlers(editor: EvaluationEditor) {
+
         binding.inputTrait01.ratingEvalTraitValue.setOnTraitScoreChangedListener { _, score ->
             editor.setTrait01(score)
         }
@@ -409,34 +410,34 @@ class EvaluationEditorPresenter(
     private fun updateTraitValue(editor: EvaluationEditor, field: EvaluationFieldId) {
         when (field) {
             EvaluationFieldId.TRAIT_01 -> updateScoredTrait(
-                binding.inputTrait01.ratingEvalTraitValue, editor.trait01.value
+                binding.inputTrait01.ratingEvalTraitValue, editor.trait01.value ?: 0
             )
             EvaluationFieldId.TRAIT_02 -> updateScoredTrait(
-                binding.inputTrait02.ratingEvalTraitValue, editor.trait02.value
+                binding.inputTrait02.ratingEvalTraitValue, editor.trait02.value ?: 0
             )
             EvaluationFieldId.TRAIT_03 -> updateScoredTrait(
-                binding.inputTrait03.ratingEvalTraitValue, editor.trait03.value
+                binding.inputTrait03.ratingEvalTraitValue, editor.trait03.value ?: 0
             )
             EvaluationFieldId.TRAIT_04 -> updateScoredTrait(
-                binding.inputTrait04.ratingEvalTraitValue, editor.trait04.value
+                binding.inputTrait04.ratingEvalTraitValue, editor.trait04.value ?: 0
             )
             EvaluationFieldId.TRAIT_05 -> updateScoredTrait(
-                binding.inputTrait05.ratingEvalTraitValue, editor.trait05.value
+                binding.inputTrait05.ratingEvalTraitValue, editor.trait05.value ?: 0
             )
             EvaluationFieldId.TRAIT_06 -> updateScoredTrait(
-                binding.inputTrait06.ratingEvalTraitValue, editor.trait06.value
+                binding.inputTrait06.ratingEvalTraitValue, editor.trait06.value ?: 0
             )
             EvaluationFieldId.TRAIT_07 -> updateScoredTrait(
-                binding.inputTrait07.ratingEvalTraitValue, editor.trait07.value
+                binding.inputTrait07.ratingEvalTraitValue, editor.trait07.value ?: 0
             )
             EvaluationFieldId.TRAIT_08 -> updateScoredTrait(
-                binding.inputTrait08.ratingEvalTraitValue, editor.trait08.value
+                binding.inputTrait08.ratingEvalTraitValue, editor.trait08.value ?: 0
             )
             EvaluationFieldId.TRAIT_09 -> updateScoredTrait(
-                binding.inputTrait09.ratingEvalTraitValue, editor.trait09.value
+                binding.inputTrait09.ratingEvalTraitValue, editor.trait09.value ?: 0
             )
             EvaluationFieldId.TRAIT_10 -> updateScoredTrait(
-                binding.inputTrait10.ratingEvalTraitValue, editor.trait10.value
+                binding.inputTrait10.ratingEvalTraitValue, editor.trait10.value ?: 0
             )
             EvaluationFieldId.TRAIT_11 -> updateUnitsTrait(
                 binding.inputTrait11,

@@ -53,14 +53,6 @@ data class BasicEvalTrait(
     override val order: Int = Int.MAX_VALUE,
 ) : EvalTrait {
     companion object {
-        val EMPTY = BasicEvalTrait(
-            id = EntityId.UNKNOWN,
-            name = "N/A",
-            typeId = Trait.TYPE_ID_BASIC,
-            isEmpty = true,
-            isOptional = false,
-            isDeferred = false
-        )
         fun from(
             id: EntityId?,
             name: String?,
@@ -151,16 +143,6 @@ data class CustomEvalTrait(
     override val order: Int = Int.MAX_VALUE
 ) : EvalTrait {
     companion object {
-
-        val EMPTY = CustomEvalTrait(
-            id = EntityId.UNKNOWN,
-            name = "N/A",
-            typeId = Trait.TYPE_ID_OPTION,
-            isEmpty = true,
-            isOptional = false,
-            isDeferred = false,
-            options = emptyList()
-        )
 
         fun from(
             id: EntityId?,

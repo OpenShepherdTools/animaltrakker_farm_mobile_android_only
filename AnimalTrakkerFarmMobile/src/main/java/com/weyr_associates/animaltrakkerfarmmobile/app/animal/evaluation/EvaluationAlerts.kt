@@ -102,8 +102,8 @@ object EvaluationAlerts {
         }
     }
 
-    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(basicEvalTrait: BasicEvalTrait, traitScore: Int) {
-        if (shouldWriteAlertLineItem(basicEvalTrait)) {
+    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(basicEvalTrait: BasicEvalTrait?, traitScore: Int?) {
+        if (basicEvalTrait != null && traitScore != null && shouldWriteAlertLineItem(basicEvalTrait)) {
             add(
                 EvaluationSummary.Trait(
                     basicEvalTrait.id,
@@ -116,8 +116,8 @@ object EvaluationAlerts {
     }
 
     @SuppressLint("DefaultLocale")
-    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(unitsEvalTrait: UnitsEvalTrait, traitScore: Float) {
-        if (shouldWriteAlertLineItem(unitsEvalTrait)) {
+    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(unitsEvalTrait: UnitsEvalTrait?, traitScore: Float?) {
+        if (unitsEvalTrait != null && traitScore != null && shouldWriteAlertLineItem(unitsEvalTrait)) {
             add(
                 EvaluationSummary.Trait(
                     unitsEvalTrait.id,
@@ -129,8 +129,8 @@ object EvaluationAlerts {
         }
     }
 
-    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(optionEvalTrait: CustomEvalTrait, traitOptionId: EntityId) {
-        if (shouldWriteAlertLineItem(optionEvalTrait)) {
+    private fun MutableList<EvaluationSummary.Trait>.addTraitFor(optionEvalTrait: CustomEvalTrait?, traitOptionId: EntityId?) {
+        if (optionEvalTrait != null && traitOptionId != null && shouldWriteAlertLineItem(optionEvalTrait)) {
             add(
                 EvaluationSummary.Trait(
                     optionEvalTrait.id,

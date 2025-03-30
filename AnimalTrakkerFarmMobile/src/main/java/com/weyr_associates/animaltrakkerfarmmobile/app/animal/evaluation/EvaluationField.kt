@@ -4,7 +4,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 data class EvaluationField(
     val id: EvaluationFieldId,
-    val traitId: EntityId = EntityId.UNKNOWN,
+    val traitId: EntityId? = null,
     val traitName: String = "",
     val traitEntry: Entry = Entry.UNCOLLECTED,
 ) {
