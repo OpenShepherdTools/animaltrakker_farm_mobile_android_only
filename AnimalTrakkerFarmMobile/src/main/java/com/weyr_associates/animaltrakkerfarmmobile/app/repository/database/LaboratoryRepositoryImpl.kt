@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTab
 import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
+import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
 import com.weyr_associates.animaltrakkerfarmmobile.database.getString
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
@@ -43,7 +44,7 @@ class LaboratoryRepositoryImpl(private val databaseHandler: DatabaseHandler) : L
                 id = cursor.getEntityId(CompanyLaboratoryTable.Columns.ID),
                 companyId = cursor.getInt(CompanyLaboratoryTable.Columns.COMPANY_ID),
                 name = cursor.getString(CompanyTable.Columns.NAME),
-                licenseNumber = cursor.getString(CompanyLaboratoryTable.Columns.LICENSE_NUMBER),
+                licenseNumber = cursor.getOptString(CompanyLaboratoryTable.Columns.LICENSE_NUMBER),
                 order = cursor.getInt(CompanyLaboratoryTable.Columns.ORDER)
             )
         }

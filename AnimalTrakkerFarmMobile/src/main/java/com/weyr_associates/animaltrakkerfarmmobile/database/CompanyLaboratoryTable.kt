@@ -7,7 +7,7 @@ object CompanyLaboratoryTable : TableSpec {
     object Columns {
         val ID = Column.NotNull("id_companylaboratoryid")
         val COMPANY_ID = Column.NotNull("id_companyid")
-        val LICENSE_NUMBER = Column.NotNull("lab_license_number")
+        val LICENSE_NUMBER = Column.Nullable("lab_license_number")
         val ORDER = Column.NotNull("laboratory_display_order")
         val CREATED = Column.NotNull("created")
         val MODIFIED = Column.NotNull("modified")
