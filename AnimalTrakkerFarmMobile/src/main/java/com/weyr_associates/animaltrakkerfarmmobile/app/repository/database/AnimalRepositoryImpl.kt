@@ -828,7 +828,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                             putNull(AnimalTable.Columns.BIRTH_WEIGHT)
                             putNull(AnimalTable.Columns.BIRTH_WEIGH_UNITS_ID)
                         }
-                        put(AnimalTable.Columns.BIRTH_ORDER, birthOrder ?: 0)
+                        put(AnimalTable.Columns.BIRTH_ORDER, birthOrder)
                         put(AnimalTable.Columns.REAR_TYPE_ID, rearTypeId)
                         putNull(AnimalTable.Columns.WEANED_DATE)
                         putNull(AnimalTable.Columns.DEATH_DATE)
