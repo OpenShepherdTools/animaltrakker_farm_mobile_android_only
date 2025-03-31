@@ -21,6 +21,15 @@ class LoadActiveDefaultSettings(
 
     operator fun invoke(): DefaultSettings {
         val defaultSettingsId = activeDefaultSettings.loadActiveDefaultSettingsId()
-        return requireNotNull(defaultSettingsRepo.queryDefaultSettingsById(defaultSettingsId))
+        return requireNotNull(
+            defaultSettingsRepo.queryDefaultSettingsById(defaultSettingsId) ?:
+                fallbackOnStandardDefaults()
+        )
+    }
+
+    private fun fallbackOnStandardDefaults(): DefaultSettings {
+        return defaultSettingsRepo.queryStandardDefaultSettings().also {
+            activeDefaultSettings.saveActiveDefaultSettingsId(it.id)
+        }
     }
 }
