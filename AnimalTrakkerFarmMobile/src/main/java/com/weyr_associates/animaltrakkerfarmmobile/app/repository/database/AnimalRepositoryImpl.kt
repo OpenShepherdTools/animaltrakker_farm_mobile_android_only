@@ -412,7 +412,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 AnimalLastEvaluationOfTrait.SQL_QUERY_ANIMAL_LAST_EVALUATION_OF_UNIT_TRAIT,
-                arrayOf(animalId.toString(), EvalTrait.UNIT_TRAIT_ID_WEIGHT.toString())
+                arrayOf(animalId.toString(), EvalTrait.UNIT_TRAIT_ID_WEIGHT_RAW)
             ).use { cursor ->
                 cursor.takeIf { it.moveToFirst() }?.readFirstItem(::animalWeightFromCursor)
             }
@@ -571,7 +571,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 )
                 setTransactionSuccessful()
             } finally {
-                setTransactionSuccessful()
+                endTransaction()
             }
         }
     }
@@ -779,7 +779,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 ServiceTypeTable.Sql.QUERY_SERVICE_TYPE_BY_ID,
-                arrayOf(ServiceType.ID_NATURAL_COVER.toString())
+                arrayOf(serviceTypeId.toString())
             ).use { cursor ->
                 cursor.readFirstItem(ServiceTypeTable::serviceTypeFromCursor)
             }
@@ -924,16 +924,16 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         putNull(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID)
                         putNull(AnimalRegistrationTable.Columns.REGISTRATION_DATE)
                         putNull(AnimalRegistrationTable.Columns.REGISTRATION_DESCRIPTION)
-                        put(
-                            AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID,
-                            if (breederTypeCode == Breeder.Type.CONTACT.code) breederId
-                            else EntityId.UNKNOWN
-                        ) //TODO: EntityId.UNKNOWN usage
-                        put(
-                            AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID,
-                            if (breederTypeCode == Breeder.Type.COMPANY.code) breederId
-                            else EntityId.UNKNOWN
-                        ) //TODO: EntityId.UNKNOWN usage
+                        if (breederTypeCode == Breeder.Type.CONTACT.code) {
+                            put(AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID, breederId)
+                        } else {
+                            putNull(AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID)
+                        }
+                        if (breederTypeCode == Breeder.Type.COMPANY.code) {
+                            put(AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID, breederId)
+                        } else {
+                            putNull(AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID)
+                        }
                         put(AnimalRegistrationTable.Columns.CREATED, createdAtDateTimeString)
                         put(AnimalRegistrationTable.Columns.MODIFIED, createdAtDateTimeString)
                     }

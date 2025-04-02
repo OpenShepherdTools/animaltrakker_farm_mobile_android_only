@@ -5,7 +5,7 @@ object AnimalLocationHistoryTable : TableSpec {
     const val NAME = "animal_location_history_table"
 
     object Columns {
-        val ID = Column.NotNull("id_animalhistorylocationid")
+        val ID = Column.NotNull("id_animallocationhistoryid")
         val ANIMAL_ID = Column.NotNull("id_animalid")
         val MOVEMENT_DATE = Column.NotNull("movement_date")
         val FROM_PREMISE_ID = Column.Nullable("from_id_premiseid")
