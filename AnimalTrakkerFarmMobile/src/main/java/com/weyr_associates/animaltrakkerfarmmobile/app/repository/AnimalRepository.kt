@@ -283,7 +283,7 @@ interface AnimalRepository {
         tissueSampleTypeId: EntityId,
         tissueSampleContainerTypeId: EntityId,
         tissueSampleContainerId: String,
-        tissueSampleContainerExpDate: String,
+        tissueSampleContainerExpDate: LocalDate?,
         tissueTestId: EntityId,
         laboratoryId: EntityId,
         timeStampOn: LocalDateTime

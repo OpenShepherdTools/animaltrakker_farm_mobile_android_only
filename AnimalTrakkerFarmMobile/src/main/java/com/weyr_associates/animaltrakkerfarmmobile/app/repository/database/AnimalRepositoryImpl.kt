@@ -1311,7 +1311,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         tissueSampleTypeId: EntityId,
         tissueSampleContainerTypeId: EntityId,
         tissueSampleContainerId: String,
-        tissueSampleContainerExpDate: String,
+        tissueSampleContainerExpDate: LocalDate?,
         tissueTestId: EntityId,
         laboratoryId: EntityId,
         timeStampOn: LocalDateTime
@@ -1330,7 +1330,14 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME, Sql.formatTime(timeStampOn))
                         put(AnimalTissueSampleTakenTable.Columns.CONTAINER_TYPE_ID, tissueSampleContainerTypeId)
                         put(AnimalTissueSampleTakenTable.Columns.CONTAINER_ID, tissueSampleContainerId)
-                        put(AnimalTissueSampleTakenTable.Columns.CONTAINER_EXP_DATE, tissueSampleContainerExpDate)
+                        if (tissueSampleContainerExpDate != null) {
+                            put(
+                                AnimalTissueSampleTakenTable.Columns.CONTAINER_EXP_DATE,
+                                Sql.formatDate(tissueSampleContainerExpDate)
+                            )
+                        } else {
+                            putNull(AnimalTissueSampleTakenTable.Columns.CONTAINER_EXP_DATE)
+                        }
                         put(AnimalTissueSampleTakenTable.Columns.CREATED, createdAtDateTimeString)
                         put(AnimalTissueSampleTakenTable.Columns.MODIFIED, createdAtDateTimeString)
                     }

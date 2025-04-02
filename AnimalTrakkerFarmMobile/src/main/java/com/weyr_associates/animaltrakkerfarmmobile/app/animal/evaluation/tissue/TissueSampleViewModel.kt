@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 class TissueSampleViewModel(
@@ -70,7 +71,6 @@ class TissueSampleViewModel(
 
     sealed interface InputEvent : Event {
         data object ContainerIdChanged : InputEvent
-        data object ContainerExpDateChanged : InputEvent
     }
 
     data object IncompleteDataEntry : Event
@@ -109,11 +109,6 @@ class TissueSampleViewModel(
         get() = _containerId.value
         set(value) { _containerId.update { value } }
 
-    private val _containerExpDate = MutableStateFlow("")
-    var containerExpDate: String
-        get() = _containerExpDate.value
-        set(value) { _containerExpDate.update { value } }
-
     override val animalInfoState: StateFlow<AnimalInfoState> = animalInfoLookup.animalInfoState
 
     private val _selectedLaboratory = MutableStateFlow<Laboratory?>(null)
@@ -128,8 +123,11 @@ class TissueSampleViewModel(
     private val _selectedSampleContainerType = MutableStateFlow<TissueSampleContainerType?>(null)
     val selectTissueContainerType = _selectedSampleContainerType.asStateFlow()
 
-    val canClearData = combine(_containerId, _containerExpDate) { containerId, containerExpDate ->
-        containerId.isNotEmpty() || containerExpDate.isNotEmpty()
+    private val _selectedSampleContainerExpirationDate = MutableStateFlow<LocalDate?>(null)
+    val selectedSampleContainerExpirationDate = _selectedSampleContainerExpirationDate.asStateFlow()
+
+    val canClearData = combine(_containerId, _selectedSampleContainerExpirationDate) { containerId, containerExpDate ->
+        containerId.isNotEmpty() || containerExpDate != null
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val _isUpdatingDatabase = MutableStateFlow(false)
@@ -141,8 +139,8 @@ class TissueSampleViewModel(
         selectedTissueSampleType,
         selectedTissueTestType,
         selectTissueContainerType,
-        _containerId,
-        _containerExpDate
+        selectedSampleContainerExpirationDate,
+        _containerId
     ).map {
         when (it) {
             is UpdateDatabaseEvent.Success -> true
@@ -214,6 +212,10 @@ class TissueSampleViewModel(
 
     fun selectTissueSampleContainerType(tissueSampleContainerType: TissueSampleContainerType) {
         _selectedSampleContainerType.update { tissueSampleContainerType }
+    }
+
+    fun selectContainerExpirationDate(containerExpirationDate: LocalDate?) {
+        _selectedSampleContainerExpirationDate.update { containerExpirationDate }
     }
 
     fun clearData() {
@@ -302,10 +304,9 @@ class TissueSampleViewModel(
 
     private fun executeClearData() {
         containerId = ""
-        containerExpDate = ""
+        _selectedSampleContainerExpirationDate.update { null }
         postEvents(
-            InputEvent.ContainerIdChanged,
-            InputEvent.ContainerExpDateChanged
+            InputEvent.ContainerIdChanged
         )
     }
 
@@ -333,7 +334,7 @@ class TissueSampleViewModel(
                 .takeAs<AnimalInfoState.Loaded>()?.animalBasicInfo ?: return
 
             val containerId = containerId.trim()
-            val containerExpDate = containerExpDate.trim()
+            val containerExpDate = selectedSampleContainerExpirationDate.value
 
             withContext(Dispatchers.IO) {
                 animalRepo.addTissueTestForAnimal(
