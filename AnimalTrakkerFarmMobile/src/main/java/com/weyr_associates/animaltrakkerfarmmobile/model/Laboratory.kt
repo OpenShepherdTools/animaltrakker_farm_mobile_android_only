@@ -8,7 +8,7 @@ data class Laboratory(
     override val id: EntityId,
     val companyId: Int,
     override val name: String,
-    val licenseNumber: String,
+    val licenseNumber: String?,
     val order: Int
 ) : Parcelable, HasIdentity, HasName {
     companion object {

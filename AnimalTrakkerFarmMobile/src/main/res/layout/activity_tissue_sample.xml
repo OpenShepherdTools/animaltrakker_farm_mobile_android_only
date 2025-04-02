@@ -125,30 +125,29 @@
                 android:digits="abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                 android:imeOptions="actionDone"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/sample_exp_date"
-                app:layout_constraintTop_toBottomOf="@id/sample_container_id_lbl">
+                app:layout_constraintEnd_toStartOf="@id/container_exp_date"
+                app:layout_constraintTop_toBottomOf="@id/sample_container_id_lbl"
+                app:layout_constraintBottom_toBottomOf="@id/container_exp_date">
             </EditText>
             <TextView
                 style="?atrkkrInputLabelStyle"
-                android:id="@+id/sample_exp_date_lbl"
+                android:id="@+id/container_exp_date_lbl"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/interior_spacing_margin"
                 android:text="@string/sample_exp_date_lbl"
-                app:layout_constraintStart_toStartOf="@id/sample_exp_date"
+                app:layout_constraintStart_toStartOf="@id/container_exp_date"
                 app:layout_constraintTop_toBottomOf="@id/sample_container_type_spinner"/>
-            <EditText
-                style="?atrkkrInputFieldStyle"
-                android:id="@+id/sample_exp_date"
+            <Button
+                style="?atrkkrSpinnerButtonStyle"
+                android:id="@+id/container_exp_date"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/interior_spacing_margin_half"
                 android:layout_marginEnd="@dimen/activity_horizontal_margin"
-                android:inputType="text"
-                android:imeOptions="actionDone"
                 app:layout_constraintStart_toEndOf="@id/sample_container_id"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/sample_exp_date_lbl"/>
+                app:layout_constraintTop_toBottomOf="@id/container_exp_date_lbl"/>
             <ImageView
                 android:id="@+id/image_baacode_reader_status"
                 android:layout_width="48dp"
@@ -169,7 +168,7 @@
                 android:layout_marginBottom="@dimen/activity_vertical_margin"
                 app:layout_constraintVertical_bias="0.0"
                 app:layout_constraintEnd_toStartOf="@id/print_label_btn"
-                app:layout_constraintTop_toBottomOf="@id/sample_exp_date"
+                app:layout_constraintTop_toBottomOf="@id/container_exp_date"
                 app:layout_constraintBottom_toBottomOf="parent"/>
             <Button
                 style="?atrkkrTopButtonStyle"
@@ -182,7 +181,7 @@
                 android:text="@string/btn_print_label"
                 app:layout_constraintVertical_bias="0.0"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/sample_exp_date"
+                app:layout_constraintTop_toBottomOf="@id/container_exp_date"
                 app:layout_constraintBottom_toBottomOf="parent"/>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>

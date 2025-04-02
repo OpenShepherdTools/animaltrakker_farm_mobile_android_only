@@ -48,6 +48,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Tissu
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueTestRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.laboratorySelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalDateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueSampleContainerTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueSampleTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueTestSelectionPresenter
@@ -62,6 +63,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
+import java.time.LocalDate
 
 class TissueSampleActivity : AppCompatActivity() {
 
@@ -130,6 +132,8 @@ class TissueSampleActivity : AppCompatActivity() {
     private lateinit var sampleTypeSpinnerPresenter: ItemSelectionPresenter<TissueSampleType>
 
     private lateinit var sampleTestSpinnerPresenter: ItemSelectionPresenter<TissueTest>
+
+    private lateinit var containerExpirationDatePresenter: ItemSelectionPresenter<LocalDate>
 
     private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
@@ -207,6 +211,14 @@ class TissueSampleActivity : AppCompatActivity() {
             it.bindToFlow(this, lifecycleScope, viewModel.selectTissueContainerType)
         }
 
+        containerExpirationDatePresenter = optionalDateSelectionPresenter(
+            binding.containerExpDate
+        ) { sampleExpirationDate ->
+            viewModel.selectContainerExpirationDate(sampleExpirationDate)
+        }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedSampleContainerExpirationDate)
+        }
+
         collectLatestOnStart(viewModel.canClearData) { canClear ->
             binding.buttonPanelTop.clearDataButton.isEnabled = canClear
         }
@@ -232,8 +244,6 @@ class TissueSampleActivity : AppCompatActivity() {
 
         binding.sampleContainerId.addTextChangedListener { viewModel.containerId = it.toString() }
         binding.sampleContainerId.setText(viewModel.containerId)
-        binding.sampleExpDate.addTextChangedListener { viewModel.containerExpDate = it.toString() }
-        binding.sampleExpDate.setText(viewModel.containerExpDate)
 
         binding.btnScanSampleContainer.btnScan.setOnClickListener { scanTSU() }
         binding.printLabelBtn.setOnClickListener { viewModel.printLabel() }
@@ -292,9 +302,6 @@ class TissueSampleActivity : AppCompatActivity() {
         when (event) {
             InputEvent.ContainerIdChanged -> {
                 binding.sampleContainerId.setText(viewModel.containerId)
-            }
-            InputEvent.ContainerExpDateChanged -> {
-                binding.sampleExpDate.setText(viewModel.containerExpDate)
             }
             IncompleteDataEntry -> {
                 showIncompleteDataEntryError()

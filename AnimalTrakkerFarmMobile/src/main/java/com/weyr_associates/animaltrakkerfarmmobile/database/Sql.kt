@@ -113,4 +113,5 @@ object Sql {
     }
 
     fun floatForUnitEvalTrait(value: Float) = floatWithPrecision(value, FLOAT_PRECISION_FOR_TRAITS)
+    fun optFloatForUnitEvalTrait(value: Float?) = value?.let { floatForUnitEvalTrait(it) }
 }

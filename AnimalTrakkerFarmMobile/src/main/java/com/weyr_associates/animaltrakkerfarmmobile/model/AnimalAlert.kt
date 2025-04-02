@@ -12,10 +12,10 @@ sealed interface AnimalAlert : Parcelable, HasIdentity {
     val animalId: Int
     val eventDate: LocalDate
     val eventTime: LocalTime
-    enum class Type(val typeId: Int) {
-        USER_DEFINED(1),
-        DRUG_WITHDRAWAL(2),
-        EVALUATION_SUMMARY(3)
+    enum class Type(val typeId: EntityId) {
+        USER_DEFINED(EntityId("4d264192-63bc-4b81-8a1a-e5378f9c6649")),
+        DRUG_WITHDRAWAL(EntityId("ab9b9fa3-fc41-4ec1-a1e7-a228fa35b042")),
+        EVALUATION_SUMMARY(EntityId("386c2c81-503a-43d7-b319-b24824864776"))
     }
 }
 

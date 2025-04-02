@@ -739,13 +739,13 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
             return Column.Nullable(FMT_TRAIT_XX_UNIT_TYPE_NAME.format(traitId))
         }
 
-        private fun Cursor.scoredTraitFromCursor(traitId: Int): BasicEvalTrait {
+        private fun Cursor.scoredTraitFromCursor(traitId: Int): BasicEvalTrait? {
             if (!isFirst) {
-                return BasicEvalTrait.EMPTY
+                return null
             }
             val idColumn = idColumnFor(traitId)
             if (isNull(idColumn)) {
-                return BasicEvalTrait.EMPTY
+                return null
             }
             return BasicEvalTrait.from(
                 id = getOptEntityId(idColumn),
@@ -753,18 +753,18 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
                 typeId = getOptEntityId(typeColumnFor(traitId)),
                 isOptional = getOptBoolean(optionalColumnFor(traitId)),
                 isDeferred = getOptBoolean(deferredColumnFor(traitId))
-            ) ?: BasicEvalTrait.EMPTY
+            )
         }
 
-        private fun Cursor.unitsTraitFromCursor(traitId: Int): UnitsEvalTrait {
+        private fun Cursor.unitsTraitFromCursor(traitId: Int): UnitsEvalTrait? {
             if (isBeforeFirst || isAfterLast) {
-                return UnitsEvalTrait.EMPTY
+                return null
             }
             val idColumn = idColumnFor(traitId)
             val unitsIdColumn = unitsIdColumnFor(traitId)
             val unitsTypeIdColumnName = unitsTypeColumnFor(traitId)
             if (isNull(idColumn) || isNull(unitsIdColumn) || isNull(unitsTypeIdColumnName)) {
-                return UnitsEvalTrait.EMPTY
+                return null
             }
             return UnitsEvalTrait.from(
                 id = getOptEntityId(idColumn),
@@ -773,7 +773,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
                 units = unitOfMeasureFromCursor(traitId),
                 isOptional = getOptBoolean(optionalColumnFor(traitId)),
                 isDeferred = getOptBoolean(deferredColumnFor(traitId))
-            ) ?: UnitsEvalTrait.EMPTY
+            )
         }
 
         private fun Cursor.unitOfMeasureFromCursor(traitId: Int): UnitOfMeasure? {
@@ -791,13 +791,13 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
         private suspend fun Cursor.customTraitFromCursor(
             traitId: Int,
             optionsLookup: suspend (EntityId) -> List<EvalTraitOption>
-        ): CustomEvalTrait {
+        ): CustomEvalTrait? {
             if (!isFirst) {
-                return CustomEvalTrait.EMPTY
+                return null
             }
             val idColumn = idColumnFor(traitId)
             if (isNull(idColumn)) {
-                return CustomEvalTrait.EMPTY
+                return null
             }
             val customTraitId = getOptEntityId(idColumn)
             return CustomEvalTrait.from(
@@ -807,7 +807,7 @@ class EvaluationRepositoryImpl(private val databaseHandler: DatabaseHandler) : E
                 isOptional = getOptBoolean(optionalColumnFor(traitId)),
                 isDeferred = getOptBoolean(deferredColumnFor(traitId)),
                 options = customTraitId?.let { optionsLookup(it) }
-            ) ?: CustomEvalTrait.EMPTY
+            )
         }
 
         private fun evalTraitOptionFromCursor(cursor: Cursor): EvalTraitOption {
