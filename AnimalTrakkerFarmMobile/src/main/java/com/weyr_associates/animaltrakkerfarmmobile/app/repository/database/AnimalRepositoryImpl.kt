@@ -623,8 +623,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         return databaseHandler.writableDatabase.run {
             beginTransaction()
             try {
-                val animalFemaleBreedingId = EntityId.generate()
-                insertWithPKOrThrow(
+                val animalFemaleBreedingId = insertWithPKOrThrow(
                     AnimalFemaleBreedingTable,
                     null,
                     ContentValues().apply {
