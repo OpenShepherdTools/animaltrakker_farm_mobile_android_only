@@ -1517,7 +1517,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     null,
                     ContentValues().apply {
                         put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
-                        put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, 0)
+                        put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, 1)
                         putNull(AnimalEvaluationTable.Columns.ANIMAL_RANK)
                         putNull(AnimalEvaluationTable.Columns.NUMBER_RANKED)
                         put(AnimalEvaluationTable.Columns.EVAL_DATE, dateString)
