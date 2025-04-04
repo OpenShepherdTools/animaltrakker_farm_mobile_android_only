@@ -344,7 +344,7 @@ class AddOffspringViewModel(
         val sireId = sireAnimalName.value?.id ?: return
         val sexId = selectedSex.value?.id ?: return
         val sexAbbr = selectedSex.value?.abbreviation ?: return
-        val rearTypeId = selectedSex.value?.id ?: return
+        val rearTypeId = selectedRearType.value?.id ?: return
         val birthWeight = currentWeight.value
         val birthWeightUnitsId = weightUnits.value?.id
         val lambEaseId = selectedLambEase.value?.id ?: return
