@@ -2459,10 +2459,13 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 AND ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES} <> ''
                 ORDER BY EVENT_DATE DESC, EVENT_TIME DESC"""
 
+        private val COLUMN_FEMALE_BREEDING_ANIMAL_ID = Column.NotNull("female_breeding_id_animalid")
+        private val COLUMN_MALE_BREEDING_ANIMAL_ID = Column.NotNull("male_breeding_id_animal_id")
+
         private val SQL_QUERY_ANIMAL_FEMALE_BREEDING get() =
             """SELECT
                  ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ID},
-                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID},
+                 ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} AS ${COLUMN_FEMALE_BREEDING_ANIMAL_ID},
                  ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_DATE},
                  ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_TIME},
                  ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES},
@@ -2470,7 +2473,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                  ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED},
                  ${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH},
                  ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ID},
-                 ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ANIMAL_ID},
+                 ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ANIMAL_ID} AS ${COLUMN_MALE_BREEDING_ANIMAL_ID},
                  ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_IN},
                  ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.TIME_IN},
                  ${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.DATE_OUT},
@@ -3295,9 +3298,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         private fun animalFemaleBreedingFromCursor(cursor: Cursor): AnimalFemaleBreeding {
             return AnimalFemaleBreeding(
                 id = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ID),
-                animalId = cursor.getEntityId(
-                    Column.NotNull("${AnimalFemaleBreedingTable.NAME}.${AnimalFemaleBreedingTable.Columns.ANIMAL_ID}")
-                ),
+                animalId = cursor.getEntityId(COLUMN_FEMALE_BREEDING_ANIMAL_ID),
                 birthingDate = cursor.getOptLocalDate(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE),
                 birthingTime = cursor.getOptLocalTime(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME),
                 birthingNotes = cursor.getOptString(AnimalFemaleBreedingTable.Columns.BIRTHING_NOTES) ?: "",
@@ -3307,9 +3308,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 maleBreeding = cursor.takeIf { !it.isNull(AnimalMaleBreedingTable.Columns.ID) }?.let {
                     AnimalMaleBreeding(
                         id = cursor.getEntityId(AnimalMaleBreedingTable.Columns.ID),
-                        animalId = cursor.getEntityId(
-                            Column.NotNull("${AnimalMaleBreedingTable.NAME}.${AnimalMaleBreedingTable.Columns.ANIMAL_ID}")
-                        ),
+                        animalId = cursor.getEntityId(COLUMN_MALE_BREEDING_ANIMAL_ID),
                         dateIn = cursor.getLocalDate(AnimalMaleBreedingTable.Columns.DATE_IN),
                         timeIn = cursor.getLocalTime(AnimalMaleBreedingTable.Columns.TIME_IN),
                         dateOut = cursor.getOptLocalDate(AnimalMaleBreedingTable.Columns.DATE_OUT),
