@@ -56,7 +56,7 @@ class AnimalTrakkerApplication : Application() {
                 action = "Crash Report",
                 summary = "Reporting Uncaught Exception",
                 error = throwable
-            ).writeToFile(this@AnimalTrakkerApplication)
+            ).writeAsCrashReport(this@AnimalTrakkerApplication)
 
             //Forward to original handler
             delegate?.uncaughtException(thread, throwable)

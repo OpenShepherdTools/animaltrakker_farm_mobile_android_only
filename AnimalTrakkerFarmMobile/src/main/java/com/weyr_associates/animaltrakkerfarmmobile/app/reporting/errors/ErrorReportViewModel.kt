@@ -39,7 +39,7 @@ class ErrorReportViewModel(application: Application) : AndroidViewModel(applicat
     private fun executeSaveReportToFile(errorReport: ErrorReport) {
         try {
             _canSaveReportToFile.update { false }
-            val errorReportFile = errorReport.writeToFile(getApplication())
+            val errorReportFile = errorReport.writeAsErrorReport(getApplication())
             eventChannel.sendIn(viewModelScope, SaveReportSucceeded(errorReportFile))
         } catch(ex: Exception) {
             ex.rethrowIfCancellation()
