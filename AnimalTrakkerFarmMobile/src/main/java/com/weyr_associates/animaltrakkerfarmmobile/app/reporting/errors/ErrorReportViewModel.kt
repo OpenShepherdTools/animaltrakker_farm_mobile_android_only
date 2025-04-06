@@ -36,7 +36,7 @@ class ErrorReportViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    private suspend fun executeSaveReportToFile(errorReport: ErrorReport) {
+    private fun executeSaveReportToFile(errorReport: ErrorReport) {
         try {
             _canSaveReportToFile.update { false }
             val errorReportFile = errorReport.writeToFile(getApplication())
