@@ -24,8 +24,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalBasicInfoPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReportDialog
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
@@ -112,9 +111,7 @@ class SelectAnimalActivity : AppCompatActivity() {
                 viewModel.viewStateFlow.collectLatest(::renderViewState)
             }
         }
-        observeOneTimeEventsOnStart(viewModel.errorsFlow) {
-            ErrorReportDialog.show(this, it)
-        }
+        observeErrorReports(viewModel.errorReportFlow)
         lifecycle.addObserver(requiredPermissionsWatcher)
     }
 

@@ -1,9 +1,9 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.core
+package com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors
 
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import com.weyr_associates.animaltrakkerfarmmobile.R
-import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.ErrorReportActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 
 object ErrorReportDialog {
     fun show(context: Context, errorReport: ErrorReport) {
