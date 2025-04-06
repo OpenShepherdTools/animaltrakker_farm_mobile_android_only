@@ -16,6 +16,7 @@ object AppDirectories {
     private const val DIR_NAME_EID_TAGS = "EID-TAGS"
     private const val DIR_NAME_REPORTS = "Reports"
     private const val DIR_NAME_ERROR = "Error"
+    private const val DIR_NAME_CRASH = "Crash"
 
     @JvmStatic
     fun ensureAppDirectoriesExist(context: Context): Boolean {
@@ -29,7 +30,8 @@ object AppDirectories {
             raceTagsDirectory(context),
             eidTagsDirectory(context),
             reportsDirectory(context),
-            errorReportsDirectory(context)
+            errorReportsDirectory(context),
+            crashReportDirectory(context)
         ).map { file ->
             file.exists() || file.mkdirs()
         }.all { it } //we don't just do 'all' so we attempt to create each directory.
@@ -93,6 +95,12 @@ object AppDirectories {
     fun errorReportsDirectory(context: Context): File {
         return reportsDirectory(context)
             .childAt(DIR_NAME_ERROR)
+    }
+
+    @JvmStatic
+    fun crashReportDirectory(context: Context): File {
+        return reportsDirectory(context)
+            .childAt(DIR_NAME_CRASH)
     }
 
     private fun File.childAt(path: String): File {

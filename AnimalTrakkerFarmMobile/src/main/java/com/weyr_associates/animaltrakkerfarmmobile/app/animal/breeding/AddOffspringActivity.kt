@@ -18,11 +18,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.Id
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidationErrorDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReportDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.ErrorReportDialog
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
@@ -218,6 +219,7 @@ class AddOffspringActivity : AppCompatActivity() {
             binding.checkIsDamMarked.isEnabled = canMarkDam
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
     }
 
     @SuppressLint("DefaultLocale")
@@ -247,9 +249,6 @@ class AddOffspringActivity : AppCompatActivity() {
             }
             is AddOffspringViewModel.UpdateDatabaseError -> {
                 handleUpdateDatabaseError(event.addOffspringError)
-            }
-            is AddOffspringViewModel.UpdateDatabaseFatalError -> {
-                handleFatalError(event.errorReport)
             }
             AddOffspringViewModel.UpdateDatabaseSuccess -> {
                 AlertDialog.Builder(this)

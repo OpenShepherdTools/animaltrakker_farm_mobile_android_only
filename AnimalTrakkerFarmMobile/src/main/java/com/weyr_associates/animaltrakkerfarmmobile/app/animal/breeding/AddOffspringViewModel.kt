@@ -104,10 +104,6 @@ class AddOffspringViewModel(
         val addOffspringError: AddOffspringError
     ) : UpdateDatabaseFailure
 
-    data class UpdateDatabaseFatalError(
-        val errorReport: ErrorReport
-    ) : UpdateDatabaseFailure
-
     private var defaultIdConfigs: IdConfigs? = null
     private val idEntryManager = IdEntryManager(
         viewModelScope,
@@ -199,6 +195,9 @@ class AddOffspringViewModel(
 
     private val _eventsChannel = Channel<Event>()
     val events = _eventsChannel.receiveAsFlow()
+
+    private val _errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = _errorReportChannel.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -393,13 +392,11 @@ class AddOffspringViewModel(
                 postEvent(UpdateDatabaseSuccess)
             }
         } catch (ex: Exception) {
-            postEvent(
-                UpdateDatabaseFatalError(
-                    ErrorReport(
-                        action = "Add Offspring",
-                        summary = "ViewModel Update Database",
-                        error = ex
-                    )
+            postErrorReport(
+                ErrorReport(
+                    action = "Add Offspring",
+                    summary = "ViewModel Update Database",
+                    error = ex
                 )
             )
         }
@@ -496,6 +493,12 @@ class AddOffspringViewModel(
     private fun postEvent(event: Event) {
         viewModelScope.launch {
             _eventsChannel.send(event)
+        }
+    }
+
+    private fun postErrorReport(errorReport: ErrorReport) {
+        viewModelScope.launch {
+            _errorReportChannel.send(errorReport)
         }
     }
 }
