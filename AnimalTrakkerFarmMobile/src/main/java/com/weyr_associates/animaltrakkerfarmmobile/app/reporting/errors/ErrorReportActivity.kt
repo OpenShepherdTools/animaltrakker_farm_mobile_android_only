@@ -48,9 +48,9 @@ class ErrorReportActivity : AppCompatActivity() {
         binding.textSummary.text = errorReport.summary
 
         val error = errorReport.error
-        binding.containerStackTrace.isVisible = error != null
         binding.textNoStackTraceAvailable.isVisible = error == null
         binding.textStackTrace.text = error?.stackTraceToString() ?: ""
+        binding.textStackTrace.isVisible = error != null
 
         collectLatestOnStart(viewModel.canSaveReportToFile) {
             supportInvalidateOptionsMenu()
