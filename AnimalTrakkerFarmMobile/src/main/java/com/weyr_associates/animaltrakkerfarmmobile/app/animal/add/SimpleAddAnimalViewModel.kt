@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdIn
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdInputCompleteness.PARTIAL
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdsValidationError
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository
@@ -176,6 +177,9 @@ class SimpleAddAnimalViewModel(
 
     private val _eventChannel = Channel<Event>()
     val events = _eventChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     init {
         idEntryManager.idNumber1 = savedStateHandle[AddAnimal.EXTRA_PRIMARY_ID_NUMBER] ?: ""
@@ -529,6 +533,31 @@ class SimpleAddAnimalViewModel(
                 databaseHandler.writableDatabase.setTransactionSuccessful()
                 animalId
             } catch (ex: Exception) {
+                postErrorReport(
+                    ErrorReport(
+                        action = "Simple Add Animal",
+                        summary = buildString {
+                            append("animalName=${animalName}, ")
+                            append("breedPercentage=[${breedId}: 100%], ")
+                            append("sexId=${sexId}, ")
+                            append("damId=null, ")
+                            append("sireId=null, ")
+                            append("birthDate=${birthDate}, ")
+                            append("birthTime=null, ")
+                            append("birthOrder=null, ")
+                            append("birthTypeId=${birthTypeId}, ")
+                            append("rearTypeId=${rearTypeId}, ")
+                            append("ownerId=${ownerId}, ")
+                            append("ownerType=${ownerType}, ")
+                            append("ownerPremiseId=${ownerPremiseId}, ")
+                            append("breederId=${breederId}, ")
+                            append("breederTypeCode=${breederTypeCode}, ")
+                            append("weight=null, ")
+                            append("weightUnitsId=null")
+                        },
+                        error = ex
+                    )
+                )
                 EntityId.UNKNOWN //TODO: UUID-CONVERSION, discuss this use of unknown
             } finally {
                 databaseHandler.writableDatabase.endTransaction()
@@ -546,5 +575,9 @@ class SimpleAddAnimalViewModel(
         viewModelScope.launch {
             events.forEach { _eventChannel.send(it) }
         }
+    }
+
+    private suspend fun postErrorReport(errorReport: ErrorReport) {
+        errorReportChannel.send(errorReport)
     }
 }
