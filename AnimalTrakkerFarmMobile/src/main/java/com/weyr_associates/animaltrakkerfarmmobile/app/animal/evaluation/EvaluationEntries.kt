@@ -81,3 +81,28 @@ data class EvaluationEntries(
         else -> null
     }
 }
+
+fun EvaluationEntries.summarizeForErrorReport(): String {
+    return buildString {
+        append("trait01={traitId=${trait01Id}, score=${trait01Score}}, ")
+        append("trait02={traitId=${trait02Id}, score=${trait02Score}}, ")
+        append("trait03={traitId=${trait03Id}, score=${trait03Score}}, ")
+        append("trait04={traitId=${trait04Id}, score=${trait04Score}}, ")
+        append("trait05={traitId=${trait05Id}, score=${trait05Score}}, ")
+        append("trait06={traitId=${trait06Id}, score=${trait06Score}}, ")
+        append("trait07={traitId=${trait07Id}, score=${trait07Score}}, ")
+        append("trait08={traitId=${trait08Id}, score=${trait08Score}}, ")
+        append("trait09={traitId=${trait09Id}, score=${trait09Score}}, ")
+        append("trait10={traitId=${trait10Id}, score=${trait10Score}}, ")
+        append("trait11={traitId=${trait11Id}, score=${trait11Score}, unitsId=${trait11UnitsId}}, ")
+        append("trait12={traitId=${trait12Id}, score=${trait12Score}, unitsId=${trait12UnitsId}}, ")
+        append("trait13={traitId=${trait13Id}, score=${trait13Score}, unitsId=${trait13UnitsId}}, ")
+        append("trait14={traitId=${trait14Id}, score=${trait14Score}, unitsId=${trait14UnitsId}}, ")
+        append("trait15={traitId=${trait15Id}, score=${trait15Score}, unitsId=${trait15UnitsId}}, ")
+        append("trait16={traitId=${trait16Id}, optionId=${trait16OptionId}}, ")
+        append("trait17={traitId=${trait17Id}, optionId=${trait17OptionId}}, ")
+        append("trait18={traitId=${trait18Id}, optionId=${trait18OptionId}}, ")
+        append("trait19={traitId=${trait19Id}, optionId=${trait19OptionId}}, ")
+        append("trait20={traitId=${trait20Id}, optionId=${trait20OptionId}}")
+    }
+}
