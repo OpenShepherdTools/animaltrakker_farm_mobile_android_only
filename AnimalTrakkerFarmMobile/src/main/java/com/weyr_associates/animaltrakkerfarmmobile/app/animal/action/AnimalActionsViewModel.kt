@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.extractAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState.Loaded
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channel.eventEmitter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
@@ -101,6 +102,9 @@ class AnimalActionsViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     override val animalInfoState = animalInfoLookup.animalInfoState
 
@@ -546,15 +550,16 @@ class AnimalActionsViewModel(
     }
 
     private suspend fun updateDatabase() {
+
+        val animalInfo = animalInfoLookup.animalInfoState.value
+            .takeAs<Loaded>()
+            ?.animalBasicInfo ?: return
+
+        val actionSet = actions.value ?: return
+
         try {
 
             isUpdatingDatabase.value = true
-
-            val animalInfo = animalInfoLookup.animalInfoState.value
-                .takeAs<Loaded>()
-                ?.animalBasicInfo ?: return
-
-            val actionSet = actions.value ?: return
 
             val result = withContext(Dispatchers.IO) {
                 trackAnimalActions(
@@ -591,7 +596,13 @@ class AnimalActionsViewModel(
                 }
             }
         } catch(ex: Exception) {
-            eventsChannel.send(UpdateDatabaseEvent.Error)
+            errorReportChannel.send(
+                ErrorReport(
+                    action = "Animal Actions",
+                    summary = actionSet.summarizeForErrorReport(),
+                    error = ex
+                )
+            )
         } finally {
             isUpdatingDatabase.value = false
         }
@@ -602,5 +613,45 @@ class AnimalActionsViewModel(
             internalEventsFlow.emit(event)
             eventsChannel.send(event)
         }
+    }
+}
+
+private fun ActionSet.summarizeForErrorReport(): String {
+    return buildString {
+        append("targetSpeciesId=${targetSpeciesId}, ")
+        append("weightAction={weight=${weight?.weight}, units=${weight?.units?.id}}, ")
+        append("vaccines=[${vaccines.joinToString(", ") { "{${it.summarizeForErrorReport()}}" }}], ")
+        append("dewormers=[${dewormers.joinToString(", ") { "{${it.summarizeForErrorReport()}}" }}], ")
+        append("otherDrugs=[${otherDrugs.joinToString(", ") { "{${it.summarizeForErrorReport()}}" }}], ")
+        append("hoofCheck={${hoofCheck?.hoofCheck?.summarizeForErrorReport()}}, ")
+        append("hornCheck={${hornCheck?.hornCheck?.summarizeForErrorReport()}}, ")
+        append("shoeAction={isComplete=${shoeing?.isComplete}}, ")
+        append("weanAction={isComplete=${weaning?.isComplete}, isActionable=${weaning?.isActionable}}, ")
+        append("shearAction={isComplete=${shearing?.isComplete}}")
+    }
+}
+
+private fun DrugAction.summarizeForErrorReport(): String {
+    return buildString {
+        append("targetSpeciesId=${targetSpeciesId}, ")
+        append("drugId=${configuration.drugApplicationInfo.drugId}, ")
+        append("drugLotId=${configuration.drugApplicationInfo.drugLotId}, ")
+        append("drugLocation=${configuration.location.id}, ")
+        append("isDrugApplied=${isDrugApplied}")
+    }
+}
+
+private fun HoofCheck.summarizeForErrorReport(): String {
+    return buildString {
+        append("trimmed=[${trimmed.joinToString()}}], ")
+        append("footRotObserved=[${withFootRotObserved.joinToString()}], ")
+        append("footScaldObserved=[${withFootScaldObserved.joinToString()}]")
+    }
+}
+
+private fun HornCheck.summarizeForErrorReport(): String {
+    return buildString {
+        append("badHorns=[${badHorns.joinToString()}], ")
+        append("sawedHorns=[${sawedHorns.joinToString()}]")
     }
 }

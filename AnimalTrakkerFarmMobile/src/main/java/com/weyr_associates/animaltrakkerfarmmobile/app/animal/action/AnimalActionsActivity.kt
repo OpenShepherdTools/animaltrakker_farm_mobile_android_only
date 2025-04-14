@@ -45,6 +45,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugRepositoryImpl
@@ -245,6 +246,7 @@ class AnimalActionsActivity : AppCompatActivity() {
             AnimalDialogs.showAnimalAlert(this, event.alerts)
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
 
         drugTypeSelectionPresenter = drugTypeSelectionPresenter(
             button = binding.spinnerDrugTypeSelection,
