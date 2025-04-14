@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.config
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine22
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultUserInfo
@@ -13,7 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -33,7 +33,6 @@ class ConfigureEvaluationViewModel(
 
     data object EvaluationNameChanged : Event
     data object UpdateDatabaseSuccess : Event
-    data object UpdateDatabaseFailure : Event
 
     private val _name = MutableStateFlow("")
 
@@ -125,6 +124,9 @@ class ConfigureEvaluationViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     fun updateSummarizeInAlert(shouldSummarize: Boolean) {
         _summarizeInAlert.update { shouldSummarize }
@@ -477,15 +479,16 @@ class ConfigureEvaluationViewModel(
     }
 
     private suspend fun executeSaveToDatabase() {
+
+        val configuration = configuration.value
+
+        if (!configuration.isConfigurationComplete) {
+            return
+        }
+
         try {
 
             _isUpdatingDatabase.update { true }
-
-            val configuration = configuration.value
-
-            if (!configuration.isConfigurationComplete) {
-                return
-            }
 
             withContext(Dispatchers.IO) {
                 val userInfo = loadDefaultUserInfo.invoke()
@@ -499,9 +502,42 @@ class ConfigureEvaluationViewModel(
             executeClearData()
             eventsChannel.send(UpdateDatabaseSuccess)
         } catch (ex: Exception) {
-            eventsChannel.send(UpdateDatabaseFailure)
+            errorReportChannel.send(
+                ErrorReport(
+                    action = "Configure Saved Evaluation",
+                    summary = configuration.summarizeForErrorReport(),
+                    error = ex
+                )
+            )
         } finally {
             _isUpdatingDatabase.update { false }
         }
+    }
+}
+
+fun EvaluationConfiguration.summarizeForErrorReport(): String {
+    return buildString {
+        append("name=${name}, ")
+        append("saveSummaryAsAlert=${saveSummaryAsAlert}, ")
+        append("trait01={traitTypeId=${trait01.trait?.typeId}, traitUnitsId=${trait01.units?.id}}, isOptional=${trait01.isOptional}, isDeferred=${trait01.isDeferred}}, ")
+        append("trait02={traitTypeId=${trait02.trait?.typeId}, traitUnitsId=${trait02.units?.id}}, isOptional=${trait02.isOptional}, isDeferred=${trait02.isDeferred}}, ")
+        append("trait03={traitTypeId=${trait03.trait?.typeId}, traitUnitsId=${trait03.units?.id}}, isOptional=${trait03.isOptional}, isDeferred=${trait03.isDeferred}}, ")
+        append("trait04={traitTypeId=${trait04.trait?.typeId}, traitUnitsId=${trait04.units?.id}}, isOptional=${trait04.isOptional}, isDeferred=${trait04.isDeferred}}, ")
+        append("trait05={traitTypeId=${trait05.trait?.typeId}, traitUnitsId=${trait05.units?.id}}, isOptional=${trait05.isOptional}, isDeferred=${trait05.isDeferred}}, ")
+        append("trait06={traitTypeId=${trait06.trait?.typeId}, traitUnitsId=${trait06.units?.id}}, isOptional=${trait06.isOptional}, isDeferred=${trait06.isDeferred}}, ")
+        append("trait07={traitTypeId=${trait07.trait?.typeId}, traitUnitsId=${trait07.units?.id}}, isOptional=${trait07.isOptional}, isDeferred=${trait07.isDeferred}}, ")
+        append("trait08={traitTypeId=${trait08.trait?.typeId}, traitUnitsId=${trait08.units?.id}}, isOptional=${trait08.isOptional}, isDeferred=${trait08.isDeferred}}, ")
+        append("trait09={traitTypeId=${trait09.trait?.typeId}, traitUnitsId=${trait09.units?.id}}, isOptional=${trait09.isOptional}, isDeferred=${trait09.isDeferred}}, ")
+        append("trait10={traitTypeId=${trait10.trait?.typeId}, traitUnitsId=${trait10.units?.id}}, isOptional=${trait10.isOptional}, isDeferred=${trait10.isDeferred}}, ")
+        append("trait11={traitTypeId=${trait11.trait?.typeId}, traitUnitsId=${trait11.units?.id}}, isOptional=${trait11.isOptional}, isDeferred=${trait11.isDeferred}}, ")
+        append("trait12={traitTypeId=${trait12.trait?.typeId}, traitUnitsId=${trait12.units?.id}}, isOptional=${trait12.isOptional}, isDeferred=${trait12.isDeferred}}, ")
+        append("trait13={traitTypeId=${trait13.trait?.typeId}, traitUnitsId=${trait13.units?.id}}, isOptional=${trait13.isOptional}, isDeferred=${trait13.isDeferred}}, ")
+        append("trait14={traitTypeId=${trait14.trait?.typeId}, traitUnitsId=${trait14.units?.id}}, isOptional=${trait14.isOptional}, isDeferred=${trait14.isDeferred}}, ")
+        append("trait15={traitTypeId=${trait15.trait?.typeId}, traitUnitsId=${trait15.units?.id}}, isOptional=${trait15.isOptional}, isDeferred=${trait15.isDeferred}}, ")
+        append("trait16={traitTypeId=${trait16.trait?.typeId}, traitUnitsId=${trait16.units?.id}}, isOptional=${trait16.isOptional}, isDeferred=${trait16.isDeferred}}, ")
+        append("trait17={traitTypeId=${trait17.trait?.typeId}, traitUnitsId=${trait17.units?.id}}, isOptional=${trait17.isOptional}, isDeferred=${trait17.isDeferred}}, ")
+        append("trait18={traitTypeId=${trait18.trait?.typeId}, traitUnitsId=${trait18.units?.id}}, isOptional=${trait18.isOptional}, isDeferred=${trait18.isDeferred}}, ")
+        append("trait19={traitTypeId=${trait19.trait?.typeId}, traitUnitsId=${trait19.units?.id}}, isOptional=${trait19.isOptional}, isDeferred=${trait19.isDeferred}}, ")
+        append("trait20={traitTypeId=${trait20.trait?.typeId}, traitUnitsId=${trait20.units?.id}}, isOptional=${trait20.isOptional}, isDeferred=${trait20.isDeferred}}")
     }
 }
