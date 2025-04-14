@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.doses.o
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
@@ -103,6 +104,7 @@ class AddOffLabelDrugDoseActivity : AppCompatActivity() {
             binding.buttonAdd.isEnabled = canSave
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
     }
 
     private fun handleEvent(event: AddOffLabelDrugDoseViewModel.Event) {
@@ -115,13 +117,6 @@ class AddOffLabelDrugDoseActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
                 binding.containerContentScroll.fullScroll(View.FOCUS_UP)
-            }
-            AddOffLabelDrugDoseViewModel.SaveFailedEvent -> {
-                Toast.makeText(
-                    this,
-                    R.string.toast_add_drug_failed,
-                    Toast.LENGTH_SHORT
-                ).show()
             }
         }
     }
