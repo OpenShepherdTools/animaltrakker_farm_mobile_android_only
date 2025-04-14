@@ -39,6 +39,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelDa
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabel
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.LaboratoryRepositoryImpl
@@ -236,6 +237,7 @@ class TissueSampleActivity : AppCompatActivity() {
         }
 
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
 
         collectLatestOnStart(viewModel.animalInfoState) { animalInfoState ->
             updateTopBarAnimalActions(animalInfoState)
@@ -322,13 +324,6 @@ class TissueSampleActivity : AppCompatActivity() {
                 Toast.makeText(
                     this,
                     R.string.toast_add_tissue_test_success,
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-            UpdateDatabaseEvent.Error -> {
-                Toast.makeText(
-                    this,
-                    R.string.toast_add_tissue_test_error,
                     Toast.LENGTH_SHORT
                 ).show()
             }
