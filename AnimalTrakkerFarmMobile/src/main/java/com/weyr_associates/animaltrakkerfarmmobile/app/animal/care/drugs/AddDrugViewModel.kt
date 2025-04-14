@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine18
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
@@ -392,24 +393,5 @@ class AddDrugViewModel(
                 FieldValueChanged()
             )
         }
-    }
-}
-
-private fun DrugWithdrawalSpec.summarizeForErrorReport(): String {
-    return buildString {
-        append("withdrawal=${withdrawal}, ")
-        append("userWithdrawal=${userWithdrawal}, ")
-        append("unitsId=${withdrawalUnitsId}")
-    }
-}
-
-private fun OffLabelDrugSpec.summarizeForErrorReport(): String {
-    return buildString {
-        append("veterinarianContactId=${veterinarianContactId}, ")
-        append("speciesId=${speciesId}, ")
-        append("drugDosage=${drugDosage}, ")
-        append("useStartDate=${useStartDate}, ")
-        append("useEndDate=${useEndDate}, ")
-        append("note=${note}")
     }
 }

@@ -21,6 +21,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channel.eventEmitter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.UnitOfMeasureRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
@@ -613,45 +614,5 @@ class AnimalActionsViewModel(
             internalEventsFlow.emit(event)
             eventsChannel.send(event)
         }
-    }
-}
-
-private fun ActionSet.summarizeForErrorReport(): String {
-    return buildString {
-        append("targetSpeciesId=${targetSpeciesId}, ")
-        append("weightAction={weight=${weight?.weight}, units=${weight?.units?.id}}, ")
-        append("vaccines=[${vaccines.joinToString(", ") { "{${it.summarizeForErrorReport()}}" }}], ")
-        append("dewormers=[${dewormers.joinToString(", ") { "{${it.summarizeForErrorReport()}}" }}], ")
-        append("otherDrugs=[${otherDrugs.joinToString(", ") { "{${it.summarizeForErrorReport()}}" }}], ")
-        append("hoofCheck={${hoofCheck?.hoofCheck?.summarizeForErrorReport()}}, ")
-        append("hornCheck={${hornCheck?.hornCheck?.summarizeForErrorReport()}}, ")
-        append("shoeAction={isComplete=${shoeing?.isComplete}}, ")
-        append("weanAction={isComplete=${weaning?.isComplete}, isActionable=${weaning?.isActionable}}, ")
-        append("shearAction={isComplete=${shearing?.isComplete}}")
-    }
-}
-
-private fun DrugAction.summarizeForErrorReport(): String {
-    return buildString {
-        append("targetSpeciesId=${targetSpeciesId}, ")
-        append("drugId=${configuration.drugApplicationInfo.drugId}, ")
-        append("drugLotId=${configuration.drugApplicationInfo.drugLotId}, ")
-        append("drugLocation=${configuration.location.id}, ")
-        append("isDrugApplied=${isDrugApplied}")
-    }
-}
-
-private fun HoofCheck.summarizeForErrorReport(): String {
-    return buildString {
-        append("trimmed=[${trimmed.joinToString()}}], ")
-        append("footRotObserved=[${withFootRotObserved.joinToString()}], ")
-        append("footScaldObserved=[${withFootScaldObserved.joinToString()}]")
-    }
-}
-
-private fun HornCheck.summarizeForErrorReport(): String {
-    return buildString {
-        append("badHorns=[${badHorns.joinToString()}], ")
-        append("sawedHorns=[${sawedHorns.joinToString()}]")
     }
 }

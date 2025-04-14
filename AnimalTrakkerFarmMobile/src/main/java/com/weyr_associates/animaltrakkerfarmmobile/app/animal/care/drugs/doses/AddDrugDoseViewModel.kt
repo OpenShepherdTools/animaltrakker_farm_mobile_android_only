@@ -2,7 +2,9 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.doses
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine10
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
@@ -49,7 +51,6 @@ class AddDrugDoseViewModel(
     }
 
     data object SaveSucceededEvent : Event
-    data object SaveFailedEvent : Event
 
     private val _selectedDrug = MutableStateFlow<Drug?>(null)
     val selectedDrug = _selectedDrug.asStateFlow()
@@ -95,6 +96,9 @@ class AddDrugDoseViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     val canSave = combine10(
         _selectedDrug, _selectedSpeciesForDosage,
@@ -229,7 +233,20 @@ class AddDrugDoseViewModel(
                 eventsChannel.send(SaveSucceededEvent)
                 clearData()
             } catch(ex: Exception) {
-                eventsChannel.send(SaveFailedEvent)
+                errorReportChannel.send(
+                    ErrorReport(
+                        action = "Add Drug Dose",
+                        summary = buildString {
+                            append("drugId=${drugId}, ")
+                            append("speciesId=${targetSpeciesId}, ")
+                            append("officialDose=${officialDose}, ")
+                            append("userDose=${userDose}, ")
+                            append("meatWithdrawal={${meatWithdrawalSpec?.summarizeForErrorReport()}}, ")
+                            append("milkWithdrawal={${milkWithdrawalSpec?.summarizeForErrorReport()}}")
+                        },
+                        error = ex
+                    )
+                )
             }
         }
     }
