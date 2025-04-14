@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationAlerts
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationManager
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
@@ -87,6 +89,9 @@ class SimpleEvaluationViewModel(
 
     private val _eventChannel = Channel<Event>()
     val events = _eventChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     private val _selectedEvaluation = MutableStateFlow<ItemEntry?>(null)
     val selectedEvaluation = _selectedEvaluation.asStateFlow()
@@ -324,7 +329,17 @@ class SimpleEvaluationViewModel(
             clearData()
             _eventChannel.send(UpdateDatabaseSuccess)
         } catch(exception: Exception) {
-            _eventChannel.send(UpdateDatabaseError)
+            errorReportChannel.send(
+                ErrorReport(
+                    action = "Simple Animal Evaluation",
+                    summary = buildString {
+                        append("animalId=${animalInfo.id}, ")
+                        append("evaluationId=${loadedEvaluation.id}, ")
+                        append(evaluationEntry.summarizeForErrorReport())
+                    },
+                    error = exception
+                )
+            )
         } finally {
             _isUpdatingDatabase.update { false }
         }

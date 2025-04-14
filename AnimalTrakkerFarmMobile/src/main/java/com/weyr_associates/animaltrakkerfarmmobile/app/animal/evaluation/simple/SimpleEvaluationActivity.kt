@@ -28,6 +28,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConne
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleScanResult
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
@@ -184,6 +185,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         }
 
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
 
         collectLatestOnStart(viewModel.animalInfoState) { animalInfoState ->
             updateTopBarAnimalActions(animalInfoState)
