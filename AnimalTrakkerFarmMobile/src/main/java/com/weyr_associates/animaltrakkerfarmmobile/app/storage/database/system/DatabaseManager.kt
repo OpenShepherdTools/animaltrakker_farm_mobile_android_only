@@ -22,9 +22,15 @@ import java.io.InputStream
 import java.time.LocalDateTime
 
 sealed interface DatabaseLoadError {
-    data object UnableToReadFromDatabaseSourceFile : DatabaseLoadError
-    data object UnableToWriteLoadedDatabaseFile : DatabaseLoadError
-    data object LoadedDatabaseFailedQueryCheck : DatabaseLoadError
+    data class UnableToReadFromDatabaseSourceFile(
+        val thrownError: Throwable? = null
+    ) : DatabaseLoadError
+    data class UnableToWriteLoadedDatabaseFile(
+        val thrownError: Throwable? = null
+    ) : DatabaseLoadError
+    data class LoadedDatabaseFailedQueryCheck(
+        val thrownError: Throwable? = null
+    ) : DatabaseLoadError
     data class DatabaseValidityCheckFailed(
         val failure: DatabaseValidityCheckFailure,
         val selectedDatabaseUri: Uri?
@@ -33,7 +39,9 @@ sealed interface DatabaseLoadError {
 
 sealed interface DatabaseBackupError {
     data object SourceDatabaseFileNotFound : DatabaseBackupError
-    data object UnableToWriteBackupDatabaseFile : DatabaseBackupError
+    data class UnableToWriteBackupDatabaseFile(
+        val thrownError: Throwable
+    ) : DatabaseBackupError
 }
 
 sealed interface DatabaseValidityCheckResult
@@ -176,7 +184,7 @@ class DatabaseManager(context: Context) {
                 return@withContext Result.Failure(
                     when (ex) {
                         is NoSuchFileException -> SourceDatabaseFileNotFound
-                        else -> UnableToWriteBackupDatabaseFile
+                        else -> UnableToWriteBackupDatabaseFile(ex)
                     }
                 )
             }
@@ -263,9 +271,9 @@ class DatabaseManager(context: Context) {
         return try {
             appContext.contentResolver.openInputStream(uri)?.use { inputStream ->
                 preloadDatabaseFromInputStream(inputStream)
-            } ?: Result.Failure(UnableToReadFromDatabaseSourceFile)
+            } ?: Result.Failure(UnableToReadFromDatabaseSourceFile())
         } catch (ex: Exception) {
-            return Result.Failure(UnableToReadFromDatabaseSourceFile)
+            return Result.Failure(UnableToReadFromDatabaseSourceFile(ex))
         }
     }
 
@@ -281,7 +289,7 @@ class DatabaseManager(context: Context) {
                 preloadDatabaseFromInputStream(inputStream)
             }
         } catch(ex: Exception) {
-            Result.Failure(UnableToReadFromDatabaseSourceFile)
+            Result.Failure(UnableToReadFromDatabaseSourceFile(ex))
         }
     }
 
@@ -296,7 +304,7 @@ class DatabaseManager(context: Context) {
         var preloadDatabaseTempFile: File? = null
         try {
             if(!databasePreloadDirectory.exists() && !databasePreloadDirectory.mkdir()) {
-                return Result.Failure(UnableToWriteLoadedDatabaseFile)
+                return Result.Failure(UnableToWriteLoadedDatabaseFile())
             }
             preloadDatabaseTempFile = File.createTempFile("preload-database", null, databasePreloadDirectory)
             preloadDatabaseTempFile.outputStream().use { outputStream ->
@@ -305,7 +313,7 @@ class DatabaseManager(context: Context) {
             return Result.Success(preloadDatabaseTempFile)
         } catch (ex: Exception) {
             preloadDatabaseTempFile?.deleteSafely()
-            return Result.Failure(UnableToWriteLoadedDatabaseFile)
+            return Result.Failure(UnableToWriteLoadedDatabaseFile(ex))
         }
     }
 
@@ -364,7 +372,7 @@ class DatabaseManager(context: Context) {
             }
             return Result.Success(Unit)
         } catch (ex: Exception) {
-            return Result.Failure(UnableToWriteLoadedDatabaseFile)
+            return Result.Failure(UnableToWriteLoadedDatabaseFile(ex))
         }
     }
 
@@ -376,13 +384,13 @@ class DatabaseManager(context: Context) {
                     emptyArray()
                 ).use { cursor ->
                     if (!cursor.moveToFirst()) {
-                        return Result.Failure(LoadedDatabaseFailedQueryCheck)
+                        return Result.Failure(LoadedDatabaseFailedQueryCheck())
                     }
                     return Result.Success(cursor.getLong(0))
                 }
             }
         } catch (ex: Exception) {
-            return Result.Failure(LoadedDatabaseFailedQueryCheck)
+            return Result.Failure(LoadedDatabaseFailedQueryCheck(ex))
         }
     }
 

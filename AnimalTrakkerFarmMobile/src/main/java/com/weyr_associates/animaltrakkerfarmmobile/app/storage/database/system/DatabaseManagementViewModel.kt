@@ -3,6 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -53,6 +54,9 @@ class DatabaseManagementViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     fun loadSeedDatabase(ignorePatchVersion: Boolean = false) {
         loadDatabase { databaseManager.loadSeedDatabase(ignorePatchVersion) }
