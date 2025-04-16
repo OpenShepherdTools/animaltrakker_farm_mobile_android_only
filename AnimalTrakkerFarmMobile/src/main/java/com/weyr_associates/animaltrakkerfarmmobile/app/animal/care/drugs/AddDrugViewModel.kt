@@ -2,7 +2,9 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine18
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
@@ -57,7 +59,6 @@ class AddDrugViewModel(
     }
 
     data class SaveSucceededEvent(val drug: Drug) : Event
-    data object SaveFailedEvent : Event
 
     private val _selectedDrugType = MutableStateFlow<DrugType?>(null)
     val selectedDrugType = _selectedDrugType.asStateFlow()
@@ -138,6 +139,9 @@ class AddDrugViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     val canSave = combine18(
         _selectedDrugType, _tradeDrugName, _genericDrugName, _selectedSpeciesForDosage,
@@ -342,7 +346,24 @@ class AddDrugViewModel(
                 eventsChannel.send(SaveSucceededEvent(drug = requireNotNull(addedDrug)))
                 clearData()
             } catch(ex: Exception) {
-                eventsChannel.send(SaveFailedEvent)
+                errorReportChannel.send(
+                    ErrorReport(
+                        action = "Add Drug",
+                        summary = buildString {
+                            append("drugTypeId=${drugTypeId}, ")
+                            append("tradeDrugName=${tradeName}, ")
+                            append("genericDrugName=${genericName}, ")
+                            append("speciesId=${targetSpeciesId}, ")
+                            append("officialDrugDose=${officialDose}, ")
+                            append("userDrugDose=${userDose}, ")
+                            append("isRemovable=${isRemovable}, ")
+                            append("meatWithdrawal={${meatWithdrawalSpec?.summarizeForErrorReport()}}, ")
+                            append("milkWithdrawal={${milkWithdrawalSpec?.summarizeForErrorReport()}}, ")
+                            append("offLabelDrugSpec={${offLabelDrugSpec?.summarizeForErrorReport()}}")
+                        },
+                        error = ex
+                    )
+                )
             }
         }
     }

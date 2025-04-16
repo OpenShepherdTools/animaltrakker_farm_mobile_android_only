@@ -15,6 +15,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdVa
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdsValidationError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
@@ -120,6 +121,9 @@ class ManageAnimalIdsViewModel(
 
     private val _eventChannel = Channel<Event>()
     val events = _eventChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -268,31 +272,79 @@ class ManageAnimalIdsViewModel(
             _eventChannel.send(InvalidIdCombination(idEntryComboCheck.error))
             return
         }
-
-        val resultingId = animalRepo.addIdToAnimal(
-            animalInfo.id,
-            idEntry.type.id,
-            idEntry.color.id,
-            idEntry.location.id,
-            idEntry.number,
-            idEntry.isOfficial,
-            LocalDateTime.now()
-        )
-        if (resultingId != EntityId.UNKNOWN) {
-            autoUpdateTrichId.autoIncrementIfRequired(idEntry)
-            animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
-            clearData()
-        } else {
-            _eventChannel.send(IdAdditionFailed)
+        val animalId = animalInfo.id
+        try {
+            val resultingId = animalRepo.addIdToAnimal(
+                animalId,
+                idEntry.type.id,
+                idEntry.color.id,
+                idEntry.location.id,
+                idEntry.number,
+                idEntry.isOfficial,
+                LocalDateTime.now()
+            )
+            if (resultingId != EntityId.UNKNOWN) {
+                autoUpdateTrichId.autoIncrementIfRequired(idEntry)
+                animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
+                clearData()
+            } else {
+                _eventChannel.send(IdAdditionFailed)
+            }
+        } catch(ex: Exception) {
+            postAddIdErrorReport(animalId, idEntry, ex)
         }
     }
 
     private suspend fun executeRemoveId(animalId: EntityId, id: EntityId, removeReasonId: EntityId) {
-        val success = animalRepo.removeIdFromAnimal(id, removeReasonId, LocalDateTime.now())
-        if (success) {
-            animalInfoLookup.lookupAnimalInfoById(animalId)
-        } else {
-            _eventChannel.send(IdRemovalFailed)
+        try {
+            val success = animalRepo.removeIdFromAnimal(id, removeReasonId, LocalDateTime.now())
+            if (success) {
+                animalInfoLookup.lookupAnimalInfoById(animalId)
+            } else {
+                _eventChannel.send(IdRemovalFailed)
+            }
+        } catch(ex: Exception) {
+            postRemoveIdErrorReport(animalId, id, removeReasonId, ex)
         }
+    }
+
+    private suspend fun postAddIdErrorReport(
+        animalId: EntityId,
+        idEntry: IdEntry,
+        exception: Exception
+    ) {
+        postErrorReport(
+            ErrorReport(
+                action = "Add Animal Id",
+                summary = buildString {
+                    append("animalId=${animalId}, ")
+                    append("idType=${idEntry.type.id}, ")
+                    append("idColor=${idEntry.color.id}, ")
+                    append("idLocation=${idEntry.location.id}, ")
+                    append("number=${idEntry.number}, ")
+                    append("isOfficial=${idEntry.isOfficial}")
+                },
+                error = exception
+            )
+        )
+    }
+
+    private suspend fun postRemoveIdErrorReport(
+        animalId: EntityId,
+        id: EntityId,
+        removeReasonId: EntityId,
+        exception: Exception
+    ) {
+        postErrorReport(
+            ErrorReport(
+                action = "Remove Animal Id",
+                summary = "animalId=${animalId}, id=${id}, removeReason=${removeReasonId}",
+                error = exception
+            )
+        )
+    }
+
+    private suspend fun postErrorReport(errorReport: ErrorReport) {
+        errorReportChannel.send(errorReport)
     }
 }

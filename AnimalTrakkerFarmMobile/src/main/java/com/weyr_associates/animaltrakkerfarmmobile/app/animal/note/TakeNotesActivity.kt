@@ -32,6 +32,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar.Companion.UI_ACTION_UPDATE_DATABASE
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar.Companion.UI_CLEAR_DATA
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOnlyIdentity
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectPredefinedNoteDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectPredefinedNoteDialogFragment.Companion.REQUEST_KEY_SELECT_PREDEFINED_NOTE
@@ -141,6 +142,7 @@ class TakeNotesActivity : AppCompatActivity() {
                 }
             }
         }
+        observeErrorReports(viewModel.errorReportFlow)
         supportFragmentManager.setFragmentResultListener(
             REQUEST_KEY_SELECT_PREDEFINED_NOTE,
             this,

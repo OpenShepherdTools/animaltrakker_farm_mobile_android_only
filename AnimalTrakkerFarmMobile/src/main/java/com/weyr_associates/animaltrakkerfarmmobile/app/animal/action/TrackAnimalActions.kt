@@ -237,10 +237,6 @@ class TrackAnimalActions(
                         animalRepository.recordAnimalWeaned(animalId, timeStamp)
                     }
                     setTransactionSuccessful()
-                } catch(ex: CancellationException) {
-                    throw ex
-                } catch(ex: Exception) {
-                    return Result.Failure(FatalError(ex))
                 } finally {
                     endTransaction()
                 }

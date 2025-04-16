@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.lots
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine7
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
@@ -42,7 +43,6 @@ class AddDrugLotViewModel(
     }
 
     data object SaveSucceededEvent : Event
-    data object SaveFailedEvent : Event
 
     private val _selectedDrug = MutableStateFlow<Drug?>(null)
     val selectedDrug = _selectedDrug.asStateFlow()
@@ -73,6 +73,9 @@ class AddDrugLotViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     val canSave = combine7(
         _selectedDrug,
@@ -118,7 +121,7 @@ class AddDrugLotViewModel(
 
     private suspend fun executeSave() {
 
-        val drugTypeId = selectedDrug.value?.id ?: return
+        val drugId = selectedDrug.value?.id ?: return
         val drugLot = drugLot.trim().takeIf { it.isNotBlank() } ?: return
         val expirationDate = selectedExpirationDate.value ?: return
         val drugCost = drugCost
@@ -129,7 +132,7 @@ class AddDrugLotViewModel(
         withContext(Dispatchers.IO) {
             try {
                 drugRepository.addDrugLot(
-                    drugId = drugTypeId,
+                    drugId = drugId,
                     drugLot = drugLot,
                     expirationDate = expirationDate,
                     cost = drugCost,
@@ -141,7 +144,21 @@ class AddDrugLotViewModel(
                 eventsChannel.send(SaveSucceededEvent)
                 clearData()
             } catch(ex: Exception) {
-                eventsChannel.send(SaveFailedEvent)
+                errorReportChannel.send(
+                    ErrorReport(
+                        action = "Add Drug Lot",
+                        summary = buildString {
+                            append("drugId=${drugId}, ")
+                            append("drugLot=${drugLot}, ")
+                            append("expirationDate=${expirationDate}, ")
+                            append("cost=${drugCost}, ")
+                            append("currencyUnitsId=${costCurrencyId}, ")
+                            append("amountPurchase=${amountPurchased}, ")
+                            append("purchaseDate=${purchaseDate}")
+                        },
+                        error = ex
+                    )
+                )
             }
         }
     }

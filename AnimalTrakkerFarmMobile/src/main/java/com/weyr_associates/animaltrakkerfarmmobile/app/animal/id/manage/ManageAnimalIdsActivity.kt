@@ -42,6 +42,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
@@ -202,7 +203,7 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         }
 
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
-
+        observeErrorReports(viewModel.errorReportFlow)
         supportFragmentManager.setFragmentResultListener(
             SelectIdRemoveReasonDialogFragment.REQUEST_KEY_SELECT_ID_REMOVE_REASON,
             this

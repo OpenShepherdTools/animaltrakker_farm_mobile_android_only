@@ -3,6 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.note
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
@@ -42,6 +43,9 @@ class TakeNotesViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     val canClearData = combine(_customNoteText, _notes) { customNoteText, notes ->
         customNoteText.isNotBlank() || notes.items.isNotEmpty()
@@ -105,16 +109,36 @@ class TakeNotesViewModel(
     }
 
     private suspend fun executeSaveData() {
+        val animalId: EntityId = requireNotNull(
+            savedStateHandle[TakeNotes.EXTRA_ANIMAL_ID]
+        )
+        val noteText = customNoteText.trim()
+        val noteIds = notes.value.ids.toList()
         try {
             animalRepo.addNotesToAnimal(
-                requireNotNull(savedStateHandle[TakeNotes.EXTRA_ANIMAL_ID]),
-                customNoteText.trim(),
-                notes.value.ids.toList(),
+                animalId,
+                noteText,
+                noteIds,
                 LocalDateTime.now()
             )
             eventsChannel.send(DatabaseUpdateSucceeded)
         } catch(ex: Exception) {
-            eventsChannel.send(DatabaseUpdateFailed)
+            postSaveDataErrorReport(animalId, noteText, noteIds, ex)
         }
+    }
+
+    private suspend fun postSaveDataErrorReport(
+        animalId: EntityId,
+        noteText: String,
+        noteIds: List<EntityId>,
+        exception: Exception
+    ) {
+        errorReportChannel.send(
+            ErrorReport(
+                action = "Save Animal Notes",
+                summary = "animalId=${animalId}, noteText=${noteText}, noteIds=[${noteIds.joinToString()}]",
+                error = exception
+            )
+        )
     }
 }

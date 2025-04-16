@@ -8,19 +8,21 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.Evaluat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
-import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +59,6 @@ class OptAgRamBreedingSoundnessViewModel(
     ) : Event
 
     data object UpdateDatabaseSuccess : Event
-    data object UpdateDatabaseError : Event
 
     data class AnimalSpeciesOrSexMismatch(
         val speciesName: String,
@@ -94,6 +95,9 @@ class OptAgRamBreedingSoundnessViewModel(
 
     private val _eventChannel = Channel<Event>()
     val events = _eventChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     init {
         evaluationManager.preselectCustomTraitToOptionId(
@@ -271,7 +275,16 @@ class OptAgRamBreedingSoundnessViewModel(
             clearData()
             _eventChannel.send(UpdateDatabaseSuccess)
         } catch(exception: Exception) {
-            _eventChannel.send(UpdateDatabaseError)
+            errorReportChannel.send(
+                ErrorReport(
+                    action = "Optimal Livestock Ram Breeding Soundness",
+                    summary = buildString {
+                        append("animalId=${animalInfo.id}, ")
+                        append(evaluationEntry.summarizeForErrorReport())
+                    },
+                    error = exception
+                )
+            )
         } finally {
             _isUpdatingDatabase.update { false }
         }

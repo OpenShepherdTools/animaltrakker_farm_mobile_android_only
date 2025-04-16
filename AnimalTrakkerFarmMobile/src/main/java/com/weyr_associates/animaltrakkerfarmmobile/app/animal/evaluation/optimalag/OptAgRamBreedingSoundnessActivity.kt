@@ -24,6 +24,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
@@ -130,6 +131,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
         }
 
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
 
         collectLatestOnStart(viewModel.animalInfoState) { animalInfoState ->
             updateTopBarAnimalActions(animalInfoState)
@@ -182,13 +184,6 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
                 Toast.makeText(
                     this,
                     R.string.toast_evaluation_saved,
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-            OptAgRamBreedingSoundnessViewModel.UpdateDatabaseError -> {
-                Toast.makeText(
-                    this,
-                    R.string.toast_evaluation_save_error,
                     Toast.LENGTH_LONG
                 ).show()
             }

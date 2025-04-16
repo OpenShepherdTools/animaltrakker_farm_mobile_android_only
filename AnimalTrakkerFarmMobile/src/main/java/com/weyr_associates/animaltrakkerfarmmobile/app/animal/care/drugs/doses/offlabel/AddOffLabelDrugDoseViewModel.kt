@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.doses.
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
@@ -44,7 +45,6 @@ class AddOffLabelDrugDoseViewModel(
     }
 
     data object SaveSucceededEvent : Event
-    data object SaveFailedEvent : Event
 
     private val _selectedDrug = MutableStateFlow<Drug?>(null)
     val selectedDrug = _selectedDrug.asStateFlow()
@@ -70,6 +70,9 @@ class AddOffLabelDrugDoseViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     val canSave = combine(
         _selectedDrug, _selectedSpeciesForDosage,
@@ -117,6 +120,7 @@ class AddOffLabelDrugDoseViewModel(
         val vetContactId = selectedOffLabelVetContact.value?.id ?: return
         val offLabelDrugDosage = offLabelDrugDose
         val offLabelDrugNotes = offLabelDrugNotes
+        val offLabelUseStartDate = LocalDate.now()
         val offLabelUseEndDate = selectedOffLabelEndUseDate.value
 
         withContext(Dispatchers.IO) {
@@ -126,7 +130,7 @@ class AddOffLabelDrugDoseViewModel(
                     speciesId = targetSpeciesId,
                     veterinarianContactId = vetContactId,
                     drugDosage = offLabelDrugDosage,
-                    useStartDate = LocalDate.now(),
+                    useStartDate = offLabelUseStartDate,
                     useEndDate = offLabelUseEndDate,
                     notes = offLabelDrugNotes,
                     timeStamp = LocalDateTime.now()
@@ -134,7 +138,21 @@ class AddOffLabelDrugDoseViewModel(
                 eventsChannel.send(SaveSucceededEvent)
                 clearData()
             } catch(ex: Exception) {
-                eventsChannel.send(SaveFailedEvent)
+                errorReportChannel.send(
+                    ErrorReport(
+                        action = "Add Off Label Drug Dose",
+                        summary = buildString {
+                            append("drugId=${drugId}, ")
+                            append("speciesId=${targetSpeciesId}, ")
+                            append("veterinarianContactId=${vetContactId}, ")
+                            append("drugDosage=${offLabelDrugDosage}, ")
+                            append("useStartDate=${offLabelUseStartDate}, ")
+                            append("useEndDate=${offLabelUseEndDate}, ")
+                            append("notes=${offLabelDrugNotes}")
+                        },
+                        error = ex
+                    )
+                )
             }
         }
     }
