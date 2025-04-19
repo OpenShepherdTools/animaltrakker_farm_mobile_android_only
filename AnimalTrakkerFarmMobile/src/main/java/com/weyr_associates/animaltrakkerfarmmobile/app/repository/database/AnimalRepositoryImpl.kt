@@ -724,10 +724,6 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override suspend fun querySireForOffspringFrom(animalId: EntityId): SireInfo {
         val animalSpecies = requireNotNull(queryAnimalSpecies(animalId))
-        val femaleBreedingHistory = queryFemaleBreedingHistory(animalId)
-        if (femaleBreedingHistory.isEmpty()) {
-            return sireInfoForUnknownSire(animalSpecies)
-        }
         val maleServiceRecords = withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_POTENTIAL_SIRES_BY_DAM_ID,
