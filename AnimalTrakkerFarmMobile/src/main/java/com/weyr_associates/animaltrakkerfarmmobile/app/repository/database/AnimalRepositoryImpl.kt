@@ -764,7 +764,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 ServiceTypeTable.Sql.QUERY_SERVICE_TYPE_BY_ID,
-                arrayOf(ServiceType.ID_NATURAL_COVER.toString())
+                arrayOf(serviceTypeId.toString())
             ).use { cursor ->
                 cursor.readFirstItem(ServiceTypeTable::serviceTypeFromCursor)
             }
