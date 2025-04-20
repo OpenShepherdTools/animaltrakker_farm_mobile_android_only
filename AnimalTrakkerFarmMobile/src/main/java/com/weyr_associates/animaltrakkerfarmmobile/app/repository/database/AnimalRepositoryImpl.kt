@@ -599,8 +599,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             femaleRecord.maleBreeding?.let { maleRecord ->
                 val earliestGestation = maleRecord.dateIn.plusDays(speciesInfo.earlyGestationLengthDays.toLong())
                 val latestGestation = maleRecord.dateOut?.plusDays(speciesInfo.lateGestationLengthDays.toLong())
-                birthDate.isAfter(earliestGestation) && latestGestation?.let { birthDate.isBefore(it) } ?: false
-            } ?: false
+                birthDate.isAfter(earliestGestation) && latestGestation?.let { birthDate.isBefore(it) } == true
+            } == true
         }
         return recordWithinGestationRanges
     }
@@ -653,6 +653,30 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE, Sql.formatDate(birthingDate))
                         put(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME, Sql.formatTime(birthingTime))
+                        put(AnimalFemaleBreedingTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
+                    },
+                    "${AnimalFemaleBreedingTable.Columns.ID} = ?",
+                    arrayOf(femaleBreedingRecordId.toString())
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override fun updateFemaleBreedingRecordGestationLength(
+        femaleBreedingRecordId: EntityId,
+        gestationLength: Int,
+        timeStamp: LocalDateTime
+    ) {
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                update(
+                    AnimalFemaleBreedingTable.NAME,
+                    ContentValues().apply {
+                        put(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH, gestationLength)
                         put(AnimalFemaleBreedingTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
                     },
                     "${AnimalFemaleBreedingTable.Columns.ID} = ?",

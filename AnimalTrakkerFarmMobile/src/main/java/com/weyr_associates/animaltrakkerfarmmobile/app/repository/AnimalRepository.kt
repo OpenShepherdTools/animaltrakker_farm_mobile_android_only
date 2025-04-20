@@ -141,6 +141,12 @@ interface AnimalRepository {
         timeStamp: LocalDateTime
     )
 
+    fun updateFemaleBreedingRecordGestationLength(
+        femaleBreedingRecordId: EntityId,
+        gestationLength: Int,
+        timeStamp: LocalDateTime
+    )
+
     fun updateBirthingNotesForBirth(
         femaleBreedingRecordId: EntityId,
         sexAbbreviation: String,

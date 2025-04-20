@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCharacteristic.CalculationMethod
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 
 sealed interface AddOffspringError
 
@@ -195,6 +196,18 @@ class AddOffspring(
                     if (femaleBreedingRecord.birthingDate == null) {
                         animalRepository.updateFemaleBreedingRecordBirthingDate(
                             femaleBreedingRecord.id, birthDate, birthTime, timeStamp
+                        )
+                    }
+                    if (femaleBreedingRecord.gestationLength == 0) {
+                        val maleDateIn = femaleBreedingRecord.maleBreeding?.dateIn
+                        val gestationLength = if (maleDateIn != null) {
+                            ChronoUnit.DAYS.between(maleDateIn, birthDate).toInt()
+                        } else {
+                            requireNotNull(animalRepository.queryAnimalSpecies(damId))
+                                .typicalGestationLengthDays
+                        }
+                        animalRepository.updateFemaleBreedingRecordGestationLength(
+                            femaleBreedingRecord.id, gestationLength, timeStamp
                         )
                     }
                     animalRepository.incrementNumberOfAnimalsBorn(femaleBreedingRecord.id, timeStamp)
