@@ -5,6 +5,7 @@ import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.awaitAll
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalAlertTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalBreedTable
@@ -101,7 +102,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.BreederInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.CoatColorCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
-import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
@@ -607,8 +607,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             femaleRecord.maleBreeding?.let { maleRecord ->
                 val earliestGestation = maleRecord.dateIn.plusDays(speciesInfo.earlyGestationLengthDays.toLong())
                 val latestGestation = maleRecord.dateOut?.plusDays(speciesInfo.lateGestationLengthDays.toLong())
-                birthDate.isAfter(earliestGestation) && latestGestation?.let { birthDate.isBefore(it) } ?: false
-            } ?: false
+                birthDate.isAfter(earliestGestation) && latestGestation?.let { birthDate.isBefore(it) } == true
+            } == true
         }
         return recordWithinGestationRanges
     }
@@ -661,6 +661,30 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE, Sql.formatDate(birthingDate))
                         put(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME, Sql.formatTime(birthingTime))
+                        put(AnimalFemaleBreedingTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
+                    },
+                    "${AnimalFemaleBreedingTable.Columns.ID} = ?",
+                    arrayOf(femaleBreedingRecordId.toString())
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override fun updateFemaleBreedingRecordGestationLength(
+        femaleBreedingRecordId: EntityId,
+        gestationLength: Int,
+        timeStamp: LocalDateTime
+    ) {
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                update(
+                    AnimalFemaleBreedingTable.NAME,
+                    ContentValues().apply {
+                        put(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH, gestationLength)
                         put(AnimalFemaleBreedingTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
                     },
                     "${AnimalFemaleBreedingTable.Columns.ID} = ?",
@@ -732,10 +756,6 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override suspend fun querySireForOffspringFrom(animalId: EntityId): SireInfo {
         val animalSpecies = requireNotNull(queryAnimalSpecies(animalId))
-        val femaleBreedingHistory = queryFemaleBreedingHistory(animalId)
-        if (femaleBreedingHistory.isEmpty()) {
-            return sireInfoForUnknownSire(animalSpecies)
-        }
         val maleServiceRecords = withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_POTENTIAL_SIRES_BY_DAM_ID,
@@ -803,6 +823,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         breederTypeCode: Int,
         weight: Float?,
         weightUnitsId: EntityId?,
+        registryCompanyId: EntityId,
         timeStampOn: LocalDateTime
     ): EntityId {
         return databaseHandler.writableDatabase.run {
@@ -918,7 +939,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalRegistrationTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalRegistrationTable.Columns.ANIMAL_NAME, animalName)
                         putNull(AnimalRegistrationTable.Columns.REGISTRATION_NUMBER)
-                        putNull(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID)
+                        put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, registryCompanyId)
                         putNull(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID)
                         putNull(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID)
                         putNull(AnimalRegistrationTable.Columns.REGISTRATION_DATE)
