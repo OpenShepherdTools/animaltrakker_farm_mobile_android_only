@@ -94,6 +94,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.CoatColorCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
@@ -599,8 +600,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             femaleRecord.maleBreeding?.let { maleRecord ->
                 val earliestGestation = maleRecord.dateIn.plusDays(speciesInfo.earlyGestationLengthDays.toLong())
                 val latestGestation = maleRecord.dateOut?.plusDays(speciesInfo.lateGestationLengthDays.toLong())
-                birthDate.isAfter(earliestGestation) && latestGestation?.let { birthDate.isBefore(it) } ?: false
-            } ?: false
+                birthDate.isAfter(earliestGestation) && latestGestation?.let { birthDate.isBefore(it) } == true
+            } == true
         }
         return recordWithinGestationRanges
     }
@@ -653,6 +654,30 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE, Sql.formatDate(birthingDate))
                         put(AnimalFemaleBreedingTable.Columns.BIRTHING_TIME, Sql.formatTime(birthingTime))
+                        put(AnimalFemaleBreedingTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
+                    },
+                    "${AnimalFemaleBreedingTable.Columns.ID} = ?",
+                    arrayOf(femaleBreedingRecordId.toString())
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override fun updateFemaleBreedingRecordGestationLength(
+        femaleBreedingRecordId: EntityId,
+        gestationLength: Int,
+        timeStamp: LocalDateTime
+    ) {
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                update(
+                    AnimalFemaleBreedingTable.NAME,
+                    ContentValues().apply {
+                        put(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH, gestationLength)
                         put(AnimalFemaleBreedingTable.Columns.MODIFIED, Sql.formatDateTime(timeStamp))
                     },
                     "${AnimalFemaleBreedingTable.Columns.ID} = ?",
@@ -724,10 +749,6 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override suspend fun querySireForOffspringFrom(animalId: EntityId): SireInfo {
         val animalSpecies = requireNotNull(queryAnimalSpecies(animalId))
-        val femaleBreedingHistory = queryFemaleBreedingHistory(animalId)
-        if (femaleBreedingHistory.isEmpty()) {
-            return sireInfoForUnknownSire(animalSpecies)
-        }
         val maleServiceRecords = withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 SQL_QUERY_POTENTIAL_SIRES_BY_DAM_ID,
@@ -764,7 +785,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
                 ServiceTypeTable.Sql.QUERY_SERVICE_TYPE_BY_ID,
-                arrayOf(ServiceType.ID_NATURAL_COVER.toString())
+                arrayOf(serviceTypeId.toString())
             ).use { cursor ->
                 cursor.readFirstItem(ServiceTypeTable::serviceTypeFromCursor)
             }
@@ -789,6 +810,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         breederTypeCode: Int,
         weight: Float?,
         weightUnitsId: EntityId?,
+        registryCompanyId: EntityId,
         timeStampOn: LocalDateTime
     ): EntityId {
         return databaseHandler.writableDatabase.run {
@@ -905,7 +927,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalRegistrationTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalRegistrationTable.Columns.ANIMAL_NAME, animalName)
                         put(AnimalRegistrationTable.Columns.REGISTRATION_NUMBER, Sql.NULLISH)
-                        put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, 700)
+                        put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, registryCompanyId)
                         put(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID, Sql.ID_NULL)
                         put(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID, Sql.ID_NULL)
                         put(AnimalRegistrationTable.Columns.REGISTRATION_DATE, Sql.NULLISH)
@@ -1501,7 +1523,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     null,
                     ContentValues().apply {
                         put(AnimalEvaluationTable.Columns.ANIMAL_ID, animalId)
-                        put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, 0)
+                        put(AnimalEvaluationTable.Columns.AGE_IN_DAYS, 1)
                         put(AnimalEvaluationTable.Columns.ANIMAL_RANK, Sql.NULLISH)
                         put(AnimalEvaluationTable.Columns.NUMBER_RANKED, Sql.NULLISH)
                         put(AnimalEvaluationTable.Columns.EVAL_DATE, dateString)

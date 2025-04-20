@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalReposito
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreed
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
@@ -14,11 +15,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCalculation
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCharacteristic.CalculationMethod
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 
 sealed interface AddOffspringError
 
@@ -62,6 +65,7 @@ class AddOffspring(
                 val birthTime = timeStamp.toLocalTime()
                 val defaultSettings = loadActiveDefaults()
                 val registryCompanyId = defaultSettings.registryCompanyId
+                    .takeIf { it != EntityId.UNKNOWN } ?: Company.ID_GENERIC
                 val numberDigitsForFarmTag = defaultSettings.farmIdNumberDigitsFromEid
                 val damOwner = requireNotNull(animalRepository.queryAnimalCurrentOwnership(damId))
                 val damPremiseId = animalRepository.queryAnimalCurrentPremise(damId)
@@ -100,6 +104,7 @@ class AddOffspring(
                     requireNotNull(defaultSettings.breederType),
                     birthWeight,
                     birthWeightUnitsId,
+                    registryCompanyId,
                     timeStamp
                 )
                 if (previousOffspring.isNotEmpty()) {
@@ -195,6 +200,18 @@ class AddOffspring(
                     if (femaleBreedingRecord.birthingDate == null) {
                         animalRepository.updateFemaleBreedingRecordBirthingDate(
                             femaleBreedingRecord.id, birthDate, birthTime, timeStamp
+                        )
+                    }
+                    if (femaleBreedingRecord.gestationLength == 0) {
+                        val maleDateIn = femaleBreedingRecord.maleBreeding?.dateIn
+                        val gestationLength = if (maleDateIn != null) {
+                            ChronoUnit.DAYS.between(maleDateIn, birthDate).toInt()
+                        } else {
+                            requireNotNull(animalRepository.queryAnimalSpecies(damId))
+                                .typicalGestationLengthDays
+                        }
+                        animalRepository.updateFemaleBreedingRecordGestationLength(
+                            femaleBreedingRecord.id, gestationLength, timeStamp
                         )
                     }
                     animalRepository.incrementNumberOfAnimalsBorn(femaleBreedingRecord.id, timeStamp)
