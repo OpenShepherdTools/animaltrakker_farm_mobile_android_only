@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
@@ -178,6 +179,7 @@ interface AnimalRepository {
         breederTypeCode: Int,
         weight: Float? = null,
         weightUnitsId: EntityId? = null,
+        registryCompanyId: EntityId = Company.ID_GENERIC,
         timeStampOn: LocalDateTime
     ): EntityId
 

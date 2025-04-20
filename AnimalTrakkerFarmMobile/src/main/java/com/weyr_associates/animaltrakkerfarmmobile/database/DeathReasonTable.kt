@@ -49,18 +49,18 @@ object DeathReasonTable {
         const val QUERY_DEATH_REASONS_FOR_CONTACT_USER_AND_DEFAULTS =
             """$QUERY_DEATH_REASONS_ALL
                 WHERE ${Columns.CONTACT_ID} = ?
-                    OR ${Columns.COMPANY_ID} = ${Company.ID_GENERIC}
+                    OR ${Columns.COMPANY_ID} = ${Company.ID_GENERIC_RAW}
                 $ORDER_BY_DEATH_REASON_ORDER"""
 
         const val QUERY_DEATH_REASONS_FOR_COMPANY_USER_AND_DEFAULTS =
             """$QUERY_DEATH_REASONS_ALL
                 WHERE ${Columns.COMPANY_ID} = ?
-                    OR ${Columns.COMPANY_ID} = ${Company.ID_GENERIC}
+                    OR ${Columns.COMPANY_ID} = ${Company.ID_GENERIC_RAW}
                 $ORDER_BY_DEATH_REASON_ORDER"""
 
         const val QUERY_DEATH_REASONS_DEFAULTS_ONLY =
             """$QUERY_DEATH_REASONS_ALL
-                WHERE ${Columns.COMPANY_ID} = ${Company.ID_GENERIC}
+                WHERE ${Columns.COMPANY_ID} = ${Company.ID_GENERIC_RAW}
                 $ORDER_BY_DEATH_REASON_ORDER"""
     }
 }

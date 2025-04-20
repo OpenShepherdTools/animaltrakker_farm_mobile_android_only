@@ -94,6 +94,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.CoatColorCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
@@ -809,6 +810,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         breederTypeCode: Int,
         weight: Float?,
         weightUnitsId: EntityId?,
+        registryCompanyId: EntityId,
         timeStampOn: LocalDateTime
     ): EntityId {
         return databaseHandler.writableDatabase.run {
@@ -925,7 +927,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalRegistrationTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalRegistrationTable.Columns.ANIMAL_NAME, animalName)
                         put(AnimalRegistrationTable.Columns.REGISTRATION_NUMBER, Sql.NULLISH)
-                        put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, 700)
+                        put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, registryCompanyId)
                         put(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID, Sql.ID_NULL)
                         put(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID, Sql.ID_NULL)
                         put(AnimalRegistrationTable.Columns.REGISTRATION_DATE, Sql.NULLISH)
