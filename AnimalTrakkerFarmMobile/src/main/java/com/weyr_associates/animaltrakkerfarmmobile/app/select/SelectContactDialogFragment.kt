@@ -2,7 +2,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.select
 
 import android.content.Context
 import android.os.Bundle
-import android.os.Parcelable
 import android.widget.Button
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -20,13 +19,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.ContactRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
-import kotlinx.parcelize.Parcelize
-
-@Parcelize
-enum class SelectContactType : Parcelable {
-    ALL,
-    VETERINARIANS
-}
 
 class SelectContactDialogFragment : SelectItemDialogFragment<Contact>(
     Contact::class.java,
@@ -34,39 +26,28 @@ class SelectContactDialogFragment : SelectItemDialogFragment<Contact>(
 ) {
     companion object {
         fun newInstance(
-            contactType: SelectContactType = SelectContactType.ALL,
             requestKey: String = REQUEST_KEY_SELECT_CONTACT
         ) = SelectContactDialogFragment().apply {
             arguments = Bundle().apply {
                 putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
-                putParcelable(EXTRA_SELECT_CONTACT_TYPE, contactType)
             }
         }
 
         const val REQUEST_KEY_SELECT_CONTACT = "REQUEST_KEY_SELECT_CONTACT"
-        private const val EXTRA_SELECT_CONTACT_TYPE = "EXTRA_SELECT_CONTACT_TYPE"
-    }
-
-    private val contactType: SelectContactType by lazy {
-        requireArguments().getParcelable(EXTRA_SELECT_CONTACT_TYPE) ?: SelectContactType.ALL
     }
 
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<Contact> {
-        return Factory(context, contactType)
+        return Factory(context)
     }
 
     private class Factory(
-        context: Context,
-        private val contactType: SelectContactType
+        context: Context
     ) : EntityItemDelegateFactory<Contact>(context) {
         override fun createDataSource(): ItemDataSource<Contact> {
             return object : EntityItemDataSource<Contact>(appContext) {
                 private val repo = ContactRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<Contact> {
-                    val items = when (contactType) {
-                        SelectContactType.ALL -> repo.queryContacts()
-                        SelectContactType.VETERINARIANS -> repo.queryVeterinarians()
-                    }
+                    val items = repo.queryContacts()
                     return items.filterByName(filterText)
                 }
             }
@@ -77,7 +58,6 @@ class SelectContactDialogFragment : SelectItemDialogFragment<Contact>(
 // region Launch Helpers
 
 fun FragmentActivity.contactSelectionPresenter(
-    contactType: SelectContactType = SelectContactType.ALL,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -86,7 +66,6 @@ fun FragmentActivity.contactSelectionPresenter(
 ): ItemSelectionPresenter<Contact> {
     return contactSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
-        contactType,
         button,
         requestKey,
         hintText,
@@ -96,7 +75,6 @@ fun FragmentActivity.contactSelectionPresenter(
 }
 
 fun Fragment.contactSelectionPresenter(
-    contactType: SelectContactType = SelectContactType.ALL,
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -105,7 +83,6 @@ fun Fragment.contactSelectionPresenter(
 ): ItemSelectionPresenter<Contact> {
     return contactSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
-        contactType,
         button,
         requestKey,
         hintText,
@@ -116,7 +93,6 @@ fun Fragment.contactSelectionPresenter(
 
 private fun contactSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
-    contactType: SelectContactType,
     button: Button?,
     requestKey: String?,
     hintText: String?,
@@ -131,7 +107,7 @@ private fun contactSelectionPresenter(
         hintText,
         itemDisplayTextProvider.orNameAsDefault(),
         onItemSelected
-    ) { SelectContactDialogFragment.newInstance(contactType, requestKeyActual) }
+    ) { SelectContactDialogFragment.newInstance(requestKeyActual) }
 }
 
 // endregion

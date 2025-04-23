@@ -1,12 +1,15 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
+import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.ContactRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.ContactVeterinarianTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
+import com.weyr_associates.animaltrakkerfarmmobile.model.VetContact
 
 class ContactRepositoryImpl(private val databaseHandler: DatabaseHandler) : ContactRepository {
 
@@ -20,10 +23,20 @@ class ContactRepositoryImpl(private val databaseHandler: DatabaseHandler) : Cont
                 WHERE ${ContactTable.Columns.ID} = ?"""
 
         private val SQL_QUERY_VETERINARIANS get() =
-            """SELECT * FROM ${ContactTable.NAME}
+            """SELECT
+                ${ContactVeterinarianTable.NAME}.${ContactVeterinarianTable.Columns.ID},
+                ${ContactTable.NAME}.*
+                FROM ${ContactTable.NAME}
                 JOIN ${ContactVeterinarianTable.NAME}
                 ON ${ContactTable.NAME}.${ContactTable.Columns.ID} = ${ContactVeterinarianTable.NAME}.${ContactVeterinarianTable.Columns.CONTACT_ID}
                 ORDER BY ${ContactTable.Columns.LAST_NAME} ASC"""
+
+        private fun vetContactFromCursor(cursor: Cursor): VetContact {
+            return VetContact(
+                id = cursor.getEntityId(ContactVeterinarianTable.Columns.ID),
+                contact = ContactTable.contactFromCursor(cursor)
+            )
+        }
     }
 
     override fun queryContacts(): List<Contact> {
@@ -31,9 +44,9 @@ class ContactRepositoryImpl(private val databaseHandler: DatabaseHandler) : Cont
             .use { it.readAllItems(ContactTable::contactFromCursor) }
     }
 
-    override fun queryVeterinarians(): List<Contact> {
+    override fun queryVeterinarians(): List<VetContact> {
         return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_VETERINARIANS, null)
-            .use { it.readAllItems(ContactTable::contactFromCursor) }
+            .use { it.readAllItems(::vetContactFromCursor) }
     }
 
     override fun queryContact(id: Int): Contact? {

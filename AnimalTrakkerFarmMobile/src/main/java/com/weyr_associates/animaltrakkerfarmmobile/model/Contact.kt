@@ -18,3 +18,12 @@ data class Contact(
     val firstAndLastName: String
         get() = "$firstName $lastName"
 }
+
+@Parcelize
+data class VetContact(
+    override val id: EntityId,
+    val contact: Contact
+) : Parcelable, HasIdentity, HasName {
+    override val name: String
+        get() = contact.name
+}
