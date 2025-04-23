@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
-import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
+import com.weyr_associates.animaltrakkerfarmmobile.model.VetContact
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,7 +52,7 @@ class AddOffLabelDrugDoseViewModel(
     private val _selectedSpeciesForDosage = MutableStateFlow<Species?>(null)
     val selectedSpeciesForDosage = _selectedSpeciesForDosage.asStateFlow()
 
-    private val _selectedOffLabelVetContact = MutableStateFlow<Contact?>(null)
+    private val _selectedOffLabelVetContact = MutableStateFlow<VetContact?>(null)
     val selectedOffLabelVetContact = _selectedOffLabelVetContact.asStateFlow()
 
     private val _offLabelDrugDose = MutableStateFlow("")
@@ -94,8 +94,8 @@ class AddOffLabelDrugDoseViewModel(
         _selectedSpeciesForDosage.update { species }
     }
 
-    fun selectVetContact(contact: Contact) {
-        _selectedOffLabelVetContact.update { contact }
+    fun selectVeterinarian(veterinarian: VetContact) {
+        _selectedOffLabelVetContact.update { veterinarian }
     }
 
     fun updateOffLabelEndUseDate(endDate: LocalDate?) {

@@ -689,4 +689,5 @@
     <string name="dialog_title_add_offspring_breed_percentage_error">Invalid Breed Percentages</string>
     <string name="dialog_title_add_offspring_success">Offspring Added</string>
     <string name="dialog_message_add_offspring_success">Successfully added offspring.\n\nTo continue adding offspring, click OK.</string>
+    <string name="title_select_veterinarian">Select Veterinarian</string>
 </resources>
