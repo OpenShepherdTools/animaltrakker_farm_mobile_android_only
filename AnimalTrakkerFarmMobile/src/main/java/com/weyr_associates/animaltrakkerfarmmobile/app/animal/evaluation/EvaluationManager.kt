@@ -366,6 +366,10 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         customTraitPreselectedOptions[customTraitId] = optionId
     }
 
+    fun clearPreselectedCustomTraitOptionIds() {
+        customTraitPreselectedOptions.clear()
+    }
+
     fun clearEvaluation() {
         setTrait01(null)
         setTrait02(null)
@@ -505,7 +509,6 @@ private fun Int?.clampToScoreRange(): Int? = when {
     this <= 0 -> null
     else -> coerceIn(1..5)
 }
-
 
 private fun EvalTrait?.extractField(id: EvaluationFieldId): EvaluationField {
     return EvaluationField(
