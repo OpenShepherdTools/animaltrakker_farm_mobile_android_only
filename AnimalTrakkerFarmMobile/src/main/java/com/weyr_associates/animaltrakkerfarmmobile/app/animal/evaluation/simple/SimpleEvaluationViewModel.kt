@@ -16,6 +16,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
@@ -112,6 +114,7 @@ class SimpleEvaluationViewModel(
                     _selectedEvaluation.update {
                         ItemEntry(loadedEval.id, loadedEval.name)
                     }
+                    onEvaluationLoaded(loadedEval)
                 }
             }
         }
@@ -177,6 +180,23 @@ class SimpleEvaluationViewModel(
     override fun onCleared() {
         super.onCleared()
         databaseHandler.close()
+    }
+
+    private fun onEvaluationLoaded(evaluation: SavedEvaluation) {
+        evaluationManager.clearPreselectedCustomTraitOptionIds()
+        preselectCustomTraitOptionIds(evaluation)
+        //Resets the evaluation data to apply the new pre-selections.
+        evaluationManager.clearEvaluation()
+    }
+
+    private fun preselectCustomTraitOptionIds(evaluation: SavedEvaluation) {
+        when (evaluation.id) {
+            SavedEvaluation.ID_SIMPLE_SORT ->
+                evaluationManager.preselectCustomTraitToOptionId(
+                    EvalTrait.OPTION_TRAIT_ID_SIMPLE_SORT,
+                    EvalTraitOption.ID_SIMPLE_SORT_KEEP
+                )
+        }
     }
 
     private fun checkAnimalCanBeEvaluated(animalBasicInfo: AnimalBasicInfo): Boolean {
