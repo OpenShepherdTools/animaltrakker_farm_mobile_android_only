@@ -5,9 +5,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.Evaluat
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine21
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine22
 import com.weyr_associates.animaltrakkerfarmmobile.model.CustomEvalTrait
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
-import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.CoroutineScope
@@ -366,6 +366,10 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         customTraitPreselectedOptions[customTraitId] = optionId
     }
 
+    fun clearPreselectedCustomTraitOptionIds() {
+        customTraitPreselectedOptions.clear()
+    }
+
     fun clearEvaluation() {
         setTrait01(0)
         setTrait02(0)
@@ -496,6 +500,12 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         val traitOption = selectedTraitOption ?: return false
         return traitOption.id != customTraitPreselectedOptions[traitOption.traitId]
     }
+}
+
+private fun Int?.clampToScoreRange(): Int? = when {
+    this == null -> null
+    this <= 0 -> null
+    else -> coerceIn(1..5)
 }
 
 private fun EvalTrait?.extractField(id: EvaluationFieldId): EvaluationField {
