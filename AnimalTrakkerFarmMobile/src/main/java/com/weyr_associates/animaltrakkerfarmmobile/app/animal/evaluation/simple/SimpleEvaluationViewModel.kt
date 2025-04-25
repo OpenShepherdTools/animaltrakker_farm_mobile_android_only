@@ -196,6 +196,11 @@ class SimpleEvaluationViewModel(
                     EvalTrait.OPTION_TRAIT_ID_SIMPLE_SORT,
                     EvalTraitOption.ID_SIMPLE_SORT_KEEP
                 )
+            SavedEvaluation.ID_OPTIMAL_LIVESTOCK_EWE_ULTRASOUND ->
+                evaluationManager.preselectCustomTraitToOptionId(
+                    EvalTrait.OPTION_TRAIT_ID_PREGNANCY_STATUS,
+                    EvalTraitOption.ID_PREGNANCY_STATUS_PREGNANT
+                )
         }
     }
 
