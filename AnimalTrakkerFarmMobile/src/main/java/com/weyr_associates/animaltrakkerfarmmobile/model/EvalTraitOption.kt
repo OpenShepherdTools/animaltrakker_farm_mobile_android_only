@@ -16,6 +16,8 @@ data class EvalTraitOption(
         val ID_SIMPLE_SORT_CULL = EntityId(42)
         val ID_SIMPLE_SORT_OTHER = EntityId(43)
 
+        val ID_PREGNANCY_STATUS_PREGNANT = EntityId(5)
+
         val ID_CUSTOM_SCROTAL_PALPATION_SATISFACTORY = EntityId(44)
 
         val ID_SUCK_REFLEX_UNTESTED = EntityId(24)

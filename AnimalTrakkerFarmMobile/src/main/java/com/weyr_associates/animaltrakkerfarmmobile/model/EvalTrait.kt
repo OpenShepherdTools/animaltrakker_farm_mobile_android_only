@@ -23,6 +23,7 @@ sealed interface EvalTrait {
         val UNIT_TRAIT_ID_WEIGHT = EntityId(16)
         val UNIT_TRAIT_ID_BODY_CONDITION_SCORE = EntityId(51)
         val OPTION_TRAIT_ID_SIMPLE_SORT = EntityId(54)
+        val OPTION_TRAIT_ID_PREGNANCY_STATUS = EntityId(22)
         val OPTION_TRAIT_ID_CUSTOM_SCROTAL_PALPATION = EntityId(80)
     }
 }
