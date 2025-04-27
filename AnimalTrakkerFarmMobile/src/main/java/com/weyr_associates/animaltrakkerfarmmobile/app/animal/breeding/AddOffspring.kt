@@ -108,46 +108,42 @@ class AddOffspring(
                 if (previousOffspring.isNotEmpty()) {
                     animalRepository.updateBirthType(previousOffspring, birthTypeId)
                 }
-                calculateCodon136(sireId, damId).takeIf { it != CodonCharacteristic.ID_136___ }
-                    ?.let { codonValueId ->
-                        animalRepository.addCodonCharacteristicForAnimal(
-                            offspringAnimalId,
-                            Codon.CODE_136,
-                            codonValueId,
-                            CalculationMethod.ID_PEDIGREE,
-                            timeStamp
-                        )
-                    }
-                calculateCodon141(sireId, damId).takeIf { it != CodonCharacteristic.ID_141___ }
-                    ?.let { codonValueId ->
-                        animalRepository.addCodonCharacteristicForAnimal(
-                            offspringAnimalId,
-                            Codon.CODE_141,
-                            codonValueId,
-                            CalculationMethod.ID_PEDIGREE,
-                            timeStamp
-                        )
-                    }
-                calculateCodon154(sireId, damId).takeIf { it != CodonCharacteristic.ID_154___ }
-                    ?.let { codonValueId ->
-                        animalRepository.addCodonCharacteristicForAnimal(
-                            offspringAnimalId,
-                            Codon.CODE_154,
-                            codonValueId,
-                            CalculationMethod.ID_PEDIGREE,
-                            timeStamp
-                        )
-                    }
-                calculateCodon171(sireId, damId).takeIf { it != CodonCharacteristic.ID_171___ }
-                    ?.let { codonValueId ->
-                        animalRepository.addCodonCharacteristicForAnimal(
-                            offspringAnimalId,
-                            Codon.CODE_171,
-                            codonValueId,
-                            CalculationMethod.ID_PEDIGREE,
-                            timeStamp
-                        )
-                    }
+                calculateCodon136(sireId, damId).let { codonValueId ->
+                    animalRepository.addCodonCharacteristicForAnimal(
+                        offspringAnimalId,
+                        Codon.CODE_136,
+                        codonValueId,
+                        CalculationMethod.ID_PEDIGREE,
+                        timeStamp
+                    )
+                }
+                calculateCodon141(sireId, damId).let { codonValueId ->
+                    animalRepository.addCodonCharacteristicForAnimal(
+                        offspringAnimalId,
+                        Codon.CODE_141,
+                        codonValueId,
+                        CalculationMethod.ID_PEDIGREE,
+                        timeStamp
+                    )
+                }
+                calculateCodon154(sireId, damId).let { codonValueId ->
+                    animalRepository.addCodonCharacteristicForAnimal(
+                        offspringAnimalId,
+                        Codon.CODE_154,
+                        codonValueId,
+                        CalculationMethod.ID_PEDIGREE,
+                        timeStamp
+                    )
+                }
+                calculateCodon171(sireId, damId).let { codonValueId ->
+                    animalRepository.addCodonCharacteristicForAnimal(
+                        offspringAnimalId,
+                        Codon.CODE_171,
+                        codonValueId,
+                        CalculationMethod.ID_PEDIGREE,
+                        timeStamp
+                    )
+                }
                 animalRepository.addCoatColorCharacteristicForAnimal(
                     offspringAnimalId,
                     coatColorId,
