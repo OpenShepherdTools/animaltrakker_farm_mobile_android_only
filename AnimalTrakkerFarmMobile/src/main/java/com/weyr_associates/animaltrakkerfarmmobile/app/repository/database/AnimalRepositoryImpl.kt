@@ -526,7 +526,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
     override fun queryCodonForAnimal(animalId: EntityId, codon: Codon): CodonCharacteristic? {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_CODON_CHARACTERISTIC_FOR_ANIMAL,
-            arrayOf(animalId.toString())
+            arrayOf(animalId.toString(), codon.id.toString())
         ).use { cursor ->
             val characteristicValueId = cursor.readFirstItem {
                 it.getEntityId(AnimalGeneticCharacteristicTable.Columns.VALUE_ID)
@@ -564,7 +564,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 )
                 setTransactionSuccessful()
             } finally {
-                setTransactionSuccessful()
+                endTransaction()
             }
         }
     }
