@@ -255,15 +255,15 @@ class AddOffspring(
             animalRepository.queryAnimalFlockPrefix(damId, registryCompanyId)
         } ?: ""
         val year = timeStamp.year
-        val yearAndFlockPrefix = if (flockPrefix.isNotEmpty()) "${year}_${flockPrefix}" else "$year"
+        val yearAndFlockPrefix = if (flockPrefix.isNotEmpty()) "${year}-${flockPrefix}" else "$year"
         return if (isStillborn) {
             val previousStillborns = animalRepository.numberOfStillbornsForDamInYear(damId, sexId, year)
-            "$yearAndFlockPrefix ${damName}_Stillborn_${sex.name}_${previousStillborns + 1}"
+            "$yearAndFlockPrefix ${damName}-Stillborn-${sex.name}-${previousStillborns + 1}"
         } else {
             val tagNumberForName = animalIds.idNumberForDefaultName()
             val tagNumberPartForName = if (0 < numberDigitsForFarmTag)
                 tagNumberForName.take(numberDigitsForFarmTag) else tagNumberForName
-            "$yearAndFlockPrefix ${damName}_${sex.name}_${tagNumberPartForName}"
+            "$yearAndFlockPrefix ${damName}-${sex.name}-${tagNumberPartForName}"
         }
     }
 
