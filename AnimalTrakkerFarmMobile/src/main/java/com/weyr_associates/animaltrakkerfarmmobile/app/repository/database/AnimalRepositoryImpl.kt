@@ -987,6 +987,34 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override fun assignAnimalToFlock(
+        animalId: EntityId,
+        flockPrefixId: EntityId,
+        registryCompanyId: EntityId,
+        timeStamp: LocalDateTime
+    ) {
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                val timeStampString = Sql.formatDateTime(timeStamp)
+                insertOrThrow(
+                    AnimalFlockPrefixTable.NAME,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalFlockPrefixTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalFlockPrefixTable.Columns.FLOCK_PREFIX_ID, flockPrefixId)
+                        put(AnimalFlockPrefixTable.Columns.REGISTRY_COMPANY_ID, registryCompanyId)
+                        put(AnimalFlockPrefixTable.Columns.CREATED, timeStampString)
+                        put(AnimalFlockPrefixTable.Columns.MODIFIED, timeStampString)
+                    }
+                )
+                setTransactionSuccessful()
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
     override fun updateBirthType(animalIds: List<EntityId>, birthTypeId: EntityId) {
         return databaseHandler.writableDatabase.run {
             beginTransaction()

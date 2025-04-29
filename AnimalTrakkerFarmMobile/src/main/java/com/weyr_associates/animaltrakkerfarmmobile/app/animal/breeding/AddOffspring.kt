@@ -62,6 +62,7 @@ class AddOffspring(
                 val birthDate = timeStamp.toLocalDate()
                 val birthTime = timeStamp.toLocalTime()
                 val defaultSettings = loadActiveDefaults()
+                val flockPrefixId = defaultSettings.flockPrefixId
                 val registryCompanyId = defaultSettings.registryCompanyId
                     .takeIf { it != EntityId.UNKNOWN } ?: Company.ID_GENERIC
                 val numberDigitsForFarmTag = defaultSettings.farmIdNumberDigitsFromEid
@@ -105,6 +106,14 @@ class AddOffspring(
                     registryCompanyId,
                     timeStamp
                 )
+                if (flockPrefixId != EntityId.UNKNOWN) {
+                    animalRepository.assignAnimalToFlock(
+                        offspringAnimalId,
+                        flockPrefixId,
+                        registryCompanyId,
+                        timeStamp
+                    )
+                }
                 if (previousOffspring.isNotEmpty()) {
                     animalRepository.updateBirthType(previousOffspring, birthTypeId)
                 }
