@@ -127,6 +127,8 @@ interface AnimalRepository {
 
     fun queryFemaleBreedingRecords(animalId: EntityId): List<AnimalFemaleBreeding>
 
+    fun queryFemaleBreedingRecord(femaleBreedingRecordId: EntityId): AnimalFemaleBreeding?
+
     fun queryFemaleBreedingRecordForBirthdate(animalId: EntityId, birthDate: LocalDate): AnimalFemaleBreeding?
 
     fun addFemaleBreedingRecordForBirthdate(
@@ -151,6 +153,12 @@ interface AnimalRepository {
     fun updateBirthingNotesForBirth(
         femaleBreedingRecordId: EntityId,
         sexAbbreviation: String,
+        timeStamp: LocalDateTime
+    )
+
+    fun updateBirthingNotesForFemaleBreedingRecord(
+        femaleBreedingRecordId: EntityId,
+        birthingNotes: String,
         timeStamp: LocalDateTime
     )
 
