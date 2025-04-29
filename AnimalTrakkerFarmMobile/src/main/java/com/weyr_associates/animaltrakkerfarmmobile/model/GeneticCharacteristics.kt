@@ -340,9 +340,9 @@ object CodonCalculation {
             ID_141_FF -> when (sireCodon141) {
                 ID_141___ -> ID_141_F_
                 ID_141_FF -> ID_141_FF
-                ID_141_F_,
-                ID_141_FL,
-                ID_141_L_ -> ID_141_FL
+                ID_141_F_ -> ID_141_F_
+                ID_141_FL -> ID_141_F_
+                ID_141_L_ -> ID_141_F_
                 ID_141_LL -> ID_141_FL
                 else -> ID_141_F_
             }
@@ -352,14 +352,13 @@ object CodonCalculation {
                 ID_141_F_,
                 ID_141_FL,
                 ID_141_L_ -> ID_141_L_
-                ID_141_LL -> ID_141_L_
+                ID_141_LL -> ID_141_LL
                 else -> ID_141_L_
             }
             ID_141_F_, ID_141_L_ -> when (sireCodon141) {
                 ID_141___ -> ID_141___
                 ID_141_FF -> ID_141_F_
                 ID_141_F_,
-                ID_141_FL,
                 ID_141_L_ -> ID_141___
                 ID_141_LL -> ID_141_L_
                 else -> ID_141___
