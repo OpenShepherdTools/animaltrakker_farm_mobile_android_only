@@ -188,7 +188,7 @@ class AddOffspring(
                         timeStamp
                     )
                 }
-                val femaleBreedingRecord = animalRepository.queryFemaleBreedingRecordForBirthdate(damId, birthDate)
+                var femaleBreedingRecord = animalRepository.queryFemaleBreedingRecordForBirthdate(damId, birthDate)
                 val femaleBreedingRecordId = if (femaleBreedingRecord != null) {
                     if (femaleBreedingRecord.birthingDate == null) {
                         animalRepository.updateFemaleBreedingRecordBirthingDate(
@@ -212,7 +212,13 @@ class AddOffspring(
                 } else {
                     animalRepository.addFemaleBreedingRecordForBirthdate(damId, birthDate, birthTime)
                 }
-                animalRepository.updateBirthingNotesForBirth(femaleBreedingRecordId, sexAbbreviation, timeStamp)
+                femaleBreedingRecord = animalRepository.queryFemaleBreedingRecord(femaleBreedingRecordId)
+                if (femaleBreedingRecord != null) {
+                    val sexAbbrForNotes = if (isStillborn) "S" else sexAbbreviation
+                    animalRepository.updateBirthingNotesForFemaleBreedingRecord(
+                        femaleBreedingRecord.id, "${femaleBreedingRecord.birthingNotes}${sexAbbrForNotes}", timeStamp
+                    )
+                }
                 animalRepository.recordBirthEvaluation(
                     offspringAnimalId,
                     lambEaseId,
