@@ -191,6 +191,13 @@ interface AnimalRepository {
         timeStampOn: LocalDateTime
     ): EntityId
 
+    fun assignAnimalToFlock(
+        animalId: EntityId,
+        flockPrefixId: EntityId,
+        registryCompanyId: EntityId,
+        timeStamp: LocalDateTime
+    )
+
     fun updateBirthType(animalIds: List<EntityId>, birthTypeId: EntityId)
 
     suspend fun addNotesToAnimal(
