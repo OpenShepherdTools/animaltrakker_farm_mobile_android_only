@@ -31,6 +31,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceC
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.FlockPrefixRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdColorRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdLocationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
@@ -317,6 +318,7 @@ class AddOffspringActivity : AppCompatActivity() {
             val idColorRepo = IdColorRepositoryImpl(databaseHandler)
             val idLocationRepo = IdLocationRepositoryImpl(databaseHandler)
             val scrapieFlockRepo = ScrapieFlockRepositoryImpl(databaseHandler)
+            val flockPrefixRepo = FlockPrefixRepositoryImpl(databaseHandler)
             val idValidations = IdValidations(animalRepo)
             val loadActiveDefaults = LoadActiveDefaultSettings.from(appContext, databaseHandler)
             val loadDefaultIdConfigs = LoadDefaultIdConfigs(
@@ -333,6 +335,7 @@ class AddOffspringActivity : AppCompatActivity() {
                 databaseHandler = databaseHandler,
                 animalRepository = animalRepo,
                 sexRepository = sexRepo,
+                flockPrefixRepository = flockPrefixRepo,
                 loadActiveDefaults = loadActiveDefaults
             )
             @Suppress("UNCHECKED_CAST")

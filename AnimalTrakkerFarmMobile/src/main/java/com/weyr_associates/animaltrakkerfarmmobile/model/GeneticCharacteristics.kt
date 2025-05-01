@@ -19,9 +19,18 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Com
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_154_RR
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_154_R_
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_154___
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_HH
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_HK
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_H_
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_KK
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_K_
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_QH
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_QK
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_QQ
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_QR
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_Q_
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_RH
+import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_RK
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_RR
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171_R_
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic.Companion.ID_171___
@@ -156,6 +165,16 @@ data class CodonCharacteristic(
         val ID_136_VV = EntityId(ID_136_VV_RAW)
         val ID_136___ = EntityId(ID_136____RAW)
 
+        fun coerceToCodon136(entityId: EntityId?): EntityId = when (entityId) {
+            ID_136_AA,
+            ID_136_A_,
+            ID_136_AV,
+            ID_136_V_,
+            ID_136_VV,
+            ID_136___ -> entityId
+            else -> ID_136___
+        }
+
         //  Constant         id_codon141id   codon141alleles
         //  ------------------------------------------------
         //  ID_141___        1               ??
@@ -179,6 +198,16 @@ data class CodonCharacteristic(
         val ID_141_L_ = EntityId(ID_141_L__RAW)
         val ID_141_LL = EntityId(ID_141_LL_RAW)
 
+        fun coerceToCodon141(entityId: EntityId?): EntityId = when (entityId) {
+            ID_141___,
+            ID_141_FF,
+            ID_141_F_,
+            ID_141_FL,
+            ID_141_L_,
+            ID_141_LL -> entityId
+            else -> ID_141___
+        }
+
         //  Constant         id_codon154id   codon154alleles
         //  ------------------------------------------------
         //  ID_154___        1               ??
@@ -201,6 +230,16 @@ data class CodonCharacteristic(
         val ID_154_R_ = EntityId(ID_154_R__RAW)
         val ID_154_HH = EntityId(ID_154_HH_RAW)
         val ID_154_H_ = EntityId(ID_154_H__RAW)
+
+        fun coerceToCodon154(entityId: EntityId?): EntityId = when (entityId) {
+            ID_154___,
+            ID_154_RR,
+            ID_154_RH,
+            ID_154_R_,
+            ID_154_HH,
+            ID_154_H_ -> entityId
+            else -> ID_154___
+        }
 
         //  Constant         id_codon171id   codon171alleles
         //  ------------------------------------------------
@@ -256,8 +295,28 @@ data class CodonCharacteristic(
         val ID_171_RK = EntityId(ID_171_RK_RAW)
         val ID_171_K_ = EntityId(ID_171_K__RAW)
         val ID_171_HK = EntityId(ID_171_HK_RAW)
+
+        fun coerceToCodon171(entityId: EntityId?): EntityId = when (entityId) {
+            ID_171_QQ,
+            ID_171_Q_,
+            ID_171_QR,
+            ID_171_R_,
+            ID_171_RR,
+            ID_171___,
+            ID_171_HH,
+            ID_171_QH,
+            ID_171_H_,
+            ID_171_RH,
+            ID_171_KK,
+            ID_171_QK,
+            ID_171_RK,
+            ID_171_K_,
+            ID_171_HK -> entityId
+            else -> ID_171___
+        }
     }
 }
+
 @Parcelize
 data class CoatColorCharacteristic(
     override val id: EntityId,
@@ -285,191 +344,110 @@ data class HornTypeCharacteristic(
 object CodonCalculation {
 
     fun calculateCodon136(sireCodon136: EntityId?, damCodon136: EntityId?): EntityId {
+        val sireCodon136 = CodonCharacteristic.coerceToCodon136(sireCodon136)
+        val damCodon136 = CodonCharacteristic.coerceToCodon136(damCodon136)
         return when (damCodon136) {
             ID_136_AA -> when (sireCodon136) {
                 ID_136_AA -> ID_136_AA
                 ID_136_VV -> ID_136_AV
-                ID_136_A_,
-                ID_136_AV,
-                ID_136_V_,
-                ID_136___ -> ID_136_A_
                 else -> ID_136_A_
             }
             ID_136_VV -> when (sireCodon136) {
                 ID_136_AA -> ID_136_AV
                 ID_136_VV -> ID_136_VV
-                ID_136_A_,
-                ID_136_AV,
-                ID_136_V_,
-                ID_136___ -> ID_136_V_
                 else -> ID_136_V_
             }
-            ID_136_A_, ID_136_V_ -> when (sireCodon136) {
+            else -> when (sireCodon136) {
                 ID_136_AA -> ID_136_A_
-                ID_136_A_,
-                ID_136_AV,
-                ID_136_V_ -> ID_136___
-                ID_136_VV,
-                ID_136___ -> ID_136_V_
-                else -> ID_136_V_
-            }
-            ID_136_AV -> when (sireCodon136) {
-                ID_136_AA -> ID_136_A_
-                ID_136_A_,
-                ID_136_AV,
-                ID_136_V_ -> ID_136___
                 ID_136_VV -> ID_136_V_
-                ID_136___ -> ID_136___
                 else -> ID_136___
             }
-            else -> ID_136___ //TODO: Follow DAM __ branch???
         }
     }
 
     fun calculateCodon141(sireCodon141: EntityId?, damCodon141: EntityId?): EntityId {
+        val sireCodon141 = CodonCharacteristic.coerceToCodon141(sireCodon141)
+        val damCodon141 = CodonCharacteristic.coerceToCodon141(damCodon141)
         return when (damCodon141) {
-            ID_141___ -> when (sireCodon141) {
-                ID_141___ -> ID_141___
-                ID_141_FF -> ID_141_F_
-                ID_141_F_,
-                ID_141_FL,
-                ID_141_L_ -> ID_141___
-                ID_141_LL -> ID_141_L_
-                else -> ID_141___
-            }
             ID_141_FF -> when (sireCodon141) {
-                ID_141___ -> ID_141_F_
                 ID_141_FF -> ID_141_FF
-                ID_141_F_,
-                ID_141_FL,
-                ID_141_L_ -> ID_141_FL
                 ID_141_LL -> ID_141_FL
                 else -> ID_141_F_
             }
             ID_141_LL -> when (sireCodon141) {
-                ID_141___ -> ID_141_L_
                 ID_141_FF -> ID_141_FL
-                ID_141_F_,
-                ID_141_FL,
-                ID_141_L_ -> ID_141_L_
-                ID_141_LL -> ID_141_L_
+                ID_141_LL -> ID_141_LL
                 else -> ID_141_L_
             }
-            ID_141_F_, ID_141_L_ -> when (sireCodon141) {
-                ID_141___ -> ID_141___
-                ID_141_FF -> ID_141_F_
-                ID_141_F_,
-                ID_141_FL,
-                ID_141_L_ -> ID_141___
-                ID_141_LL -> ID_141_L_
-                else -> ID_141___
-            }
-            ID_141_FL -> when (sireCodon141) {
-                ID_141___,
-                ID_141_F_,
-                ID_141_FL,
-                ID_141_L_ -> ID_141___
+            else -> when (sireCodon141) {
                 ID_141_FF -> ID_141_F_
                 ID_141_LL -> ID_141_L_
                 else -> ID_141___
             }
-            else -> ID_141___ //TODO: Follow DAM __ branch???
         }
     }
 
     fun calculateCodon154(sireCodon154: EntityId?, damCodon154: EntityId?): EntityId {
+        val sireCodon154 = CodonCharacteristic.coerceToCodon154(sireCodon154)
+        val damCodon154 = CodonCharacteristic.coerceToCodon154(damCodon154)
         return when (damCodon154) {
-            ID_154___ -> when (sireCodon154) {
-                ID_154___ -> ID_154___
-                ID_154_RR -> ID_154_R_
-                ID_154_RH,
-                ID_154_R_ -> ID_154___
-                ID_154_HH -> ID_154_H_
-                ID_154_H_ -> ID_154___
-                else -> ID_154___
-            }
             ID_154_RR -> when (sireCodon154) {
-                ID_154___ -> ID_154_R_
                 ID_154_RR -> ID_154_RR
-                ID_154_RH,
-                ID_154_R_ -> ID_154_R_
                 ID_154_HH -> ID_154_RH
-                ID_154_H_ -> ID_154_R_
                 else -> ID_154_R_
             }
             ID_154_HH -> when (sireCodon154) {
-                ID_154___ -> ID_154_H_
                 ID_154_RR -> ID_154_RH
-                ID_154_RH,
-                ID_154_R_ -> ID_154_H_
                 ID_154_HH -> ID_154_HH
-                ID_154_H_ -> ID_154_H_
                 else -> ID_154_H_
             }
-            ID_154_R_,
-            ID_154_H_ -> when (sireCodon154) {
-                ID_154___ -> ID_154___
+            else -> when (sireCodon154) {
                 ID_154_RR -> ID_154_R_
-                ID_154_RH,
-                ID_154_R_ -> ID_154___
                 ID_154_HH -> ID_154_H_
-                ID_154_H_ -> ID_154___
                 else -> ID_154___
             }
-            ID_154_RH -> when (sireCodon154) {
-                ID_154___ -> ID_154___
-                ID_154_RR -> ID_154_R_
-                ID_154_RH,
-                ID_154_R_ -> ID_154___
-                ID_154_HH -> ID_154_H_
-                ID_154_H_ -> ID_154___
-                else -> ID_154___
-            }
-            else -> ID_154___ //TODO: Follow DAM __ branch???
         }
     }
 
     fun calculateCodon171(sireCodon171: EntityId?, damCodon171: EntityId?): EntityId {
+        val sireCodon171 = CodonCharacteristic.coerceToCodon171(sireCodon171)
+        val damCodon171 = CodonCharacteristic.coerceToCodon171(damCodon171)
         return when (damCodon171) {
             ID_171_QQ -> when (sireCodon171) {
                 ID_171_QQ -> ID_171_QQ
-                ID_171_Q_,
-                ID_171_QR,
-                ID_171_R_ -> ID_171_Q_
                 ID_171_RR -> ID_171_QR
-                ID_171___ -> ID_171_Q_
+                ID_171_HH -> ID_171_QH
+                ID_171_KK -> ID_171_QK
                 else -> ID_171_Q_
             }
             ID_171_RR -> when (sireCodon171) {
                 ID_171_QQ -> ID_171_QR
-                ID_171_Q_,
-                ID_171_QR,
-                ID_171_R_ -> ID_171_R_
                 ID_171_RR -> ID_171_RR
-                ID_171___ -> ID_171_R_
-                else -> ID_171_R_
-            }
-            ID_171_Q_,
-            ID_171_R_ -> when (sireCodon171) {
-                ID_171_QQ -> ID_171_Q_
-                ID_171_Q_,
-                ID_171_QR,
-                ID_171_R_ -> ID_171___
-                ID_171_RR -> ID_171_R_
-                ID_171___ -> ID_171_R_
-                else -> ID_171_R_
-            }
-            ID_171_QR -> when (sireCodon171) {
-                ID_171_QQ -> ID_171_Q_
-                ID_171_Q_,
-                ID_171_QR,
-                ID_171_R_ -> ID_171___
-                ID_171_RR -> ID_171_R_
-
-                ID_171___ -> ID_171___
+                ID_171_HH -> ID_171_RH
+                ID_171_KK -> ID_171_RK
                 else -> ID_171___
             }
-            else -> ID_171___ //TODO: Follow DAM __ branch???
+            ID_171_HH -> when (sireCodon171) {
+                ID_171_QQ -> ID_171_QH
+                ID_171_RR -> ID_171_RH
+                ID_171_HH -> ID_171_HH
+                ID_171_KK -> ID_171_HK
+                else -> ID_171___
+            }
+            ID_171_KK -> when (sireCodon171) {
+                ID_171_QQ -> ID_171_QK
+                ID_171_RR -> ID_171_RK
+                ID_171_HH -> ID_171_HK
+                ID_171_KK -> ID_171_KK
+                else -> ID_171___
+            }
+            else -> when (sireCodon171) {
+                ID_171_QQ -> ID_171_Q_
+                ID_171_RR -> ID_171_R_
+                ID_171_HH -> ID_171_H_
+                ID_171_KK -> ID_171_K_
+                else -> ID_171___
+            }
         }
     }
 }

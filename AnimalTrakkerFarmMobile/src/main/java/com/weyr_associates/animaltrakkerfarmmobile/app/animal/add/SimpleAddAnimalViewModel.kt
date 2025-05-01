@@ -515,7 +515,6 @@ class SimpleAddAnimalViewModel(
                     breederTypeCode,
                     null,
                     null,
-                    Company.ID_GENERIC,
                     timeStamp
                 )
                 //Add its IDs

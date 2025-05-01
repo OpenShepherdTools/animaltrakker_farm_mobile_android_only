@@ -72,6 +72,8 @@ interface AnimalRepository {
 
     fun queryAnimalCurrentOwnership(animalId: EntityId): AnimalOwnership?
 
+    fun queryAnimalOwnershipOnDate(animalId: EntityId, date: LocalDate): AnimalOwnership?
+
     fun queryAnimalCurrentPremise(animalId: EntityId): EntityId?
 
     suspend fun queryAnimalLifetime(animalId: EntityId): AnimalLifetime?
@@ -127,6 +129,8 @@ interface AnimalRepository {
 
     fun queryFemaleBreedingRecords(animalId: EntityId): List<AnimalFemaleBreeding>
 
+    fun queryFemaleBreedingRecord(femaleBreedingRecordId: EntityId): AnimalFemaleBreeding?
+
     fun queryFemaleBreedingRecordForBirthdate(animalId: EntityId, birthDate: LocalDate): AnimalFemaleBreeding?
 
     fun addFemaleBreedingRecordForBirthdate(
@@ -151,6 +155,12 @@ interface AnimalRepository {
     fun updateBirthingNotesForBirth(
         femaleBreedingRecordId: EntityId,
         sexAbbreviation: String,
+        timeStamp: LocalDateTime
+    )
+
+    fun updateBirthingNotesForFemaleBreedingRecord(
+        femaleBreedingRecordId: EntityId,
+        birthingNotes: String,
         timeStamp: LocalDateTime
     )
 
@@ -179,9 +189,15 @@ interface AnimalRepository {
         breederTypeCode: Int,
         weight: Float? = null,
         weightUnitsId: EntityId? = null,
-        registryCompanyId: EntityId = Company.ID_GENERIC,
         timeStampOn: LocalDateTime
     ): EntityId
+
+    fun assignAnimalToFlock(
+        animalId: EntityId,
+        flockPrefixId: EntityId,
+        registryCompanyId: EntityId,
+        timeStamp: LocalDateTime
+    )
 
     fun updateBirthType(animalIds: List<EntityId>, birthTypeId: EntityId)
 

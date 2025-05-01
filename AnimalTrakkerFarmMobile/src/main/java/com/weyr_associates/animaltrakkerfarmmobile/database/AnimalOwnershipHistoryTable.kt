@@ -75,6 +75,23 @@ object AnimalOwnershipHistoryTable : TableSpec {
             FROM $NAME
             WHERE ${Columns.ANIMAL_ID} = ?1
             GROUP BY ${Columns.ANIMAL_ID}"""
+
+        val QUERY_ANIMAL_OWNERSHIP_ON_DATE get() =
+            """SELECT ${Columns.ID}, 
+	            ${Columns.ANIMAL_ID}, 
+	            MAX(${Columns.TRANSFER_DATE})
+                    AS ${Columns.TRANSFER_DATE},
+                ${Columns.TO_CONTACT_ID},
+                ${Columns.TO_COMPANY_ID},
+                ${Columns.FROM_CONTACT_ID},
+                ${Columns.FROM_COMPANY_ID},
+                ${Columns.TRANSFER_REASON_ID}, 
+                ${Columns.SALE_PRICE}, 
+                ${Columns.SALE_PRICE_UNITS_ID}
+            FROM $NAME
+            WHERE ${Columns.ANIMAL_ID} = ?1
+                AND ${Columns.TRANSFER_DATE} <= ?2
+            GROUP BY ${Columns.ANIMAL_ID}"""
     }
 
     override val name: String = NAME

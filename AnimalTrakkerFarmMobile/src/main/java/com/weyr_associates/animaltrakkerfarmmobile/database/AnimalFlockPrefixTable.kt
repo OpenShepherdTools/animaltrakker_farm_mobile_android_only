@@ -9,6 +9,8 @@ object AnimalFlockPrefixTable : TableSpec {
         val ANIMAL_ID = Column.NotNull("id_animalid")
         val FLOCK_PREFIX_ID = Column.NotNull("id_flockprefixid")
         val REGISTRY_COMPANY_ID = Column.NotNull("id_registry_id_companyid")
+        val CREATED = Column.NotNull("created")
+        val MODIFIED = Column.NotNull("modified")
     }
 
     override val name: String = NAME
