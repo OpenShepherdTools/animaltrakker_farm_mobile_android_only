@@ -205,6 +205,15 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override fun queryAnimalOwnershipOnDate(animalId: EntityId, date: LocalDate): AnimalOwnership? {
+        return databaseHandler.readableDatabase.rawQuery(
+            AnimalOwnershipHistoryTable.Sql.QUERY_ANIMAL_OWNERSHIP_ON_DATE,
+            arrayOf(animalId.toString(), Sql.formatDate(date))
+        ).use { cursor ->
+            cursor.readFirstItem(AnimalOwnershipHistoryTable::animalOwnershipFromCursor)
+        }
+    }
+
     override fun queryAnimalCurrentPremise(animalId: EntityId): EntityId {
         return databaseHandler.readableDatabase.rawQuery(
             AnimalLocationHistoryTable.Sql.QUERY_ANIMAL_CURRENT_LOCATION_PREMISE_ID,

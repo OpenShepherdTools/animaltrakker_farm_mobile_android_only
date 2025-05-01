@@ -72,6 +72,8 @@ interface AnimalRepository {
 
     fun queryAnimalCurrentOwnership(animalId: EntityId): AnimalOwnership?
 
+    fun queryAnimalOwnershipOnDate(animalId: EntityId, date: LocalDate): AnimalOwnership?
+
     fun queryAnimalCurrentPremise(animalId: EntityId): EntityId
 
     suspend fun queryAnimalLifetime(animalId: EntityId): AnimalLifetime?
