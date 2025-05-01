@@ -9,5 +9,7 @@ object AnimalFlockPrefixTable {
         const val ANIMAL_ID = "id_animalid"
         const val FLOCK_PREFIX_ID = "id_flockprefixid"
         const val REGISTRY_COMPANY_ID = "id_registry_id_companyid"
+        const val CREATED = "created"
+        const val MODIFIED = "modified"
     }
 }
