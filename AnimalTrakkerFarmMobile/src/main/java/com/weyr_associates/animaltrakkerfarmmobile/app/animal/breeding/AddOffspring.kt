@@ -4,10 +4,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.FlockPrefixRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreed
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalFemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
@@ -16,8 +18,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCalculation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.FlockPrefix
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCharacteristic.CalculationMethod
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
@@ -36,6 +40,7 @@ class AddOffspring(
     private val databaseHandler: DatabaseHandler,
     private val animalRepository: AnimalRepository,
     private val sexRepository: SexRepository,
+    private val flockPrefixRepository: FlockPrefixRepository,
     private val loadActiveDefaults: LoadActiveDefaultSettings
 ) {
     operator fun invoke(
@@ -63,6 +68,7 @@ class AddOffspring(
                 val birthTime = timeStamp.toLocalTime()
                 val defaultSettings = loadActiveDefaults()
                 val flockPrefixId = defaultSettings.flockPrefixId
+                val defaultFlockPrefixId = defaultSettings.flockPrefixId
                 val registryCompanyId = defaultSettings.registryCompanyId ?: Company.ID_GENERIC
                 val numberDigitsForFarmTag = defaultSettings.farmIdNumberDigitsFromEid
                 val damOwner = requireNotNull(animalRepository.queryAnimalCurrentOwnership(damId))
@@ -105,14 +111,6 @@ class AddOffspring(
                     registryCompanyId,
                     timeStamp
                 )
-                if (flockPrefixId != null) {
-                    animalRepository.assignAnimalToFlock(
-                        offspringAnimalId,
-                        flockPrefixId,
-                        registryCompanyId,
-                        timeStamp
-                    )
-                }
                 if (previousOffspring.isNotEmpty()) {
                     animalRepository.updateBirthType(previousOffspring, birthTypeId)
                 }
@@ -228,6 +226,17 @@ class AddOffspring(
                         femaleBreedingRecord.id, "${femaleBreedingRecord.birthingNotes}${sexAbbrForNotes}", timeStamp
                     )
                 }
+                val offspringFlockPrefix = resolveOffspringFlockPrefix(
+                    damId, registryCompanyId, birthDate, femaleBreedingRecord, defaultFlockPrefixId
+                )
+                if (offspringFlockPrefix != null) {
+                    animalRepository.assignAnimalToFlock(
+                        offspringAnimalId,
+                        offspringFlockPrefix.id,
+                        offspringFlockPrefix.registryCompanyId,
+                        timeStamp
+                    )
+                }
                 animalRepository.recordBirthEvaluation(
                     offspringAnimalId,
                     lambEaseId,
@@ -334,6 +343,41 @@ class AddOffspring(
         }
 
         return Result.Success(breeding.toList())
+    }
+
+    private fun resolveOffspringFlockPrefix(
+        damId: EntityId,
+        registryCompanyId: EntityId,
+        birthDate: LocalDate,
+        femaleBreedingRecord: AnimalFemaleBreeding?,
+        defaultFlockPrefixId: EntityId?
+    ): FlockPrefix? {
+        return if (Company.registryCompanyUsesBreedingDateToDetermineFlockPrefix(registryCompanyId)) {
+            resolveOffspringFlockPrefixByOwnershipOnDate(
+                damId, registryCompanyId, femaleBreedingRecord?.maleBreeding?.dateIn ?: birthDate
+            )
+        } else {
+            resolveOffspringFlockPrefixByOwnershipOnDate(
+                damId, registryCompanyId, birthDate
+            )
+        } ?: resolveOffspringFlockPrefixByDefaults(defaultFlockPrefixId)
+    }
+
+    private fun resolveOffspringFlockPrefixByOwnershipOnDate(
+        damId: EntityId,
+        registryCompanyId: EntityId,
+        ownershipDate: LocalDate
+    ): FlockPrefix? {
+        val ownership = animalRepository.queryAnimalOwnershipOnDate(damId, ownershipDate)
+        return ownership?.let {
+            flockPrefixRepository.queryFlockPrefixByOwner(
+                it.ownerId, it.ownerType, registryCompanyId
+            )
+        }
+    }
+
+    private fun resolveOffspringFlockPrefixByDefaults(defaultFlockPrefixId: EntityId?): FlockPrefix? {
+        return defaultFlockPrefixId?.let { flockPrefixRepository.queryFlockPrefixById(it) }
     }
 
     private fun calculateCodon136(sireId: EntityId, damId: EntityId): EntityId {
