@@ -865,7 +865,6 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         breederTypeCode: Int,
         weight: Float?,
         weightUnitsId: EntityId?,
-        registryCompanyId: EntityId,
         timeStampOn: LocalDateTime
     ): EntityId {
         return databaseHandler.writableDatabase.run {
@@ -981,7 +980,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalRegistrationTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalRegistrationTable.Columns.ANIMAL_NAME, animalName)
                         putNull(AnimalRegistrationTable.Columns.REGISTRATION_NUMBER)
-                        put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, registryCompanyId)
+                        putNull(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID)
                         putNull(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID)
                         putNull(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID)
                         putNull(AnimalRegistrationTable.Columns.REGISTRATION_DATE)
