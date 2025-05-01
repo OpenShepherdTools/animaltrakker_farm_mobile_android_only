@@ -108,7 +108,6 @@ class AddOffspring(
                     requireNotNull(defaultSettings.breederType),
                     birthWeight,
                     birthWeightUnitsId,
-                    registryCompanyId,
                     timeStamp
                 )
                 if (previousOffspring.isNotEmpty()) {

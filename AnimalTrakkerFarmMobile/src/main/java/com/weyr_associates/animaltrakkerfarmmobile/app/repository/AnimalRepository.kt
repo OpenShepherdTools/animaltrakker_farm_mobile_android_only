@@ -189,7 +189,6 @@ interface AnimalRepository {
         breederTypeCode: Int,
         weight: Float? = null,
         weightUnitsId: EntityId? = null,
-        registryCompanyId: EntityId = Company.ID_GENERIC,
         timeStampOn: LocalDateTime
     ): EntityId
 
