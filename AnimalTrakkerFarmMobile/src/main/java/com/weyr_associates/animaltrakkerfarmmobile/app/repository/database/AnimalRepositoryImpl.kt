@@ -1023,7 +1023,6 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ContentValues().apply {
                         put(AnimalFlockPrefixTable.Columns.ANIMAL_ID, animalId)
                         put(AnimalFlockPrefixTable.Columns.FLOCK_PREFIX_ID, flockPrefixId)
-                        put(AnimalFlockPrefixTable.Columns.REGISTRY_COMPANY_ID, registryCompanyId)
                         put(AnimalFlockPrefixTable.Columns.CREATED, timeStampString)
                         put(AnimalFlockPrefixTable.Columns.MODIFIED, timeStampString)
                     }
@@ -1925,7 +1924,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.ID} =
                     ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.FLOCK_PREFIX_ID}
                 WHERE ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.ANIMAL_ID} = ?1
-                AND ${AnimalFlockPrefixTable.NAME}.${AnimalFlockPrefixTable.Columns.REGISTRY_COMPANY_ID} = ?2"""
+                AND ${FlockPrefixTable.NAME}.${FlockPrefixTable.Columns.REGISTRY_COMPANY_ID} = ?2"""
 
         private val SQL_QUERY_ANIMAL_SPECIES_ID get() =
             """SELECT 
