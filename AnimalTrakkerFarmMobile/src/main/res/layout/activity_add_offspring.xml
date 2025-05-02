@@ -198,33 +198,39 @@
             <TextView
                 style="?atrkkrBasicInfoTextStyle"
                 android:id="@+id/text_weight"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="@dimen/height_spinner_button"
                 android:layout_marginEnd="@dimen/interior_spacing_margin"
+                android:maxLines="1"
+                android:ellipsize="middle"
                 android:gravity="start|center_vertical"
+                app:layout_constrainedWidth="true"
+                app:layout_constrainedHeight="true"
                 app:layout_constraintStart_toStartOf="@id/text_weight_label"
                 app:layout_constraintEnd_toStartOf="@id/button_scan_weight"
                 app:layout_constraintTop_toBottomOf="@id/text_weight_label"
-                tools:text="Weight Value"/>
+                tools:text="Weight Value and then some"/>
             <ImageButton
                 style="?atrkkrActionImageButtonStyle"
                 android:id="@+id/button_scan_weight"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
                 android:layout_marginEnd="@dimen/interior_spacing_margin_half"
                 android:src="@drawable/ic_scale"
+                app:layout_constraintDimensionRatio="1:1"
                 app:layout_constraintEnd_toStartOf="@id/button_edit_weight"
-                app:layout_constraintTop_toTopOf="@id/text_weight"
+                app:layout_constraintTop_toBottomOf="@id/text_weight_label"
                 app:layout_constraintBottom_toBottomOf="@id/text_weight"/>
             <ImageButton
                 style="?atrkkrActionImageButtonStyle"
                 android:id="@+id/button_edit_weight"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
                 android:layout_marginEnd="@dimen/activity_horizontal_margin"
                 android:src="@drawable/ic_edit"
+                app:layout_constraintDimensionRatio="1:1"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/text_weight"
+                app:layout_constraintTop_toBottomOf="@id/text_weight_label"
                 app:layout_constraintBottom_toBottomOf="@id/text_weight"/>
             <CheckBox
                 style="?atrkkrCheckBoxStyle"
