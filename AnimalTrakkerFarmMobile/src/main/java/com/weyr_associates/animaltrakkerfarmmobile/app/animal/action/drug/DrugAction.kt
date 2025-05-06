@@ -75,7 +75,9 @@ data class DrugAction(
         drugDosageSpec?.milkWithdrawalSpec
     }
 
-    fun reset(): DrugAction {
-        return copy(isDrugApplied = configuration.autoApplyDrug)
+    fun reset(isApplied: Boolean? = null): DrugAction {
+        return copy(
+            isDrugApplied = isApplied ?: configuration.autoApplyDrug
+        )
     }
 }
