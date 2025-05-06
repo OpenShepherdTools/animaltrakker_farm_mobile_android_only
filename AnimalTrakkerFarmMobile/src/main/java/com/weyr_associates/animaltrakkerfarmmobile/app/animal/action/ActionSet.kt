@@ -11,6 +11,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import java.util.UUID
+import kotlin.collections.map
 
 data class ActionSet(
     val targetSpeciesId: EntityId?,
@@ -75,7 +76,7 @@ data class ActionSet(
     }
 
     fun addDrugAction(configuration: DrugAction.Configuration): ActionSet {
-        if (isDrugConfigured(configuration.drugApplicationInfo)) {
+        if (isConfigured(configuration)) {
             return this
         }
         return when {
@@ -127,9 +128,9 @@ data class ActionSet(
 
     fun resetAllActions(): ActionSet {
         return copy(
-            vaccines = vaccines.map { it.reset() },
-            dewormers = dewormers.map { it.reset() },
-            otherDrugs = otherDrugs.map { it.reset() },
+            vaccines = vaccines.reset(),
+            dewormers = dewormers.reset(),
+            otherDrugs = otherDrugs.reset(),
             weight = weight?.copy(weight = null),
             hoofCheck = hoofCheck?.copy(hoofCheck = null),
             hornCheck = hornCheck?.copy(hornCheck = null),
@@ -139,23 +140,30 @@ data class ActionSet(
         )
     }
 
-    private fun isDrugConfigured(drug: DrugApplicationInfo): Boolean {
-        return drugActionsForDrug(drug.drugTypeId)
-            .any { it.configuration.drugApplicationInfo.id == drug.id }
+    private fun isConfigured(drugConfiguration: DrugAction.Configuration): Boolean {
+        return drugActionsForDrug(drugConfiguration.drugApplicationInfo.drugTypeId)
+            .any {
+                it.configuration.drugApplicationInfo.id == drugConfiguration.drugApplicationInfo.id &&
+                        it.configuration.offLabelDrugDose?.id == drugConfiguration.offLabelDrugDose?.id
+            }
     }
 
     private fun addDrugActionTo(
         configuration: DrugAction.Configuration,
         drugActions: List<DrugAction>
     ): List<DrugAction> {
-        return drugActions.toMutableList().apply {
-            add(
-                DrugAction(
-                    configuration = configuration,
-                    targetSpeciesId = targetSpeciesId,
-                    isDrugApplied = configuration.autoApplyDrug
-                )
-            )
+        val newDrugAction = DrugAction(
+            configuration = configuration,
+            targetSpeciesId = targetSpeciesId,
+            isDrugApplied = configuration.autoApplyDrug
+        )
+        val updatedDrugActions = drugActions.toMutableList().apply {
+            add(newDrugAction)
+        }
+        return if (newDrugAction.isDrugApplied) {
+            deactivateDrugsThatAreSameAs(newDrugAction, updatedDrugActions)
+        } else {
+            updatedDrugActions
         }
     }
 
@@ -189,10 +197,36 @@ data class ActionSet(
     private fun markDrugAppliedIn(drugAction: DrugAction, drugApplied: Boolean, drugActions: List<DrugAction>): List<DrugAction> {
         val index = drugActions.indexOfFirst { it.actionId == drugAction.actionId }
         return if (-1 < index && drugActions[index].isActionable && drugActions[index].isComplete != drugApplied) {
-            drugActions.toMutableList().apply {
+            val updatedDrugActions = drugActions.toMutableList().apply {
                 this[index] = this[index].copy(isDrugApplied = drugApplied)
             }
+            if (drugApplied) {
+                deactivateDrugsThatAreSameAs(drugAction, updatedDrugActions)
+            } else {
+                updatedDrugActions
+            }
         } else drugActions
+    }
+
+    private fun deactivateDrugsThatAreSameAs(drugAction: DrugAction, drugActions: List<DrugAction>): List<DrugAction> {
+        return drugActions.map {
+            if (it.actionId != drugAction.actionId &&
+                it.configuration.drugApplicationInfo.drugId == drugAction.configuration.drugApplicationInfo.drugId) {
+                it.copy(isDrugApplied = false)
+            } else { it }
+        }
+    }
+
+    private fun List<DrugAction>.reset(): List<DrugAction> {
+        val visitedDrugIds = mutableMapOf<EntityId, Boolean>()
+        forEach { drugAction ->
+            val drugId = drugAction.configuration.drugApplicationInfo.drugId
+            visitedDrugIds.put(drugId, visitedDrugIds.contains(drugId))
+        }
+        return map {
+            val isMultipleOfSameDrug = visitedDrugIds[it.configuration.drugApplicationInfo.drugId] == true
+            it.reset(isApplied = if (isMultipleOfSameDrug) false else null)
+        }
     }
 
     private fun drugActionsForDrug(drugTypeId: EntityId): List<DrugAction> = when (drugTypeId) {
