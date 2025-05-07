@@ -409,7 +409,10 @@
 
     <string name="title_select_predefined_note">Select a Note</string>
     <string name="label_note_text">Note</string>
+    <string name="text_custom_note">Custom Note</string>
+    <string name="text_predefined_notes">Predefined Notes</string>
     <string name="button_add">Add</string>
+    <string name="button_add_predefined_note">Add Predefined Note</string>
     <string name="dialog_title_notes_added">Notes Added</string>
     <string name="dialog_message_notes_added">Your notes were successfully saved to the database.</string>
     <string name="dialog_title_add_notes_failed">Add Notes Failed</string>
