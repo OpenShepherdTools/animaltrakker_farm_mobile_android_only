@@ -983,7 +983,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         putNull(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID)
                         putNull(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID)
                         putNull(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID)
-                        putNull(AnimalRegistrationTable.Columns.REGISTRATION_DATE)
+                        put(AnimalRegistrationTable.Columns.REGISTRATION_DATE, birthDateString)
                         putNull(AnimalRegistrationTable.Columns.REGISTRATION_DESCRIPTION)
                         if (breederTypeCode == Breeder.Type.CONTACT.code) {
                             put(AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID, breederId)
