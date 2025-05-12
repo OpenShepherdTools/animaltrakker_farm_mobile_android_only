@@ -971,7 +971,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                         put(AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID, Sql.ID_NULL)
                         put(AnimalRegistrationTable.Columns.ANIMAL_REGISTRATION_TYPE_ID, Sql.ID_NULL)
                         put(AnimalRegistrationTable.Columns.FLOCK_BOOK_ID, Sql.ID_NULL)
-                        put(AnimalRegistrationTable.Columns.REGISTRATION_DATE, Sql.NULLISH)
+                        put(AnimalRegistrationTable.Columns.REGISTRATION_DATE, birthDateString)
                         put(AnimalRegistrationTable.Columns.REGISTRATION_DESCRIPTION, Sql.NULLISH)
                         put(
                             AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID,
