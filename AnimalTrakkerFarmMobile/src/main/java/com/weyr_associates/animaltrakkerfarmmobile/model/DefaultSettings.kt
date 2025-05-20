@@ -15,8 +15,6 @@ data class DefaultSettings(
     val labPremiseId: EntityId?,
     val registryCompanyId: EntityId?,
     val registryPremiseId: EntityId?,
-    val stateId: EntityId,
-    val countyId: EntityId?,
     val flockPrefixId: EntityId?,
     val breedId: EntityId,
     val sexId: EntityId,
