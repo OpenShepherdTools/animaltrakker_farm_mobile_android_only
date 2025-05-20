@@ -74,8 +74,6 @@ object DefaultSettingsTable : TableSpec {
             labPremiseId = getOptEntityId(Columns.LAB_PREMISE_ID),
             registryCompanyId = getOptEntityId(Columns.REGISTRY_COMPANY_ID),
             registryPremiseId = getOptEntityId(Columns.REGISTRY_PREMISE_ID),
-            stateId = getEntityId(Columns.STATE_ID),
-            countyId = getOptEntityId(Columns.COUNTY_ID),
             flockPrefixId = getOptEntityId(Columns.FLOCK_PREFIX_ID),
             breedId = getEntityId(Columns.BREED_ID),
             sexId = getEntityId(Columns.SEX_ID),
@@ -153,8 +151,6 @@ object DefaultSettingsTable : TableSpec {
         val LAB_PREMISE_ID = Column.Nullable("lab_id_premiseid")
         val REGISTRY_COMPANY_ID = Column.Nullable("id_registry_id_companyid")
         val REGISTRY_PREMISE_ID = Column.Nullable("registry_id_premiseid")
-        val STATE_ID = Column.NotNull("id_stateid")
-        val COUNTY_ID = Column.Nullable("id_countyid")
         val FLOCK_PREFIX_ID = Column.Nullable("id_flockprefixid")
         val BREED_ID = Column.NotNull("id_breedid")
         val SEX_ID = Column.NotNull("id_sexid")
