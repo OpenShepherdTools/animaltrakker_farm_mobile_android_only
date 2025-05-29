@@ -7,9 +7,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -35,42 +40,46 @@ class AnimalInfoLookup(
         onLoadAnimalInfoChannel.receiveAsFlow(),
         onLookupAnimalChannel.receiveAsFlow(),
         onResetAnimalChannel.receiveAsFlow()
-    ).mapLatest { event ->
+    ).flatMapLatest { event ->
         when (event) {
             is AnimalBasicInfo -> {
                 val animalBasicInfo: AnimalBasicInfo = event
-                AnimalInfoState.Loaded(
-                    animalBasicInfo,
-                    null,
-                    loadOccurrence.incrementAndGet()
+                flowOf(
+                    AnimalInfoState.Loaded(
+                        animalBasicInfo,
+                        null,
+                        loadOccurrence.incrementAndGet()
+                    )
                 )
             }
             is Lookup -> {
                 val lookup: Lookup = event
-                val (animalInfo, scannedEID) = when (lookup) {
+                val (animalInfoFlow, scannedEID) = when (lookup) {
                     is Lookup.ByAnimalId -> {
-                        Pair(animalRepo.queryAnimalBasicInfoByAnimalId(lookup.animalId), null)
+                        Pair(animalRepo.animalBasicInfoByAnimalId(lookup.animalId), null)
                     }
 
                     is Lookup.ByScannedEID -> {
-                        Pair(animalRepo.queryAnimalBasicInfoByEID(lookup.eidNumber), lookup.eidNumber)
+                        Pair(animalRepo.animalBasicInfoByEID(lookup.eidNumber), lookup.eidNumber)
                     }
                 }
-                animalInfo?.let {
-                    val nowDate = LocalDate.now()
-                    val prunedAlerts = animalRepo.queryAnimalAlerts(it.id)
-                        .filter { alert ->
-                            alert !is DrugWithdrawalAlert ||
-                                    alert.drugWithdrawal.withdrawalDate.isAfter(nowDate)
-                        }
-                    AnimalInfoState.Loaded(
-                        it.copy(alerts = prunedAlerts),
-                        scannedEID,
-                        loadOccurrence.incrementAndGet()
-                    )
-                } ?: AnimalInfoState.NotFound(lookup)
+                animalInfoFlow.map { animalInfo ->
+                    animalInfo?.let {
+                        val nowDate = LocalDate.now()
+                        val prunedAlerts = animalRepo.queryAnimalAlerts(it.id)
+                            .filter { alert ->
+                                alert !is DrugWithdrawalAlert ||
+                                        alert.drugWithdrawal.withdrawalDate.isAfter(nowDate)
+                            }
+                        AnimalInfoState.Loaded(
+                            it.copy(alerts = prunedAlerts),
+                            scannedEID,
+                            loadOccurrence.incrementAndGet()
+                        )
+                    } ?: AnimalInfoState.NotFound(lookup)
+                }.flowOn(Dispatchers.IO)
             }
-            else -> AnimalInfoState.Initial
+            else -> flowOf(AnimalInfoState.Initial)
         }
     }.stateIn(coroutineScope, SharingStarted.Lazily, AnimalInfoState.Initial)
 

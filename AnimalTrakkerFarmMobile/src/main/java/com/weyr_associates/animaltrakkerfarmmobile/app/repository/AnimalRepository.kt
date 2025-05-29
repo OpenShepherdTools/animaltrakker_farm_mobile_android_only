@@ -32,6 +32,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
+import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -59,8 +60,10 @@ interface AnimalRepository {
     fun queryAnimalFlockPrefix(animalId: EntityId, registryCompanyId: EntityId): String
 
     suspend fun queryAnimalBasicInfoByAnimalId(animalId: EntityId): AnimalBasicInfo?
+    fun animalBasicInfoByAnimalId(animalId: EntityId): Flow<AnimalBasicInfo?>
 
     suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo?
+    fun animalBasicInfoByEID(eidNumber: String): Flow<AnimalBasicInfo?>
 
     suspend fun queryAnimalDetailsByAnimalId(animalId: EntityId): AnimalDetails?
 

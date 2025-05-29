@@ -130,6 +130,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserDefinedAlert
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -138,6 +143,10 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : AnimalRepository {
+
+    private val notifyTopicChanges = MutableSharedFlow<TopicChange>(
+        extraBufferCapacity = TOPIC_NOTIFICATION_EXTRA_BUFFER_CAP
+    )
 
     override suspend fun searchAnimalsByIdType(
         partialId: String,
@@ -271,6 +280,19 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override fun animalBasicInfoByAnimalId(animalId: EntityId): Flow<AnimalBasicInfo?> = channelFlow {
+        withContext(Dispatchers.IO) {
+            send(queryAnimalBasicInfoByAnimalId(animalId))
+        }
+        val pertinentTopics = topicChange(animalId) { add(Topic.Animal.INFO) }
+        notifyTopicChanges.filter { it.covers(pertinentTopics) }
+            .collectLatest {
+                withContext(Dispatchers.IO) {
+                    send(queryAnimalBasicInfoByAnimalId(animalId))
+                }
+            }
+    }
+
     override suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
@@ -279,6 +301,21 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             ).use { cursor ->
                 cursor.readFirstItem(::animalBasicInfoFrom)
             }
+        }
+    }
+
+    override fun animalBasicInfoByEID(eidNumber: String): Flow<AnimalBasicInfo?> = channelFlow {
+        val animalBasicInfo = withContext(Dispatchers.IO) {
+            queryAnimalBasicInfoByEID(eidNumber).also { send(it) }
+        }
+        if (animalBasicInfo != null) {
+            val pertinentTopics = topicChange(animalBasicInfo.id) { add(Topic.Animal.INFO) }
+            notifyTopicChanges.filter { it.covers(pertinentTopics) }
+                .collectLatest {
+                    withContext(Dispatchers.IO) {
+                        send(queryAnimalBasicInfoByAnimalId(animalBasicInfo.id))
+                    }
+                }
         }
     }
 
@@ -1494,6 +1531,12 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     arrayOf(animalId.toString())
                 )
                 setTransactionSuccessful()
+                notifyTopicChanges.tryEmit(
+                    topicChange(animalId) {
+                        add(Topic.Animal.INFO)
+                        add(Topic.Animal.LOCATION)
+                    }
+                )
             } finally {
                 endTransaction()
             }
@@ -1894,6 +1937,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
     }
 
     companion object {
+
+        private const val TOPIC_NOTIFICATION_EXTRA_BUFFER_CAP = 128
 
         private val COLUMN_NAME_EID_EXISTS = Column.NotNull("eid_exists")
         private val COLUMN_FEMALE_BREEDING_EXISTS = Column.NotNull("female_breeding_exists")

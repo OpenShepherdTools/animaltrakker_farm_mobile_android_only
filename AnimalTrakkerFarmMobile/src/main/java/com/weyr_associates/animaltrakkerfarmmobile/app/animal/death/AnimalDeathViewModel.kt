@@ -154,7 +154,6 @@ class AnimalDeathViewModel(
                     LocalDateTime.now()
                 )
                 executeClearData()
-                animalInfoLookup.lookupAnimalInfoById(animalBasicInfo.id)
                 eventChannel.send(UpdateDatabaseSuccess)
             } catch (ex: Exception) {
                 postErrorReport(animalId, deathReason, deathDate, ex)
