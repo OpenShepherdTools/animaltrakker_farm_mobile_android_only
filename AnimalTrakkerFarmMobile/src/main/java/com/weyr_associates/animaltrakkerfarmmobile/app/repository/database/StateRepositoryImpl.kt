@@ -1,11 +1,10 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.StatesTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.StatesTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.State
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.StateRepository
 
 class StateRepositoryImpl(private val databaseHandler: DatabaseHandler) :
     com.weyr_associates.animaltrakkerfarmmobile.app.repository.StateRepository {

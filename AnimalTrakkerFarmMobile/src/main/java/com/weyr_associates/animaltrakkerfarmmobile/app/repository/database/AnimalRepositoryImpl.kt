@@ -7,74 +7,74 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.awaitA
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalAlertTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalBreedTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalDrugTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalEvaluationTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFemaleBreedingTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalFlockPrefixTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalGeneticCharacteristicTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalIdInfoTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLastEvaluationOfTrait
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalLocationHistoryTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalMaleBreedingTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalNoteTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalOwnershipHistoryTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalRegistrationTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueSampleTakenTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTissueTestRequestTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.BirthTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.Column
-import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.CustomEvalTraitsTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.DeathReasonTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.DrugLotTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.EvalTraitTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.FlockPrefixTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.GeneticCharacteristicCalculationMethodTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.GeneticCharacteristicTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.GeneticCoatColorTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.GeneticCodonTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.GeneticHornTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.IdColorTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.IdTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.OwnerUnion
-import com.weyr_associates.animaltrakkerfarmmobile.database.PredefinedNoteTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.ScrapieFlockNumberTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.ServiceTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.SpeciesTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
-import com.weyr_associates.animaltrakkerfarmmobile.database.TissueSampleTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.TissueTestTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.UnitsTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
-import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.getFloat
-import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
-import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalDate
-import com.weyr_associates.animaltrakkerfarmmobile.database.getLocalTime
-import com.weyr_associates.animaltrakkerfarmmobile.database.getOptEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.getOptFloat
-import com.weyr_associates.animaltrakkerfarmmobile.database.getOptInt
-import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalDate
-import com.weyr_associates.animaltrakkerfarmmobile.database.getOptLocalTime
-import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
-import com.weyr_associates.animaltrakkerfarmmobile.database.getString
-import com.weyr_associates.animaltrakkerfarmmobile.database.insertWithPK
-import com.weyr_associates.animaltrakkerfarmmobile.database.insertWithPKOrThrow
-import com.weyr_associates.animaltrakkerfarmmobile.database.isNull
-import com.weyr_associates.animaltrakkerfarmmobile.database.put
-import com.weyr_associates.animaltrakkerfarmmobile.database.putNull
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
-import com.weyr_associates.animaltrakkerfarmmobile.database.readItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalAlertTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalBreedTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalDrugTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalEvaluationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalFemaleBreedingTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalFlockPrefixTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalGeneticCharacteristicTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalIdInfoTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.AnimalLastEvaluationOfTrait
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalLocationHistoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalMaleBreedingTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalNoteTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalOwnershipHistoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalRegistrationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTissueSampleTakenTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTissueTestRequestTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.BirthTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.BreedTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.Column
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CompanyLaboratoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CompanyTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ContactTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CustomEvalTraitsTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DeathReasonTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugLotTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.EvalTraitTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.FlockPrefixTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCharacteristicCalculationMethodTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCharacteristicTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCoatColorTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCodonTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticHornTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdColorTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdLocationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.sql.OwnerUnion
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.PredefinedNoteTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ScrapieFlockNumberTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ServiceTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SexTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SpeciesTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.Sql
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.TissueSampleTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.TissueTestTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.UnitsTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getBoolean
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getFloat
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getInt
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getLocalDate
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getLocalTime
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getOptEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getOptFloat
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getOptInt
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getOptLocalDate
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getOptLocalTime
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getOptString
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getString
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.insertWithPK
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.insertWithPKOrThrow
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.isNull
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.put
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.putNull
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Animal
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -130,6 +130,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import com.weyr_associates.animaltrakkerfarmmobile.model.UserDefinedAlert
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -138,6 +143,10 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : AnimalRepository {
+
+    private val notifyTopicChanges = MutableSharedFlow<TopicChange>(
+        extraBufferCapacity = TOPIC_NOTIFICATION_EXTRA_BUFFER_CAP
+    )
 
     override suspend fun searchAnimalsByIdType(
         partialId: String,
@@ -271,6 +280,19 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
+    override fun animalBasicInfoByAnimalId(animalId: EntityId): Flow<AnimalBasicInfo?> = channelFlow {
+        withContext(Dispatchers.IO) {
+            send(queryAnimalBasicInfoByAnimalId(animalId))
+        }
+        val pertinentTopics = topicChange(animalId) { add(Topic.Animal.INFO) }
+        notifyTopicChanges.filter { it.covers(pertinentTopics) }
+            .collectLatest {
+                withContext(Dispatchers.IO) {
+                    send(queryAnimalBasicInfoByAnimalId(animalId))
+                }
+            }
+    }
+
     override suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
@@ -279,6 +301,21 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             ).use { cursor ->
                 cursor.readFirstItem(::animalBasicInfoFrom)
             }
+        }
+    }
+
+    override fun animalBasicInfoByEID(eidNumber: String): Flow<AnimalBasicInfo?> = channelFlow {
+        val animalBasicInfo = withContext(Dispatchers.IO) {
+            queryAnimalBasicInfoByEID(eidNumber).also { send(it) }
+        }
+        if (animalBasicInfo != null) {
+            val pertinentTopics = topicChange(animalBasicInfo.id) { add(Topic.Animal.INFO) }
+            notifyTopicChanges.filter { it.covers(pertinentTopics) }
+                .collectLatest {
+                    withContext(Dispatchers.IO) {
+                        send(queryAnimalBasicInfoByAnimalId(animalBasicInfo.id))
+                    }
+                }
         }
     }
 
@@ -1494,6 +1531,12 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     arrayOf(animalId.toString())
                 )
                 setTransactionSuccessful()
+                notifyTopicChanges.tryEmit(
+                    topicChange(animalId) {
+                        add(Topic.Animal.INFO)
+                        add(Topic.Animal.LOCATION)
+                    }
+                )
             } finally {
                 endTransaction()
             }
@@ -1894,6 +1937,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
     }
 
     companion object {
+
+        private const val TOPIC_NOTIFICATION_EXTRA_BUFFER_CAP = 128
 
         private val COLUMN_NAME_EID_EXISTS = Column.NotNull("eid_exists")
         private val COLUMN_FEMALE_BREEDING_EXISTS = Column.NotNull("female_breeding_exists")

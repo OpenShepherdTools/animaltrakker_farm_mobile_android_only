@@ -3,14 +3,14 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.LaboratoryRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyLaboratoryTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
-import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
-import com.weyr_associates.animaltrakkerfarmmobile.database.getString
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CompanyLaboratoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CompanyTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getInt
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getOptString
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getString
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 

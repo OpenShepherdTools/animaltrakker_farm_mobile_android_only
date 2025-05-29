@@ -1,10 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.IdRemoveReasonTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdRemoveReasonTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
-import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdRemoveReasonRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
