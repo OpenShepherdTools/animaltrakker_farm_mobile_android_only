@@ -453,8 +453,8 @@
     <string name="dialog_message_confirm_load_seed_database">This action will replace the current working database with the default empty AnimalTrakker database.\n\nAre you sure?</string>
     <string name="text_label_dead">DEAD</string>
 
-    <string name="dialog_title_simple_evaluation_animal_required_alive">Not Alive</string>
-    <string name="dialog_message_simple_evaluation_animal_required_alive">Animals are required to be alive for this evaluation.</string>
+    <string name="dialog_title_animal_required_alive_to_perform_action">Not Alive</string>
+    <string name="dialog_message_animal_required_alive_to_perform_action">Animals are required to be alive to perform this action.</string>
     <string name="dialog_title_simple_evaluation_sex_standard_mismatch">Not a %s</string>
     <string name="dialog_message_simple_evaluation_sex_standard_mismatch">Animal is required to be a %s for this evaluation.</string>
     <string name="dialog_title_simple_evaluation_species_sex_mismatch">Not a %s</string>
@@ -693,4 +693,7 @@
     <string name="dialog_title_add_offspring_success">Offspring Added</string>
     <string name="dialog_message_add_offspring_success">Successfully added offspring.\n\nTo continue adding offspring, click OK.</string>
     <string name="title_select_veterinarian">Select Veterinarian</string>
+    <string name="text_no_available_premises">No premises found.</string>
+    <string name="title_activity_move_to_premise">Move to Premise</string>
+    <string name="text_premise">Premise</string>
 </resources>

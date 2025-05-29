@@ -17,10 +17,10 @@ class HornCheckActionViewHolder(
 
     fun bind(hornCheckAction: HornCheckAction) {
         binding.root.background = if (hornCheckAction.isComplete)
-            backgroundDrawableComplete else backgroundDrawableIncomplete
+            backgroundDrawableActive else backgroundDrawableInactive
         binding.imageCompleteness.setImageDrawable(
-            if (hornCheckAction.isComplete) checkBoxDrawableComplete
-            else checkBoxDrawableIncomplete
+            if (hornCheckAction.isComplete) checkBoxDrawableChecked
+            else checkBoxDrawableUnchecked
         )
         binding.root.setOnClickListener { onActionActivated(hornCheckAction) }
         binding.imageMoreOptions.setOnClickListener { onActionMenuActivated(hornCheckAction) }

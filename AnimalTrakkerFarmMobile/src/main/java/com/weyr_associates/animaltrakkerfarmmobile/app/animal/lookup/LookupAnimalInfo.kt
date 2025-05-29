@@ -37,8 +37,8 @@ interface LookupAnimalInfo {
     object Dialogs {
         fun showAnimalRequiredToBeAlive(context: Context, lookupAnimalInfo: LookupAnimalInfo) {
             AlertDialog.Builder(context)
-                .setTitle(R.string.dialog_title_simple_evaluation_animal_required_alive)
-                .setMessage(R.string.dialog_message_simple_evaluation_animal_required_alive)
+                .setTitle(R.string.dialog_title_animal_required_alive_to_perform_action)
+                .setMessage(R.string.dialog_message_animal_required_alive_to_perform_action)
                 .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
                 .setOnDismissListener {
                     lookupAnimalInfo.resetAnimalInfo()
