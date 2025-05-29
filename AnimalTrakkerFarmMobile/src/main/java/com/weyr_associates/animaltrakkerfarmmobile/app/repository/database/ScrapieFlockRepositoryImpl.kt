@@ -1,14 +1,10 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
-import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.ScrapieFlockRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.ScrapieFlockNumberTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.ScrapieFlockOwnerTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.getInt
-import com.weyr_associates.animaltrakkerfarmmobile.database.getString
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ScrapieFlockNumberTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ScrapieFlockOwnerTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.ScrapieFlockNumber

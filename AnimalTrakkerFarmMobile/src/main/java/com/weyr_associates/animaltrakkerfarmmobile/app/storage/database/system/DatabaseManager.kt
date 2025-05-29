@@ -13,8 +13,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.UnableToWriteLoadedDatabaseFile
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.Files
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.Sql
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

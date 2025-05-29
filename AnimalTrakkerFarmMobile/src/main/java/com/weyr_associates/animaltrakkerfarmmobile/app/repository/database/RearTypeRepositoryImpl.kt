@@ -2,8 +2,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.RearTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.BirthTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.BirthTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.model.RearType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

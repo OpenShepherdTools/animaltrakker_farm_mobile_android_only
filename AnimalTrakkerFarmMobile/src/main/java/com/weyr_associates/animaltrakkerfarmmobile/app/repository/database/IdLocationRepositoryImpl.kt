@@ -1,9 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.IdLocationTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdLocationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdLocationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId

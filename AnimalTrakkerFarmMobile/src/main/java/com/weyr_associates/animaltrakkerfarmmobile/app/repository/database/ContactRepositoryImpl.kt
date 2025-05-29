@@ -3,11 +3,11 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.ContactRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.ContactVeterinarianTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ContactTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ContactVeterinarianTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.VetContact
 

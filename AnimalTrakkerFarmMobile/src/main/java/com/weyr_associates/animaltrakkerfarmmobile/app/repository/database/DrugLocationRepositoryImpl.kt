@@ -2,9 +2,9 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugLocationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.DrugLocationTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.DrugLocationTable.drugLocationFromCursor
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugLocationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugLocationTable.drugLocationFromCursor
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugLocation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

@@ -18,7 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionSt
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderService
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
-import com.weyr_associates.animaltrakkerfarmmobile.database.DefaultSettingsTable.readAsMap
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DefaultSettingsTable.readAsMap
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalCounterBinding
 
 class AnimalCounterActivity : AppCompatActivity() {
