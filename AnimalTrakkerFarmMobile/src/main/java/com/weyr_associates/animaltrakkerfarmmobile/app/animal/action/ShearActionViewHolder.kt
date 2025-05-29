@@ -16,9 +16,9 @@ class ShearActionViewHolder(
 
     fun bind(shearAction: ShearAction) {
         binding.root.background = if (shearAction.isComplete)
-            backgroundDrawableComplete else backgroundDrawableIncomplete
+            backgroundDrawableActive else backgroundDrawableInactive
         binding.imageCompleteness.setImageDrawable(if (shearAction.isComplete)
-            checkBoxDrawableComplete else checkBoxDrawableIncomplete
+            checkBoxDrawableChecked else checkBoxDrawableUnchecked
         )
         binding.root.setOnClickListener {
             onActionActivated.invoke(shearAction)

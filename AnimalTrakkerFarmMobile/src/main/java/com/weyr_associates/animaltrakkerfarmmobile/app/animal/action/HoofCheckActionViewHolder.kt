@@ -17,10 +17,10 @@ class HoofCheckActionViewHolder(
 
     fun bind(hoofCheckAction: HoofCheckAction) {
         binding.root.background = if (hoofCheckAction.isComplete)
-            backgroundDrawableComplete else backgroundDrawableIncomplete
+            backgroundDrawableActive else backgroundDrawableInactive
         binding.imageCompleteness.setImageDrawable(
-            if (hoofCheckAction.isComplete) checkBoxDrawableComplete
-            else checkBoxDrawableIncomplete
+            if (hoofCheckAction.isComplete) checkBoxDrawableChecked
+            else checkBoxDrawableUnchecked
         )
         binding.root.setOnClickListener { onActionActivated(hoofCheckAction) }
         binding.imageMoreOptions.setOnClickListener { onActionMenuActivated(hoofCheckAction) }

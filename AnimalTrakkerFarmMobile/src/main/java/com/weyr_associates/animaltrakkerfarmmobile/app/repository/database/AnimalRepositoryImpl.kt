@@ -75,6 +75,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.core.putNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.readItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryLatestAnimalMovement
 import com.weyr_associates.animaltrakkerfarmmobile.model.Animal
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -89,6 +90,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteri
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalMaleBreeding
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalMovement
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalName
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalOwnership
@@ -238,6 +240,73 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             cursor.takeIf { it.moveToFirst() }?.getOptEntityId(
                 AnimalLocationHistoryTable.Columns.TO_PREMISE_ID
             )
+        }
+    }
+
+    override fun animalCurrentPremiseId(animalId: EntityId): Flow<EntityId?> = channelFlow {
+        withContext(Dispatchers.IO) {
+            send(queryAnimalCurrentPremise(animalId))
+        }
+        val pertinentTopics = topicChange(animalId) { add(Topic.Animal.LOCATION) }
+        notifyTopicChanges.filter { it.covers(pertinentTopics) }
+            .collectLatest {
+                withContext(Dispatchers.IO) {
+                    send(queryAnimalCurrentPremise(animalId))
+                }
+            }
+    }
+
+    override fun queryAnimalLatestMovement(animalId: EntityId): AnimalMovement? {
+        return databaseHandler.readableDatabase.queryLatestAnimalMovement(animalId)
+    }
+
+    override fun animalLatestMovement(animalId: EntityId): Flow<AnimalMovement?> = channelFlow {
+        withContext(Dispatchers.IO) {
+            send(queryAnimalLatestMovement(animalId))
+        }
+        val pertinentTopics = topicChange(animalId) { add(Topic.Animal.LOCATION) }
+        notifyTopicChanges.filter { it.covers(pertinentTopics) }
+            .collectLatest {
+                withContext(Dispatchers.IO) {
+                    send(queryAnimalLatestMovement(animalId))
+                }
+            }
+    }
+
+    override fun moveAnimalToPremise(
+        animalId: EntityId,
+        premiseId: EntityId,
+        timeStamp: LocalDateTime
+    ) {
+        val movementDateString = Sql.formatDate(timeStamp)
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        with(databaseHandler.writableDatabase) {
+            beginTransaction()
+            try {
+                insertWithPKOrThrow(
+                    AnimalLocationHistoryTable,
+                    null,
+                    ContentValues().apply {
+                        put(AnimalLocationHistoryTable.Columns.ANIMAL_ID, animalId)
+                        put(AnimalLocationHistoryTable.Columns.MOVEMENT_DATE, movementDateString)
+                        put(
+                            AnimalLocationHistoryTable.Columns.FROM_PREMISE_ID,
+                            queryAnimalCurrentPremise(animalId)
+                        )
+                        put(AnimalLocationHistoryTable.Columns.TO_PREMISE_ID, premiseId)
+                        put(AnimalLocationHistoryTable.Columns.CREATED, timeStampString)
+                        put(AnimalLocationHistoryTable.Columns.MODIFIED, timeStampString)
+                    }
+                )
+                setTransactionSuccessful()
+                notifyTopicChanges.tryEmit(
+                    topicChange(animalId) {
+                        add(Topic.Animal.LOCATION)
+                    }
+                )
+            } finally {
+                endTransaction()
+            }
         }
     }
 
