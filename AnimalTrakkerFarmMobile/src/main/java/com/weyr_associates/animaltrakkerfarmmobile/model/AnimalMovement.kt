@@ -17,4 +17,10 @@ data class AnimalMovement(
             "toPremise or fromPremise must be non null"
         }
     }
+    fun applyNicknames(fromPremiseNickname: String?, toPremiseNickname: String?): AnimalMovement {
+        return copy(
+            fromPremise = fromPremise?.copy(nickname = fromPremiseNickname),
+            toPremise = toPremise?.copy(nickname = toPremiseNickname)
+        )
+    }
 }

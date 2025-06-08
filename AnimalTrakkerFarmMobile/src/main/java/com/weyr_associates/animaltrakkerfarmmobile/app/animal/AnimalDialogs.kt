@@ -15,9 +15,15 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.SimpleAddAnimalActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsAdapter
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.DialogAnimalAlertsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLocationEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.BirthEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.DeathEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.Gap
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent
 
 object AnimalDialogs {
 
@@ -102,5 +108,82 @@ object AnimalDialogs {
 
         dialog.show()
     }
-}
 
+    fun showAnimalLocationEventIssues(context: Context, locationEvent: AnimalLocationEvent) {
+        when (locationEvent) {
+            is BirthEvent -> showAnimalLocationBirthEventIssues(context, locationEvent)
+            is DeathEvent -> showAnimalLocationDeathEventIssues(context, locationEvent)
+            is MovementEvent -> showAnimalLocationMovementEventIssues(context, locationEvent)
+            is Gap -> showAnimalLocationGapEventIssues(context, locationEvent)
+        }
+    }
+
+    fun showAnimalLocationBirthEventIssues(context: Context, birthEvent: BirthEvent) {
+        if (birthEvent.premise != null) {
+            return
+        }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.dialog_title_location_birth_event_missing_premise)
+            .setMessage(R.string.dialog_message_location_birth_event_missing_premise)
+            .setPositiveButton(R.string.ok) { _, _ -> /* NO OP */ }
+            .create()
+            .show()
+    }
+
+    fun showAnimalLocationDeathEventIssues(context: Context, deathEvent: DeathEvent) {
+        if (deathEvent.premise != null) {
+            return
+        }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.dialog_title_location_death_event_missing_premise)
+            .setMessage(R.string.dialog_message_location_death_event_missing_premise)
+            .setPositiveButton(R.string.ok) { _, _ -> /* NO OP */ }
+            .create()
+            .show()
+    }
+
+    fun showAnimalLocationMovementEventIssues(context: Context, movementEvent: MovementEvent) {
+        if (!movementEvent.hasIssues) {
+            return
+        }
+        val movementEventIssuesMessage = buildString {
+            appendLine(context.getString(R.string.dialog_message_location_movement_event_header))
+            appendLine()
+            if (!movementEvent.isInAnimalLifetime) {
+                if (movementEvent.chronology == MovementEvent.Chronology.BEFORE_BIRTH) {
+                    appendLine(context.getString(R.string.dialog_message_location_movement_event_item_before_birth))
+                }
+                if (movementEvent.chronology == MovementEvent.Chronology.AFTER_DEATH) {
+                    appendLine(context.getString(R.string.dialog_message_location_movement_event_item_after_death))
+                }
+            }
+            if (movementEvent.isNonPhysicalPremise) {
+                appendLine(context.getString(R.string.dialog_message_location_movement_event_item_non_physical_premise))
+            }
+            if (movementEvent.isMissingPremise) {
+                appendLine(context.getString(R.string.dialog_message_location_movement_event_item_missing_premise))
+            }
+        }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.dialog_title_location_movement_event_issues)
+            .setMessage(movementEventIssuesMessage)
+            .setPositiveButton(R.string.ok) { _, _ -> /* NO OP */ }
+            .create()
+            .show()
+    }
+
+    fun showAnimalLocationGapEventIssues(context: Context, gapEvent: Gap) {
+        AlertDialog.Builder(context)
+            .setTitle(R.string.dialog_title_location_gap_event)
+            .setMessage(
+                context.getString(
+                    R.string.dialog_message_location_gap_event,
+                    gapEvent.previousMovement.movementDate.formatForDisplay(),
+                    gapEvent.nextMovement.movementDate.formatForDisplay()
+                )
+            )
+            .setPositiveButton(R.string.ok) { _, _ -> /* NO OP */ }
+            .create()
+            .show()
+    }
+}

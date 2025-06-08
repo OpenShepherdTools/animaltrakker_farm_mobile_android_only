@@ -30,6 +30,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEval
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationsHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalLocationTimelineFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalLocationTimelineViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueSampleHistoryFragment
@@ -43,6 +45,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.toggle
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.PremiseRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalDetailsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentAnimalDetailsInfoBinding
@@ -257,6 +261,16 @@ class AnimalDetailsEvaluationsFragment : AnimalEvaluationHistoryFragment() {
         }
 }
 
+class AnimalDetailsMovementHistoryFragment : AnimalLocationTimelineFragment() {
+    override val viewModel: AnimalLocationTimelineViewModelContract
+        by activityViewModels<AnimalDetailsViewModel> {
+            ViewModelFactory(
+                requireContext(),
+                extractAnimalIdFrom(requireActivity())
+            )
+        }
+}
+
 private class ViewModelFactory(context: Context, private val animalId: EntityId) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
@@ -267,8 +281,10 @@ private class ViewModelFactory(context: Context, private val animalId: EntityId)
                 val databaseHandler = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
                 val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val premiseRepo = PremiseRepositoryImpl(databaseHandler)
+                val loadActiveDefaults = LoadActiveDefaultSettings.from(appContext, databaseHandler)
                 @Suppress("UNCHECKED_CAST")
-                AnimalDetailsViewModel(animalId, animalRepo) as T
+                AnimalDetailsViewModel(animalId, animalRepo, premiseRepo, loadActiveDefaults) as T
             }
             else -> throw IllegalStateException("${modelClass.simpleName} is not supported.")
         }

@@ -10,6 +10,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalFemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLocationEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalMovement
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalName
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
@@ -20,14 +21,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
-import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
-import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.SireInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
@@ -84,6 +83,12 @@ interface AnimalRepository {
 
     fun queryAnimalLatestMovement(animalId: EntityId): AnimalMovement?
     fun animalLatestMovement(animalId: EntityId): Flow<AnimalMovement?>
+
+    fun queryAnimalMovementHistory(animalId: EntityId): List<AnimalMovement>
+    fun animalMovementHistory(animalId: EntityId): Flow<List<AnimalMovement>>
+
+    fun queryAnimalLocationTimeline(animalId: EntityId): List<AnimalLocationEvent>
+    fun animalLocationTimeline(animalId: EntityId): Flow<List<AnimalLocationEvent>>
 
     fun moveAnimalToPremise(animalId: EntityId, premiseId: EntityId, timeStamp: LocalDateTime)
 
