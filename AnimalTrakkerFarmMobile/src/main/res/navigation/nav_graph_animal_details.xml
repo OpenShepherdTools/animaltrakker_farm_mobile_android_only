@@ -35,4 +35,8 @@
         android:id="@+id/nav_dst_animal_evaluations_history"
         android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.details.AnimalDetailsEvaluationsFragment"
         android:label="@string/text_title_evaluation_history"/>
+    <fragment
+        android:id="@+id/nav_dst_animal_movements_history"
+        android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.details.AnimalDetailsMovementHistoryFragment"
+        android:label="@string/text_title_movement_history"/>
 </navigation>

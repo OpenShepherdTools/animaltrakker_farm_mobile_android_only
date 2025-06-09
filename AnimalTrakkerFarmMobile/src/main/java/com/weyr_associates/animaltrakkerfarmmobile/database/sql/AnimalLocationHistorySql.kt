@@ -1,12 +1,11 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database.sql
 
 import android.database.Cursor
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalLocationHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.Qualifier
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.getLocalDate
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.isNotNull
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalLocationHistoryTable
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalMovement
 
 fun Cursor.readAnimalMovement(colQualifier: String? = null): AnimalMovement {
@@ -17,9 +16,4 @@ fun Cursor.readAnimalMovement(colQualifier: String? = null): AnimalMovement {
         fromPremise = readOptPremise(Sql.applyPrefix(Qualifier.FROM_PREMISE, colQualifier)),
         movementDate = getLocalDate(AnimalLocationHistoryTable.Columns.MOVEMENT_DATE)
     )
-}
-
-fun Cursor.readOptAnimalMovement(colQualifier: String? = null): AnimalMovement? {
-    return takeIf { it.isNotNull(AnimalLocationHistoryTable.Columns.ID.qualifiedBy(colQualifier)) }
-        ?.readAnimalMovement(colQualifier)
 }

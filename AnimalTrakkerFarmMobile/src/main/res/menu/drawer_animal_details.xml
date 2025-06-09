@@ -33,6 +33,9 @@
                 <item
                     android:id="@id/nav_dst_animal_evaluations_history"
                     android:title="@string/text_title_evaluations"/>
+                <item
+                    android:id="@id/nav_dst_animal_movements_history"
+                    android:title="@string/text_title_movements"/>
             </group>
         </menu>
     </item>

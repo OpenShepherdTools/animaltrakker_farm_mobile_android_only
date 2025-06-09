@@ -7,53 +7,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.awaitA
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalAlertTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalBreedTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalDrugTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalEvaluationTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalFemaleBreedingTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalFlockPrefixTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalGeneticCharacteristicTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalIdInfoTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.queries.AnimalLastEvaluationOfTrait
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalLocationHistoryTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalMaleBreedingTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalNoteTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalOwnershipHistoryTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalRegistrationTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTissueSampleTakenTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTissueTestRequestTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.BirthTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.BreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.Column
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CompanyLaboratoryTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CompanyTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ContactTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CustomEvalTraitsTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DeathReasonTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugLotTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.EvalTraitTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.FlockPrefixTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCharacteristicCalculationMethodTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCharacteristicTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCoatColorTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCodonTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticHornTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdColorTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdLocationTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.sql.OwnerUnion
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.PredefinedNoteTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ScrapieFlockNumberTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ServiceTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SexTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SpeciesTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.Sql
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.TissueSampleTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.TissueTestTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.UnitsTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.getBoolean
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.getFloat
@@ -75,7 +30,55 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.core.putNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.readItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.AnimalLastEvaluationOfTrait
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalBirthDate
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalDeathDate
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalMovementHistory
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryLatestAnimalMovement
+import com.weyr_associates.animaltrakkerfarmmobile.database.sql.OwnerUnion
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalAlertTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalBreedTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalDrugTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalEvaluationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalFemaleBreedingTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalFlockPrefixTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalGeneticCharacteristicTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalIdInfoTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalLocationHistoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalMaleBreedingTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalNoteTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalOwnershipHistoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalRegistrationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTissueSampleTakenTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTissueTestRequestTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.BirthTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.BreedTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CompanyLaboratoryTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CompanyTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ContactTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.CustomEvalTraitsTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DeathReasonTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugLotTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.EvalTraitTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.FlockPrefixTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCharacteristicCalculationMethodTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCharacteristicTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCoatColorTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCodonTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticHornTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdColorTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdLocationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.PredefinedNoteTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ScrapieFlockNumberTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ServiceTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SexTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SpeciesTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.TissueSampleTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.TissueTestTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.UnitsTable
 import com.weyr_associates.animaltrakkerfarmmobile.model.Animal
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
@@ -89,6 +92,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalFemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLocationEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalMaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalMovement
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalName
@@ -97,6 +101,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalOwnership
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
+import com.weyr_associates.animaltrakkerfarmmobile.model.BirthEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
@@ -104,6 +109,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.BreederInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.CoatColorCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.DeathEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalAlert
@@ -112,11 +118,16 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummaryAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
+import com.weyr_associates.animaltrakkerfarmmobile.model.Gap
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.HornTypeCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent.Chronology.AFTER_DEATH
+import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent.Chronology.BEFORE_BIRTH
+import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent.Chronology.IN_LIFE_TIME
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.ParentInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.RearType
@@ -243,35 +254,137 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override fun animalCurrentPremiseId(animalId: EntityId): Flow<EntityId?> = channelFlow {
-        withContext(Dispatchers.IO) {
-            send(queryAnimalCurrentPremise(animalId))
-        }
-        val pertinentTopics = topicChange(animalId) { add(Topic.Animal.LOCATION) }
-        notifyTopicChanges.filter { it.covers(pertinentTopics) }
-            .collectLatest {
-                withContext(Dispatchers.IO) {
-                    send(queryAnimalCurrentPremise(animalId))
-                }
-            }
-    }
+    override fun animalCurrentPremiseId(animalId: EntityId): Flow<EntityId?> = createQueryFlowFor(
+        pertinentTopics = topicChange(animalId) { add(Topic.Animal.LOCATION) },
+        queryBlock = { queryAnimalCurrentPremise(animalId) }
+    )
 
     override fun queryAnimalLatestMovement(animalId: EntityId): AnimalMovement? {
         return databaseHandler.readableDatabase.queryLatestAnimalMovement(animalId)
     }
 
-    override fun animalLatestMovement(animalId: EntityId): Flow<AnimalMovement?> = channelFlow {
-        withContext(Dispatchers.IO) {
-            send(queryAnimalLatestMovement(animalId))
-        }
-        val pertinentTopics = topicChange(animalId) { add(Topic.Animal.LOCATION) }
-        notifyTopicChanges.filter { it.covers(pertinentTopics) }
-            .collectLatest {
-                withContext(Dispatchers.IO) {
-                    send(queryAnimalLatestMovement(animalId))
+    override fun animalLatestMovement(animalId: EntityId): Flow<AnimalMovement?> = createQueryFlowFor(
+        pertinentTopics = topicChange(animalId) { add(Topic.Animal.LOCATION) },
+        queryBlock = { queryAnimalLatestMovement(animalId) }
+    )
+
+    override fun queryAnimalMovementHistory(animalId: EntityId): List<AnimalMovement> {
+        return databaseHandler.readableDatabase.queryAnimalMovementHistory(animalId)
+    }
+
+    override fun animalMovementHistory(animalId: EntityId): Flow<List<AnimalMovement>> = createQueryFlowFor(
+        pertinentTopics = topicChange(animalId) { add(Topic.Animal.LOCATION) },
+        queryBlock = { queryAnimalMovementHistory(animalId) }
+    )
+
+    override fun queryAnimalLocationTimeline(animalId: EntityId): List<AnimalLocationEvent> {
+
+        //Look up movements based on animal location history and the animal's birth and death dates.
+        val movements = databaseHandler.readableDatabase.queryAnimalMovementHistory(animalId)
+        val birthDate = databaseHandler.readableDatabase.queryAnimalBirthDate(animalId)
+        val deathDate = databaseHandler.readableDatabase.queryAnimalDeathDate(animalId)
+
+        //Establish buckets into which we will filter movements
+        //that occurred before/after death and during the animal's lifetime.
+        //This will make it easier to establish issues with the movements later
+        //when we map them to timeline events.
+        val movementsAfterDeath = mutableListOf<AnimalMovement>()
+        val movementsBeforeBirth = mutableListOf<AnimalMovement>()
+        val movementsInLifetime = mutableListOf<AnimalMovement>()
+
+        //Track movements related to animal birth and death dates if they align.
+        var deathMovement: AnimalMovement? = null
+        var birthMovement: AnimalMovement? = null
+
+        movements.forEach { movement ->
+            when {
+                deathDate != null && movement.movementDate.isAfter(deathDate) -> {
+                   movementsAfterDeath.add(movement)
+                }
+                deathDate != null && movement.movementDate.isEqual(deathDate) && movement.toPremise == null -> {
+                    deathMovement?.let {
+                        movementsAfterDeath.add(it)
+                    }
+                    deathMovement = movement
+                }
+                birthDate != null && movement.movementDate.isBefore(birthDate) -> {
+                    movementsBeforeBirth.add(movement)
+                }
+                birthDate != null && movement.movementDate.isEqual(birthDate) && movement.fromPremise == null -> {
+                    if (birthMovement == null) {
+                        birthMovement = movement
+                    } else {
+                        movementsBeforeBirth.add(movement)
+                    }
+                }
+                else -> {
+                    movementsInLifetime.add(movement)
                 }
             }
+        }
+        val events = mutableListOf<AnimalLocationEvent>()
+        movementsAfterDeath.forEachIndexed { index, movement ->
+            val movementEvent = MovementEvent(
+                movement = movement,
+                chronology = AFTER_DEATH
+            )
+            if (0 < index) {
+                val nextMovement = movementsAfterDeath[index - 1]
+                Gap.extractGapBetween(movement, nextMovement)
+                    ?.let { events.add(it) }
+            }
+            events.add(movementEvent)
+        }
+        if (deathDate != null) {
+            events.add(DeathEvent(deathDate, deathMovement?.fromPremise))
+        }
+        movementsInLifetime.forEachIndexed { index, movement ->
+            val movementEvent = MovementEvent(
+                movement = movement,
+                chronology = IN_LIFE_TIME
+            )
+            val nextMovement = if (index == 0) {
+                 deathMovement ?: movementsAfterDeath.lastOrNull()
+            } else {
+                movementsInLifetime[index - 1]
+            }
+            nextMovement?.let {
+                Gap.extractGapBetween(movement, nextMovement)
+                    ?.let { events.add(it) }
+            }
+            events.add(movementEvent)
+        }
+        if (birthDate != null) {
+            events.add(BirthEvent(birthDate, birthMovement?.toPremise))
+        }
+        movementsBeforeBirth.forEachIndexed { index, movement ->
+            val movementEvent = MovementEvent(
+                movement = movement,
+                chronology = BEFORE_BIRTH
+            )
+            val nextMovement = if (index == 0) {
+                birthMovement ?: movementsInLifetime.lastOrNull()
+                    ?: deathMovement ?: movementsAfterDeath.lastOrNull()
+            } else {
+                movementsBeforeBirth[index - 1]
+            }
+            nextMovement?.let {
+                Gap.extractGapBetween(movement, nextMovement)
+                    ?.let { events.add(it) }
+            }
+            events.add(movementEvent)
+        }
+        return events
     }
+
+    override fun animalLocationTimeline(animalId: EntityId): Flow<List<AnimalLocationEvent>> = createQueryFlowFor(
+        pertinentTopics = topicChange(animalId) {
+            add(Topic.Animal.BIRTH_DATE)
+            add(Topic.Animal.DEATH_DATE)
+            add(Topic.Animal.LOCATION)
+        },
+        queryBlock = { queryAnimalLocationTimeline(animalId) }
+    )
 
     override fun moveAnimalToPremise(
         animalId: EntityId,
@@ -349,18 +462,10 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override fun animalBasicInfoByAnimalId(animalId: EntityId): Flow<AnimalBasicInfo?> = channelFlow {
-        withContext(Dispatchers.IO) {
-            send(queryAnimalBasicInfoByAnimalId(animalId))
-        }
-        val pertinentTopics = topicChange(animalId) { add(Topic.Animal.INFO) }
-        notifyTopicChanges.filter { it.covers(pertinentTopics) }
-            .collectLatest {
-                withContext(Dispatchers.IO) {
-                    send(queryAnimalBasicInfoByAnimalId(animalId))
-                }
-            }
-    }
+    override fun animalBasicInfoByAnimalId(animalId: EntityId): Flow<AnimalBasicInfo?> = createQueryFlowFor(
+        pertinentTopics = topicChange(animalId) { add(Topic.Animal.INFO) },
+        queryBlock = { queryAnimalBasicInfoByAnimalId(animalId) }
+    )
 
     override suspend fun queryAnimalBasicInfoByEID(eidNumber: String): AnimalBasicInfo? {
         return withContext(Dispatchers.IO) {
@@ -2003,6 +2108,18 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 )
             }
         }
+    }
+
+    private fun <T> createQueryFlowFor(pertinentTopics: TopicChange, queryBlock: suspend () -> T): Flow<T> = channelFlow {
+        withContext(Dispatchers.IO) {
+            send(queryBlock.invoke())
+        }
+        notifyTopicChanges.filter { it.covers(pertinentTopics) }
+            .collectLatest {
+                withContext(Dispatchers.IO) {
+                    send(queryBlock.invoke())
+                }
+            }
     }
 
     companion object {

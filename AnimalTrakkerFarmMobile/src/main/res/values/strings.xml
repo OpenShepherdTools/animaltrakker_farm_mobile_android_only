@@ -696,4 +696,26 @@
     <string name="text_no_available_premises">No premises found.</string>
     <string name="title_activity_move_to_premise">Move to Premise</string>
     <string name="text_premise">Premise</string>
+    <string name="text_no_movement_history_found">No movement history found</string>
+    <string name="text_title_movements">Movements</string>
+    <string name="text_title_movement_history">Movement History</string>
+    <string name="text_movement_to">Movement To</string>
+    <string name="text_born">Born</string>
+    <string name="text_died">Died</string>
+    <string name="text_movement_event_missing_premise">No location is specied as the destination of this movement.</string>
+    <string name="text_birth_event_missing_premise">No location is associated with the animal\'s birth.</string>
+    <string name="text_death_event_missing_premise">No location is associated with the animal\'s death.</string>
+    <string name="text_location_gap">LOCATION GAP</string>
+    <string name="dialog_title_location_birth_event_missing_premise">No Birth Location</string>
+    <string name="dialog_message_location_birth_event_missing_premise">There is no location associated with the animal\'s birth.  This is often a result of the movement date of the animals initial location differing from the animal\'s birth date.</string>
+    <string name="dialog_title_location_death_event_missing_premise">No Death Location</string>
+    <string name="dialog_message_location_death_event_missing_premise">There is no location associated with the animal\'s death.  This is often a result of the movement date of the animals final movement differing from the animal\'s death date.</string>
+    <string name="dialog_title_location_gap_event">Location History Gap</string>
+    <string name="dialog_message_location_gap_event">A location gap exists between the movements that occur on %s and %s. The location the animal moved to in the first event does not match the location the animal moved from in the second event.</string>
+    <string name="dialog_message_location_movement_event_header">See the following list of issues exhibited by the movement event:</string>
+    <string name="dialog_message_location_movement_event_item_before_birth">&#x2022; The movement occurs before the animal\'s birth date.</string>
+    <string name="dialog_message_location_movement_event_item_after_death">&#x2022; The movement occurs after the animal\'s death date.</string>
+    <string name="dialog_message_location_movement_event_item_non_physical_premise">&#x2022; The location associated with the movement event is a non-physical location.</string>
+    <string name="dialog_message_location_movement_event_item_missing_premise">&#x2022; The movement event has no associated location.</string>
+    <string name="dialog_title_location_movement_event_issues">Movement Event Issues</string>
 </resources>

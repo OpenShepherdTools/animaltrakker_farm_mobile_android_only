@@ -6,6 +6,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 value class Topic (val raw: String) {
     object Animal {
         val INFO = Topic("ANIMAL_INFO")
+        val BIRTH_DATE = Topic("ANIMAL_BIRTH_DATE")
+        val DEATH_DATE = Topic("ANIMAL_DEATH_DATE")
         val LOCATION = Topic("ANIMAL_LOCATION")
     }
 }
