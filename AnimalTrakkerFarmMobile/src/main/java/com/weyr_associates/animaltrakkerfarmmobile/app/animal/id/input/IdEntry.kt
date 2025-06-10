@@ -19,9 +19,9 @@ fun IdInfo.asIdEntry(): IdEntry {
     return IdEntry(
         id = id,
         number = number,
-        type = extractIdType(),
-        color = extractIdColor(),
-        location = extractIdLocation(),
+        type = type,
+        color = color,
+        location = location,
         isOfficial = isOfficial
     )
 }

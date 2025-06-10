@@ -96,9 +96,9 @@ class EditAnimalIdViewModel(
         selectedIdLocation
     ) { idNumber, idType, idColor, idLocation ->
         (idNumber.isNotBlank() && idNumber != originalId.number) ||
-                (idType != null && idType.id != originalId.typeId) ||
-                (idColor != null && idColor.id != originalId.colorId) ||
-                (idLocation != null && idLocation.id != originalId.locationId)
+                (idType != null && idType.id != originalId.type.id) ||
+                (idColor != null && idColor.id != originalId.color.id) ||
+                (idLocation != null && idLocation.id != originalId.location.id)
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val canClearData = canUpdateId
@@ -150,7 +150,7 @@ class EditAnimalIdViewModel(
             idNumber = eidNumber
             _eventsChannel.send(IdNumberChanged)
         }
-        val matchesOriginalId = originalId.typeId == IdType.ID_TYPE_ID_EID &&
+        val matchesOriginalId = originalId.type.id == IdType.ID_TYPE_ID_EID &&
                 originalId.number == eidNumber
         viewModelScope.launch {
             if (matchesOriginalId) {
@@ -179,20 +179,20 @@ class EditAnimalIdViewModel(
     }
 
     private fun resetToOriginalIdInfo() {
-        selectIdType(IdType(originalId.typeId, originalId.typeName, originalId.typeAbbreviation, 0))
+        selectIdType(IdType(originalId.type.id, originalId.type.name, originalId.type.abbreviation, 0))
         selectIdColor(
             IdColor(
-                originalId.colorId,
-                originalId.colorName,
-                originalId.colorAbbreviation,
+                originalId.color.id,
+                originalId.color.name,
+                originalId.color.abbreviation,
                 0
             )
         )
         selectIdLocation(
             IdLocation(
-                originalId.locationId,
-                originalId.locationName,
-                originalId.locationAbbreviation,
+                originalId.location.id,
+                originalId.location.name,
+                originalId.location.abbreviation,
                 0
             )
         )

@@ -264,7 +264,7 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             .setMessage(
                 getString(
                     R.string.dialog_message_confirm_remove_animal_id,
-                    idInfo.typeName,
+                    idInfo.type.name,
                     idInfo.number,
                     removeReason.text
                 )
@@ -464,10 +464,10 @@ private class AnimalIdViewHolder(
     private val onRemoveId: (IdInfo) -> Unit
 ) : EditAnimalIdViewHolder(binding.root) {
     fun bind(item: IdInfo) {
-        binding.textIdTypeName.text = item.typeName
+        binding.textIdTypeName.text = item.type.name
         binding.textIdNumber.text = item.number
-        binding.textIdColorName.text = item.colorName
-        binding.textIdLocationName.text = item.locationName
+        binding.textIdColorName.text = item.color.name
+        binding.textIdLocationName.text = item.location.name
         with(binding.editControls) {
             buttonEditId.setOnClickListener { onEditId(item) }
             buttonRemoveId.setOnClickListener { onRemoveId(item) }

@@ -19,7 +19,7 @@ class PrintLabelFormatter(private val printLabelData: PrintLabelData) {
 
     fun formatSheepName(): String {
         return printLabelData.secondaryIdInfo?.let {
-            "${it.typeName} = ${it.number} ${it.colorName}"
+            "${it.type.name} = ${it.number} ${it.color.name}"
         } ?: ""
     }
 

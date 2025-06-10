@@ -12,19 +12,31 @@ import java.time.LocalTime
 data class IdInfo(
     override val id: EntityId,
     val number: String,
-    val typeId: EntityId,
-    val typeName: String,
-    val typeAbbreviation: String,
-    val colorId: EntityId,
-    val colorName: String,
-    val colorAbbreviation: String,
-    val locationId: EntityId,
-    val locationName: String,
-    val locationAbbreviation: String,
+    val type: IdType,
+    val color: IdColor,
+    val location: IdLocation,
     val isOfficial: Boolean,
     val dateOn: LocalDate,
-    val timeOn: LocalTime
+    val timeOn: LocalTime,
+    val removal: IdRemoval?
 ) : Parcelable, HasIdentity {
+
+    @Parcelize
+    data class IdRemoval(
+        val dateOff: LocalDate,
+        val timeOff: LocalTime,
+        val reason: IdRemoveReason
+    ) : Parcelable {
+        companion object {
+            fun from(dateOff: LocalDate?, timeOff: LocalTime?, reason: IdRemoveReason?): IdRemoval? {
+                return if (dateOff != null && timeOff != null && reason != null) {
+                    IdRemoval(dateOff, timeOff, reason)
+                } else {
+                    null
+                }
+            }
+        }
+    }
 
     object Differ : ItemCallback<IdInfo>() {
         override fun areItemsTheSame(oldItem: IdInfo, newItem: IdInfo): Boolean {
@@ -36,18 +48,6 @@ data class IdInfo(
         }
     }
 
-    fun extractIdType(): IdType {
-        return IdType(id = typeId, name = typeName, abbreviation = typeAbbreviation, order = 0)
-    }
-
-    fun extractIdColor(): IdColor {
-        return IdColor(id = colorId, name = colorName, abbreviation = colorAbbreviation, order = 0)
-    }
-
-    fun extractIdLocation(): IdLocation {
-        return IdLocation(id = locationId, name = locationName, abbreviation = locationAbbreviation, order = 0)
-    }
-
     @IgnoredOnParcel
     val dateTimeOn: LocalDateTime by lazy {
         LocalDateTime.of(dateOn, timeOn)
@@ -55,9 +55,9 @@ data class IdInfo(
 }
 
 fun List<IdInfo>.mostRecentDateOnOfType(idTypeId: EntityId): IdInfo? {
-    return this.filter { it.typeId == idTypeId }.maxByOrNull { it.dateTimeOn }
+    return this.filter { it.type.id == idTypeId }.maxByOrNull { it.dateTimeOn }
 }
 
 fun List<IdInfo>.oldestDateOnOfType(idTypeId: EntityId): IdInfo? {
-    return this.filter { it.typeId == idTypeId }.minByOrNull { it.dateTimeOn }
+    return this.filter { it.type.id == idTypeId }.minByOrNull { it.dateTimeOn }
 }

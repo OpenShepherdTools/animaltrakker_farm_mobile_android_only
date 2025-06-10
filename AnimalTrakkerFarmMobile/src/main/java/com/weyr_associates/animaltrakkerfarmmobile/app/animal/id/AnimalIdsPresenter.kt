@@ -43,9 +43,9 @@ class AnimalIdsPresenter(binding: ViewAnimalInfoSectionIdsBinding? = null) {
                 ?.let { idInfoItems?.get(index) }
             with(idViewBinding) {
                 textIdNumber.text = idInfo?.number ?: ""
-                textIdTypeName.text = idInfo?.typeAbbreviation ?: ""
-                textIdColorName.text = idInfo?.colorAbbreviation ?: ""
-                textIdLocationName.text = idInfo?.locationAbbreviation ?: ""
+                textIdTypeName.text = idInfo?.type?.abbreviation ?: ""
+                textIdColorName.text = idInfo?.color?.abbreviation ?: ""
+                textIdLocationName.text = idInfo?.location?.abbreviation ?: ""
                 root.isGone = idInfo == null
             }
         }

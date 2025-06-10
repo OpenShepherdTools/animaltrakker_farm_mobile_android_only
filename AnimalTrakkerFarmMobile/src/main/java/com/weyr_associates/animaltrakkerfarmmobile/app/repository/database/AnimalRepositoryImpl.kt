@@ -36,6 +36,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalD
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalMovementHistory
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryLatestAnimalMovement
 import com.weyr_associates.animaltrakkerfarmmobile.database.sql.OwnerUnion
+import com.weyr_associates.animaltrakkerfarmmobile.database.sql.readIdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalAlertTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalBreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalDrugTable
@@ -70,6 +71,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCodonT
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticHornTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdColorTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdLocationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdRemoveReasonTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.PredefinedNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ScrapieFlockNumberTable
@@ -437,7 +439,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             SQL_QUERY_ANIMAL_IDS,
             arrayOf(animalId.toString())
         ).use { cursor ->
-            cursor.readAllItems(::idBasicInfoFrom)
+            cursor.readAllItems(Cursor::readIdInfo)
         }
     }
 
@@ -2144,6 +2146,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_LOCATION_ID} = ${IdLocationTable.NAME}.${IdLocationTable.Columns.ID}
                 JOIN ${IdTypeTable.NAME}
                     ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID}
+                LEFT OUTER JOIN ${IdRemoveReasonTable.NAME}
+                    ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.REMOVE_REASON_ID} = ${IdRemoveReasonTable.NAME}.${IdRemoveReasonTable.Columns.ID}
                 WHERE ${AnimalIdInfoTable.Columns.ANIMAL_ID} = ?
                 AND ${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL"""
 
@@ -2910,15 +2914,21 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID},
 				    ${IdTypeTable.NAME}.${IdTypeTable.Columns.NAME},
                     ${IdTypeTable.NAME}.${IdTypeTable.Columns.ABBREVIATION},
+                    ${IdTypeTable.NAME}.${IdTypeTable.Columns.ORDER},
                     ${IdColorTable.NAME}.${IdColorTable.Columns.ID},
                     ${IdColorTable.NAME}.${IdColorTable.Columns.NAME},
                     ${IdColorTable.NAME}.${IdColorTable.Columns.ABBREVIATION},
+                    ${IdColorTable.NAME}.${IdColorTable.Columns.ORDER},
                     ${IdLocationTable.NAME}.${IdLocationTable.Columns.ID},
                     ${IdLocationTable.NAME}.${IdLocationTable.Columns.NAME},
                     ${IdLocationTable.NAME}.${IdLocationTable.Columns.ABBREVIATION},
+                    ${IdLocationTable.NAME}.${IdLocationTable.Columns.ORDER},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.IS_OFFICIAL_ID},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_ON},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.TIME_ON},
+                    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF},
+                    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.TIME_OFF},
+                    ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.REMOVE_REASON_ID},
                     ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID},
                     ${SpeciesTable.NAME}.${SpeciesTable.Columns.COMMON_NAME},
                     ${AnimalBreedTable.NAME}.${BreedTable.Columns.ID},
@@ -2934,6 +2944,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 LEFT OUTER JOIN (
                     SELECT * FROM ${AnimalIdInfoTable.NAME}
                     WHERE ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
+                    AND ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.REMOVE_REASON_ID} IS NULL
                 ) AS ${AnimalIdInfoTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ANIMAL_ID}
                 LEFT OUTER JOIN ${IdColorTable.NAME} 
@@ -3280,7 +3291,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             )
             val ids = mutableListOf<IdInfo>().also {
                 if (hasIdBasicInfoIn(cursor)) {
-                    it.add(cursor.readItem(::idBasicInfoFrom))
+                    it.add(cursor.readItem(Cursor::readIdInfo))
                 }
                 while (cursor.moveToNext()) {
                     val animalId = cursor.getEntityId(
@@ -3288,7 +3299,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                     )
                     if (animalBasicInfo.id == animalId) {
                         if (hasIdBasicInfoIn(cursor)) {
-                            it.add(cursor.readItem(::idBasicInfoFrom))
+                            it.add(cursor.readItem(Cursor::readIdInfo))
                         }
                     } else {
                         cursor.moveToPrevious()
@@ -3305,25 +3316,6 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 !cursor.isNull(IdTypeTable.Columns.NAME) &&
                 !cursor.isNull(IdColorTable.Columns.ABBREVIATION) &&
                 !cursor.isNull(IdLocationTable.Columns.ABBREVIATION)
-        }
-
-        private fun idBasicInfoFrom(cursor: Cursor): IdInfo {
-            return IdInfo(
-                id = cursor.getEntityId(AnimalIdInfoTable.Columns.ID),
-                number = cursor.getString(AnimalIdInfoTable.Columns.NUMBER),
-                typeId = cursor.getEntityId(IdTypeTable.Columns.ID),
-                typeName = cursor.getString(IdTypeTable.Columns.NAME),
-                typeAbbreviation = cursor.getString(IdTypeTable.Columns.ABBREVIATION),
-                colorId = cursor.getEntityId(IdColorTable.Columns.ID),
-                colorName = cursor.getString(IdColorTable.Columns.NAME),
-                colorAbbreviation = cursor.getString(IdColorTable.Columns.ABBREVIATION),
-                locationId = cursor.getEntityId(IdLocationTable.Columns.ID),
-                locationName = cursor.getString(IdLocationTable.Columns.NAME),
-                locationAbbreviation = cursor.getString(IdLocationTable.Columns.ABBREVIATION),
-                isOfficial = cursor.getBoolean(AnimalIdInfoTable.Columns.IS_OFFICIAL_ID),
-                dateOn = cursor.getLocalDate(AnimalIdInfoTable.Columns.DATE_ON),
-                timeOn = cursor.getLocalTime(AnimalIdInfoTable.Columns.TIME_ON)
-            )
         }
 
         private fun animalWeightFromCursor(cursor: Cursor): AnimalWeight? {

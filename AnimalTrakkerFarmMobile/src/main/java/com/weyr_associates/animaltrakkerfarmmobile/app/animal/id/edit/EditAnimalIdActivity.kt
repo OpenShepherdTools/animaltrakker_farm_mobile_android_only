@@ -88,9 +88,9 @@ class EditAnimalIdActivity : AppCompatActivity() {
 
         with(binding.animalIdInfo) {
             textIdNumber.text = viewModel.originalId.number
-            textIdTypeName.text = viewModel.originalId.typeName
-            textIdColorName.text = viewModel.originalId.colorAbbreviation
-            textIdLocationName.text = viewModel.originalId.locationAbbreviation
+            textIdTypeName.text = viewModel.originalId.type.name
+            textIdColorName.text = viewModel.originalId.color.abbreviation
+            textIdLocationName.text = viewModel.originalId.location.abbreviation
         }
 
         with(binding.inputAnimalId) {
