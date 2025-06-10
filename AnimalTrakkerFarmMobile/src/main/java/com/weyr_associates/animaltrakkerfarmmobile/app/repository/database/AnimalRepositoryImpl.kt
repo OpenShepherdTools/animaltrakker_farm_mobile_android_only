@@ -121,7 +121,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEn
 import com.weyr_associates.animaltrakkerfarmmobile.model.Gap
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.HornTypeCharacteristic
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent
@@ -432,7 +432,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
         }
     }
 
-    override fun queryAnimalIds(animalId: EntityId): List<IdBasicInfo> {
+    override fun queryAnimalIds(animalId: EntityId): List<IdInfo> {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_ANIMAL_IDS,
             arrayOf(animalId.toString())
@@ -3278,7 +3278,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 deathDate = cursor.getOptLocalDate(AnimalTable.Columns.DEATH_DATE),
                 weanedDate = cursor.getOptLocalDate(AnimalTable.Columns.WEANED_DATE)
             )
-            val ids = mutableListOf<IdBasicInfo>().also {
+            val ids = mutableListOf<IdInfo>().also {
                 if (hasIdBasicInfoIn(cursor)) {
                     it.add(cursor.readItem(::idBasicInfoFrom))
                 }
@@ -3307,8 +3307,8 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 !cursor.isNull(IdLocationTable.Columns.ABBREVIATION)
         }
 
-        private fun idBasicInfoFrom(cursor: Cursor): IdBasicInfo {
-            return IdBasicInfo(
+        private fun idBasicInfoFrom(cursor: Cursor): IdInfo {
+            return IdInfo(
                 id = cursor.getEntityId(AnimalIdInfoTable.Columns.ID),
                 number = cursor.getString(AnimalIdInfoTable.Columns.NUMBER),
                 typeId = cursor.getEntityId(IdTypeTable.Columns.ID),

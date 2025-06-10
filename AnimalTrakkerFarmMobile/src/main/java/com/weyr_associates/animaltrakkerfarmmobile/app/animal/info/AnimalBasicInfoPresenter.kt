@@ -109,7 +109,7 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalInfoBasicBinding? = null) {
         binding.animalWeight.root.isGone = !displayAnimalWeight
         binding.dividerPremise.isGone = !displayAnimalPremise
         binding.animalPremise.root.isGone = !displayAnimalPremise
-        animalIdsPresenter.idBasicInfoItems = if (displayAnimalIdInfo)
+        animalIdsPresenter.idInfoItems = if (displayAnimalIdInfo)
             animalBasicInfo?.ids else null
         binding.animalIds.root.isGone = !displayAnimalIdInfo
     }

@@ -8,7 +8,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncre
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInput
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.asIdEntry
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.IdEntryField
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.EIDNumberAlreadyInUse
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
@@ -17,7 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -66,8 +65,8 @@ class EditAnimalIdViewModel(
         ) : ValidationError
     }
 
-    val originalId: IdBasicInfo by lazy {
-        requireNotNull(savedStateHandle.get<IdBasicInfo>(EditAnimalId.EXTRA_ANIMAL_ID_TO_EDIT))
+    val originalId: IdInfo by lazy {
+        requireNotNull(savedStateHandle.get<IdInfo>(EditAnimalId.EXTRA_ANIMAL_ID_TO_EDIT))
     }
 
     val animalInfo: AnimalBasicInfo by lazy {

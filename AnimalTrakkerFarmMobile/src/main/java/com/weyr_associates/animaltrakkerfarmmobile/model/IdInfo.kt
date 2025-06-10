@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 @Parcelize
-data class IdBasicInfo(
+data class IdInfo(
     override val id: EntityId,
     val number: String,
     val typeId: EntityId,
@@ -26,12 +26,12 @@ data class IdBasicInfo(
     val timeOn: LocalTime
 ) : Parcelable, HasIdentity {
 
-    object Differ : ItemCallback<IdBasicInfo>() {
-        override fun areItemsTheSame(oldItem: IdBasicInfo, newItem: IdBasicInfo): Boolean {
+    object Differ : ItemCallback<IdInfo>() {
+        override fun areItemsTheSame(oldItem: IdInfo, newItem: IdInfo): Boolean {
             return oldItem.id == newItem.id
         }
 
-        override fun areContentsTheSame(oldItem: IdBasicInfo, newItem: IdBasicInfo): Boolean {
+        override fun areContentsTheSame(oldItem: IdInfo, newItem: IdInfo): Boolean {
             return oldItem == newItem
         }
     }
@@ -54,10 +54,10 @@ data class IdBasicInfo(
     }
 }
 
-fun List<IdBasicInfo>.mostRecentDateOnOfType(idTypeId: EntityId): IdBasicInfo? {
+fun List<IdInfo>.mostRecentDateOnOfType(idTypeId: EntityId): IdInfo? {
     return this.filter { it.typeId == idTypeId }.maxByOrNull { it.dateTimeOn }
 }
 
-fun List<IdBasicInfo>.oldestDateOnOfType(idTypeId: EntityId): IdBasicInfo? {
+fun List<IdInfo>.oldestDateOnOfType(idTypeId: EntityId): IdInfo? {
     return this.filter { it.typeId == idTypeId }.minByOrNull { it.dateTimeOn }
 }

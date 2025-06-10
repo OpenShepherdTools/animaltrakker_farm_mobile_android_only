@@ -1,6 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input
 
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -15,7 +15,7 @@ data class IdEntry(
     val isOfficial: Boolean = false,
 )
 
-fun IdBasicInfo.asIdEntry(): IdEntry {
+fun IdInfo.asIdEntry(): IdEntry {
     return IdEntry(
         id = id,
         number = number,

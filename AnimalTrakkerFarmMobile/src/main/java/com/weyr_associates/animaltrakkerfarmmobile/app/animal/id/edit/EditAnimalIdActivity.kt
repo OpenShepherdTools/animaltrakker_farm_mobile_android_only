@@ -37,7 +37,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityEditAnimalIdBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -46,7 +46,7 @@ class EditAnimalIdActivity : AppCompatActivity() {
 
     companion object {
         @JvmStatic
-        fun newIntent(context: Context, animalIdToEdit: IdBasicInfo, animalInfo: AnimalBasicInfo) =
+        fun newIntent(context: Context, animalIdToEdit: IdInfo, animalInfo: AnimalBasicInfo) =
             Intent(context, EditAnimalIdActivity::class.java).apply {
                 putExtra(EditAnimalId.EXTRA_ANIMAL_ID_TO_EDIT, animalIdToEdit)
                 putExtra(EditAnimalId.EXTRA_ANIMAL_INFO, animalInfo)
