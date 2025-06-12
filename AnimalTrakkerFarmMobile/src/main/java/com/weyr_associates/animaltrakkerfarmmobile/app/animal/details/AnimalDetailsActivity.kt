@@ -30,6 +30,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEval
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationsHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalIdHistoryFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalIdHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalLocationTimelineFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalLocationTimelineViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesFragment
@@ -269,6 +271,16 @@ class AnimalDetailsMovementHistoryFragment : AnimalLocationTimelineFragment() {
                 extractAnimalIdFrom(requireActivity())
             )
         }
+}
+
+class AnimalDetailsIdHistoryFragment : AnimalIdHistoryFragment() {
+    override val viewModel: AnimalIdHistoryViewModelContract
+            by activityViewModels<AnimalDetailsViewModel> {
+                ViewModelFactory(
+                    requireContext(),
+                    extractAnimalIdFrom(requireActivity())
+                )
+            }
 }
 
 private class ViewModelFactory(context: Context, private val animalId: EntityId) : ViewModelProvider.Factory {

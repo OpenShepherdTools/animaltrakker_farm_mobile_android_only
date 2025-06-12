@@ -6,6 +6,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlerts
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationsHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalIdHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalLocationTimelineViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueSampleHistoryViewModelContract
@@ -23,6 +24,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Gap
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
@@ -52,7 +54,8 @@ class AnimalDetailsViewModel(
     AnimalTissueSampleHistoryViewModelContract,
     AnimalTissueTestHistoryViewModelContract,
     AnimalEvaluationsHistoryViewModelContract,
-    AnimalLocationTimelineViewModelContract
+    AnimalLocationTimelineViewModelContract,
+    AnimalIdHistoryViewModelContract
 {
     sealed interface AnimalDetailsState
     data object AnimalDetailsLoading : AnimalDetailsState
@@ -99,6 +102,9 @@ class AnimalDetailsViewModel(
     override val animalLocationTimeline: StateFlow<List<AnimalLocationEvent>?> = animalRepository.animalLocationTimeline(animalId)
         .map { movements -> lookupNicknamesForLocationEventPremises(movements) }
         .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
+
+    override val animalIdHistory: StateFlow<List<IdInfo>?> = animalRepository.animalIdHistory(animalId)
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     private suspend fun <T> mapFromAnimalDetailsState(

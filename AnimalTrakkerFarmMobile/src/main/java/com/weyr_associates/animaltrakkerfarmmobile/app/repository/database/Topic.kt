@@ -9,6 +9,7 @@ value class Topic (val raw: String) {
         val BIRTH_DATE = Topic("ANIMAL_BIRTH_DATE")
         val DEATH_DATE = Topic("ANIMAL_DEATH_DATE")
         val LOCATION = Topic("ANIMAL_LOCATION")
+        val IDS = Topic("ANIMAL_IDS")
     }
 }
 

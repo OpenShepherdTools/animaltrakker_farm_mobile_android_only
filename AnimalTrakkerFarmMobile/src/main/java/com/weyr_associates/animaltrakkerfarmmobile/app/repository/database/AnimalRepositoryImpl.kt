@@ -33,6 +33,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.core.readItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.AnimalLastEvaluationOfTrait
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalBirthDate
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalDeathDate
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalIdHistory
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalMovementHistory
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryLatestAnimalMovement
 import com.weyr_associates.animaltrakkerfarmmobile.database.sql.OwnerUnion
@@ -435,13 +437,17 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
     }
 
     override fun queryAnimalIds(animalId: EntityId): List<IdInfo> {
-        return databaseHandler.readableDatabase.rawQuery(
-            SQL_QUERY_ANIMAL_IDS,
-            arrayOf(animalId.toString())
-        ).use { cursor ->
-            cursor.readAllItems(Cursor::readIdInfo)
-        }
+        return databaseHandler.readableDatabase.queryAnimalIds(animalId)
     }
+
+    override fun queryAnimalIdHistory(animalId: EntityId): List<IdInfo> {
+        return databaseHandler.readableDatabase.queryAnimalIdHistory(animalId)
+    }
+
+    override fun animalIdHistory(animalId: EntityId): Flow<List<IdInfo>> = createQueryFlowFor(
+        pertinentTopics = topicChange(animalId) { add(Topic.Animal.IDS) },
+        queryBlock = { queryAnimalIdHistory(animalId) }
+    )
 
     override fun queryAnimalFlockPrefix(animalId: EntityId, registryCompanyId: EntityId): String {
         return databaseHandler.readableDatabase.rawQuery(
@@ -2137,19 +2143,6 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
                 ${AnimalTable.Columns.NAME}
                 FROM ${AnimalTable.NAME}
                 WHERE ${AnimalTable.Columns.ID} = ?"""
-
-        private val SQL_QUERY_ANIMAL_IDS get() =
-            """SELECT * FROM ${AnimalIdInfoTable.NAME}
-                JOIN ${IdColorTable.NAME} 
-                    ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.MALE_ID_COLOR_ID} = ${IdColorTable.NAME}.${IdColorTable.Columns.ID}
-                JOIN ${IdLocationTable.NAME}
-                    ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_LOCATION_ID} = ${IdLocationTable.NAME}.${IdLocationTable.Columns.ID}
-                JOIN ${IdTypeTable.NAME}
-                    ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID}
-                LEFT OUTER JOIN ${IdRemoveReasonTable.NAME}
-                    ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.REMOVE_REASON_ID} = ${IdRemoveReasonTable.NAME}.${IdRemoveReasonTable.Columns.ID}
-                WHERE ${AnimalIdInfoTable.Columns.ANIMAL_ID} = ?
-                AND ${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL"""
 
         private val SQL_QUERY_FLOCK_PREFIX_FOR_ANIMAL get() =
             """SELECT

@@ -56,6 +56,9 @@ interface AnimalRepository {
 
     fun queryAnimalIds(animalId: EntityId): List<IdInfo>
 
+    fun queryAnimalIdHistory(animalId: EntityId): List<IdInfo>
+    fun animalIdHistory(animalId: EntityId): Flow<List<IdInfo>>
+
     fun queryAnimalSpecies(animalId: EntityId): Species?
 
     fun queryAnimalFlockPrefix(animalId: EntityId, registryCompanyId: EntityId): String
