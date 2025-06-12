@@ -7,7 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.mostRecentDateOnOfType
@@ -18,7 +18,7 @@ import kotlinx.parcelize.Parcelize
 data class PrintLabelData(
     val labelText: String,
     val eidNumber: String,
-    val secondaryIdInfo: IdBasicInfo? = null
+    val secondaryIdInfo: IdInfo? = null
 ): Parcelable
 
 sealed interface ExtractPrintLabelDataError
@@ -30,25 +30,25 @@ class ExtractPrintLabelData(
     private val loadDefaultIdTypeIds: LoadDefaultIdTypeIds
 ) {
     suspend fun forStandardLabel(
-        idBasicInfoItems: List<IdBasicInfo>
+        idInfoItems: List<IdInfo>
     ): Result<PrintLabelData, ExtractPrintLabelDataError> {
         val defaultIdTypeIds = loadDefaultIdTypeIds()
         return forStandardLabel(
             defaultIdTypeIds.secondaryIdTypeId,
-            idBasicInfoItems
+            idInfoItems
         )
     }
 
     fun forStandardLabel(
         secondaryIdType: EntityId?,
-        idBasicInfoItems: List<IdBasicInfo>
+        idInfoItems: List<IdInfo>
     ): Result<PrintLabelData, ExtractPrintLabelDataError> {
 
-        val eidInfo = idBasicInfoItems.mostRecentDateOnOfType(IdType.ID_TYPE_ID_EID)
+        val eidInfo = idInfoItems.mostRecentDateOnOfType(IdType.ID_TYPE_ID_EID)
             ?: return Result.Failure(NoEIDFound)
 
         val secondaryIdInfo = secondaryIdType?.let {
-            idBasicInfoItems.mostRecentDateOnOfType(it)
+            idInfoItems.mostRecentDateOnOfType(it)
         }
 
         val labelText = preferences.getString(
@@ -67,24 +67,24 @@ class ExtractPrintLabelData(
 
     suspend fun forStandardLabel(
         eidNumber: String,
-        idBasicInfoItems: List<IdBasicInfo>
+        idInfoItems: List<IdInfo>
     ): Result<PrintLabelData, ExtractPrintLabelDataError> {
         val defaultIdTypeIds = loadDefaultIdTypeIds()
         return forStandardLabel(
             eidNumber,
             defaultIdTypeIds.secondaryIdTypeId,
-            idBasicInfoItems
+            idInfoItems
         )
     }
 
     fun forStandardLabel(
         eidNumber: String,
         secondaryIdType: EntityId?,
-        idBasicInfoItems: List<IdBasicInfo>
+        idInfoItems: List<IdInfo>
     ): Result<PrintLabelData, ExtractPrintLabelDataError> {
 
         val secondaryIdInfo = secondaryIdType?.let {
-            idBasicInfoItems.mostRecentDateOnOfType(it)
+            idInfoItems.mostRecentDateOnOfType(it)
         }
 
         val labelText = preferences.getString(
@@ -130,7 +130,7 @@ class ExtractPrintLabelData(
         )
     }
 
-    private fun extractEidNumber(eidString: String?, idBasicInfoItems: List<IdBasicInfo>): String? {
-        return eidString ?: idBasicInfoItems.mostRecentDateOnOfType(IdType.ID_TYPE_ID_EID)?.number
+    private fun extractEidNumber(eidString: String?, idInfoItems: List<IdInfo>): String? {
+        return eidString ?: idInfoItems.mostRecentDateOnOfType(IdType.ID_TYPE_ID_EID)?.number
     }
 }

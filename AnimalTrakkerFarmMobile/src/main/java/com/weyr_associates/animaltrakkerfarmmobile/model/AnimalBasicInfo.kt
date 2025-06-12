@@ -12,7 +12,7 @@ data class AnimalBasicInfo(
     override val name: String,
     val flockPrefix: String?,
     val ownerName: String?,
-    val ids: List<IdBasicInfo> = emptyList(),
+    val ids: List<IdInfo> = emptyList(),
     val speciesId: EntityId,
     val speciesCommonName: String,
     val breedId: EntityId,

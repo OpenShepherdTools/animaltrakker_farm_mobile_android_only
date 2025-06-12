@@ -37,7 +37,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaul
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityEditAnimalIdBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -46,7 +46,7 @@ class EditAnimalIdActivity : AppCompatActivity() {
 
     companion object {
         @JvmStatic
-        fun newIntent(context: Context, animalIdToEdit: IdBasicInfo, animalInfo: AnimalBasicInfo) =
+        fun newIntent(context: Context, animalIdToEdit: IdInfo, animalInfo: AnimalBasicInfo) =
             Intent(context, EditAnimalIdActivity::class.java).apply {
                 putExtra(EditAnimalId.EXTRA_ANIMAL_ID_TO_EDIT, animalIdToEdit)
                 putExtra(EditAnimalId.EXTRA_ANIMAL_INFO, animalInfo)
@@ -88,9 +88,9 @@ class EditAnimalIdActivity : AppCompatActivity() {
 
         with(binding.animalIdInfo) {
             textIdNumber.text = viewModel.originalId.number
-            textIdTypeName.text = viewModel.originalId.typeName
-            textIdColorName.text = viewModel.originalId.colorAbbreviation
-            textIdLocationName.text = viewModel.originalId.locationAbbreviation
+            textIdTypeName.text = viewModel.originalId.type.name
+            textIdColorName.text = viewModel.originalId.color.abbreviation
+            textIdLocationName.text = viewModel.originalId.location.abbreviation
         }
 
         with(binding.inputAnimalId) {

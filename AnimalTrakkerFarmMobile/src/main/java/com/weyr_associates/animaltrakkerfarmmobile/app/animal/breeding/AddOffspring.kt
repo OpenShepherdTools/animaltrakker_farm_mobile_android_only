@@ -171,7 +171,7 @@ class AddOffspring(
                         val paintTags = animalIds.filter { it.type.id == IdType.ID_TYPE_ID_PAINT }
                         if (paintTags.isNotEmpty()) {
                             val damIds = animalRepository.queryAnimalIds(damId)
-                            if (damIds.none { it.typeId == IdType.ID_TYPE_ID_PAINT }) {
+                            if (damIds.none { it.type.id == IdType.ID_TYPE_ID_PAINT }) {
                                 paintTags.forEach { idEntry ->
                                     animalRepository.addIdToAnimal(
                                         damId,

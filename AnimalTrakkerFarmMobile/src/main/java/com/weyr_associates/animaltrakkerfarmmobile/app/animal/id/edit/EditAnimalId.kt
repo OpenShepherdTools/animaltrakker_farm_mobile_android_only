@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 
 object EditAnimalId {
 
@@ -13,7 +13,7 @@ object EditAnimalId {
     const val EXTRA_ANIMAL_INFO = "EXTRA_ANIMAL_INFO"
 
     data class Request(
-        val animalIdToEdit: IdBasicInfo,
+        val animalIdToEdit: IdInfo,
         val animalBasicInfo: AnimalBasicInfo
     )
 

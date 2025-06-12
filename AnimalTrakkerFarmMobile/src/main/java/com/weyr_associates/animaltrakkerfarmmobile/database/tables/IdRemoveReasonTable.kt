@@ -1,25 +1,13 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database.tables
 
-import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.Column
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.TableSpec
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdRemoveReasonTable.Columns
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.getInt
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.getString
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 
 object IdRemoveReasonTable : TableSpec<Columns> {
 
     const val NAME = "id_remove_reason_table"
-
-    fun idRemoveReasonFrom(cursor: Cursor): IdRemoveReason {
-        return IdRemoveReason(
-            id = cursor.getEntityId(Columns.ID),
-            text = cursor.getString(Columns.REMOVE_REASON),
-            order = cursor.getInt(Columns.ORDER)
-        )
-    }
 
     object Columns {
         val ID = Column.NotNull("id_idremovereasonid")
