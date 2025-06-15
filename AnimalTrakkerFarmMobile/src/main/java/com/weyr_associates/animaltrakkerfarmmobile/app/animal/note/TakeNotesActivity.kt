@@ -34,11 +34,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar.
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOnlyIdentity
 import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectPredefinedNoteDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectPredefinedNoteDialogFragment.Companion.REQUEST_KEY_SELECT_PREDEFINED_NOTE
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityTakeNotesBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemPredefinedNoteBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import kotlinx.coroutines.flow.collectLatest
@@ -276,10 +279,14 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
             TakeNotesViewModel::class.java -> {
                 val databaseHandler = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
+                val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(appContext)
+                )
+                val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
                 @Suppress("UNCHECKED_CAST")
                 TakeNotesViewModel(
                     extras.createSavedStateHandle(),
-                    AnimalRepositoryImpl(databaseHandler)
+                    animalRepo
                 ) as T
             }
             else -> throw IllegalStateException("ViewModel of type ${modelClass.simpleName} not supported.")

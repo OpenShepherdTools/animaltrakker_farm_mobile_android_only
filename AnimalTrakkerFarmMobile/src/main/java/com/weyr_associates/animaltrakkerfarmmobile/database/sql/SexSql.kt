@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database.sql
 
 import android.database.Cursor
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.Column
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.JoinType
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.getInt
@@ -31,6 +32,18 @@ fun fromForSexModel(): String {
     return """
         |FROM ${SexTable.NAME}
         |${joinForSexModelSubtypes()}
+    """.trimMargin()
+}
+
+fun joinForSexModel(
+    joinType: JoinType,
+    foreignKeyTableName: String,
+    foreignKeyColumn: Column,
+    modelQualifier: String? = null
+): String {
+    return """
+        |${SexTable.join(joinType, modelQualifier, foreignKeyTableName, foreignKeyColumn)}
+        |${joinForSexModelSubtypes(isOptional = joinType == JoinType.OUTER_LEFT, modelQualifier)}
     """.trimMargin()
 }
 

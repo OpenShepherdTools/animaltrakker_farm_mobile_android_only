@@ -180,7 +180,9 @@ class AddDrugDoseActivity : AppCompatActivity() {
             val loadDefaultSpeciesId = LoadDefaultSpeciesId(
                 LoadActiveDefaultSettings(
                     ActiveDefaultSettings.from(appContext),
-                    DefaultSettingsRepositoryImpl(databaseHandler)
+                    DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext)
+                    )
                 )
             )
             val loadDefaultSpecies = LoadDefaultSpecies(

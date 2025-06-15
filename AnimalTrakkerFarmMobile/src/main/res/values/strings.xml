@@ -723,4 +723,9 @@
     <string name="text_date_on">Date On</string>
     <string name="text_date_off">Date Off</string>
     <string name="text_remove_reason">Removal Reason</string>
+    <string name="text_no_breeding_summary_found">No breeding summary found</string>
+    <string name="text_title_breeding_summary">Breeding Summary</string>
+    <string name="text_totals">Totals</string>
+    <string name="text_offspring">Offspring</string>
+    <string name="text_weaned">Weaned</string>
 </resources>

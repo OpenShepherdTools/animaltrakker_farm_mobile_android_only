@@ -57,7 +57,9 @@ class SelectDeathReasonDialogFragment : SelectItemDialogFragment<DeathReason>(
                 private val repo = DeathReasonRepositoryImpl(databaseHandler)
                 private val loadActiveDefaultSettings: LoadActiveDefaultSettings = LoadActiveDefaultSettings(
                     activeDefaultSettings = ActiveDefaultSettings.from(appContext),
-                    defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                    defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext)
+                    )
                 )
                 override suspend fun queryItems(filterText: String): List<DeathReason> {
                     val (userId, userType) = loadUserInfo()

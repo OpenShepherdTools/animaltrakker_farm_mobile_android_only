@@ -772,7 +772,9 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                     val databaseHandler = DatabaseManager.getInstance(appContext)
                         .createDatabaseHandler()
                     val evaluationRepo = EvaluationRepositoryImpl(databaseHandler)
-                    val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                    val defSettingsRepo = DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext)
+                    )
                     val loadActiveDefaults = LoadActiveDefaultSettings(
                         activeDefaultSettings = ActiveDefaultSettings.from(appContext),
                         defSettingsRepo

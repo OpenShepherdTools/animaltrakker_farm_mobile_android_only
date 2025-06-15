@@ -36,8 +36,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingIdentityAndContent
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityDetailedLambingBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemFemaleBreedingBinding
@@ -275,7 +277,10 @@ class DetailedLambingActivity : AppCompatActivity() {
                 DetailedLambingViewModel::class.java -> {
                     val databaseHandler = DatabaseManager.getInstance(appContext)
                         .createDatabaseHandler()
-                    val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                    val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext)
+                    )
+                    val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
                     val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
                     @Suppress("UNCHECKED_CAST")
                     DetailedLambingViewModel(

@@ -13,13 +13,15 @@ interface TableSpec<T> {
         joinType: JoinType,
         tableQualifier: String?,
         foreignTableName: String,
-        foreignColumn: Column
+        foreignColumn: Column,
+        localColumn: (T.() -> Column)? = null
     ): String {
         return Sql.join(
             joinType,
             name,
             aliasWith(tableQualifier),
-            primaryKeyColumnName.name,
+            localColumn?.invoke(columns)?.name
+                ?: primaryKeyColumnName.name,
             foreignTableName,
             foreignColumn.name
         )

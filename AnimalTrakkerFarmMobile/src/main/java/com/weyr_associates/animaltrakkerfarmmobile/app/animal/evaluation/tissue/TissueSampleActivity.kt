@@ -392,13 +392,15 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     .createDatabaseHandler()
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefSettings = ActiveDefaultSettings(sharedPreferences)
-                val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(appContext)
+                )
                 val loadActiveDefaults = LoadActiveDefaultSettings(
                     activeDefaultSettings = activeDefSettings,
                     defSettingsRepo
                 )
                 val loadDefaultIdTypeIds = LoadDefaultIdTypeIds(loadActiveDefaults)
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val animalRepo = AnimalRepositoryImpl(databaseHandler, defSettingsRepo)
                 val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 TissueSampleViewModel(

@@ -54,7 +54,9 @@ class SelectEvaluationDialogFragment : SelectItemDialogFragment<ItemEntry>(
                 private val loadDefaultUserInfo = LoadDefaultUserInfo(
                     LoadActiveDefaultSettings(
                         activeDefaultSettings = ActiveDefaultSettings.from(appContext),
-                        defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                        defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                            databaseHandler, ActiveDefaultSettings.from(appContext)
+                        )
                     )
                 )
                 override suspend fun queryItems(filterText: String): List<ItemEntry> {

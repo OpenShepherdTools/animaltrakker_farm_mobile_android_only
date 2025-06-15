@@ -207,10 +207,12 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
             OptAgRamBreedingSoundnessViewModel::class.java -> {
                 val databaseHandler = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(appContext)
+                )
+                val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefaultSettings = ActiveDefaultSettings(sharedPreferences)
-                val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
                 val loadActiveDefaultSettings = LoadActiveDefaultSettings(
                     activeDefaultSettings,
                     defaultSettingsRepo

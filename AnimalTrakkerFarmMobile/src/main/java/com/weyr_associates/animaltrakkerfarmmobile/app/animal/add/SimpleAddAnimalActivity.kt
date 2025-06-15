@@ -371,7 +371,10 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
             SimpleAddAnimalViewModel::class.java -> {
                 val dbh = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
-                val animalRepo = AnimalRepositoryImpl(dbh)
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(
+                    dbh, ActiveDefaultSettings.from(appContext)
+                )
+                val animalRepo = AnimalRepositoryImpl(dbh, defSettingsRepo)
                 val idTypeRepo = IdTypeRepositoryImpl(dbh)
                 val idColorRepo = IdColorRepositoryImpl(dbh)
                 val idLocationRepo = IdLocationRepositoryImpl(dbh)
@@ -379,7 +382,6 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                 val activeDefSettings = ActiveDefaultSettings(
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )
-                val defSettingsRepo = DefaultSettingsRepositoryImpl(dbh)
                 val loadActiveDefaultSettings = LoadActiveDefaultSettings(
                     activeDefaultSettings = activeDefSettings,
                     defSettingsRepo

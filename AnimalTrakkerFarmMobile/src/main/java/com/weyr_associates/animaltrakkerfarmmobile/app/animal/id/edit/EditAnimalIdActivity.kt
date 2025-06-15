@@ -208,7 +208,9 @@ class EditAnimalIdActivity : AppCompatActivity() {
                 EditAnimalIdViewModel::class.java -> {
                     val databaseHandler = DatabaseManager.getInstance(appContext)
                         .createDatabaseHandler()
-                    val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                    val defSettingsRepo = DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext)
+                    )
                     val activeDefaultSettings = ActiveDefaultSettings(
                         PreferenceManager.getDefaultSharedPreferences(appContext)
                     )
@@ -216,7 +218,7 @@ class EditAnimalIdActivity : AppCompatActivity() {
                         activeDefaultSettings = activeDefaultSettings,
                         defaultSettingsRepo = defSettingsRepo
                     )
-                    val animalRepository = AnimalRepositoryImpl(databaseHandler)
+                    val animalRepository = AnimalRepositoryImpl(databaseHandler, defSettingsRepo)
                     val idTypeRepository = IdTypeRepositoryImpl(databaseHandler)
                     val scrapieFlockRepository = ScrapieFlockRepositoryImpl(databaseHandler)
                     @Suppress("UNCHECKED_CAST")
