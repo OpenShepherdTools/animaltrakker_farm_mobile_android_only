@@ -273,7 +273,7 @@ class AddOffspring(
         timeStamp: LocalDateTime
     ): String {
         val damName = animalRepository.queryAnimalName(damId)?.name ?: "Unknown"
-        val sex = requireNotNull(sexRepository.querySex(sexId))
+        val sex = requireNotNull(sexRepository.querySexById(sexId))
         val flockPrefix = registryCompanyId?.let {
             animalRepository.queryAnimalFlockPrefix(damId, registryCompanyId)
         } ?: ""

@@ -56,7 +56,7 @@ class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
             return object : EntityItemDataSource<Sex>(appContext) {
                 private val sexRepo = SexRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<Sex> {
-                    return sexRepo.querySexes(speciesId).filterByName(filterText)
+                    return sexRepo.querySexesForSpeciesId(speciesId).filterByName(filterText)
                 }
             }
         }

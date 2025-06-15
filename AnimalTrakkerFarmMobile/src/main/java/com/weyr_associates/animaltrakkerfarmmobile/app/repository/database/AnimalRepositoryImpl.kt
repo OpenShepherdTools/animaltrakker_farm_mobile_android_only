@@ -37,6 +37,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalI
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalMovementHistory
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryLatestAnimalMovement
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.querySpeciesById
 import com.weyr_associates.animaltrakkerfarmmobile.database.sql.OwnerUnion
 import com.weyr_associates.animaltrakkerfarmmobile.database.sql.readIdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalAlertTable
@@ -73,7 +74,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCodonT
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticHornTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdColorTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdLocationTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdRemoveReasonTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.PredefinedNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ScrapieFlockNumberTable
@@ -540,12 +540,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override fun queryAnimalSpecies(animalId: EntityId): Species? {
         return queryAnimalSpeciesId(animalId)?.let { speciesId ->
-            databaseHandler.readableDatabase.rawQuery(
-                SpeciesTable.Sql.SQL_QUERY_SPECIES_BY_ID,
-                arrayOf(speciesId.toString())
-            ).use { cursor ->
-                cursor.readFirstItem(SpeciesTable::speciesFromCursor)
-            }
+            databaseHandler.readableDatabase.querySpeciesById(speciesId)
         }
     }
 

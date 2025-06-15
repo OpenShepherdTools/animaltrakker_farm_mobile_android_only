@@ -275,7 +275,7 @@ class AddOffspringViewModel(
     }
 
     fun selectSex(sex: Sex) {
-        if (sex.speciesId == Species.ID_SHEEP) {
+        if (sex.species.id == Species.ID_SHEEP) {
             _selectedSex.update { sex }
         }
     }

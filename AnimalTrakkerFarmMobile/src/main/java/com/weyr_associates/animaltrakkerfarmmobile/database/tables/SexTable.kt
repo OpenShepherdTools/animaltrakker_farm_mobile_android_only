@@ -1,29 +1,12 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database.tables
 
-import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.Column
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SexTable.Columns
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.TableSpec
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.getInt
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.getString
-import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SexTable.Columns
 
 object SexTable : TableSpec<Columns> {
 
     const val NAME = "sex_table"
-
-    fun sexFromCursor(cursor: Cursor): Sex {
-        return Sex(
-            id = cursor.getEntityId(Columns.ID),
-            name = cursor.getString(Columns.NAME),
-            abbreviation = cursor.getString(Columns.ABBREVIATION),
-            standard = cursor.getString(Columns.STANDARD),
-            standardAbbreviation = cursor.getString(Columns.STANDARD_ABBREVIATION),
-            order = cursor.getInt(Columns.ORDER),
-            speciesId = cursor.getEntityId(Columns.SPECIES_ID)
-        )
-    }
 
     object Columns {
         val ID = Column.NotNull("id_sexid")
