@@ -5,6 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.EmitsAnimalAlerts
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.extractAnimalAlertEvents
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.drug.AnimalDrugHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.evaluation.AnimalEvaluationsHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.notes.AnimalNotesViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueSampleHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueTestHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channel.eventEmitter
