@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
+import com.weyr_associates.animaltrakkerfarmmobile.model.BreedingSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
@@ -143,6 +144,15 @@ interface AnimalRepository {
         methodId: EntityId,
         timeStamp: LocalDateTime
     )
+
+    suspend fun queryBreedingSummaryForAnimal(animalId: EntityId): BreedingSummary?
+    fun breedingSummaryForAnimal(animalId: EntityId): Flow<BreedingSummary?>
+
+    suspend fun queryBreedingSummaryForSire(sireId: EntityId): BreedingSummary?
+    fun breedingSummaryForSire(sireId: EntityId): Flow<BreedingSummary?>
+
+    suspend fun queryBreedingSummaryForDam(damId: EntityId): BreedingSummary?
+    fun breedingSummaryForDam(damId: EntityId): Flow<BreedingSummary?>
 
     suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreedingHistoryEntry>
 

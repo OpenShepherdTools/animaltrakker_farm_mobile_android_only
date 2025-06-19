@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.history
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.location
 
 import android.annotation.SuppressLint
 import android.os.Bundle

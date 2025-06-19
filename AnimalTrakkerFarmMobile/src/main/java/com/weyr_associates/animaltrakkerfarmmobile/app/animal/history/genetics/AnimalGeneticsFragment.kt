@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.animal.history
+package com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.genetics
 
 import android.os.Bundle
 import android.view.LayoutInflater

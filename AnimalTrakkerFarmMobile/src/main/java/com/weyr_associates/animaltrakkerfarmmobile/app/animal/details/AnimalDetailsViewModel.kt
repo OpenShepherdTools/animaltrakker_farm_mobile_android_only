@@ -3,14 +3,15 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.details
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationsHistoryViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalIdHistoryViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalLocationTimelineViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueSampleHistoryViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueTestHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.summary.AnimalBreedingSummaryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.drug.AnimalDrugHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.evaluation.AnimalEvaluationsHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.genetics.AnimalGeneticsViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.id.AnimalIdHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.location.AnimalLocationTimelineViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.notes.AnimalNotesViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueSampleHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueTestHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
@@ -22,6 +23,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteri
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLocationEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthEvent
+import com.weyr_associates.animaltrakkerfarmmobile.model.BreedingSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Gap
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
@@ -55,7 +57,8 @@ class AnimalDetailsViewModel(
     AnimalTissueTestHistoryViewModelContract,
     AnimalEvaluationsHistoryViewModelContract,
     AnimalLocationTimelineViewModelContract,
-    AnimalIdHistoryViewModelContract
+    AnimalIdHistoryViewModelContract,
+    AnimalBreedingSummaryViewModelContract
 {
     sealed interface AnimalDetailsState
     data object AnimalDetailsLoading : AnimalDetailsState
@@ -105,6 +108,9 @@ class AnimalDetailsViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     override val animalIdHistory: StateFlow<List<IdInfo>?> = animalRepository.animalIdHistory(animalId)
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
+
+    override val animalBreedingSummary: StateFlow<BreedingSummary?> = animalRepository.breedingSummaryForAnimal(animalId)
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     private suspend fun <T> mapFromAnimalDetailsState(

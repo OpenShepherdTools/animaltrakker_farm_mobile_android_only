@@ -50,7 +50,9 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
         )
         loadActiveDefaultSettingsInfo = LoadActiveDefaultSettingsInfo(
             activeDefaultSettings,
-            DefaultSettingsRepositoryImpl(databaseHandler)
+            DefaultSettingsRepositoryImpl(
+                databaseHandler, ActiveDefaultSettings.from(requireContext())
+            )
         )
         saveActiveDefaultSettings = SaveActiveDefaultSettings(
             activeDefaultSettings

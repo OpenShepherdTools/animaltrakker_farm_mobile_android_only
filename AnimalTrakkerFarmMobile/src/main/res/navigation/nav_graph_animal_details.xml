@@ -43,4 +43,8 @@
         android:id="@+id/nav_dst_animal_id_history"
         android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.details.AnimalDetailsIdHistoryFragment"
         android:label="@string/text_title_id_history"/>
+    <fragment
+        android:id="@+id/nav_dst_animal_breeding_summary"
+        android:name="com.weyr_associates.animaltrakkerfarmmobile.app.animal.details.AnimalDetailsBreedingSummaryFragment"
+        android:label="@string/text_title_breeding_summary"/>
 </navigation>

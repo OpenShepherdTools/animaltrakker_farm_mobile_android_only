@@ -14,7 +14,9 @@ class LoadActiveDefaultSettings(
         fun from(context: Context, databaseHandler: DatabaseHandler): LoadActiveDefaultSettings {
             return LoadActiveDefaultSettings(
                 ActiveDefaultSettings.from(context.applicationContext),
-                DefaultSettingsRepositoryImpl(databaseHandler)
+                DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(context.applicationContext)
+                )
             )
         }
     }

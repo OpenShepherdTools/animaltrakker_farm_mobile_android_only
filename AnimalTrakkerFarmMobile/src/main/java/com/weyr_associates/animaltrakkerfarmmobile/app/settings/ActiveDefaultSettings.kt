@@ -7,6 +7,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 
 class ActiveDefaultSettings(private val preferences: SharedPreferences) {
     companion object {
@@ -16,6 +19,19 @@ class ActiveDefaultSettings(private val preferences: SharedPreferences) {
         }
 
         const val PREFS_KEY_ACTIVE_DEFAULT_SETTINGS_ID = "ACTIVE_DEFAULT_SETTINGS_ID"
+    }
+
+    fun activeDefaultsSettingId(): Flow<EntityId> = callbackFlow {
+        val sharedPrefsCallback = SharedPreferences.OnSharedPreferenceChangeListener { sharedPrefs, key ->
+            if (key == PREFS_KEY_ACTIVE_DEFAULT_SETTINGS_ID) {
+                trySend(loadActiveDefaultSettingsId())
+            }
+        }
+        preferences.registerOnSharedPreferenceChangeListener(sharedPrefsCallback)
+        send(loadActiveDefaultSettingsId())
+        awaitClose {
+            preferences.unregisterOnSharedPreferenceChangeListener(sharedPrefsCallback)
+        }
     }
 
     fun loadActiveDefaultSettingsId(): EntityId {

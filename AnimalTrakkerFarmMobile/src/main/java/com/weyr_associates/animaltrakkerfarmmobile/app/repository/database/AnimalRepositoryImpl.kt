@@ -5,6 +5,7 @@ import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.awaitAll
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DefaultSettingsRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl.Companion.QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.Column
@@ -37,6 +38,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalI
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalMovementHistory
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryLatestAnimalMovement
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryOffspringCountBySexForDam
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryOffspringCountBySexForSire
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryOffspringOfDam
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryOffspringOfSire
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.querySexIdForAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.querySpeciesById
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryWeanedCountBySexForDam
 import com.weyr_associates.animaltrakkerfarmmobile.database.sql.OwnerUnion
 import com.weyr_associates.animaltrakkerfarmmobile.database.sql.readIdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalAlertTable
@@ -73,7 +81,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCodonT
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticHornTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdColorTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdLocationTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdRemoveReasonTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.PredefinedNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ScrapieFlockNumberTable
@@ -110,6 +117,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreederInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.BreedingSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.CoatColorCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
@@ -152,6 +160,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -159,7 +169,10 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : AnimalRepository {
+class AnimalRepositoryImpl(
+    private val databaseHandler: DatabaseHandler,
+    private val defaultSettingsRepository: DefaultSettingsRepository
+) : AnimalRepository {
 
     private val notifyTopicChanges = MutableSharedFlow<TopicChange>(
         extraBufferCapacity = TOPIC_NOTIFICATION_EXTRA_BUFFER_CAP
@@ -540,12 +553,7 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
 
     override fun queryAnimalSpecies(animalId: EntityId): Species? {
         return queryAnimalSpeciesId(animalId)?.let { speciesId ->
-            databaseHandler.readableDatabase.rawQuery(
-                SpeciesTable.Sql.SQL_QUERY_SPECIES_BY_ID,
-                arrayOf(speciesId.toString())
-            ).use { cursor ->
-                cursor.readFirstItem(SpeciesTable::speciesFromCursor)
-            }
+            databaseHandler.readableDatabase.querySpeciesById(speciesId)
         }
     }
 
@@ -803,6 +811,83 @@ class AnimalRepositoryImpl(private val databaseHandler: DatabaseHandler) : Anima
             }
         }
     }
+
+    override suspend fun queryBreedingSummaryForAnimal(animalId: EntityId): BreedingSummary? {
+        return databaseHandler.readableDatabase.run {
+            querySexIdForAnimal(animalId)?.let {
+                when {
+                    Sex.isMale(it) || Sex.isCastrate(it) -> {
+                        queryBreedingSummaryForSire(animalId)
+                    }
+                    Sex.isFemale(it) -> {
+                        queryBreedingSummaryForDam(animalId)
+                    }
+                    else -> null
+                }
+            }
+        }
+    }
+
+    override fun breedingSummaryForAnimal(animalId: EntityId): Flow<BreedingSummary?> {
+        return databaseHandler.readableDatabase.run {
+            querySexIdForAnimal(animalId)?.let {
+                when {
+                    Sex.isMale(it) || Sex.isCastrate(it) -> {
+                        breedingSummaryForSire(animalId)
+                    }
+                    Sex.isFemale(it) -> {
+                        breedingSummaryForDam(animalId)
+                    }
+                    else -> flowOf(null)
+                }
+            } ?: flowOf(null)
+        }
+    }
+
+    override suspend fun queryBreedingSummaryForSire(sireId: EntityId): BreedingSummary? {
+        return queryBreedingSummaryForSire(sireId, defaultSettingsRepository.queryActiveDefaultSettings().registryCompanyId)
+    }
+
+    private suspend fun queryBreedingSummaryForSire(sireId: EntityId, registryCompanyId: EntityId?): BreedingSummary? {
+        return databaseHandler.readableDatabase.run {
+            awaitAll(
+                withContext(Dispatchers.IO) { async { queryOffspringCountBySexForSire(sireId) } },
+                withContext(Dispatchers.IO) { async { queryOffspringOfSire(sireId, registryCompanyId) } }
+            ) { born, offspring -> BreedingSummary(born = born, weaned = emptyList(), offspring = offspring) }
+        }
+    }
+
+    override fun breedingSummaryForSire(sireId: EntityId): Flow<BreedingSummary?> =
+        defaultSettingsRepository.activeDefaultSettings().flatMapLatest { defaultSettings ->
+            createQueryFlowFor(
+                pertinentTopics = topicChange(sireId) { add(Topic.Animal.OFFSPRING) },
+                queryBlock = { queryBreedingSummaryForSire(sireId, defaultSettings.registryCompanyId) }
+            )
+        }
+
+    override suspend fun queryBreedingSummaryForDam(damId: EntityId): BreedingSummary? {
+        return queryBreedingSummaryForDam(damId, defaultSettingsRepository.queryActiveDefaultSettings().registryCompanyId)
+    }
+
+    private suspend fun queryBreedingSummaryForDam(damId: EntityId, registryCompanyId: EntityId?): BreedingSummary? {
+        return databaseHandler.readableDatabase.run {
+            awaitAll(
+                withContext(Dispatchers.IO) { async { queryOffspringCountBySexForDam(damId) } },
+                withContext(Dispatchers.IO) { async { queryWeanedCountBySexForDam(damId) } },
+                withContext(Dispatchers.IO) { async { queryOffspringOfDam(damId, registryCompanyId) } }
+            ) { born, weaned, offspring ->
+                BreedingSummary(born = born, weaned = weaned, offspring = offspring)
+            }
+        }
+    }
+
+    override fun breedingSummaryForDam(damId: EntityId): Flow<BreedingSummary?> =
+        defaultSettingsRepository.activeDefaultSettings().flatMapLatest { defaultSettings ->
+            createQueryFlowFor(
+                pertinentTopics = topicChange(damId) { add(Topic.Animal.OFFSPRING) },
+                queryBlock = { queryBreedingSummaryForDam(damId, defaultSettings.registryCompanyId) }
+            )
+        }
 
     override suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreedingHistoryEntry> {
         return withContext(Dispatchers.IO) {

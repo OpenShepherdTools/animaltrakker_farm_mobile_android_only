@@ -42,6 +42,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.evalTraitOptionSel
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.geneticCoatColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.rearTypeItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdConfigs
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultWeightUnits
@@ -309,11 +310,13 @@ class AddOffspringActivity : AppCompatActivity() {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             val databaseHandler = DatabaseManager.getInstance(appContext)
                 .createDatabaseHandler()
-            val animalRepo = AnimalRepositoryImpl(databaseHandler)
+            val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                databaseHandler, ActiveDefaultSettings.from(appContext)
+            )
+            val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
             val sexRepo = SexRepositoryImpl(databaseHandler)
             val unitsRepo = UnitOfMeasureRepositoryImpl(databaseHandler)
             val evaluationRepo = EvaluationRepositoryImpl(databaseHandler)
-            val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
             val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
             val idColorRepo = IdColorRepositoryImpl(databaseHandler)
             val idLocationRepo = IdLocationRepositoryImpl(databaseHandler)

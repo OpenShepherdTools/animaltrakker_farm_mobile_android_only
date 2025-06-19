@@ -4,6 +4,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 
 interface SexRepository {
-    fun querySexes(speciesId: EntityId): List<Sex>
-    fun querySex(id: EntityId): Sex?
+    fun querySexesForSpeciesId(speciesId: EntityId): List<Sex>
+    fun querySexById(id: EntityId): Sex?
 }

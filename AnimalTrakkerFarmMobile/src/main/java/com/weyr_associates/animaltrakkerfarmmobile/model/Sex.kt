@@ -11,7 +11,7 @@ data class Sex(
     val standard: String,
     val standardAbbreviation: String,
     val order: Int,
-    val speciesId: EntityId
+    val species: Species
 ) : Parcelable, HasIdentity, HasName, HasAbbreviation {
 
     companion object {

@@ -382,7 +382,9 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
             ManageAnimalIdsViewModel::class.java -> {
                 val databaseHandler = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
-                val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(appContext)
+                )
                 val activeDefaultSettings = ActiveDefaultSettings(
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )
@@ -390,7 +392,7 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
                     activeDefaultSettings = activeDefaultSettings,
                     defaultSettingsRepo = defSettingsRepo
                 )
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val animalRepo = AnimalRepositoryImpl(databaseHandler, defSettingsRepo)
                 val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 ManageAnimalIdsViewModel(

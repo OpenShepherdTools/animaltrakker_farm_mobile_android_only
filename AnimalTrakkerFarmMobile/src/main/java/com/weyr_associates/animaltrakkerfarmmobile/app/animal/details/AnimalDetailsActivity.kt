@@ -24,22 +24,24 @@ import androidx.navigation.ui.setupWithNavController
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalDrugHistoryViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationHistoryFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalEvaluationsHistoryViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalGeneticsViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalIdHistoryFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalIdHistoryViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalLocationTimelineFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalLocationTimelineViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalNotesViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueSampleHistoryFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueSampleHistoryViewModelContract
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueTestHistoryFragment
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalTissueTestHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.summary.AnimalBreedingSummaryFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.summary.AnimalBreedingSummaryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.drug.AnimalDrugHistoryFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.drug.AnimalDrugHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.evaluation.AnimalEvaluationHistoryFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.evaluation.AnimalEvaluationsHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.genetics.AnimalGeneticsFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.genetics.AnimalGeneticsViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.id.AnimalIdHistoryFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.id.AnimalIdHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.location.AnimalLocationTimelineFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.location.AnimalLocationTimelineViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.notes.AnimalNotesFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.notes.AnimalNotesViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueSampleHistoryFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueSampleHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueTestHistoryFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueTestHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalDetailedInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
@@ -47,7 +49,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.toggle
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.PremiseRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalDetailsBinding
@@ -283,6 +287,16 @@ class AnimalDetailsIdHistoryFragment : AnimalIdHistoryFragment() {
             }
 }
 
+class AnimalDetailsBreedingSummaryFragment : AnimalBreedingSummaryFragment() {
+    override val viewModel: AnimalBreedingSummaryViewModelContract
+        by activityViewModels<AnimalDetailsViewModel> {
+            ViewModelFactory(
+                requireContext(),
+                extractAnimalIdFrom(requireActivity())
+            )
+        }
+}
+
 private class ViewModelFactory(context: Context, private val animalId: EntityId) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
@@ -292,7 +306,10 @@ private class ViewModelFactory(context: Context, private val animalId: EntityId)
             AnimalDetailsViewModel::class.java -> {
                 val databaseHandler = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(appContext)
+                )
+                val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
                 val premiseRepo = PremiseRepositoryImpl(databaseHandler)
                 val loadActiveDefaults = LoadActiveDefaultSettings.from(appContext, databaseHandler)
                 @Suppress("UNCHECKED_CAST")

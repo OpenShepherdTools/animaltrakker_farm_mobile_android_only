@@ -12,6 +12,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAddAnimalAlertBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
@@ -71,7 +73,10 @@ class AddAnimalAlertActivity : AppCompatActivity() {
             try {
                 DatabaseManager.getInstance(this@AddAnimalAlertActivity)
                     .createDatabaseHandler().use { databaseHandler ->
-                        AnimalRepositoryImpl(databaseHandler).run {
+                        val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                            databaseHandler, ActiveDefaultSettings.from(this@AddAnimalAlertActivity)
+                        )
+                        AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo).run {
                             addAlertForAnimal(
                                 animalId,
                                 binding.inputAnimalAlert.text.toString().trim(),

@@ -38,7 +38,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
-import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -270,7 +269,7 @@ class SimpleAddAnimalViewModel(
             }
         }
         val sexDeferred = viewModelScope.async {
-            sexRepo.querySex(defaults.sexId)
+            sexRepo.querySexById(defaults.sexId)
         }
 
         val idType1Deferred = viewModelScope.async {

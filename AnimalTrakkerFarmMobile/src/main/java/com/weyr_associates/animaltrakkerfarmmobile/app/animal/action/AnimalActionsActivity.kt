@@ -574,10 +574,12 @@ class AnimalActionsActivity : AppCompatActivity() {
                 AnimalActionsViewModel::class.java -> {
                     val databaseHandler = DatabaseManager.getInstance(appContext)
                         .createDatabaseHandler()
-                    val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                    val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext)
+                    )
+                    val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
                     val drugRepo = DrugRepositoryImpl(databaseHandler)
                     val unitsRepo = UnitOfMeasureRepositoryImpl(databaseHandler)
-                    val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
                     val activeDefaultSettings = ActiveDefaultSettings(
                         PreferenceManager.getDefaultSharedPreferences(appContext)
                     )

@@ -73,7 +73,9 @@ class SelectPredefinedNoteDialogFragment : SelectItemDialogFragment<PredefinedNo
                 private val repo = PredefinedNoteRepositoryImpl(databaseHandler)
                 private val loadActiveDefaultSettings: LoadActiveDefaultSettings = LoadActiveDefaultSettings(
                     activeDefaultSettings = ActiveDefaultSettings.from(appContext),
-                    defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                    defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext)
+                    )
                 )
                 override suspend fun queryItems(filterText: String): List<PredefinedNote> {
                     val (userId, userType) = loadUserInfo()
