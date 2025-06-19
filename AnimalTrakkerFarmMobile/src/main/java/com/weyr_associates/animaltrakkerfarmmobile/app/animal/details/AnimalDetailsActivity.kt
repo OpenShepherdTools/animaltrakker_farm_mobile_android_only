@@ -24,6 +24,8 @@ import androidx.navigation.ui.setupWithNavController
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.details.AnimalBreedingDetailsFragment
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.details.AnimalBreedingDetailsViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.summary.AnimalBreedingSummaryFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.summary.AnimalBreedingSummaryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.drug.AnimalDrugHistoryFragment
@@ -289,6 +291,16 @@ class AnimalDetailsIdHistoryFragment : AnimalIdHistoryFragment() {
 
 class AnimalDetailsBreedingSummaryFragment : AnimalBreedingSummaryFragment() {
     override val viewModel: AnimalBreedingSummaryViewModelContract
+        by activityViewModels<AnimalDetailsViewModel> {
+            ViewModelFactory(
+                requireContext(),
+                extractAnimalIdFrom(requireActivity())
+            )
+        }
+}
+
+class AnimalDetailsBreedingDetailsFragment : AnimalBreedingDetailsFragment() {
+    override val viewModel: AnimalBreedingDetailsViewModelContract
         by activityViewModels<AnimalDetailsViewModel> {
             ViewModelFactory(
                 requireContext(),

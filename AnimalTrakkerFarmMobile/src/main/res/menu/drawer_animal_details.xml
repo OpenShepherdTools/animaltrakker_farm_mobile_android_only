@@ -42,6 +42,9 @@
                 <item
                     android:id="@id/nav_dst_animal_breeding_summary"
                     android:title="@string/text_title_breeding_summary"/>
+                <item
+                    android:id="@id/nav_dst_animal_breeding_details"
+                    android:title="@string/text_title_breeding_details"/>
             </group>
         </menu>
     </item>

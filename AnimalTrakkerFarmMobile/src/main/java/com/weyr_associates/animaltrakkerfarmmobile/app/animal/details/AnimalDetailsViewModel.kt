@@ -3,6 +3,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.details
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.details.AnimalBreedingDetailsViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.summary.AnimalBreedingSummaryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.drug.AnimalDrugHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.evaluation.AnimalEvaluationsHistoryViewModelContract
@@ -58,7 +59,8 @@ class AnimalDetailsViewModel(
     AnimalEvaluationsHistoryViewModelContract,
     AnimalLocationTimelineViewModelContract,
     AnimalIdHistoryViewModelContract,
-    AnimalBreedingSummaryViewModelContract
+    AnimalBreedingSummaryViewModelContract,
+    AnimalBreedingDetailsViewModelContract
 {
     sealed interface AnimalDetailsState
     data object AnimalDetailsLoading : AnimalDetailsState
