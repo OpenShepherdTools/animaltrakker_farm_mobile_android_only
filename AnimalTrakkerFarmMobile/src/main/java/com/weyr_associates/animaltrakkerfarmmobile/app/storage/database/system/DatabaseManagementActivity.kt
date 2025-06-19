@@ -72,7 +72,6 @@ class DatabaseManagementActivity : AppCompatActivity() {
         }
         with(binding.btnLoadSeedDatabase) {
             setOnClickListener { confirmLoadSeedDatabase() }
-            isGone = !BuildConfig.DEBUG
         }
         //TODO: Re-enable once this feature is complete.
         binding.btnBackupDbToUsbDrive.deactivate()
