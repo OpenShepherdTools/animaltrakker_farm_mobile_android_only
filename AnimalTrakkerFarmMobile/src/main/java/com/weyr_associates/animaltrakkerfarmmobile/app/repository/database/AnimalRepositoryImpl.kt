@@ -661,7 +661,8 @@ class AnimalRepositoryImpl(
                 SQL_QUERY_ANIMAL_NOTE_HISTORY,
                 arrayOf(animalId.toString())
             ).use { cursor ->
-                cursor.readAllItems(::animalNoteFromCursor)
+                cursor.readAllItems(::animalNotesFromCursor)
+                    .flatten()
             }
         }
     }
@@ -3407,21 +3408,44 @@ class AnimalRepositoryImpl(
             )
         }
 
-        private fun animalNoteFromCursor(cursor: Cursor): AnimalNote {
+        private fun animalNotesFromCursor(cursor: Cursor): List<AnimalNote> {
+
+            val id = cursor.getEntityId(AnimalNoteTable.Columns.ID)
+            val animalId = cursor.getInt(AnimalNoteTable.Columns.ANIMAL_ID)
             val noteText = cursor.getOptString(AnimalNoteTable.Columns.NOTE_TEXT)
             val predefinedNoteId = cursor.getOptEntityId(AnimalNoteTable.Columns.PREDEFINED_NOTE_ID)
             val predefinedNoteText = cursor.getOptString(PredefinedNoteTable.Columns.NOTE_TEXT)
-            return AnimalNote(
-                id = cursor.getEntityId(AnimalNoteTable.Columns.ID),
-                animalId = cursor.getInt(AnimalNoteTable.Columns.ANIMAL_ID),
-                noteText = when {
-                    predefinedNoteId != null && predefinedNoteText != null -> predefinedNoteText
-                    else -> noteText
-                } ?: "",
-                noteDate = cursor.getLocalDate(AnimalNoteTable.Columns.NOTE_DATE),
-                noteTime = cursor.getLocalTime(AnimalNoteTable.Columns.NOTE_TIME),
-                predefinedNoteId = predefinedNoteId
-            )
+            val noteDate = cursor.getLocalDate(AnimalNoteTable.Columns.NOTE_DATE)
+            val noteTime = cursor.getLocalTime(AnimalNoteTable.Columns.NOTE_TIME)
+
+            val individualNotes = mutableListOf<AnimalNote>()
+
+            if (noteText != null) {
+                individualNotes.add(
+                    AnimalNote(
+                        id = id,
+                        animalId = animalId,
+                        noteText = noteText,
+                        noteDate = noteDate,
+                        noteTime = noteTime,
+                        predefinedNoteId = null
+                    )
+                )
+            }
+            if (predefinedNoteId != null && predefinedNoteText != null) {
+                individualNotes.add(
+                    AnimalNote(
+                        id = id,
+                        animalId = animalId,
+                        noteText = predefinedNoteText,
+                        noteDate = noteDate,
+                        noteTime = noteTime,
+                        predefinedNoteId = predefinedNoteId
+                    )
+                )
+            }
+
+            return individualNotes
         }
 
         private fun animalDrugEventFromCursor(cursor: Cursor): AnimalDrugEvent {
