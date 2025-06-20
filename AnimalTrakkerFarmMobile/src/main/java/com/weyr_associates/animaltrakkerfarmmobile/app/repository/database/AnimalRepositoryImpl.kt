@@ -3420,7 +3420,7 @@ class AnimalRepositoryImpl(
 
             val individualNotes = mutableListOf<AnimalNote>()
 
-            if (noteText != null) {
+            if (!noteText.isNullOrBlank()) {
                 individualNotes.add(
                     AnimalNote(
                         id = id,
