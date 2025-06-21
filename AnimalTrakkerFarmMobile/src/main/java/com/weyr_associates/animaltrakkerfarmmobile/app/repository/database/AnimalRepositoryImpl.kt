@@ -817,10 +817,10 @@ class AnimalRepositoryImpl(
         return databaseHandler.readableDatabase.run {
             querySexIdForAnimal(animalId)?.let {
                 when {
-                    Sex.isMale(it) || Sex.isCastrate(it) -> {
+                    Sex.isOrWasMale(it) -> {
                         queryBreedingSummaryForSire(animalId)
                     }
-                    Sex.isFemale(it) -> {
+                    Sex.isOrWasFemale(it) -> {
                         queryBreedingSummaryForDam(animalId)
                     }
                     else -> null
@@ -833,10 +833,10 @@ class AnimalRepositoryImpl(
         return databaseHandler.readableDatabase.run {
             querySexIdForAnimal(animalId)?.let {
                 when {
-                    Sex.isMale(it) || Sex.isCastrate(it) -> {
+                    Sex.isOrWasMale(it) -> {
                         breedingSummaryForSire(animalId)
                     }
-                    Sex.isFemale(it) -> {
+                    Sex.isOrWasFemale(it) -> {
                         breedingSummaryForDam(animalId)
                     }
                     else -> flowOf(null)
