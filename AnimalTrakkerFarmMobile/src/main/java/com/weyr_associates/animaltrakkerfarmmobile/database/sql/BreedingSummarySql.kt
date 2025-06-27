@@ -24,6 +24,7 @@ fun Cursor.readBreedingSummaryOffspring(colQualifier: String? = null): BreedingS
     return BreedingSummary.Offspring(
         animalId = getEntityId(AnimalTable.Columns.ID.qualifiedBy(colQualifier)),
         name = getString(AnimalTable.Columns.NAME.qualifiedBy(colQualifier)),
+        sex = readSex(colQualifier),
         birthDate = getOptLocalDate(AnimalTable.Columns.BIRTH_DATE.qualifiedBy(colQualifier)),
         birthTime = getOptLocalTime(AnimalTable.Columns.BIRTH_TIME.qualifiedBy(colQualifier)),
         registrationNumber = getOptString(AnimalRegistrationTable.Columns.REGISTRATION_NUMBER.qualifiedBy(colQualifier)),

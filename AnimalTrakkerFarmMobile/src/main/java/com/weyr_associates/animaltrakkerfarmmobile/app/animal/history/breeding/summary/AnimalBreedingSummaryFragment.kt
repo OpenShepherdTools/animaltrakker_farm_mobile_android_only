@@ -151,6 +151,7 @@ abstract class AnimalBreedingSummaryFragment : Fragment(R.layout.fragment_breedi
             binding.textBirthTime.text = offspring.birthTime?.formatForDisplay() ?: "???"
             binding.textAnimalName.text = offspring.flockPrefix?.let { "$it ${offspring.name}" }
                 ?: offspring.name
+            binding.textSexName.text = offspring.sex.name
             binding.textRegistrationNumber.text = offspring.registrationNumber ?: ""
             binding.textRegistrationNumber.isVisible = offspring.registrationNumber != null
             binding.root.setOnClickListener { onOffspringClickedListener(offspring) }

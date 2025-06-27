@@ -25,6 +25,7 @@ data class BreedingSummary(
     data class Offspring(
         val animalId: EntityId,
         val name: String,
+        val sex: Sex,
         val birthDate: LocalDate?,
         val birthTime: LocalTime?,
         val registrationNumber: String?,

@@ -94,7 +94,8 @@ private val QUERY_OFFSPRING get() = """
     |SELECT
     |${AnimalTable.project { arrayOf(ID, NAME, BIRTH_DATE, BIRTH_TIME) }},
     |${AnimalRegistrationTable.project { arrayOf(REGISTRATION_NUMBER) } },
-    |${FlockPrefixTable.project { arrayOf(PREFIX) }}
+    |${FlockPrefixTable.project { arrayOf(PREFIX) }},
+    |${projectionForSexModel()}
     |FROM ${AnimalTable.NAME}
     |${AnimalFlockPrefixTable.join(
         joinType = JoinType.OUTER_LEFT,
@@ -117,6 +118,7 @@ private val QUERY_OFFSPRING get() = """
     |) AS ${AnimalRegistrationTable.NAME} ON
     |   ${AnimalRegistrationTable.NAME}.${AnimalRegistrationTable.Columns.ANIMAL_ID} =
     |   ${AnimalTable.NAME}.${AnimalTable.Columns.ID}
+    |${joinForSexModel(JoinType.INNER, AnimalTable.NAME, AnimalTable.Columns.SEX_ID)}
 """.trimMargin()
 
 private val ORDER_OFFSPRING get() = """

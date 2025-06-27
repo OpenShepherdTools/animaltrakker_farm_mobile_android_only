@@ -16,6 +16,7 @@
         android:layout_marginTop="@dimen/activity_margin"
         android:layout_marginBottom="@dimen/interior_spacing_margin_half"
         app:layout_constraintHorizontal_chainStyle="spread_inside"
+        app:layout_constraintVertical_chainStyle="packed"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/text_birth_time"
         app:layout_constraintTop_toTopOf="parent"
@@ -32,18 +33,16 @@
         app:layout_constraintStart_toEndOf="@id/text_birth_date"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/text_animal_name"
         tools:text="Birth Time"/>
     <TextView
         style="?atrkkrBasicInfoTextStyle"
         android:id="@+id/text_animal_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_goneMarginBottom="@dimen/activity_margin"
         app:layout_constraintStart_toStartOf="@id/text_birth_date"
         app:layout_constraintEnd_toEndOf="@id/text_birth_time"
         app:layout_constraintTop_toBottomOf="@id/text_birth_date"
-        app:layout_constraintBottom_toTopOf="@id/text_registration_number"
+        app:layout_constraintBottom_toTopOf="@id/text_sex_name"
         tools:text="Animal Name"/>
     <TextView
         style="?atrkkrBasicInfoTextStyle"
@@ -52,8 +51,26 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/activity_margin"
         app:layout_constraintStart_toStartOf="@id/text_birth_date"
+        app:layout_constraintEnd_toStartOf="@id/guideline_midpoint_horizontal"
+        app:layout_constraintTop_toBottomOf="@id/text_animal_name"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="Registration Number"/>
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_midpoint_horizontal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.5"/>
+    <TextView
+        style="?atrkkrBasicInfoTextStyle"
+        android:id="@+id/text_sex_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/activity_margin"
+        android:gravity="end"
+        app:layout_constraintStart_toEndOf="@id/guideline_midpoint_horizontal"
         app:layout_constraintEnd_toEndOf="@id/text_birth_time"
         app:layout_constraintTop_toBottomOf="@id/text_animal_name"
         app:layout_constraintBottom_toBottomOf="parent"
-        tools:text="Animal Name"/>
+        tools:text="Sex Name"/>
 </androidx.constraintlayout.widget.ConstraintLayout>
