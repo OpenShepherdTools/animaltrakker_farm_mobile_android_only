@@ -7,7 +7,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreeders
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalFemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLocationEvent
@@ -25,8 +24,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.MaleBreedingDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.SireInfo
@@ -59,6 +60,8 @@ interface AnimalRepository {
 
     fun queryAnimalIdHistory(animalId: EntityId): List<IdInfo>
     fun animalIdHistory(animalId: EntityId): Flow<List<IdInfo>>
+
+    fun queryAnimalSexId(animalId: EntityId): EntityId?
 
     fun queryAnimalSpecies(animalId: EntityId): Species?
 
@@ -154,13 +157,16 @@ interface AnimalRepository {
     suspend fun queryBreedingSummaryForDam(damId: EntityId): BreedingSummary?
     fun breedingSummaryForDam(damId: EntityId): Flow<BreedingSummary?>
 
+    suspend fun queryBreedingDetailsForSire(sireId: EntityId): MaleBreedingDetails?
+    fun breedingDetailsForSire(sireId: EntityId): Flow<MaleBreedingDetails?>
+
     suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreedingHistoryEntry>
 
-    fun queryFemaleBreedingRecords(animalId: EntityId): List<AnimalFemaleBreeding>
+    fun queryFemaleBreedingRecords(animalId: EntityId): List<FemaleBreeding>
 
-    fun queryFemaleBreedingRecord(femaleBreedingRecordId: EntityId): AnimalFemaleBreeding?
+    fun queryFemaleBreeding(femaleBreedingRecordId: EntityId): FemaleBreeding?
 
-    fun queryFemaleBreedingRecordForBirthdate(animalId: EntityId, birthDate: LocalDate): AnimalFemaleBreeding?
+    fun queryFemaleBreedingForBirthdate(animalId: EntityId, birthDate: LocalDate): FemaleBreeding?
 
     fun addFemaleBreedingRecordForBirthdate(
         animalId: EntityId,

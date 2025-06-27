@@ -729,4 +729,8 @@
     <string name="text_offspring">Offspring</string>
     <string name="text_weaned">Weaned</string>
     <string name="text_title_breeding_details">Breeding Details</string>
+    <string name="text_no_breeding_details_found">No breeding details found</string>
+    <string name="text_date_time_in">Date/Time In</string>
+    <string name="text_date_time_out">Date/Time Out</string>
+    <string name="text_untracked_breeding">Untracked Breeding</string>
 </resources>

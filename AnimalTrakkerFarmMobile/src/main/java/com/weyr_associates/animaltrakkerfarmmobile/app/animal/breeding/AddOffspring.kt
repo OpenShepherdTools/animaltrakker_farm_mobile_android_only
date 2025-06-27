@@ -9,7 +9,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBreed
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalFemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.BirthType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
@@ -18,6 +17,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCalculation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.FlockPrefix
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCharacteristic.CalculationMethod
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -194,7 +194,7 @@ class AddOffspring(
                         timeStamp
                     )
                 }
-                var femaleBreedingRecord = animalRepository.queryFemaleBreedingRecordForBirthdate(damId, birthDate)
+                var femaleBreedingRecord = animalRepository.queryFemaleBreedingForBirthdate(damId, birthDate)
                 val femaleBreedingRecordId = if (femaleBreedingRecord != null) {
                     if (femaleBreedingRecord.birthingDate == null) {
                         animalRepository.updateFemaleBreedingRecordBirthingDate(
@@ -218,7 +218,7 @@ class AddOffspring(
                 } else {
                     animalRepository.addFemaleBreedingRecordForBirthdate(damId, birthDate, birthTime)
                 }
-                femaleBreedingRecord = animalRepository.queryFemaleBreedingRecord(femaleBreedingRecordId)
+                femaleBreedingRecord = animalRepository.queryFemaleBreeding(femaleBreedingRecordId)
                 if (femaleBreedingRecord != null) {
                     val sexAbbrForNotes = if (isStillborn) "S" else sexAbbreviation
                     animalRepository.updateBirthingNotesForFemaleBreedingRecord(
@@ -348,7 +348,7 @@ class AddOffspring(
         damId: EntityId,
         registryCompanyId: EntityId,
         birthDate: LocalDate,
-        femaleBreedingRecord: AnimalFemaleBreeding?,
+        femaleBreedingRecord: FemaleBreeding?,
         defaultFlockPrefixId: EntityId?
     ): FlockPrefix? {
         return if (Company.registryCompanyUsesBreedingDateToDetermineFlockPrefix(registryCompanyId)) {

@@ -1,24 +1,12 @@
 package com.weyr_associates.animaltrakkerfarmmobile.database.tables
 
-import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.Column
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.getInt
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.getString
-import com.weyr_associates.animaltrakkerfarmmobile.model.ServiceType
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.TableSpec
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ServiceTypeTable.Columns
 
-object ServiceTypeTable {
+object ServiceTypeTable : TableSpec<Columns>{
 
     const val NAME = "service_type_table"
-
-    fun serviceTypeFromCursor(cursor: Cursor): ServiceType {
-        return ServiceType(
-            id = cursor.getEntityId(Columns.ID),
-            name = cursor.getString(Columns.NAME),
-            abbreviation = cursor.getString(Columns.ABBREVIATION),
-            order = cursor.getInt(Columns.ORDER)
-        )
-    }
 
     object Columns {
         val ID = Column.NotNull("id_servicetypeid")
@@ -27,6 +15,10 @@ object ServiceTypeTable {
         val ORDER = Column.NotNull("service_type_display_order")
         val CREATED = Column.NotNull("created")
         val MODIFIED = Column.NotNull("modified")
+
+        fun allColumns(): Array<Column> {
+            return arrayOf(ID, NAME, ABBREVIATION, ORDER)
+        }
     }
 
     object Sql {
@@ -38,4 +30,8 @@ object ServiceTypeTable {
             """SELECT * FROM ${NAME}
                 WHERE ${Columns.ID} = ?"""
     }
+
+    override val name: String = NAME
+    override val columns: Columns = Columns
+    override val primaryKeyColumnName: Column.NotNull = Columns.ID
 }
