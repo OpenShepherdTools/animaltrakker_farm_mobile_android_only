@@ -51,12 +51,12 @@ class LoadDefaultIdConfigs(
         }?.let { idType ->
             IdConfig(
                 idType = idType,
-                idColor = idColorRepository.queryIdColor(
-                    defaultSettings.defaultIdColorFromIdType(idTypeId)
-                ),
-                idLocation = idLocationRepository.queryIdLocation(
-                    defaultSettings.defaultIdLocationFromIdType(idTypeId)
-                )
+                idColor = defaultSettings.defaultIdColorFromIdType(idTypeId)?.let {
+                    idColorRepository.queryIdColor(it)
+                },
+                idLocation = defaultSettings.defaultIdLocationFromIdType(idTypeId)?.let {
+                    idLocationRepository.queryIdLocation(it)
+                }
             )
         }
     }

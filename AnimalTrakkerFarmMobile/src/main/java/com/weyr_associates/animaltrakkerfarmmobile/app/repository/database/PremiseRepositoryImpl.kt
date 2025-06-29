@@ -1,63 +1,40 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
-import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.PremiseRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.CompanyPremiseTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.ContactPremiseTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.PremiseTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryPhysicalPremiseForOwner
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryPhysicalPremisesForOwner
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryPremiseById
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryPremiseNicknameForOwner
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
-import com.weyr_associates.animaltrakkerfarmmobile.model.PremiseType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class PremiseRepositoryImpl(private val databaseHandler: DatabaseHandler) : PremiseRepository {
 
-    override suspend fun queryPhysicalPremiseForOwner(ownerId: EntityId, ownerType: Owner.Type): Premise? {
+    override suspend fun queryPremiseById(premiseId: EntityId): Premise? {
         return withContext(Dispatchers.IO) {
-            databaseHandler.readableDatabase.rawQuery(
-                when (ownerType) {
-                    Owner.Type.CONTACT -> SQL_QUERY_CONTACT_CURRENT_PHYSICAL_PREMISE
-                    Owner.Type.COMPANY -> SQL_QUERY_COMPANY_CURRENT_PHYSICAL_PREMISE
-                },
-                arrayOf(ownerId.toString())
-            ).use { cursor -> cursor.readFirstItem(::premiseFromCursor) }
+            databaseHandler.readableDatabase.queryPremiseById(premiseId)
         }
     }
 
-    companion object {
-        const val SQL_QUERY_CONTACT_CURRENT_PHYSICAL_PREMISE =
-            """SELECT ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
-                FROM ${PremiseTable.NAME}
-                INNER JOIN ${ContactPremiseTable.NAME}
-                    ON ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.PREMISE_ID} =
-                        ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
-                WHERE ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.CONTACT_ID} = ?
-                AND (${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_PHYSICAL} OR
-                    ${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_BOTH})
-                AND ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.USAGE_END} = ''
-                ORDER BY ${ContactPremiseTable.NAME}.${ContactPremiseTable.Columns.USAGE_START} DESC
-                LIMIT 1"""
+    override suspend fun queryPremiseNickname(premiseId: EntityId, ownerId: EntityId, ownerType: Owner.Type): String? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.queryPremiseNicknameForOwner(premiseId, ownerId, ownerType)
+        }
+    }
 
-        const val SQL_QUERY_COMPANY_CURRENT_PHYSICAL_PREMISE =
-            """SELECT ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
-                FROM ${CompanyPremiseTable.NAME}
-                INNER JOIN ${PremiseTable.NAME}
-                    ON ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.PREMISE_ID} =
-                        ${PremiseTable.NAME}.${PremiseTable.Columns.ID}
-                WHERE ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.COMPANY_ID} = ?
-                AND (${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_PHYSICAL} OR
-                    ${PremiseTable.NAME}.${PremiseTable.Columns.TYPE_ID} = ${PremiseType.ID_BOTH})
-                AND ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.USAGE_END} = ''
-                ORDER BY ${CompanyPremiseTable.NAME}.${CompanyPremiseTable.Columns.USAGE_START} DESC
-                LIMIT 1"""
+    override suspend fun queryPhysicalPremiseForOwner(ownerId: EntityId, ownerType: Owner.Type): Premise? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.queryPhysicalPremiseForOwner(ownerId, ownerType)
+        }
+    }
 
-        private fun premiseFromCursor(cursor: Cursor): Premise {
-            return Premise(id = cursor.getEntityId(PremiseTable.Columns.ID))
+    override suspend fun queryPhysicalPremisesForOwner(ownerId: EntityId, ownerType: Owner.Type): List<Premise> {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.queryPhysicalPremisesForOwner(ownerId, ownerType)
         }
     }
 }

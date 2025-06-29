@@ -1,33 +1,19 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.SexTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
-import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.querySexById
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.querySexesForSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 
 class SexRepositoryImpl(private val databaseHandler: DatabaseHandler) : SexRepository {
 
-    companion object {
-        private const val SQL_QUERY_SEXES_BY_SPECIES_ID =
-            """SELECT * FROM ${SexTable.NAME}
-                WHERE ${SexTable.Columns.SPECIES_ID} = ?
-                ORDER BY ${SexTable.Columns.ORDER}"""
-
-        private const val SQL_QUERY_SEXES_BY_ID =
-            """SELECT * FROM ${SexTable.NAME}
-                WHERE ${SexTable.Columns.ID} = ?"""
+    override fun querySexesForSpeciesId(speciesId: EntityId): List<Sex> {
+        return databaseHandler.readableDatabase.querySexesForSpecies(speciesId)
     }
 
-    override fun querySexes(speciesId: EntityId): List<Sex> {
-        return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_SEXES_BY_SPECIES_ID, arrayOf(speciesId.toString()))
-            .use { it.readAllItems(SexTable::sexFromCursor) }
-    }
-
-    override fun querySex(id: EntityId): Sex? {
-        return databaseHandler.readableDatabase.rawQuery(SQL_QUERY_SEXES_BY_ID, arrayOf(id.toString()))
-            .use { it.readFirstItem(SexTable::sexFromCursor) }
+    override fun querySexById(id: EntityId): Sex? {
+        return databaseHandler.readableDatabase.querySexById(id)
     }
 }

@@ -54,27 +54,27 @@ interface EvaluationEditor {
 
     // Scored Traits
 
-    val trait01: StateFlow<Int>
-    val trait02: StateFlow<Int>
-    val trait03: StateFlow<Int>
-    val trait04: StateFlow<Int>
-    val trait05: StateFlow<Int>
-    val trait06: StateFlow<Int>
-    val trait07: StateFlow<Int>
-    val trait08: StateFlow<Int>
-    val trait09: StateFlow<Int>
-    val trait10: StateFlow<Int>
+    val trait01: StateFlow<Int?>
+    val trait02: StateFlow<Int?>
+    val trait03: StateFlow<Int?>
+    val trait04: StateFlow<Int?>
+    val trait05: StateFlow<Int?>
+    val trait06: StateFlow<Int?>
+    val trait07: StateFlow<Int?>
+    val trait08: StateFlow<Int?>
+    val trait09: StateFlow<Int?>
+    val trait10: StateFlow<Int?>
 
-    fun setTrait01(value: Int)
-    fun setTrait02(value: Int)
-    fun setTrait03(value: Int)
-    fun setTrait04(value: Int)
-    fun setTrait05(value: Int)
-    fun setTrait06(value: Int)
-    fun setTrait07(value: Int)
-    fun setTrait08(value: Int)
-    fun setTrait09(value: Int)
-    fun setTrait10(value: Int)
+    fun setTrait01(value: Int?)
+    fun setTrait02(value: Int?)
+    fun setTrait03(value: Int?)
+    fun setTrait04(value: Int?)
+    fun setTrait05(value: Int?)
+    fun setTrait06(value: Int?)
+    fun setTrait07(value: Int?)
+    fun setTrait08(value: Int?)
+    fun setTrait09(value: Int?)
+    fun setTrait10(value: Int?)
 
     // Units Traits
 

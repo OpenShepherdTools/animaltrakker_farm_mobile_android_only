@@ -18,26 +18,25 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.AddDrug
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectContactType
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.contactSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalDateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalUnitsSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.speciesSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.veterinarianSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpeciesId
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAddDrugBinding
-import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
+import com.weyr_associates.animaltrakkerfarmmobile.model.VetContact
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
@@ -64,7 +63,7 @@ class AddDrugActivity : AppCompatActivity() {
     private lateinit var speciesForDosagePresenter: ItemSelectionPresenter<Species>
     private lateinit var meatWithdrawalUnitsPresenter: ItemSelectionPresenter<UnitOfMeasure>
     private lateinit var milkWithdrawalUnitsPresenter: ItemSelectionPresenter<UnitOfMeasure>
-    private lateinit var vetContactSelectionPresenter: ItemSelectionPresenter<Contact>
+    private lateinit var vetContactSelectionPresenter: ItemSelectionPresenter<VetContact>
     private lateinit var speciesForOffLabelDosagePresenter: ItemSelectionPresenter<Species>
     private lateinit var endOffLabelUseDateSelectionPresenter: ItemSelectionPresenter<LocalDate>
 
@@ -142,11 +141,10 @@ class AddDrugActivity : AppCompatActivity() {
         }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedMilkWithdrawalUnits)
         }
-        vetContactSelectionPresenter = contactSelectionPresenter(
-            contactType = SelectContactType.VETERINARIANS,
+        vetContactSelectionPresenter = veterinarianSelectionPresenter(
             button = binding.spinnerVetContactSelection
-        ) { contact ->
-            viewModel.selectVetContact(contact)
+        ) { vetContact ->
+            viewModel.selectVeterinarian(vetContact)
         }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedOffLabelVetContact)
         }
@@ -187,6 +185,7 @@ class AddDrugActivity : AppCompatActivity() {
             binding.inputUserMilkWithdrawal.isEnabled = expectsWithdrawal
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
     }
 
     private fun handleEvent(event: AddDrugViewModel.Event) {
@@ -206,13 +205,6 @@ class AddDrugActivity : AppCompatActivity() {
                 } else {
                     binding.containerContentScroll.fullScroll(View.FOCUS_UP)
                 }
-            }
-            AddDrugViewModel.SaveFailedEvent -> {
-                Toast.makeText(
-                    this,
-                    R.string.toast_add_drug_failed,
-                    Toast.LENGTH_SHORT
-                ).show()
             }
         }
     }
@@ -274,7 +266,8 @@ class AddDrugActivity : AppCompatActivity() {
             val loadDefaultSpeciesId = LoadDefaultSpeciesId(
                 LoadActiveDefaultSettings(
                     ActiveDefaultSettings.from(appContext),
-                    DefaultSettingsRepositoryImpl(databaseHandler)
+                    DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext))
                 )
             )
             val loadDefaultSpecies = LoadDefaultSpecies(

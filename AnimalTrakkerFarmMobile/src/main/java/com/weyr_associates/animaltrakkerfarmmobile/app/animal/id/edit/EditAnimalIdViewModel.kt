@@ -8,7 +8,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncre
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdInput
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.asIdEntry
-import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.IdEntryEditor.IdEntryField
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.EIDNumberAlreadyInUse
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdFormat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
@@ -17,7 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -66,8 +65,8 @@ class EditAnimalIdViewModel(
         ) : ValidationError
     }
 
-    val originalId: IdBasicInfo by lazy {
-        requireNotNull(savedStateHandle.get<IdBasicInfo>(EditAnimalId.EXTRA_ANIMAL_ID_TO_EDIT))
+    val originalId: IdInfo by lazy {
+        requireNotNull(savedStateHandle.get<IdInfo>(EditAnimalId.EXTRA_ANIMAL_ID_TO_EDIT))
     }
 
     val animalInfo: AnimalBasicInfo by lazy {
@@ -97,9 +96,9 @@ class EditAnimalIdViewModel(
         selectedIdLocation
     ) { idNumber, idType, idColor, idLocation ->
         (idNumber.isNotBlank() && idNumber != originalId.number) ||
-                (idType != null && idType.id != originalId.typeId) ||
-                (idColor != null && idColor.id != originalId.colorId) ||
-                (idLocation != null && idLocation.id != originalId.locationId)
+                (idType != null && idType.id != originalId.type.id) ||
+                (idColor != null && idColor.id != originalId.color.id) ||
+                (idLocation != null && idLocation.id != originalId.location.id)
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val canClearData = canUpdateId
@@ -151,7 +150,7 @@ class EditAnimalIdViewModel(
             idNumber = eidNumber
             _eventsChannel.send(IdNumberChanged)
         }
-        val matchesOriginalId = originalId.typeId == IdType.ID_TYPE_ID_EID &&
+        val matchesOriginalId = originalId.type.id == IdType.ID_TYPE_ID_EID &&
                 originalId.number == eidNumber
         viewModelScope.launch {
             if (matchesOriginalId) {
@@ -180,20 +179,20 @@ class EditAnimalIdViewModel(
     }
 
     private fun resetToOriginalIdInfo() {
-        selectIdType(IdType(originalId.typeId, originalId.typeName, originalId.typeAbbreviation, 0))
+        selectIdType(IdType(originalId.type.id, originalId.type.name, originalId.type.abbreviation, 0))
         selectIdColor(
             IdColor(
-                originalId.colorId,
-                originalId.colorName,
-                originalId.colorAbbreviation,
+                originalId.color.id,
+                originalId.color.name,
+                originalId.color.abbreviation,
                 0
             )
         )
         selectIdLocation(
             IdLocation(
-                originalId.locationId,
-                originalId.locationName,
-                originalId.locationAbbreviation,
+                originalId.location.id,
+                originalId.location.name,
+                originalId.location.abbreviation,
                 0
             )
         )

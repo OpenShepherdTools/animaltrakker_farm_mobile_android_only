@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Utilities
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
@@ -16,6 +17,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.ErrorReportDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalIdTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
@@ -209,8 +211,21 @@ class ScanAndPrintActivity : AppCompatActivity() {
             encodeIntent.setFlags(0)
             startActivityForResult(encodeIntent, 899)
             Log.i("Scan & Print", " after start activity encode ")
-        } catch (r: Exception) {
-            Log.v("PrintLabel ", " in ScanAndPrint RunTimeException: $r")
+        } catch (ex: Exception) {
+            Log.v("PrintLabel ", " in ScanAndPrint RunTimeException: $ex")
+            ErrorReportDialog.show(
+                context = this,
+                errorReport = ErrorReport(
+                    action = "Scan and Print Label",
+                    summary = buildString {
+                        append("contents=${contents}, ")
+                        append("otherTagType=${otherTagTypeName}, ")
+                        append("otherTagColor=${otherTagColorName}, ")
+                        append("otherTagNumber=${otherTagNumber}")
+                    },
+                    error = ex
+                )
+            )
         }
         Log.i("Scan & Print", " Ready to print")
     }

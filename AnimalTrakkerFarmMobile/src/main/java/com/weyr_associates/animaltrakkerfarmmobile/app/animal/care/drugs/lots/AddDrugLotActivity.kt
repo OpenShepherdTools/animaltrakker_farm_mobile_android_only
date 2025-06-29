@@ -17,6 +17,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.lots.Ad
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.dateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugSelectionPresenter
@@ -106,6 +107,7 @@ class AddDrugLotActivity : AppCompatActivity() {
             binding.buttonAdd.isEnabled = canSave
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
     }
 
     private fun handleEvent(event: AddDrugLotViewModel.Event) {
@@ -118,13 +120,6 @@ class AddDrugLotActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
                 binding.containerContentScroll.fullScroll(View.FOCUS_UP)
-            }
-            AddDrugLotViewModel.SaveFailedEvent -> {
-                Toast.makeText(
-                    this,
-                    R.string.toast_add_drug_failed,
-                    Toast.LENGTH_SHORT
-                ).show()
             }
         }
     }

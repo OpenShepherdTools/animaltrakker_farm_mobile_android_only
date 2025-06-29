@@ -16,23 +16,23 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.doses.o
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectContactType
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.contactSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalDateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.speciesSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.veterinarianSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpeciesId
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAddOffLabelDrugDoseBinding
-import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
+import com.weyr_associates.animaltrakkerfarmmobile.model.VetContact
 import java.time.LocalDate
 
 class AddOffLabelDrugDoseActivity : AppCompatActivity() {
@@ -47,7 +47,7 @@ class AddOffLabelDrugDoseActivity : AppCompatActivity() {
 
     private lateinit var drugSelectionPresenter: ItemSelectionPresenter<Drug>
     private lateinit var speciesForDosagePresenter: ItemSelectionPresenter<Species>
-    private lateinit var vetContactSelectionPresenter: ItemSelectionPresenter<Contact>
+    private lateinit var vetContactSelectionPresenter: ItemSelectionPresenter<VetContact>
     private lateinit var speciesForOffLabelDosagePresenter: ItemSelectionPresenter<Species>
     private lateinit var endOffLabelUseDateSelectionPresenter: ItemSelectionPresenter<LocalDate>
 
@@ -77,11 +77,10 @@ class AddOffLabelDrugDoseActivity : AppCompatActivity() {
         }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedSpeciesForDosage)
         }
-        vetContactSelectionPresenter = contactSelectionPresenter(
-            contactType = SelectContactType.VETERINARIANS,
+        vetContactSelectionPresenter = veterinarianSelectionPresenter(
             button = binding.spinnerVetContactSelection
-        ) { contact ->
-            viewModel.selectVetContact(contact)
+        ) { vetContact ->
+            viewModel.selectVeterinarian(vetContact)
         }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedOffLabelVetContact)
         }
@@ -103,6 +102,7 @@ class AddOffLabelDrugDoseActivity : AppCompatActivity() {
             binding.buttonAdd.isEnabled = canSave
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
     }
 
     private fun handleEvent(event: AddOffLabelDrugDoseViewModel.Event) {
@@ -115,13 +115,6 @@ class AddOffLabelDrugDoseActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
                 binding.containerContentScroll.fullScroll(View.FOCUS_UP)
-            }
-            AddOffLabelDrugDoseViewModel.SaveFailedEvent -> {
-                Toast.makeText(
-                    this,
-                    R.string.toast_add_drug_failed,
-                    Toast.LENGTH_SHORT
-                ).show()
             }
         }
     }
@@ -151,7 +144,9 @@ class AddOffLabelDrugDoseActivity : AppCompatActivity() {
             val loadDefaultSpeciesId = LoadDefaultSpeciesId(
                 LoadActiveDefaultSettings(
                     ActiveDefaultSettings.from(appContext),
-                    DefaultSettingsRepositoryImpl(databaseHandler)
+                    DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext)
+                    )
                 )
             )
             val loadDefaultSpecies = LoadDefaultSpecies(

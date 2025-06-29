@@ -2,8 +2,8 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.ServiceTypeRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.ServiceTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ServiceTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.model.ServiceType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

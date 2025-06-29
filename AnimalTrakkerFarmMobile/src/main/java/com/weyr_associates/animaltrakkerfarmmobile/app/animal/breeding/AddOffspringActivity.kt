@@ -18,11 +18,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.simple.Id
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.trich.AutoIncrementNextTrichIdFeature
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidationErrorDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.validation.IdValidations
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReportDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.ErrorReportDialog
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
@@ -30,6 +31,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceC
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.FlockPrefixRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdColorRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdLocationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
@@ -40,6 +42,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.evalTraitOptionSel
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.geneticCoatColorSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.rearTypeItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdConfigs
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultWeightUnits
@@ -218,6 +221,7 @@ class AddOffspringActivity : AppCompatActivity() {
             binding.checkIsDamMarked.isEnabled = canMarkDam
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
     }
 
     @SuppressLint("DefaultLocale")
@@ -247,9 +251,6 @@ class AddOffspringActivity : AppCompatActivity() {
             }
             is AddOffspringViewModel.UpdateDatabaseError -> {
                 handleUpdateDatabaseError(event.addOffspringError)
-            }
-            is AddOffspringViewModel.UpdateDatabaseFatalError -> {
-                handleFatalError(event.errorReport)
             }
             AddOffspringViewModel.UpdateDatabaseSuccess -> {
                 AlertDialog.Builder(this)
@@ -309,15 +310,18 @@ class AddOffspringActivity : AppCompatActivity() {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             val databaseHandler = DatabaseManager.getInstance(appContext)
                 .createDatabaseHandler()
-            val animalRepo = AnimalRepositoryImpl(databaseHandler)
+            val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                databaseHandler, ActiveDefaultSettings.from(appContext)
+            )
+            val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
             val sexRepo = SexRepositoryImpl(databaseHandler)
             val unitsRepo = UnitOfMeasureRepositoryImpl(databaseHandler)
             val evaluationRepo = EvaluationRepositoryImpl(databaseHandler)
-            val defaultSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
             val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
             val idColorRepo = IdColorRepositoryImpl(databaseHandler)
             val idLocationRepo = IdLocationRepositoryImpl(databaseHandler)
             val scrapieFlockRepo = ScrapieFlockRepositoryImpl(databaseHandler)
+            val flockPrefixRepo = FlockPrefixRepositoryImpl(databaseHandler)
             val idValidations = IdValidations(animalRepo)
             val loadActiveDefaults = LoadActiveDefaultSettings.from(appContext, databaseHandler)
             val loadDefaultIdConfigs = LoadDefaultIdConfigs(
@@ -334,6 +338,7 @@ class AddOffspringActivity : AppCompatActivity() {
                 databaseHandler = databaseHandler,
                 animalRepository = animalRepo,
                 sexRepository = sexRepo,
+                flockPrefixRepository = flockPrefixRepo,
                 loadActiveDefaults = loadActiveDefaults
             )
             @Suppress("UNCHECKED_CAST")

@@ -2,7 +2,9 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.config
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine22
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultUserInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitConfig
@@ -13,7 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -33,7 +34,6 @@ class ConfigureEvaluationViewModel(
 
     data object EvaluationNameChanged : Event
     data object UpdateDatabaseSuccess : Event
-    data object UpdateDatabaseFailure : Event
 
     private val _name = MutableStateFlow("")
 
@@ -125,6 +125,9 @@ class ConfigureEvaluationViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     fun updateSummarizeInAlert(shouldSummarize: Boolean) {
         _summarizeInAlert.update { shouldSummarize }
@@ -477,15 +480,16 @@ class ConfigureEvaluationViewModel(
     }
 
     private suspend fun executeSaveToDatabase() {
+
+        val configuration = configuration.value
+
+        if (!configuration.isConfigurationComplete) {
+            return
+        }
+
         try {
 
             _isUpdatingDatabase.update { true }
-
-            val configuration = configuration.value
-
-            if (!configuration.isConfigurationComplete) {
-                return
-            }
 
             withContext(Dispatchers.IO) {
                 val userInfo = loadDefaultUserInfo.invoke()
@@ -499,7 +503,13 @@ class ConfigureEvaluationViewModel(
             executeClearData()
             eventsChannel.send(UpdateDatabaseSuccess)
         } catch (ex: Exception) {
-            eventsChannel.send(UpdateDatabaseFailure)
+            errorReportChannel.send(
+                ErrorReport(
+                    action = "Configure Saved Evaluation",
+                    summary = configuration.summarizeForErrorReport(),
+                    error = ex
+                )
+            )
         } finally {
             _isUpdatingDatabase.update { false }
         }

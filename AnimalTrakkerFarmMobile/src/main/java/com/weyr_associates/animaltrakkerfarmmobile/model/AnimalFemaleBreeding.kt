@@ -11,6 +11,6 @@ data class AnimalFemaleBreeding(
     val birthingNotes: String,
     val numberOfAnimalsBorn: Int,
     val numberOfAnimalsWeaned: Int,
-    val gestationLength: Int,
+    val gestationLength: Int?,
     val maleBreeding: AnimalMaleBreeding?
 )

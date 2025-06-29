@@ -42,13 +42,13 @@ class AnimalDetailedInfoPresenter(binding: ViewAnimalInfoDetailedBinding? = null
         animalRearingPresenter.animalRearing = animalDetails?.rearing
         animalParentagePresenter.animalParentage = animalDetails?.parentage
         animalWeightPresenter.animalWeight = animalDetails?.weight
-        animalIdsPresenter.idBasicInfoItems = animalDetails?.basicInfo?.ids
+        animalIdsPresenter.idInfoItems = animalDetails?.basicInfo?.ids
         val binding = binding ?: return
         binding.textOwnerName.text = animalDetails?.basicInfo?.ownerName ?: ""
-        binding.textAnimalBreederName.text = animalDetails?.breeders?.breederName ?: ""
-        binding.textSireOwnerName.text = animalDetails?.parentage?.sireOwnerName ?: ""
-        binding.textSireBreederName.text = animalDetails?.breeders?.sireBreederName ?: ""
-        binding.textDamOwnerName.text = animalDetails?.parentage?.damOwnerName ?: ""
-        binding.textDamBreederName.text = animalDetails?.breeders?.damBreederName ?: ""
+        binding.textAnimalBreederName.text = animalDetails?.breeders?.animalBreederInfo?.breederName ?: ""
+        binding.textSireOwnerName.text = animalDetails?.parentage?.sireInfo?.ownerName ?: ""
+        binding.textSireBreederName.text = animalDetails?.breeders?.sireBreederInfo?.breederName ?: ""
+        binding.textDamOwnerName.text = animalDetails?.parentage?.damInfo?.ownerName ?: ""
+        binding.textDamBreederName.text = animalDetails?.breeders?.damBreederInfo?.breederName ?: ""
     }
 }

@@ -28,10 +28,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConne
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleScanResult
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalEvaluationItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleEvaluationBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
@@ -184,6 +187,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         }
 
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
 
         collectLatestOnStart(viewModel.animalInfoState) { animalInfoState ->
             updateTopBarAnimalActions(animalInfoState)
@@ -298,7 +302,10 @@ private class ViewModelFactory(context: Context, private val savedEvaluationId: 
             SimpleEvaluationViewModel::class.java -> {
                 val databaseHandler = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(appContext)
+                )
+                val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
                 @Suppress("UNCHECKED_CAST")
                 SimpleEvaluationViewModel(
                     databaseHandler = databaseHandler,

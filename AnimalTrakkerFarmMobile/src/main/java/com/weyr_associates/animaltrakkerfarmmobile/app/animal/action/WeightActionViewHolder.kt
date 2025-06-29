@@ -17,7 +17,7 @@ class WeightActionViewHolder(
     @SuppressLint("DefaultLocale")
     fun bind(weightAction: WeightAction) {
         binding.root.background = if (weightAction.isComplete)
-            backgroundDrawableComplete else backgroundDrawableIncomplete
+            backgroundDrawableActive else backgroundDrawableInactive
         binding.root.setOnClickListener {
             onActionActivated.invoke(weightAction)
         }

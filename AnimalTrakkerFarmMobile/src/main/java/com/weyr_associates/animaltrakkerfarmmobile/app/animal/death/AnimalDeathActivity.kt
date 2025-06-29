@@ -24,10 +24,13 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.dateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.deathReasonSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalDeathBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
@@ -123,6 +126,7 @@ class AnimalDeathActivity : AppCompatActivity() {
         }
 
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
 
         collectLatestOnStart(viewModel.animalInfoState) { animalInfoState ->
             lookupAnimalInfoPresenter.animalInfoState = animalInfoState
@@ -190,7 +194,10 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
             AnimalDeathViewModel::class.java -> {
                 val databaseHandler = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(appContext)
+                )
+                val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
                 @Suppress("UNCHECKED_CAST")
                 AnimalDeathViewModel(
                     animalRepo = animalRepo

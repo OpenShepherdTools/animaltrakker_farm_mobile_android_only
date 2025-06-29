@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine7
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
@@ -49,6 +50,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 class TissueSampleViewModel(
@@ -70,7 +72,6 @@ class TissueSampleViewModel(
 
     sealed interface InputEvent : Event {
         data object ContainerIdChanged : InputEvent
-        data object ContainerExpDateChanged : InputEvent
     }
 
     data object IncompleteDataEntry : Event
@@ -94,25 +95,22 @@ class TissueSampleViewModel(
 
     sealed interface UpdateDatabaseEvent : Event {
         data object Success : UpdateDatabaseEvent
-        data object Error : UpdateDatabaseEvent
     }
 
     private lateinit var defaultSpecies: Species
-    private var secondaryIdTypeId: EntityId = EntityId.UNKNOWN
+    private var secondaryIdTypeId: EntityId? = null
 
     private val _eventFlow = MutableSharedFlow<Event>()
     private val _eventChannel = Channel<Event>()
     val events = _eventChannel.receiveAsFlow()
 
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
+
     private val _containerId = MutableStateFlow("")
     var containerId: String
         get() = _containerId.value
         set(value) { _containerId.update { value } }
-
-    private val _containerExpDate = MutableStateFlow("")
-    var containerExpDate: String
-        get() = _containerExpDate.value
-        set(value) { _containerExpDate.update { value } }
 
     override val animalInfoState: StateFlow<AnimalInfoState> = animalInfoLookup.animalInfoState
 
@@ -128,8 +126,11 @@ class TissueSampleViewModel(
     private val _selectedSampleContainerType = MutableStateFlow<TissueSampleContainerType?>(null)
     val selectTissueContainerType = _selectedSampleContainerType.asStateFlow()
 
-    val canClearData = combine(_containerId, _containerExpDate) { containerId, containerExpDate ->
-        containerId.isNotEmpty() || containerExpDate.isNotEmpty()
+    private val _selectedSampleContainerExpirationDate = MutableStateFlow<LocalDate?>(null)
+    val selectedSampleContainerExpirationDate = _selectedSampleContainerExpirationDate.asStateFlow()
+
+    val canClearData = combine(_containerId, _selectedSampleContainerExpirationDate) { containerId, containerExpDate ->
+        containerId.isNotEmpty() || containerExpDate != null
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val _isUpdatingDatabase = MutableStateFlow(false)
@@ -141,8 +142,8 @@ class TissueSampleViewModel(
         selectedTissueSampleType,
         selectedTissueTestType,
         selectTissueContainerType,
-        _containerId,
-        _containerExpDate
+        selectedSampleContainerExpirationDate,
+        _containerId
     ).map {
         when (it) {
             is UpdateDatabaseEvent.Success -> true
@@ -216,6 +217,10 @@ class TissueSampleViewModel(
         _selectedSampleContainerType.update { tissueSampleContainerType }
     }
 
+    fun selectContainerExpirationDate(containerExpirationDate: LocalDate?) {
+        _selectedSampleContainerExpirationDate.update { containerExpirationDate }
+    }
+
     fun clearData() {
         if (canClearData.value) {
             executeClearData()
@@ -267,15 +272,21 @@ class TissueSampleViewModel(
             speciesRepo.querySpeciesById(defaults.speciesId)
         }
         val laboratoryDeferred = viewModelScope.async {
-            laboratoryRepository.queryLaboratoryByCompanyId(
-                savedStateHandle[TissueSample.EXTRA_DEFAULT_LAB_COMPANY_ID] ?: defaults.labCompanyId
-            )
+            val labCompanyId = savedStateHandle[TissueSample.EXTRA_DEFAULT_LAB_COMPANY_ID]
+                ?: defaults.labCompanyId
+            labCompanyId?.let {
+                laboratoryRepository.queryLaboratoryByCompanyId(it)
+            }
         }
         val tissueSampleTypeDeferred = viewModelScope.async {
-            tissueSampleTypeRepository.queryTissueSampleTypeById(defaults.tissueSampleTypeId)
+            defaults.tissueSampleTypeId?.let {
+                tissueSampleTypeRepository.queryTissueSampleTypeById(it)
+            }
         }
         val tissueTestTypeDeferred = viewModelScope.async {
-            tissueTestRepository.queryTissueTestById(defaults.tissueTestId)
+            defaults.tissueTestId?.let {
+                tissueTestRepository.queryTissueTestById(it)
+            }
         }
         val tissueSampleContainerTypeDeferred = viewModelScope.async {
             tissueSampleContainerTypeRepository.queryTissueSampleContainerTypeById(defaults.tissueSampleContainerTypeId)
@@ -296,38 +307,37 @@ class TissueSampleViewModel(
 
     private fun executeClearData() {
         containerId = ""
-        containerExpDate = ""
+        _selectedSampleContainerExpirationDate.update { null }
         postEvents(
-            InputEvent.ContainerIdChanged,
-            InputEvent.ContainerExpDateChanged
+            InputEvent.ContainerIdChanged
         )
     }
 
     private suspend fun updateDatabase() {
 
+        val animalBasicInfo = animalInfoState.value
+            .takeAs<AnimalInfoState.Loaded>()?.animalBasicInfo ?: return
+
+        val selectedLaboratoryId = _selectedLaboratory.value?.id
+        val selectedSampleTypeId = _selectedTissueSampleType.value?.id
+        val selectedTestTypeId = _selectedTissueTestType.value?.id
+        val selectedContainerTypeId = _selectedSampleContainerType.value?.id
+
+        val containerId = containerId.trim()
+        val containerExpDate = selectedSampleContainerExpirationDate.value
+
+        if (selectedLaboratoryId == null ||
+            selectedSampleTypeId == null ||
+            selectedTestTypeId == null ||
+            selectedContainerTypeId == null
+        ) {
+            postEvent(IncompleteDataEntry)
+            return
+        }
+
         try {
 
             _isUpdatingDatabase.update { true }
-
-            val selectedLaboratoryId = _selectedLaboratory.value?.id
-            val selectedSampleTypeId = _selectedTissueSampleType.value?.id
-            val selectedTestTypeId = _selectedTissueTestType.value?.id
-            val selectedContainerTypeId = _selectedSampleContainerType.value?.id
-
-            if (selectedLaboratoryId == null ||
-                selectedSampleTypeId == null ||
-                selectedTestTypeId == null ||
-                selectedContainerTypeId == null
-            ) {
-                postEvent(IncompleteDataEntry)
-                return
-            }
-
-            val animalBasicInfo = animalInfoState.value
-                .takeAs<AnimalInfoState.Loaded>()?.animalBasicInfo ?: return
-
-            val containerId = containerId.trim()
-            val containerExpDate = containerExpDate.trim()
 
             withContext(Dispatchers.IO) {
                 animalRepo.addTissueTestForAnimal(
@@ -344,7 +354,21 @@ class TissueSampleViewModel(
             clearData()
             postEvent(UpdateDatabaseEvent.Success)
         } catch(ex: Exception) {
-            postEvent(UpdateDatabaseEvent.Error)
+            errorReportChannel.send(
+                ErrorReport(
+                    action = "Take Tissue Sample",
+                    summary = buildString {
+                        append("animalId=${animalBasicInfo.id}, ")
+                        append("selectedSampleTypeId=${selectedSampleTypeId}, ")
+                        append("selectedContainerTypeId=${selectedContainerTypeId}, ")
+                        append("containerId=${containerId}, ")
+                        append("containerExpDate=${containerExpDate}, ")
+                        append("selectedTestTypeId=${selectedTestTypeId}, ")
+                        append("selectedLaboratoryId=${selectedLaboratoryId}")
+                    },
+                    error = ex
+                )
+            )
         } finally {
             _isUpdatingDatabase.update { false }
         }

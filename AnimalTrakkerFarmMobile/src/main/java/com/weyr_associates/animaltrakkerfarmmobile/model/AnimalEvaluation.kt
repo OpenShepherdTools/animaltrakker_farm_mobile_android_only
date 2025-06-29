@@ -7,8 +7,7 @@ data class AnimalEvaluation(
     override val id: EntityId,
     val animalId: Int,
     val traits: List<Entry>,
-    val rank: Int,
-    val numberRanked: Int,
+    val animalRank: Rank?,
     val evalDate: LocalDate,
     val evalTime: LocalTime,
 ) : HasIdentity {
@@ -39,4 +38,22 @@ data class AnimalEvaluation(
         val optionId: Int,
         val optionName: String
     ) : Entry
+
+    data class Rank(
+        val rank: Int,
+        val numberRanked: Int
+    ) {
+        companion object {
+            fun from(
+                rank: Int?,
+                numberRanked: Int?
+            ): Rank? {
+                return if (rank == null || numberRanked == null) {
+                    null
+                } else {
+                    Rank(rank = rank, numberRanked = numberRanked)
+                }
+            }
+        }
+    }
 }

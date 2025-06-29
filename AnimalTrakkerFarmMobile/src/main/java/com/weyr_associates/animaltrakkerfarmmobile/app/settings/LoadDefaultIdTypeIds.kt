@@ -6,8 +6,8 @@ import kotlinx.coroutines.withContext
 
 data class DefaultIdTypeIds(
     val primaryIdTypeId: EntityId,
-    val secondaryIdTypeId: EntityId,
-    val tertiaryIdTypeId: EntityId
+    val secondaryIdTypeId: EntityId?,
+    val tertiaryIdTypeId: EntityId?
 )
 
 class LoadDefaultIdTypeIds(

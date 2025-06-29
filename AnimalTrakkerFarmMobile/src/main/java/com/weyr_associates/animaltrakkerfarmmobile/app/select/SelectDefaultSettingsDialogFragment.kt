@@ -17,6 +17,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItemDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.itemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 
@@ -43,7 +44,9 @@ class SelectDefaultSettingsDialogFragment : SelectItemDialogFragment<ItemEntry>(
     private class Factory(context: Context) : EntityItemDelegateFactory<ItemEntry>(context) {
         override fun createDataSource(): ItemDataSource<ItemEntry> {
             return object : EntityItemDataSource<ItemEntry>(appContext) {
-                private val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                private val defSettingsRepo = DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(appContext)
+                )
                 override suspend fun queryItems(filterText: String): List<ItemEntry> {
                     return defSettingsRepo.queryDefaultSettingsEntries()
                         .filterByName(filterText)

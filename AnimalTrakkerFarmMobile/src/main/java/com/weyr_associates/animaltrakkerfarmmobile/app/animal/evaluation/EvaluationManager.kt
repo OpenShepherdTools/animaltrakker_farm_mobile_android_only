@@ -129,44 +129,44 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
 
     //region Field Values
 
-    private val _trait01 = MutableStateFlow(0)
-    override val trait01: StateFlow<Int>
+    private val _trait01 = MutableStateFlow<Int?>(null)
+    override val trait01: StateFlow<Int?>
         get() = _trait01.asStateFlow()
 
-    private val _trait02 = MutableStateFlow(0)
-    override val trait02: StateFlow<Int>
+    private val _trait02 = MutableStateFlow<Int?>(null)
+    override val trait02: StateFlow<Int?>
         get() = _trait02.asStateFlow()
 
-    private val _trait03 = MutableStateFlow(0)
-    override val trait03: StateFlow<Int>
+    private val _trait03 = MutableStateFlow<Int?>(null)
+    override val trait03: StateFlow<Int?>
         get() = _trait03.asStateFlow()
 
-    private val _trait04 = MutableStateFlow(0)
-    override val trait04: StateFlow<Int>
+    private val _trait04 = MutableStateFlow<Int?>(null)
+    override val trait04: StateFlow<Int?>
         get() = _trait04.asStateFlow()
 
-    private val _trait05 = MutableStateFlow(0)
-    override val trait05: StateFlow<Int>
+    private val _trait05 = MutableStateFlow<Int?>(null)
+    override val trait05: StateFlow<Int?>
         get() = _trait05.asStateFlow()
 
-    private val _trait06 = MutableStateFlow(0)
-    override val trait06: StateFlow<Int>
+    private val _trait06 = MutableStateFlow<Int?>(null)
+    override val trait06: StateFlow<Int?>
         get() = _trait06.asStateFlow()
 
-    private val _trait07 = MutableStateFlow(0)
-    override val trait07: StateFlow<Int>
+    private val _trait07 = MutableStateFlow<Int?>(null)
+    override val trait07: StateFlow<Int?>
         get() = _trait07.asStateFlow()
 
-    private val _trait08 = MutableStateFlow(0)
-    override val trait08: StateFlow<Int>
+    private val _trait08 = MutableStateFlow<Int?>(null)
+    override val trait08: StateFlow<Int?>
         get() = _trait08.asStateFlow()
 
-    private val _trait09 = MutableStateFlow(0)
-    override val trait09: StateFlow<Int>
+    private val _trait09 = MutableStateFlow<Int?>(null)
+    override val trait09: StateFlow<Int?>
         get() = _trait09.asStateFlow()
 
-    private val _trait10 = MutableStateFlow(0)
-    override val trait10: StateFlow<Int>
+    private val _trait10 = MutableStateFlow<Int?>(null)
+    override val trait10: StateFlow<Int?>
         get() = _trait10.asStateFlow()
 
     private val _trait11 = MutableStateFlow<Float?>(null)
@@ -236,9 +236,9 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         trait16, trait17, trait18, trait19, trait20,
     ) { isEvalLoaded, t01, t02, t03, t04, t05, t06, t07, t08, t09, t10,
         t11, t12, t13, t14, t15, t16, t17, t18, t19, t20 ->
-        isEvalLoaded && (t01 != 0 || t02 != 0 || t03 != 0 || t04 != 0 ||
-                t05 != 0 || t06 != 0 || t07 != 0 || t08 != 0 ||
-                t09 != 0 || t10 != 0 || t11 != null || t12 != null ||
+        isEvalLoaded && (t01 != null || t02 != null || t03 != null || t04 != null ||
+                t05 != null || t06 != null || t07 != null || t08 != null ||
+                t09 != null || t10 != null || t11 != null || t12 != null ||
                 t13 != null || t14 != null || t15 != null ||
                 isSetToValueAllowingClear(t16) ||
                 isSetToValueAllowingClear(t17) ||
@@ -256,16 +256,16 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
     ) { isEvalLoaded, hasEvaluationDataEntered, t01, t02, t03, t04, t05, t06, t07, t08, t09, t10,
         t11, t12, t13, t14, t15, t16, t17, t18, t19, t20 ->
         isEvalLoaded && hasEvaluationDataEntered &&
-                (t01 != 0 || trait01Field.traitEntry.isNotRequired) &&
-                (t02 != 0 || trait02Field.traitEntry.isNotRequired) &&
-                (t03 != 0 || trait03Field.traitEntry.isNotRequired) &&
-                (t04 != 0 || trait04Field.traitEntry.isNotRequired) &&
-                (t05 != 0 || trait05Field.traitEntry.isNotRequired) &&
-                (t06 != 0 || trait06Field.traitEntry.isNotRequired) &&
-                (t07 != 0 || trait07Field.traitEntry.isNotRequired) &&
-                (t08 != 0 || trait08Field.traitEntry.isNotRequired) &&
-                (t09 != 0 || trait09Field.traitEntry.isNotRequired) &&
-                (t10 != 0 || trait10Field.traitEntry.isNotRequired) &&
+                (t01 != null || trait01Field.traitEntry.isNotRequired) &&
+                (t02 != null || trait02Field.traitEntry.isNotRequired) &&
+                (t03 != null || trait03Field.traitEntry.isNotRequired) &&
+                (t04 != null || trait04Field.traitEntry.isNotRequired) &&
+                (t05 != null || trait05Field.traitEntry.isNotRequired) &&
+                (t06 != null || trait06Field.traitEntry.isNotRequired) &&
+                (t07 != null || trait07Field.traitEntry.isNotRequired) &&
+                (t08 != null || trait08Field.traitEntry.isNotRequired) &&
+                (t09 != null || trait09Field.traitEntry.isNotRequired) &&
+                (t10 != null || trait10Field.traitEntry.isNotRequired) &&
                 (t11 != null || trait11Field.traitEntry.isNotRequired) &&
                 (t12 != null || trait12Field.traitEntry.isNotRequired) &&
                 (t13 != null || trait13Field.traitEntry.isNotRequired) &&
@@ -282,44 +282,44 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
 
     //region Field Manipulators
 
-    override fun setTrait01(value: Int) {
-        _trait01.update { value }
+    override fun setTrait01(value: Int?) {
+        _trait01.update { value.clampToScoreRange() }
     }
 
-    override fun setTrait02(value: Int) {
-        _trait02.update { value }
+    override fun setTrait02(value: Int?) {
+        _trait02.update { value.clampToScoreRange() }
     }
 
-    override fun setTrait03(value: Int) {
-        _trait03.update { value }
+    override fun setTrait03(value: Int?) {
+        _trait03.update { value.clampToScoreRange() }
     }
 
-    override fun setTrait04(value: Int) {
-        _trait04.update { value }
+    override fun setTrait04(value: Int?) {
+        _trait04.update { value.clampToScoreRange() }
     }
 
-    override fun setTrait05(value: Int) {
-        _trait05.update { value }
+    override fun setTrait05(value: Int?) {
+        _trait05.update { value.clampToScoreRange() }
     }
 
-    override fun setTrait06(value: Int) {
-        _trait06.update { value }
+    override fun setTrait06(value: Int?) {
+        _trait06.update { value.clampToScoreRange() }
     }
 
-    override fun setTrait07(value: Int) {
-        _trait07.update { value }
+    override fun setTrait07(value: Int?) {
+        _trait07.update { value.clampToScoreRange() }
     }
 
-    override fun setTrait08(value: Int) {
-        _trait08.update { value }
+    override fun setTrait08(value: Int?) {
+        _trait08.update { value.clampToScoreRange() }
     }
 
-    override fun setTrait09(value: Int) {
-        _trait09.update { value }
+    override fun setTrait09(value: Int?) {
+        _trait09.update { value.clampToScoreRange() }
     }
 
-    override fun setTrait10(value: Int) {
-        _trait10.update { value }
+    override fun setTrait10(value: Int?) {
+        _trait10.update { value.clampToScoreRange() }
     }
 
     override fun setTrait11(value: Float?) {
@@ -366,17 +366,21 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         customTraitPreselectedOptions[customTraitId] = optionId
     }
 
+    fun clearPreselectedCustomTraitOptionIds() {
+        customTraitPreselectedOptions.clear()
+    }
+
     fun clearEvaluation() {
-        setTrait01(0)
-        setTrait02(0)
-        setTrait03(0)
-        setTrait04(0)
-        setTrait05(0)
-        setTrait06(0)
-        setTrait07(0)
-        setTrait08(0)
-        setTrait09(0)
-        setTrait10(0)
+        setTrait01(null)
+        setTrait02(null)
+        setTrait03(null)
+        setTrait04(null)
+        setTrait05(null)
+        setTrait06(null)
+        setTrait07(null)
+        setTrait08(null)
+        setTrait09(null)
+        setTrait10(null)
         setTrait11(null)
         setTrait12(null)
         setTrait13(null)
@@ -389,31 +393,31 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
     fun extractEvaluationEntry(): EvaluationEntries? {
         val evaluation = currentEvaluation ?: return null
         return EvaluationEntries(
-            trait01Id = evaluation.trait01.id,
-            trait02Id = evaluation.trait02.id,
-            trait03Id = evaluation.trait03.id,
-            trait04Id = evaluation.trait04.id,
-            trait05Id = evaluation.trait05.id,
-            trait06Id = evaluation.trait06.id,
-            trait07Id = evaluation.trait07.id,
-            trait08Id = evaluation.trait08.id,
-            trait09Id = evaluation.trait09.id,
-            trait10Id = evaluation.trait10.id,
-            trait11Id = evaluation.trait11.id,
-            trait12Id = evaluation.trait12.id,
-            trait13Id = evaluation.trait13.id,
-            trait14Id = evaluation.trait14.id,
-            trait15Id = evaluation.trait15.id,
-            trait16Id = evaluation.trait16.id,
-            trait17Id = evaluation.trait17.id,
-            trait18Id = evaluation.trait18.id,
-            trait19Id = evaluation.trait19.id,
-            trait20Id = evaluation.trait20.id,
-            trait11UnitsId = evaluation.trait11.units.id,
-            trait12UnitsId = evaluation.trait12.units.id,
-            trait13UnitsId = evaluation.trait13.units.id,
-            trait14UnitsId = evaluation.trait14.units.id,
-            trait15UnitsId = evaluation.trait15.units.id,
+            trait01Id = evaluation.trait01?.id,
+            trait02Id = evaluation.trait02?.id,
+            trait03Id = evaluation.trait03?.id,
+            trait04Id = evaluation.trait04?.id,
+            trait05Id = evaluation.trait05?.id,
+            trait06Id = evaluation.trait06?.id,
+            trait07Id = evaluation.trait07?.id,
+            trait08Id = evaluation.trait08?.id,
+            trait09Id = evaluation.trait09?.id,
+            trait10Id = evaluation.trait10?.id,
+            trait11Id = evaluation.trait11?.id,
+            trait12Id = evaluation.trait12?.id,
+            trait13Id = evaluation.trait13?.id,
+            trait14Id = evaluation.trait14?.id,
+            trait15Id = evaluation.trait15?.id,
+            trait16Id = evaluation.trait16?.id,
+            trait17Id = evaluation.trait17?.id,
+            trait18Id = evaluation.trait18?.id,
+            trait19Id = evaluation.trait19?.id,
+            trait20Id = evaluation.trait20?.id,
+            trait11UnitsId = evaluation.trait11?.units?.id,
+            trait12UnitsId = evaluation.trait12?.units?.id,
+            trait13UnitsId = evaluation.trait13?.units?.id,
+            trait14UnitsId = evaluation.trait14?.units?.id,
+            trait15UnitsId = evaluation.trait15?.units?.id,
             trait01Score = trait01.value,
             trait02Score = trait02.value,
             trait03Score = trait03.value,
@@ -424,16 +428,16 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
             trait08Score = trait08.value,
             trait09Score = trait09.value,
             trait10Score = trait10.value,
-            trait11Score = trait11.value ?: 0f,
-            trait12Score = trait12.value ?: 0f,
-            trait13Score = trait13.value ?: 0f,
-            trait14Score = trait14.value ?: 0f,
-            trait15Score = trait15.value ?: 0f,
-            trait16OptionId = trait16.value?.id ?: EntityId.UNKNOWN,
-            trait17OptionId = trait17.value?.id ?: EntityId.UNKNOWN,
-            trait18OptionId = trait18.value?.id ?: EntityId.UNKNOWN,
-            trait19OptionId = trait19.value?.id ?: EntityId.UNKNOWN,
-            trait20OptionId = trait20.value?.id ?: EntityId.UNKNOWN,
+            trait11Score = trait11.value,
+            trait12Score = trait12.value,
+            trait13Score = trait13.value,
+            trait14Score = trait14.value,
+            trait15Score = trait15.value,
+            trait16OptionId = trait16.value?.id,
+            trait17OptionId = trait17.value?.id,
+            trait18OptionId = trait18.value?.id,
+            trait19OptionId = trait19.value?.id,
+            trait20OptionId = trait20.value?.id,
         )
     }
     
@@ -481,14 +485,16 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
             Pair(evaluation.trait19, ::setTrait19),
             Pair(evaluation.trait20, ::setTrait20)
         )
-        for (customTraitSetter: Pair<CustomEvalTrait, (EvalTraitOption?) -> Unit> in customTraitSetters) {
+        for (customTraitSetter: Pair<CustomEvalTrait?, (EvalTraitOption?) -> Unit> in customTraitSetters) {
             val (customEvalTrait, optionSetter) = customTraitSetter
-            val preselectedOptionId = customTraitPreselectedOptions[customEvalTrait.id]
-            optionSetter.invoke(
-                customTraitSetter.first.options.firstOrNull {
-                    it.id == preselectedOptionId
-                }
-            )
+            val preselectedOptionId = customEvalTrait?.id?.let { customTraitPreselectedOptions[it] }
+            customEvalTrait?.let {
+                optionSetter.invoke(
+                    customEvalTrait.options.firstOrNull {
+                        it.id == preselectedOptionId
+                    }
+                )
+            }
         }
     }
 
@@ -496,6 +502,12 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         val traitOption = selectedTraitOption ?: return false
         return traitOption.id != customTraitPreselectedOptions[traitOption.traitId]
     }
+}
+
+private fun Int?.clampToScoreRange(): Int? = when {
+    this == null -> null
+    this <= 0 -> null
+    else -> coerceIn(1..5)
 }
 
 private fun EvalTrait?.extractField(id: EvaluationFieldId): EvaluationField {
@@ -514,8 +526,8 @@ private fun EvalTrait?.extractFieldEntry(): EvaluationField.Entry = when {
     else -> EvaluationField.Entry.REQUIRED
 }
 
-private fun EvalTrait?.extractFieldId(): EntityId {
-    return this?.id ?: EntityId.UNKNOWN
+private fun EvalTrait?.extractFieldId(): EntityId? {
+    return this?.id
 }
 
 private fun EvalTrait?.extractFieldName(): String {

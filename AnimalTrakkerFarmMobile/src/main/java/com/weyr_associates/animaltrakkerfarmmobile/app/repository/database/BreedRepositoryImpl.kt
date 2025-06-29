@@ -1,9 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.BreedTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.BreedTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.BreedRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
@@ -12,12 +12,12 @@ class BreedRepositoryImpl(private val databaseHandler: DatabaseHandler) : BreedR
 
     companion object {
 
-        private const val SQL_QUERY_BREEDS =
+        private val SQL_QUERY_BREEDS get() =
             """SELECT * FROM ${BreedTable.NAME}
                 WHERE ${BreedTable.Columns.SPECIES_ID} = ?
                 ORDER BY ${BreedTable.Columns.ORDER}"""
 
-        private const val SQL_QUERY_BREED_BY_ID =
+        private val SQL_QUERY_BREED_BY_ID get() =
             """SELECT * FROM ${BreedTable.NAME}
                 WHERE ${BreedTable.Columns.ID} = ?"""
     }

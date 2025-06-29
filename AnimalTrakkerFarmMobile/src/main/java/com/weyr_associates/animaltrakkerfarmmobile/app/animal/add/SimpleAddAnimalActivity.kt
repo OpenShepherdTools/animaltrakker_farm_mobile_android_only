@@ -36,6 +36,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.BreedRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
@@ -58,9 +59,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySimpleAddAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import kotlinx.coroutines.Job
@@ -153,7 +151,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
         observeOneTimeEventsOnStart(eidReaderConnection.onEIDScanned) { eidString ->
             onEIDScanned(eidString)
         }
-
+        observeErrorReports(viewModel.errorReportFlow)
         lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
@@ -373,7 +371,10 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
             SimpleAddAnimalViewModel::class.java -> {
                 val dbh = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
-                val animalRepo = AnimalRepositoryImpl(dbh)
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(
+                    dbh, ActiveDefaultSettings.from(appContext)
+                )
+                val animalRepo = AnimalRepositoryImpl(dbh, defSettingsRepo)
                 val idTypeRepo = IdTypeRepositoryImpl(dbh)
                 val idColorRepo = IdColorRepositoryImpl(dbh)
                 val idLocationRepo = IdLocationRepositoryImpl(dbh)
@@ -381,7 +382,6 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                 val activeDefSettings = ActiveDefaultSettings(
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )
-                val defSettingsRepo = DefaultSettingsRepositoryImpl(dbh)
                 val loadActiveDefaultSettings = LoadActiveDefaultSettings(
                     activeDefaultSettings = activeDefSettings,
                     defSettingsRepo

@@ -104,10 +104,6 @@ class AddOffspringViewModel(
         val addOffspringError: AddOffspringError
     ) : UpdateDatabaseFailure
 
-    data class UpdateDatabaseFatalError(
-        val errorReport: ErrorReport
-    ) : UpdateDatabaseFailure
-
     private var defaultIdConfigs: IdConfigs? = null
     private val idEntryManager = IdEntryManager(
         viewModelScope,
@@ -200,6 +196,9 @@ class AddOffspringViewModel(
     private val _eventsChannel = Channel<Event>()
     val events = _eventsChannel.receiveAsFlow()
 
+    private val _errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = _errorReportChannel.receiveAsFlow()
+
     init {
         viewModelScope.launch {
             val sireInfoDeferred = async {
@@ -276,7 +275,7 @@ class AddOffspringViewModel(
     }
 
     fun selectSex(sex: Sex) {
-        if (sex.speciesId == Species.ID_SHEEP) {
+        if (sex.species.id == Species.ID_SHEEP) {
             _selectedSex.update { sex }
         }
     }
@@ -344,7 +343,7 @@ class AddOffspringViewModel(
         val sireId = sireAnimalName.value?.id ?: return
         val sexId = selectedSex.value?.id ?: return
         val sexAbbr = selectedSex.value?.abbreviation ?: return
-        val rearTypeId = selectedSex.value?.id ?: return
+        val rearTypeId = selectedRearType.value?.id ?: return
         val birthWeight = currentWeight.value
         val birthWeightUnitsId = weightUnits.value?.id
         val lambEaseId = selectedLambEase.value?.id ?: return
@@ -393,13 +392,11 @@ class AddOffspringViewModel(
                 postEvent(UpdateDatabaseSuccess)
             }
         } catch (ex: Exception) {
-            postEvent(
-                UpdateDatabaseFatalError(
-                    ErrorReport(
-                        action = "Add Offspring",
-                        summary = "ViewModel Update Database",
-                        error = ex
-                    )
+            postErrorReport(
+                ErrorReport(
+                    action = "Add Offspring",
+                    summary = "ViewModel Update Database",
+                    error = ex
                 )
             )
         }
@@ -496,6 +493,12 @@ class AddOffspringViewModel(
     private fun postEvent(event: Event) {
         viewModelScope.launch {
             _eventsChannel.send(event)
+        }
+    }
+
+    private fun postErrorReport(errorReport: ErrorReport) {
+        viewModelScope.launch {
+            _errorReportChannel.send(errorReport)
         }
     }
 }

@@ -4,24 +4,26 @@ import android.content.ContentValues
 import android.database.Cursor
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.ContactTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.ContactVeterinarianTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.DrugLotTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.DrugTypeTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.DrugWithdrawalTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.OffLabelDrugTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.SpeciesTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
-import com.weyr_associates.animaltrakkerfarmmobile.database.getBoolean
-import com.weyr_associates.animaltrakkerfarmmobile.database.getEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.getOptEntityId
-import com.weyr_associates.animaltrakkerfarmmobile.database.getOptInt
-import com.weyr_associates.animaltrakkerfarmmobile.database.getOptString
-import com.weyr_associates.animaltrakkerfarmmobile.database.getString
-import com.weyr_associates.animaltrakkerfarmmobile.database.put
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ContactTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ContactVeterinarianTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugLotTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugTypeTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.DrugWithdrawalTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.OffLabelDrugTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SpeciesTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.Sql
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getBoolean
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getOptEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getOptInt
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getOptString
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.getString
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.insertWithPKOrThrow
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.put
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.putNull
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugDosageSpec
@@ -147,8 +149,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
             try {
-                val drugId = insertOrThrow(
-                    DrugTable.NAME,
+                val drugId = insertWithPKOrThrow(
+                    DrugTable,
                     null,
                     ContentValues().apply {
                         put(DrugTable.Columns.TYPE_ID, drugTypeId)
@@ -159,8 +161,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                         put(DrugTable.Columns.MODIFIED, timeStampString)
                     }
                 )
-                insertOrThrow(
-                    DrugWithdrawalTable.NAME,
+                insertWithPKOrThrow(
+                    DrugWithdrawalTable,
                     null,
                     ContentValues().apply {
                         put(DrugWithdrawalTable.Columns.DRUG_ID, drugId)
@@ -190,8 +192,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     }
                 )
                 if (offLabelDrugSpec != null) {
-                    insertOrThrow(
-                        OffLabelDrugTable.NAME,
+                    insertWithPKOrThrow(
+                        OffLabelDrugTable,
                         null,
                         ContentValues().apply {
                             put(OffLabelDrugTable.Columns.DRUG_ID, drugId)
@@ -211,7 +213,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     )
                 }
                 setTransactionSuccessful()
-                EntityId(drugId)
+                drugId
             } finally {
                 endTransaction()
             }
@@ -231,8 +233,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
             try {
-                val drugDoseId = insertOrThrow(
-                    DrugWithdrawalTable.NAME,
+                val drugDoseId = insertWithPKOrThrow(
+                    DrugWithdrawalTable,
                     null,
                     ContentValues().apply {
                         put(DrugWithdrawalTable.Columns.DRUG_ID, drugId)
@@ -262,7 +264,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     }
                 )
                 setTransactionSuccessful()
-                EntityId(drugDoseId)
+                drugDoseId
             } finally {
                 endTransaction()
             }
@@ -283,8 +285,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
             try {
-                val drugDoseId = insertOrThrow(
-                    OffLabelDrugTable.NAME,
+                val drugDoseId = insertWithPKOrThrow(
+                    OffLabelDrugTable,
                     null,
                     ContentValues().apply {
                         put(OffLabelDrugTable.Columns.DRUG_ID, drugId)
@@ -303,7 +305,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     }
                 )
                 setTransactionSuccessful()
-                EntityId(drugDoseId)
+                drugDoseId
             } finally {
                 endTransaction()
             }
@@ -324,8 +326,8 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
             val timeStampString = Sql.formatDateTime(timeStamp)
             beginTransaction()
             try {
-                insertOrThrow(
-                    DrugLotTable.NAME,
+                val drugLotId = insertWithPKOrThrow(
+                    DrugLotTable,
                     null,
                     ContentValues().apply {
                         put(DrugLotTable.Columns.DRUG_ID, drugId)
@@ -348,11 +350,9 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                         put(DrugLotTable.Columns.CREATED, timeStampString)
                         put(DrugLotTable.Columns.MODIFIED, timeStampString)
                     }
-                ).let {
-                    EntityId(it)
-                }.also {
-                    setTransactionSuccessful()
-                }
+                )
+                setTransactionSuccessful()
+                drugLotId
             } finally {
                 endTransaction()
             }
@@ -372,7 +372,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
 
     companion object {
 
-        const val SQL_QUERY_AVAILABLE_DRUGS_BY_TYPE =
+        val SQL_QUERY_AVAILABLE_DRUGS_BY_TYPE get() =
             """SELECT * FROM ${DrugLotTable.NAME}
                 JOIN ${DrugTable.NAME}
                 ON ${DrugLotTable.NAME}.${DrugLotTable.Columns.DRUG_ID} =
@@ -380,7 +380,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 WHERE ${DrugTable.Columns.TYPE_ID} = ?
                 AND ${DrugLotTable.Columns.IS_GONE} = 0"""
 
-        const val SQL_QUERY_DRUG_DOSAGE_SPECS_FOR_DRUG =
+        val SQL_QUERY_DRUG_DOSAGE_SPECS_FOR_DRUG get() =
             """SELECT * FROM ${DrugWithdrawalTable.NAME}
                 JOIN ${DrugTable.NAME} ON ${DrugTable.NAME}.${DrugTable.Columns.ID}
                     = ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID}
@@ -388,7 +388,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                     = ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.SPECIES_ID}
                 WHERE ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID} = ?"""
 
-        const val SQL_QUERY_DRUG_DOSAGE_SPEC_FOR_DRUG_FOR_SPECIES =
+        val SQL_QUERY_DRUG_DOSAGE_SPEC_FOR_DRUG_FOR_SPECIES get() =
             """SELECT * FROM ${DrugWithdrawalTable.NAME}
                 JOIN ${DrugTable.NAME} ON ${DrugTable.NAME}.${DrugTable.Columns.ID}
                     = ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID}
@@ -397,7 +397,7 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 WHERE ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.DRUG_ID} = ?
                 AND ${DrugWithdrawalTable.NAME}.${DrugWithdrawalTable.Columns.SPECIES_ID} = ?"""
 
-        const val SQL_QUERY_OFF_LABEL_DOSES_BASE =
+        val SQL_QUERY_OFF_LABEL_DOSES_BASE get() =
             """SELECT
                     ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.ID},
                     ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.DRUG_ID},
@@ -421,14 +421,14 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
                 ON ${ContactVeterinarianTable.NAME}.${ContactVeterinarianTable.Columns.CONTACT_ID}
                     = ${ContactTable.NAME}.${ContactTable.Columns.ID}"""
 
-        const val SQL_QUERY_OFF_LABEL_DOSES_FOR_DRUG =
+        val SQL_QUERY_OFF_LABEL_DOSES_FOR_DRUG get() =
                 """$SQL_QUERY_OFF_LABEL_DOSES_BASE
                     WHERE ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.DRUG_ID} = ?1
                     AND ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_USE_START} <= ?2
                     AND (${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_USE_END} IS NULL
                     OR ?2 <= ${OffLabelDrugTable.NAME}.${OffLabelDrugTable.Columns.OFF_LABEL_USE_END})"""
 
-        const val SQL_QUERY_OFF_LABEL_DOSE =
+        val SQL_QUERY_OFF_LABEL_DOSE get() =
             """$SQL_QUERY_OFF_LABEL_DOSES_BASE
                 WHERE ${OffLabelDrugTable.Columns.ID} = ?"""
 

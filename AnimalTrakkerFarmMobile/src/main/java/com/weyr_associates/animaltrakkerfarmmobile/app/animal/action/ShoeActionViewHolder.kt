@@ -16,9 +16,9 @@ class ShoeActionViewHolder(
 
     fun bind(shoeAction: ShoeAction) {
         binding.root.background = if (shoeAction.isComplete)
-            backgroundDrawableComplete else backgroundDrawableIncomplete
+            backgroundDrawableActive else backgroundDrawableInactive
         binding.imageCompleteness.setImageDrawable(if (shoeAction.isComplete)
-            checkBoxDrawableComplete else checkBoxDrawableIncomplete
+            checkBoxDrawableChecked else checkBoxDrawableUnchecked
         )
         binding.root.setOnClickListener {
             onActionActivated.invoke(shoeAction)

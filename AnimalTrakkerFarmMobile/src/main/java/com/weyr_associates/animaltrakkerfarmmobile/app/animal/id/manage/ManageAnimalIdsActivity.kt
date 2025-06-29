@@ -42,6 +42,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
@@ -56,7 +57,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityManageAnimalIdsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalIdEditableBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewNoAnimalIdsFoundBinding
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
@@ -202,17 +203,17 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         }
 
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
-
+        observeErrorReports(viewModel.errorReportFlow)
         supportFragmentManager.setFragmentResultListener(
             SelectIdRemoveReasonDialogFragment.REQUEST_KEY_SELECT_ID_REMOVE_REASON,
             this
         ) { _, result ->
             val removeReason: IdRemoveReason = result.selectedItem()
-            val idBasicInfo: IdBasicInfo = requireNotNull(
+            val idInfo: IdInfo = requireNotNull(
                 result.getBundle(SelectItem.EXTRA_ASSOCIATED_DATA)
                     ?.getParcelable(EXTRA_SELECTED_ID)
             )
-            onRemoveReasonSelected(idBasicInfo, removeReason)
+            onRemoveReasonSelected(idInfo, removeReason)
         }
 
         eidReaderConnection = EIDReaderConnection(this, lifecycle)
@@ -241,35 +242,35 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         viewModel.onEIDScanned(eidNumber)
     }
 
-    private fun onEditId(idBasicInfo: IdBasicInfo) {
+    private fun onEditId(idInfo: IdInfo) {
         val animalInfo = viewModel.animalInfoState.value.takeAs<LookupAnimalInfo.AnimalInfoState.Loaded>()
             ?.animalBasicInfo
             ?: return
         editAnimalIdLauncher.launch(
             EditAnimalId.Request(
-                animalIdToEdit = idBasicInfo,
+                animalIdToEdit = idInfo,
                 animalBasicInfo = animalInfo
             )
         )
     }
 
-    private fun onRemoveId(idBasicInfo: IdBasicInfo) {
-        promptForRemoveReason(idBasicInfo)
+    private fun onRemoveId(idInfo: IdInfo) {
+        promptForRemoveReason(idInfo)
     }
 
-    private fun onRemoveReasonSelected(idBasicInfo: IdBasicInfo, removeReason: IdRemoveReason) {
+    private fun onRemoveReasonSelected(idInfo: IdInfo, removeReason: IdRemoveReason) {
         AlertDialog.Builder(this)
             .setTitle(R.string.dialog_title_confirm_remove_animal_id)
             .setMessage(
                 getString(
                     R.string.dialog_message_confirm_remove_animal_id,
-                    idBasicInfo.typeName,
-                    idBasicInfo.number,
+                    idInfo.type.name,
+                    idInfo.number,
                     removeReason.text
                 )
             )
             .setPositiveButton(R.string.yes_label) { _, _ ->
-                viewModel.removeId(idBasicInfo.id, removeReason.id)
+                viewModel.removeId(idInfo.id, removeReason.id)
             }
             .setNegativeButton(R.string.no_label) { _, _ -> /*NO-OP*/ }
             .create()
@@ -299,10 +300,10 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         }
     }
 
-    private fun promptForRemoveReason(idBasicInfo: IdBasicInfo) {
+    private fun promptForRemoveReason(idInfo: IdInfo) {
         SelectIdRemoveReasonDialogFragment.newInstance(
             associatedData = Bundle().apply {
-                putParcelable(EXTRA_SELECTED_ID, idBasicInfo)
+                putParcelable(EXTRA_SELECTED_ID, idInfo)
             }
         ).show(supportFragmentManager, TAG_FRAGMENT_SELECT_ID_REMOVE_REASON)
     }
@@ -381,7 +382,9 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
             ManageAnimalIdsViewModel::class.java -> {
                 val databaseHandler = DatabaseManager.getInstance(appContext)
                     .createDatabaseHandler()
-                val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(appContext)
+                )
                 val activeDefaultSettings = ActiveDefaultSettings(
                     PreferenceManager.getDefaultSharedPreferences(appContext)
                 )
@@ -389,7 +392,7 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
                     activeDefaultSettings = activeDefaultSettings,
                     defaultSettingsRepo = defSettingsRepo
                 )
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val animalRepo = AnimalRepositoryImpl(databaseHandler, defSettingsRepo)
                 val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 ManageAnimalIdsViewModel(
@@ -410,10 +413,10 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
 }
 
 private class EditAnimalIdsAdapter(
-    private val onEditId: (IdBasicInfo) -> Unit,
-    private val onRemoveId: (IdBasicInfo) -> Unit
-) : ListAdapter<IdBasicInfo, EditAnimalIdViewHolder>(
-    IdBasicInfo.Differ
+    private val onEditId: (IdInfo) -> Unit,
+    private val onRemoveId: (IdInfo) -> Unit
+) : ListAdapter<IdInfo, EditAnimalIdViewHolder>(
+    IdInfo.Differ
 ) {
 
     companion object {
@@ -459,14 +462,14 @@ private class NoAnimalIdsViewHolder(binding: ViewNoAnimalIdsFoundBinding) : Edit
 
 private class AnimalIdViewHolder(
     private val binding: ItemAnimalIdEditableBinding,
-    private val onEditId: (IdBasicInfo) -> Unit,
-    private val onRemoveId: (IdBasicInfo) -> Unit
+    private val onEditId: (IdInfo) -> Unit,
+    private val onRemoveId: (IdInfo) -> Unit
 ) : EditAnimalIdViewHolder(binding.root) {
-    fun bind(item: IdBasicInfo) {
-        binding.textIdTypeName.text = item.typeName
+    fun bind(item: IdInfo) {
+        binding.textIdTypeName.text = item.type.name
         binding.textIdNumber.text = item.number
-        binding.textIdColorName.text = item.colorName
-        binding.textIdLocationName.text = item.locationName
+        binding.textIdColorName.text = item.color.name
+        binding.textIdLocationName.text = item.location.name
         with(binding.editControls) {
             buttonEditId.setOnClickListener { onEditId(item) }
             buttonRemoveId.setOnClickListener { onRemoveId(item) }

@@ -20,7 +20,7 @@ class LoadDefaultRegistryCompanyId(
         }
     }
 
-    suspend operator fun invoke(): EntityId {
+    suspend operator fun invoke(): EntityId? {
         return withContext(Dispatchers.IO) {
             loadActiveDefaults().registryCompanyId
         }

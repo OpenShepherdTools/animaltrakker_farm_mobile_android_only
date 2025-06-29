@@ -39,6 +39,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelDa
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabel
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.LaboratoryRepositoryImpl
@@ -48,6 +49,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Tissu
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueTestRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.laboratorySelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalDateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueSampleContainerTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueSampleTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueTestSelectionPresenter
@@ -62,6 +64,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Laboratory
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleContainerType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleType
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
+import java.time.LocalDate
 
 class TissueSampleActivity : AppCompatActivity() {
 
@@ -130,6 +133,8 @@ class TissueSampleActivity : AppCompatActivity() {
     private lateinit var sampleTypeSpinnerPresenter: ItemSelectionPresenter<TissueSampleType>
 
     private lateinit var sampleTestSpinnerPresenter: ItemSelectionPresenter<TissueTest>
+
+    private lateinit var containerExpirationDatePresenter: ItemSelectionPresenter<LocalDate>
 
     private val requiredPermissionsWatcher = RequiredPermissionsWatcher(this)
 
@@ -207,6 +212,14 @@ class TissueSampleActivity : AppCompatActivity() {
             it.bindToFlow(this, lifecycleScope, viewModel.selectTissueContainerType)
         }
 
+        containerExpirationDatePresenter = optionalDateSelectionPresenter(
+            binding.containerExpDate
+        ) { sampleExpirationDate ->
+            viewModel.selectContainerExpirationDate(sampleExpirationDate)
+        }.also {
+            it.bindToFlow(this, lifecycleScope, viewModel.selectedSampleContainerExpirationDate)
+        }
+
         collectLatestOnStart(viewModel.canClearData) { canClear ->
             binding.buttonPanelTop.clearDataButton.isEnabled = canClear
         }
@@ -224,6 +237,7 @@ class TissueSampleActivity : AppCompatActivity() {
         }
 
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
 
         collectLatestOnStart(viewModel.animalInfoState) { animalInfoState ->
             updateTopBarAnimalActions(animalInfoState)
@@ -232,8 +246,6 @@ class TissueSampleActivity : AppCompatActivity() {
 
         binding.sampleContainerId.addTextChangedListener { viewModel.containerId = it.toString() }
         binding.sampleContainerId.setText(viewModel.containerId)
-        binding.sampleExpDate.addTextChangedListener { viewModel.containerExpDate = it.toString() }
-        binding.sampleExpDate.setText(viewModel.containerExpDate)
 
         binding.btnScanSampleContainer.btnScan.setOnClickListener { scanTSU() }
         binding.printLabelBtn.setOnClickListener { viewModel.printLabel() }
@@ -293,9 +305,6 @@ class TissueSampleActivity : AppCompatActivity() {
             InputEvent.ContainerIdChanged -> {
                 binding.sampleContainerId.setText(viewModel.containerId)
             }
-            InputEvent.ContainerExpDateChanged -> {
-                binding.sampleExpDate.setText(viewModel.containerExpDate)
-            }
             IncompleteDataEntry -> {
                 showIncompleteDataEntryError()
             }
@@ -315,13 +324,6 @@ class TissueSampleActivity : AppCompatActivity() {
                 Toast.makeText(
                     this,
                     R.string.toast_add_tissue_test_success,
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-            UpdateDatabaseEvent.Error -> {
-                Toast.makeText(
-                    this,
-                    R.string.toast_add_tissue_test_error,
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -390,13 +392,15 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     .createDatabaseHandler()
                 val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext)
                 val activeDefSettings = ActiveDefaultSettings(sharedPreferences)
-                val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                val defSettingsRepo = DefaultSettingsRepositoryImpl(
+                    databaseHandler, ActiveDefaultSettings.from(appContext)
+                )
                 val loadActiveDefaults = LoadActiveDefaultSettings(
                     activeDefaultSettings = activeDefSettings,
                     defSettingsRepo
                 )
                 val loadDefaultIdTypeIds = LoadDefaultIdTypeIds(loadActiveDefaults)
-                val animalRepo = AnimalRepositoryImpl(databaseHandler)
+                val animalRepo = AnimalRepositoryImpl(databaseHandler, defSettingsRepo)
                 val speciesRepo = SpeciesRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 TissueSampleViewModel(

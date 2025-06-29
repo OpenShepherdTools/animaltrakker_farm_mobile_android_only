@@ -2,11 +2,11 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.repository.database
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.TissueTestRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
-import com.weyr_associates.animaltrakkerfarmmobile.database.TissueTestTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.TissueTestTable.Sql.SQL_QUERY_TISSUE_TESTS
-import com.weyr_associates.animaltrakkerfarmmobile.database.TissueTestTable.Sql.SQL_QUERY_TISSUE_TEST_BY_ID
-import com.weyr_associates.animaltrakkerfarmmobile.database.readAllItems
-import com.weyr_associates.animaltrakkerfarmmobile.database.readFirstItem
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.TissueTestTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.TissueTestTable.Sql.SQL_QUERY_TISSUE_TESTS
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.TissueTestTable.Sql.SQL_QUERY_TISSUE_TEST_BY_ID
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTest
 

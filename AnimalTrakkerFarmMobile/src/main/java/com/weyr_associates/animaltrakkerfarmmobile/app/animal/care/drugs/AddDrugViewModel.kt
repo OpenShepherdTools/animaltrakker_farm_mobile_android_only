@@ -2,16 +2,18 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine18
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
-import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawalSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.OffLabelDrugSpec
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
+import com.weyr_associates.animaltrakkerfarmmobile.model.VetContact
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,7 +59,6 @@ class AddDrugViewModel(
     }
 
     data class SaveSucceededEvent(val drug: Drug) : Event
-    data object SaveFailedEvent : Event
 
     private val _selectedDrugType = MutableStateFlow<DrugType?>(null)
     val selectedDrugType = _selectedDrugType.asStateFlow()
@@ -117,7 +118,7 @@ class AddDrugViewModel(
     private val _isAddingOffLabelDose = MutableStateFlow(false)
     val isAddingOffLabelDose = _isAddingOffLabelDose.asStateFlow()
 
-    private val _selectedOffLabelVetContact = MutableStateFlow<Contact?>(null)
+    private val _selectedOffLabelVetContact = MutableStateFlow<VetContact?>(null)
     val selectedOffLabelVetContact = _selectedOffLabelVetContact.asStateFlow()
 
     private val _selectedSpeciesForOffLabelDosage = MutableStateFlow<Species?>(null)
@@ -138,6 +139,9 @@ class AddDrugViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     val canSave = combine18(
         _selectedDrugType, _tradeDrugName, _genericDrugName, _selectedSpeciesForDosage,
@@ -264,8 +268,8 @@ class AddDrugViewModel(
         _isAddingOffLabelDose.update { isOffLabel }
     }
 
-    fun selectVetContact(contact: Contact) {
-        _selectedOffLabelVetContact.update { contact }
+    fun selectVeterinarian(veterinarian: VetContact) {
+        _selectedOffLabelVetContact.update { veterinarian }
     }
 
     fun selectSpeciesForOffLabelDosage(species: Species) {
@@ -342,7 +346,24 @@ class AddDrugViewModel(
                 eventsChannel.send(SaveSucceededEvent(drug = requireNotNull(addedDrug)))
                 clearData()
             } catch(ex: Exception) {
-                eventsChannel.send(SaveFailedEvent)
+                errorReportChannel.send(
+                    ErrorReport(
+                        action = "Add Drug",
+                        summary = buildString {
+                            append("drugTypeId=${drugTypeId}, ")
+                            append("tradeDrugName=${tradeName}, ")
+                            append("genericDrugName=${genericName}, ")
+                            append("speciesId=${targetSpeciesId}, ")
+                            append("officialDrugDose=${officialDose}, ")
+                            append("userDrugDose=${userDose}, ")
+                            append("isRemovable=${isRemovable}, ")
+                            append("meatWithdrawal={${meatWithdrawalSpec?.summarizeForErrorReport()}}, ")
+                            append("milkWithdrawal={${milkWithdrawalSpec?.summarizeForErrorReport()}}, ")
+                            append("offLabelDrugSpec={${offLabelDrugSpec?.summarizeForErrorReport()}}")
+                        },
+                        error = ex
+                    )
+                )
             }
         }
     }

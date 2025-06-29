@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.doses.A
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DrugRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SpeciesRepositoryImpl
@@ -121,6 +122,7 @@ class AddDrugDoseActivity : AppCompatActivity() {
             binding.inputUserMilkWithdrawal.isEnabled = expectsWithdrawal
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
     }
 
     private fun handleEvent(event: AddDrugDoseViewModel.Event) {
@@ -133,13 +135,6 @@ class AddDrugDoseActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
                 binding.containerContentScroll.fullScroll(View.FOCUS_UP)
-            }
-            AddDrugDoseViewModel.SaveFailedEvent -> {
-                Toast.makeText(
-                    this,
-                    R.string.toast_add_drug_dose_failed,
-                    Toast.LENGTH_SHORT
-                ).show()
             }
         }
     }
@@ -185,7 +180,9 @@ class AddDrugDoseActivity : AppCompatActivity() {
             val loadDefaultSpeciesId = LoadDefaultSpeciesId(
                 LoadActiveDefaultSettings(
                     ActiveDefaultSettings.from(appContext),
-                    DefaultSettingsRepositoryImpl(databaseHandler)
+                    DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext)
+                    )
                 )
             )
             val loadDefaultSpecies = LoadDefaultSpecies(

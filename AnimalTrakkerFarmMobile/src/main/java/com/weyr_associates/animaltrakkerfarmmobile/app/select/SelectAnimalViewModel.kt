@@ -166,8 +166,8 @@ class SelectAnimalViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.Lazily, ViewState(isLoading = true))
 
-    private val _errorChannel = Channel<ErrorReport>()
-    val errorsFlow = _errorChannel.receiveAsFlow()
+    private val _errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = _errorReportChannel.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -252,6 +252,6 @@ class SelectAnimalViewModel(
     }
 
     private suspend fun notifyOfError(errorReport: ErrorReport) {
-        _errorChannel.send(errorReport)
+        _errorReportChannel.send(errorReport)
     }
 }

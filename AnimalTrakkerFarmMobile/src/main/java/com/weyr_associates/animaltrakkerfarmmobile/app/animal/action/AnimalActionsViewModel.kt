@@ -16,10 +16,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.extractAnima
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState.Loaded
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channel.eventEmitter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.UnitOfMeasureRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
@@ -101,6 +103,9 @@ class AnimalActionsViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     override val animalInfoState = animalInfoLookup.animalInfoState
 
@@ -546,15 +551,16 @@ class AnimalActionsViewModel(
     }
 
     private suspend fun updateDatabase() {
+
+        val animalInfo = animalInfoLookup.animalInfoState.value
+            .takeAs<Loaded>()
+            ?.animalBasicInfo ?: return
+
+        val actionSet = actions.value ?: return
+
         try {
 
             isUpdatingDatabase.value = true
-
-            val animalInfo = animalInfoLookup.animalInfoState.value
-                .takeAs<Loaded>()
-                ?.animalBasicInfo ?: return
-
-            val actionSet = actions.value ?: return
 
             val result = withContext(Dispatchers.IO) {
                 trackAnimalActions(
@@ -591,7 +597,13 @@ class AnimalActionsViewModel(
                 }
             }
         } catch(ex: Exception) {
-            eventsChannel.send(UpdateDatabaseEvent.Error)
+            errorReportChannel.send(
+                ErrorReport(
+                    action = "Animal Actions",
+                    summary = actionSet.summarizeForErrorReport(),
+                    error = ex
+                )
+            )
         } finally {
             isUpdatingDatabase.value = false
         }

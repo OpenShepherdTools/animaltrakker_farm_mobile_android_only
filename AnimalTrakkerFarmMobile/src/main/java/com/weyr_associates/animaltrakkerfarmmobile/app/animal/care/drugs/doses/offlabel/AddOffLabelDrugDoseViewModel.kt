@@ -2,11 +2,12 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.care.drugs.doses.
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultSpecies
-import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.Drug
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
+import com.weyr_associates.animaltrakkerfarmmobile.model.VetContact
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,7 +45,6 @@ class AddOffLabelDrugDoseViewModel(
     }
 
     data object SaveSucceededEvent : Event
-    data object SaveFailedEvent : Event
 
     private val _selectedDrug = MutableStateFlow<Drug?>(null)
     val selectedDrug = _selectedDrug.asStateFlow()
@@ -52,7 +52,7 @@ class AddOffLabelDrugDoseViewModel(
     private val _selectedSpeciesForDosage = MutableStateFlow<Species?>(null)
     val selectedSpeciesForDosage = _selectedSpeciesForDosage.asStateFlow()
 
-    private val _selectedOffLabelVetContact = MutableStateFlow<Contact?>(null)
+    private val _selectedOffLabelVetContact = MutableStateFlow<VetContact?>(null)
     val selectedOffLabelVetContact = _selectedOffLabelVetContact.asStateFlow()
 
     private val _offLabelDrugDose = MutableStateFlow("")
@@ -70,6 +70,9 @@ class AddOffLabelDrugDoseViewModel(
 
     private val eventsChannel = Channel<Event>()
     val events = eventsChannel.receiveAsFlow()
+
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     val canSave = combine(
         _selectedDrug, _selectedSpeciesForDosage,
@@ -94,8 +97,8 @@ class AddOffLabelDrugDoseViewModel(
         _selectedSpeciesForDosage.update { species }
     }
 
-    fun selectVetContact(contact: Contact) {
-        _selectedOffLabelVetContact.update { contact }
+    fun selectVeterinarian(veterinarian: VetContact) {
+        _selectedOffLabelVetContact.update { veterinarian }
     }
 
     fun updateOffLabelEndUseDate(endDate: LocalDate?) {
@@ -117,6 +120,7 @@ class AddOffLabelDrugDoseViewModel(
         val vetContactId = selectedOffLabelVetContact.value?.id ?: return
         val offLabelDrugDosage = offLabelDrugDose
         val offLabelDrugNotes = offLabelDrugNotes
+        val offLabelUseStartDate = LocalDate.now()
         val offLabelUseEndDate = selectedOffLabelEndUseDate.value
 
         withContext(Dispatchers.IO) {
@@ -126,7 +130,7 @@ class AddOffLabelDrugDoseViewModel(
                     speciesId = targetSpeciesId,
                     veterinarianContactId = vetContactId,
                     drugDosage = offLabelDrugDosage,
-                    useStartDate = LocalDate.now(),
+                    useStartDate = offLabelUseStartDate,
                     useEndDate = offLabelUseEndDate,
                     notes = offLabelDrugNotes,
                     timeStamp = LocalDateTime.now()
@@ -134,7 +138,21 @@ class AddOffLabelDrugDoseViewModel(
                 eventsChannel.send(SaveSucceededEvent)
                 clearData()
             } catch(ex: Exception) {
-                eventsChannel.send(SaveFailedEvent)
+                errorReportChannel.send(
+                    ErrorReport(
+                        action = "Add Off Label Drug Dose",
+                        summary = buildString {
+                            append("drugId=${drugId}, ")
+                            append("speciesId=${targetSpeciesId}, ")
+                            append("veterinarianContactId=${vetContactId}, ")
+                            append("drugDosage=${offLabelDrugDosage}, ")
+                            append("useStartDate=${offLabelUseStartDate}, ")
+                            append("useEndDate=${offLabelUseEndDate}, ")
+                            append("notes=${offLabelDrugNotes}")
+                        },
+                        error = ex
+                    )
+                )
             }
         }
     }

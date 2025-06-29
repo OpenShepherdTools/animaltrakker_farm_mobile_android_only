@@ -16,6 +16,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.co
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.EvaluationRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalTraitSelectionPresenter
@@ -743,6 +744,7 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
             }
         }
         observeOneTimeEventsOnStart(viewModel.events, ::handleEvent)
+        observeErrorReports(viewModel.errorReportFlow)
     }
 
     private fun handleEvent(event: ConfigureEvaluationViewModel.Event) {
@@ -750,19 +752,10 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
             ConfigureEvaluationViewModel.EvaluationNameChanged -> {
                 binding.inputEvaluationName.setText(viewModel.name)
             }
-
             ConfigureEvaluationViewModel.UpdateDatabaseSuccess -> {
                 Toast.makeText(
                     this,
                     R.string.toast_add_evaluation_success,
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-
-            ConfigureEvaluationViewModel.UpdateDatabaseFailure -> {
-                Toast.makeText(
-                    this,
-                    R.string.toast_add_evaluation_failure,
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -779,7 +772,9 @@ class ConfigureEvaluationActivity : AppCompatActivity() {
                     val databaseHandler = DatabaseManager.getInstance(appContext)
                         .createDatabaseHandler()
                     val evaluationRepo = EvaluationRepositoryImpl(databaseHandler)
-                    val defSettingsRepo = DefaultSettingsRepositoryImpl(databaseHandler)
+                    val defSettingsRepo = DefaultSettingsRepositoryImpl(
+                        databaseHandler, ActiveDefaultSettings.from(appContext)
+                    )
                     val loadActiveDefaults = LoadActiveDefaultSettings(
                         activeDefaultSettings = ActiveDefaultSettings.from(appContext),
                         defSettingsRepo

@@ -20,11 +20,11 @@ class WeanActionViewHolder(
             weanTitle else alreadyWeanedTitle
         binding.root.background = when {
             !weanAction.isActionable -> backgroundDrawableDisabled
-            weanAction.isComplete -> backgroundDrawableComplete
-            else -> backgroundDrawableIncomplete
+            weanAction.isComplete -> backgroundDrawableActive
+            else -> backgroundDrawableInactive
         }
         binding.imageCompleteness.setImageDrawable(if (weanAction.isComplete)
-            checkBoxDrawableComplete else checkBoxDrawableIncomplete
+            checkBoxDrawableChecked else checkBoxDrawableUnchecked
         )
         binding.root.setOnClickListener {
             onActionActivated.invoke(weanAction)

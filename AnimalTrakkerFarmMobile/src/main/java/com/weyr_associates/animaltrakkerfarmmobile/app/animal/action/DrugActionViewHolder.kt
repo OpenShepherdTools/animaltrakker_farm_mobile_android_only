@@ -12,15 +12,15 @@ class DrugActionViewHolder(
     fun bind(drugAction: DrugAction) {
         binding.root.isEnabled = drugAction.isActionable
         binding.root.background = if (drugAction.isComplete)
-            backgroundDrawableComplete else backgroundDrawableIncomplete
+            backgroundDrawableActive else backgroundDrawableInactive
         binding.imageCompleteness.setImageDrawable(
-            if (drugAction.isComplete) checkBoxDrawableComplete
-            else checkBoxDrawableIncomplete
+            if (drugAction.isComplete) checkBoxDrawableChecked
+            else checkBoxDrawableUnchecked
         )
         binding.root.background = when {
             !drugAction.isActionable -> backgroundDrawableDisabled
-            drugAction.isComplete -> backgroundDrawableComplete
-            else -> backgroundDrawableIncomplete
+            drugAction.isComplete -> backgroundDrawableActive
+            else -> backgroundDrawableInactive
         }
         binding.textDrugName.text = drugAction.configuration.drugApplicationInfo.tradeDrugName
         binding.textDrugLocation.text = drugAction.configuration.location.abbreviation

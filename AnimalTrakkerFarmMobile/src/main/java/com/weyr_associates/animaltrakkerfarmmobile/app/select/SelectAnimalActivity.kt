@@ -24,11 +24,10 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalBasicInfoPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReportDialog
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.OutlineDividerDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
@@ -112,9 +111,7 @@ class SelectAnimalActivity : AppCompatActivity() {
                 viewModel.viewStateFlow.collectLatest(::renderViewState)
             }
         }
-        observeOneTimeEventsOnStart(viewModel.errorsFlow) {
-            ErrorReportDialog.show(this, it)
-        }
+        observeErrorReports(viewModel.errorReportFlow)
         lifecycle.addObserver(requiredPermissionsWatcher)
     }
 
@@ -154,16 +151,19 @@ private class ViewModelProviderFactory(
         SelectAnimalViewModel::class.java -> {
             val databaseHandler = DatabaseManager.getInstance(appContext)
                 .createDatabaseHandler()
+            val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
+                databaseHandler, ActiveDefaultSettings.from(appContext)
+            )
             SelectAnimalViewModel(
                 databaseHandler,
                 sexStandard,
-                AnimalRepositoryImpl(databaseHandler),
+                AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo),
                 IdTypeRepositoryImpl(databaseHandler),
                 LoadActiveDefaultSettings(
                     ActiveDefaultSettings(
                         PreferenceManager.getDefaultSharedPreferences(appContext)
                     ),
-                    DefaultSettingsRepositoryImpl(databaseHandler)
+                    defaultSettingsRepo
                 )
             ) as VM
         }

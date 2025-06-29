@@ -12,7 +12,7 @@ data class AnimalBasicInfo(
     override val name: String,
     val flockPrefix: String?,
     val ownerName: String?,
-    val ids: List<IdBasicInfo> = emptyList(),
+    val ids: List<IdInfo> = emptyList(),
     val speciesId: EntityId,
     val speciesCommonName: String,
     val breedId: EntityId,
@@ -24,7 +24,7 @@ data class AnimalBasicInfo(
     val sexAbbreviation: String,
     val sexStandardName: String,
     val sexStandardAbbreviation: String,
-    val birthDate: LocalDate,
+    val birthDate: LocalDate?,
     val weanedDate: LocalDate? = null,
     val deathDate: LocalDate? = null,
     val alerts: List<AnimalAlert> = emptyList()
@@ -37,9 +37,9 @@ data class AnimalBasicInfo(
     val isDead: Boolean get() = deathDate != null
 
     @IgnoredOnParcel
-    val animalAge: AnimalAge by lazy {
-        deathDate?.let { birthDate.extractAnimalAgeOn(it) }
-            ?: birthDate.extractAnimalAge()
+    val animalAge: AnimalAge? by lazy {
+        deathDate?.let { birthDate?.extractAnimalAgeOn(it) }
+            ?: birthDate?.extractAnimalAge()
     }
 
     fun ageInDays(): Long {

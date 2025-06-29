@@ -5,7 +5,7 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalBasicInfoIdBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoSectionIdsBinding
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdBasicInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 
 class AnimalIdsPresenter(binding: ViewAnimalInfoSectionIdsBinding? = null) {
 
@@ -20,7 +20,7 @@ class AnimalIdsPresenter(binding: ViewAnimalInfoSectionIdsBinding? = null) {
             }
         }
 
-    var idBasicInfoItems: List<IdBasicInfo>? = null
+    var idInfoItems: List<IdInfo>? = null
         set(value) {
             field = value
             bindAnimalIdViews()
@@ -28,8 +28,8 @@ class AnimalIdsPresenter(binding: ViewAnimalInfoSectionIdsBinding? = null) {
 
     private fun bindAnimalIdViews() {
         val binding = binding ?: return
-        binding.textNoIdsFound.isVisible = idBasicInfoItems.isNullOrEmpty()
-        while (idInfoViewCache.size < (idBasicInfoItems?.size ?: 0)) {
+        binding.textNoIdsFound.isVisible = idInfoItems.isNullOrEmpty()
+        while (idInfoViewCache.size < (idInfoItems?.size ?: 0)) {
             idInfoViewCache.add(
                 ItemAnimalBasicInfoIdBinding.inflate(
                     LayoutInflater.from(binding.root.context),
@@ -39,13 +39,13 @@ class AnimalIdsPresenter(binding: ViewAnimalInfoSectionIdsBinding? = null) {
             )
         }
         idInfoViewCache.forEachIndexed { index, idViewBinding ->
-            val idInfo = index.takeIf { it < (idBasicInfoItems?.size ?: 0) }
-                ?.let { idBasicInfoItems?.get(index) }
+            val idInfo = index.takeIf { it < (idInfoItems?.size ?: 0) }
+                ?.let { idInfoItems?.get(index) }
             with(idViewBinding) {
                 textIdNumber.text = idInfo?.number ?: ""
-                textIdTypeName.text = idInfo?.typeAbbreviation ?: ""
-                textIdColorName.text = idInfo?.colorAbbreviation ?: ""
-                textIdLocationName.text = idInfo?.locationAbbreviation ?: ""
+                textIdTypeName.text = idInfo?.type?.abbreviation ?: ""
+                textIdColorName.text = idInfo?.color?.abbreviation ?: ""
+                textIdLocationName.text = idInfo?.location?.abbreviation ?: ""
                 root.isGone = idInfo == null
             }
         }

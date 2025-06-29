@@ -8,14 +8,18 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.Evaluat
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.model.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
+import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTraitOption
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.SavedEvaluation
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
@@ -88,6 +92,9 @@ class SimpleEvaluationViewModel(
     private val _eventChannel = Channel<Event>()
     val events = _eventChannel.receiveAsFlow()
 
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
+
     private val _selectedEvaluation = MutableStateFlow<ItemEntry?>(null)
     val selectedEvaluation = _selectedEvaluation.asStateFlow()
 
@@ -112,6 +119,7 @@ class SimpleEvaluationViewModel(
                     _selectedEvaluation.update {
                         ItemEntry(loadedEval.id, loadedEval.name)
                     }
+                    onEvaluationLoaded(loadedEval)
                 }
             }
         }
@@ -177,6 +185,28 @@ class SimpleEvaluationViewModel(
     override fun onCleared() {
         super.onCleared()
         databaseHandler.close()
+    }
+
+    private fun onEvaluationLoaded(evaluation: SavedEvaluation) {
+        evaluationManager.clearPreselectedCustomTraitOptionIds()
+        preselectCustomTraitOptionIds(evaluation)
+        //Resets the evaluation data to apply the new pre-selections.
+        evaluationManager.clearEvaluation()
+    }
+
+    private fun preselectCustomTraitOptionIds(evaluation: SavedEvaluation) {
+        when (evaluation.id) {
+            SavedEvaluation.ID_SIMPLE_SORT ->
+                evaluationManager.preselectCustomTraitToOptionId(
+                    EvalTrait.OPTION_TRAIT_ID_SIMPLE_SORT,
+                    EvalTraitOption.ID_SIMPLE_SORT_KEEP
+                )
+            SavedEvaluation.ID_OPTIMAL_LIVESTOCK_EWE_ULTRASOUND ->
+                evaluationManager.preselectCustomTraitToOptionId(
+                    EvalTrait.OPTION_TRAIT_ID_PREGNANCY_STATUS,
+                    EvalTraitOption.ID_PREGNANCY_STATUS_PREGNANT
+                )
+        }
     }
 
     private fun checkAnimalCanBeEvaluated(animalBasicInfo: AnimalBasicInfo): Boolean {
@@ -324,7 +354,17 @@ class SimpleEvaluationViewModel(
             clearData()
             _eventChannel.send(UpdateDatabaseSuccess)
         } catch(exception: Exception) {
-            _eventChannel.send(UpdateDatabaseError)
+            errorReportChannel.send(
+                ErrorReport(
+                    action = "Simple Animal Evaluation",
+                    summary = buildString {
+                        append("animalId=${animalInfo.id}, ")
+                        append("evaluationId=${loadedEvaluation.id}, ")
+                        append(evaluationEntry.summarizeForErrorReport())
+                    },
+                    error = exception
+                )
+            )
         } finally {
             _isUpdatingDatabase.update { false }
         }

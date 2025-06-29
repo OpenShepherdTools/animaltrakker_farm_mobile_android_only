@@ -13,8 +13,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseLoadError.UnableToWriteLoadedDatabaseFile
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.Files
-import com.weyr_associates.animaltrakkerfarmmobile.database.AnimalTable
-import com.weyr_associates.animaltrakkerfarmmobile.database.Sql
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.Sql
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -22,9 +22,15 @@ import java.io.InputStream
 import java.time.LocalDateTime
 
 sealed interface DatabaseLoadError {
-    data object UnableToReadFromDatabaseSourceFile : DatabaseLoadError
-    data object UnableToWriteLoadedDatabaseFile : DatabaseLoadError
-    data object LoadedDatabaseFailedQueryCheck : DatabaseLoadError
+    data class UnableToReadFromDatabaseSourceFile(
+        val thrownError: Throwable? = null
+    ) : DatabaseLoadError
+    data class UnableToWriteLoadedDatabaseFile(
+        val thrownError: Throwable? = null
+    ) : DatabaseLoadError
+    data class LoadedDatabaseFailedQueryCheck(
+        val thrownError: Throwable? = null
+    ) : DatabaseLoadError
     data class DatabaseValidityCheckFailed(
         val failure: DatabaseValidityCheckFailure,
         val selectedDatabaseUri: Uri?
@@ -33,7 +39,9 @@ sealed interface DatabaseLoadError {
 
 sealed interface DatabaseBackupError {
     data object SourceDatabaseFileNotFound : DatabaseBackupError
-    data object UnableToWriteBackupDatabaseFile : DatabaseBackupError
+    data class UnableToWriteBackupDatabaseFile(
+        val thrownError: Throwable
+    ) : DatabaseBackupError
 }
 
 sealed interface DatabaseValidityCheckResult
@@ -80,15 +88,15 @@ class DatabaseManager(context: Context) {
         private var INSTANCE: DatabaseManager? = null
         private val INSTANCE_LOCK = Any()
 
-        private const val FILE_NAME_ATRKKR_SEED_DATABASE = "AnimalTrakker_V5.4.2_Seed_Database.sqlite"
+        private const val FILE_NAME_ATRKKR_SEED_DATABASE = "AnimalTrakker_V6.0.0_seed_database.sqlite"
 
         private const val DIRECTORY_PRELOAD_DATABASE = "preload-databases"
         private const val FILE_NAME_ATRKKR_WORKING_DATABASE = "animaltrakker_db.sqlite"
         private const val FILE_NAME_ATRKKR_WORKING_DATABASE_JOURNAL = "$FILE_NAME_ATRKKR_WORKING_DATABASE-journal"
 
-        private const val REQUIRED_MAJOR_VERSION = 5
-        private const val REQUIRED_MINOR_VERSION = 4
-        private const val SUGGESTED_PATCH_VERSION = 2
+        private const val REQUIRED_MAJOR_VERSION = 6
+        private const val REQUIRED_MINOR_VERSION = 0
+        private const val SUGGESTED_PATCH_VERSION = 0
 
         private val SUPPORTED_DATABASE_VERSION by lazy {
             DatabaseVersion(
@@ -176,7 +184,7 @@ class DatabaseManager(context: Context) {
                 return@withContext Result.Failure(
                     when (ex) {
                         is NoSuchFileException -> SourceDatabaseFileNotFound
-                        else -> UnableToWriteBackupDatabaseFile
+                        else -> UnableToWriteBackupDatabaseFile(ex)
                     }
                 )
             }
@@ -263,9 +271,9 @@ class DatabaseManager(context: Context) {
         return try {
             appContext.contentResolver.openInputStream(uri)?.use { inputStream ->
                 preloadDatabaseFromInputStream(inputStream)
-            } ?: Result.Failure(UnableToReadFromDatabaseSourceFile)
+            } ?: Result.Failure(UnableToReadFromDatabaseSourceFile())
         } catch (ex: Exception) {
-            return Result.Failure(UnableToReadFromDatabaseSourceFile)
+            return Result.Failure(UnableToReadFromDatabaseSourceFile(ex))
         }
     }
 
@@ -281,7 +289,7 @@ class DatabaseManager(context: Context) {
                 preloadDatabaseFromInputStream(inputStream)
             }
         } catch(ex: Exception) {
-            Result.Failure(UnableToReadFromDatabaseSourceFile)
+            Result.Failure(UnableToReadFromDatabaseSourceFile(ex))
         }
     }
 
@@ -296,7 +304,7 @@ class DatabaseManager(context: Context) {
         var preloadDatabaseTempFile: File? = null
         try {
             if(!databasePreloadDirectory.exists() && !databasePreloadDirectory.mkdir()) {
-                return Result.Failure(UnableToWriteLoadedDatabaseFile)
+                return Result.Failure(UnableToWriteLoadedDatabaseFile())
             }
             preloadDatabaseTempFile = File.createTempFile("preload-database", null, databasePreloadDirectory)
             preloadDatabaseTempFile.outputStream().use { outputStream ->
@@ -305,7 +313,7 @@ class DatabaseManager(context: Context) {
             return Result.Success(preloadDatabaseTempFile)
         } catch (ex: Exception) {
             preloadDatabaseTempFile?.deleteSafely()
-            return Result.Failure(UnableToWriteLoadedDatabaseFile)
+            return Result.Failure(UnableToWriteLoadedDatabaseFile(ex))
         }
     }
 
@@ -364,7 +372,7 @@ class DatabaseManager(context: Context) {
             }
             return Result.Success(Unit)
         } catch (ex: Exception) {
-            return Result.Failure(UnableToWriteLoadedDatabaseFile)
+            return Result.Failure(UnableToWriteLoadedDatabaseFile(ex))
         }
     }
 
@@ -376,13 +384,13 @@ class DatabaseManager(context: Context) {
                     emptyArray()
                 ).use { cursor ->
                     if (!cursor.moveToFirst()) {
-                        return Result.Failure(LoadedDatabaseFailedQueryCheck)
+                        return Result.Failure(LoadedDatabaseFailedQueryCheck())
                     }
                     return Result.Success(cursor.getLong(0))
                 }
             }
         } catch (ex: Exception) {
-            return Result.Failure(LoadedDatabaseFailedQueryCheck)
+            return Result.Failure(LoadedDatabaseFailedQueryCheck(ex))
         }
     }
 

@@ -19,8 +19,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.main.menu.deactivate
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.ErrorReportDialog
+import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementViewModel.Event
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementViewModel.State.Idle
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementViewModel.State.Working
@@ -69,7 +72,6 @@ class DatabaseManagementActivity : AppCompatActivity() {
         }
         with(binding.btnLoadSeedDatabase) {
             setOnClickListener { confirmLoadSeedDatabase() }
-            isGone = !BuildConfig.DEBUG
         }
         //TODO: Re-enable once this feature is complete.
         binding.btnBackupDbToUsbDrive.deactivate()
@@ -85,6 +87,7 @@ class DatabaseManagementActivity : AppCompatActivity() {
                 viewModel.events.observeOneTimeEvents { handleEvent(it) }
             }
         }
+        observeErrorReports(viewModel.errorReportFlow)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -188,22 +191,56 @@ class DatabaseManagementActivity : AppCompatActivity() {
 
     private fun showDatabaseLoadFailed(error: DatabaseLoadError) {
         when (error) {
-            DatabaseLoadError.UnableToReadFromDatabaseSourceFile,
-            DatabaseLoadError.UnableToWriteLoadedDatabaseFile -> {
-                AlertDialog.Builder(this)
+            is DatabaseLoadError.UnableToReadFromDatabaseSourceFile -> {
+                error.thrownError?.let {
+                    ErrorReportDialog.show(
+                        context = this,
+                        errorReport = ErrorReport(
+                            action = "Load Database",
+                            summary = "An error occurred while loading your database.",
+                            error = it
+                        )
+                    )
+                } ?: AlertDialog.Builder(this)
                     .setTitle(R.string.dialog_title_database_load_failed)
                     .setMessage(R.string.dialog_message_database_load_failed)
                     .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
                     .create()
                     .show()
             }
-            DatabaseLoadError.LoadedDatabaseFailedQueryCheck -> {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.dialog_title_database_load_query_check_failed)
-                    .setMessage(R.string.dialog_message_database_load_query_check_failed)
-                    .setPositiveButton(R.string.ok) { _ , _ -> /*NO-OP*/ }
-                    .create()
-                    .show()
+            is DatabaseLoadError.UnableToWriteLoadedDatabaseFile -> {
+                error.thrownError?.let {
+                    ErrorReportDialog.show(
+                        context = this,
+                        errorReport = ErrorReport(
+                            action = "Load Database",
+                            summary = "An error occurred while loading writing a loaded database to disk.",
+                            error = it
+                        )
+                    )
+                } ?: AlertDialog.Builder(this)
+                        .setTitle(R.string.dialog_title_database_load_failed)
+                        .setMessage(R.string.dialog_message_database_load_failed)
+                        .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+                        .create()
+                        .show()
+            }
+            is DatabaseLoadError.LoadedDatabaseFailedQueryCheck -> {
+                error.thrownError?.let {
+                    ErrorReportDialog.show(
+                        context = this,
+                        errorReport = ErrorReport(
+                            action = "Check Loaded Database",
+                            summary = "An error occurred while checking the loaded database.",
+                            error = it
+                        )
+                    )
+                } ?: AlertDialog.Builder(this)
+                        .setTitle(R.string.dialog_title_database_load_query_check_failed)
+                        .setMessage(R.string.dialog_message_database_load_query_check_failed)
+                        .setPositiveButton(R.string.ok) { _ , _ -> /*NO-OP*/ }
+                        .create()
+                        .show()
             }
             is DatabaseLoadError.DatabaseValidityCheckFailed -> {
                 when(error.failure) {
@@ -309,13 +346,15 @@ class DatabaseManagementActivity : AppCompatActivity() {
                     .create()
                     .show()
             }
-            DatabaseBackupError.UnableToWriteBackupDatabaseFile -> {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.dialog_title_database_backup_write_failed)
-                    .setMessage(R.string.dialog_message_database_backup_write_failed)
-                    .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
-                    .create()
-                    .show()
+            is DatabaseBackupError.UnableToWriteBackupDatabaseFile -> {
+                ErrorReportDialog.show(
+                    context = this,
+                    errorReport = ErrorReport(
+                        action = "Backup Database",
+                        summary = "An error occurred while backing up the database.",
+                        error = error.thrownError
+                    )
+                )
             }
         }
     }

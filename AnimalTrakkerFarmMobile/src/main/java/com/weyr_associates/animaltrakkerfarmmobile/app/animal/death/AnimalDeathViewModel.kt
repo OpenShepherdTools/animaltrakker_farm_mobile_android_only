@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.AnimalInfoLookup
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
@@ -91,6 +92,9 @@ class AnimalDeathViewModel(
     private val eventChannel = Channel<Event>()
     val events = eventChannel.receiveAsFlow()
 
+    private val errorReportChannel = Channel<ErrorReport>()
+    val errorReportFlow = errorReportChannel.receiveAsFlow()
+
     init {
         viewModelScope.launch {
             animalInfoState.filter { it is LookupAnimalInfo.AnimalInfoState.Loaded }
@@ -136,6 +140,7 @@ class AnimalDeathViewModel(
 
         val animalBasicInfo = animalInfoState.value.takeAs<LookupAnimalInfo.AnimalInfoState.Loaded>()
             ?.animalBasicInfo ?: return
+        val animalId = animalBasicInfo.id
         val deathReason = _animalDeathReason.value ?: return
         val deathDate = _animalDeathDate.value ?: return
 
@@ -143,19 +148,38 @@ class AnimalDeathViewModel(
             _isUpdatingDatabase.update { true }
             try {
                 animalRepo.markAnimalDeceased(
-                    animalBasicInfo.id,
+                    animalId,
                     deathReason.id,
                     deathDate,
                     LocalDateTime.now()
                 )
                 executeClearData()
-                animalInfoLookup.lookupAnimalInfoById(animalBasicInfo.id)
                 eventChannel.send(UpdateDatabaseSuccess)
             } catch (ex: Exception) {
+                postErrorReport(animalId, deathReason, deathDate, ex)
                 eventChannel.send(UpdateDatabaseFailure)
             } finally {
                 _isUpdatingDatabase.update { false }
             }
         }
+    }
+
+    private suspend fun postErrorReport(
+        animalId: EntityId,
+        deathReason: DeathReason,
+        deathDate: LocalDate,
+        error: Exception
+    ) {
+        errorReportChannel.send(
+            ErrorReport(
+                action = "Record Animal Death",
+                summary = buildString {
+                    append("animalId=${animalId}, ")
+                    append("deathReasonId=${deathReason.id}, ")
+                    append("deathDate=${deathDate}")
+                },
+                error = error
+            )
+        )
     }
 }
