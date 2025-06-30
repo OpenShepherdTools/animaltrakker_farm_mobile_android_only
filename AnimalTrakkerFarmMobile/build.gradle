@@ -26,7 +26,7 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         signingConfig signingConfigs.debug
         versionName = readVersionName()
-        versionCode 10
+        versionCode readVersionCode()
         archivesBaseName = "${project.name}-${versionName}.${versionCode}"
         buildConfigField "Boolean", "HIDE_INACTIVE_MENU_OPTIONS", "false"
         buildConfigField "Boolean", "SHOW_INACTIVE_MENU_OPTIONS_AS_ENABLED", "false"
@@ -80,6 +80,17 @@ dependencies {
     testImplementation "androidx.test:core:1.6.1"
 }
 
+def readVersionCode() {
+    def versionPropsFile = file('version.properties')
+    if (versionPropsFile.canRead()) {
+        def versionProps = new Properties()
+        versionProps.load(new FileInputStream(versionPropsFile))
+        return versionProps['VERSION_CODE'].toInteger()
+    } else {
+        throw new GradleException("version.properties file not found!")
+    }
+}
+
 def readVersionName() {
     def versionPropsFile = file('version.properties')
     if (versionPropsFile.canRead()) {
@@ -103,7 +114,9 @@ tasks.register("incrementBuildNumber") {
             def versionProps = new Properties()
             versionProps.load(new FileInputStream(versionPropsFile))
             def versionBuild = versionProps['VERSION_BUILD'].toInteger() + 1
+            def versionCode = versionProps['VERSION_CODE'].toInteger() + 1
             versionProps['VERSION_BUILD'] = versionBuild.toString()
+            versionProps['VERSION_CODE'] = versionCode.toString()
             versionProps.store(versionPropsFile.newWriter(), null)
         } else {
             throw new GradleException("version.properties file not found!")
