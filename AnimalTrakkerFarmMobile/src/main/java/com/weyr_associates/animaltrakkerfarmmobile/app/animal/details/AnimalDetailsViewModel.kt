@@ -3,6 +3,11 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.details
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertsViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.details.AnimalBreedingDetailsViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.details.BreedingDetailsState
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.details.FemaleBreedingDetailsState
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.details.MaleBreedingDetailsState
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.details.NoBreedingDetailsState
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.breeding.summary.AnimalBreedingSummaryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.drug.AnimalDrugHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.evaluation.AnimalEvaluationsHistoryViewModelContract
@@ -30,6 +35,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
+import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +64,8 @@ class AnimalDetailsViewModel(
     AnimalEvaluationsHistoryViewModelContract,
     AnimalLocationTimelineViewModelContract,
     AnimalIdHistoryViewModelContract,
-    AnimalBreedingSummaryViewModelContract
+    AnimalBreedingSummaryViewModelContract,
+    AnimalBreedingDetailsViewModelContract
 {
     sealed interface AnimalDetailsState
     data object AnimalDetailsLoading : AnimalDetailsState
@@ -112,6 +119,25 @@ class AnimalDetailsViewModel(
 
     override val animalBreedingSummary: StateFlow<BreedingSummary?> = animalRepository.breedingSummaryForAnimal(animalId)
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
+
+    override val breedingDetailsState: StateFlow<BreedingDetailsState> =
+        animalDetails.mapLatest { state ->
+            when (state) {
+                AnimalDetailsLoading -> NoBreedingDetailsState
+                AnimalDetailsNotFound -> NoBreedingDetailsState
+                is AnimalDetailsLoaded -> {
+                    val animalId = state.animalDetails.id
+                    val sexId = animalRepository.queryAnimalSexId(animalId)
+                    when {
+                        sexId == null -> NoBreedingDetailsState
+                        Sex.isOrWasMale(sexId) -> MaleBreedingDetailsState(animalId)
+                        Sex.isOrWasFemale(sexId) -> FemaleBreedingDetailsState(animalId)
+                        else -> NoBreedingDetailsState
+                    }
+                }
+
+            }
+        }.stateIn(viewModelScope, SharingStarted.Lazily, NoBreedingDetailsState) as StateFlow<BreedingDetailsState>
 
     private suspend fun <T> mapFromAnimalDetailsState(
         animalDetailsState: AnimalDetailsState,

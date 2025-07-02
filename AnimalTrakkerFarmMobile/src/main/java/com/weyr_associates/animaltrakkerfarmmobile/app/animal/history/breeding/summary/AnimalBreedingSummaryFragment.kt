@@ -18,7 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.model.formatForDisplay
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.itemCallbackUsingOnlyContent
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentBreedingSummaryBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemBreedingSummaryOffspringBinding
-import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemBreedingSummaryTotalBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemSummaryTotalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedingSummary
 import kotlinx.coroutines.flow.StateFlow
 
@@ -96,7 +96,7 @@ abstract class AnimalBreedingSummaryFragment : Fragment(R.layout.fragment_breedi
             viewType: Int
         ): BreedingSummaryTotalViewHolder {
             return BreedingSummaryTotalViewHolder(
-                ItemBreedingSummaryTotalBinding.inflate(
+                ItemSummaryTotalBinding.inflate(
                     LayoutInflater.from(parent.context),
                     parent,
                     false
@@ -134,7 +134,7 @@ abstract class AnimalBreedingSummaryFragment : Fragment(R.layout.fragment_breedi
     }
 
     private class BreedingSummaryTotalViewHolder(
-        private val binding: ItemBreedingSummaryTotalBinding
+        private val binding: ItemSummaryTotalBinding
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(total: BreedingSummary.Total) {
             binding.textTotalName.text = total.name

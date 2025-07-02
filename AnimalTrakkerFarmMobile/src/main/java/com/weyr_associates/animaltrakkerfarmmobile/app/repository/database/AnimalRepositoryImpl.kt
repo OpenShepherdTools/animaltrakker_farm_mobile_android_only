@@ -38,6 +38,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalI
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalMovementHistory
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryLatestAnimalMovement
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryMaleBreedingDetails
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryOffspringCountBySexForDam
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryOffspringCountBySexForSire
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryOffspringOfDam
@@ -47,6 +48,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.queries.querySpecies
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryWeanedCountBySexForDam
 import com.weyr_associates.animaltrakkerfarmmobile.database.sql.OwnerUnion
 import com.weyr_associates.animaltrakkerfarmmobile.database.sql.readIdInfo
+import com.weyr_associates.animaltrakkerfarmmobile.database.sql.readServiceType
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalAlertTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalBreedTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalDrugTable
@@ -99,12 +101,10 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDeath
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDrugEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalEvaluation
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalFemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalGeneticCharacteristics
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLifetime
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalLocationEvent
-import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalMaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalMovement
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalName
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
@@ -129,6 +129,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummaryAlert
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreeding
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.Gap
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCharacteristic
@@ -136,6 +137,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.HornTypeCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
+import com.weyr_associates.animaltrakkerfarmmobile.model.MaleBreeding
+import com.weyr_associates.animaltrakkerfarmmobile.model.MaleBreedingDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent.Chronology.AFTER_DEATH
 import com.weyr_associates.animaltrakkerfarmmobile.model.MovementEvent.Chronology.BEFORE_BIRTH
@@ -540,6 +543,10 @@ class AnimalRepositoryImpl(
         }
     }
 
+    override fun queryAnimalSexId(animalId: EntityId): EntityId? {
+        return databaseHandler.readableDatabase.querySexIdForAnimal(animalId)
+    }
+
     override fun queryAnimalSpeciesId(animalId: EntityId): EntityId? {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_ANIMAL_SPECIES_ID,
@@ -890,6 +897,16 @@ class AnimalRepositoryImpl(
             )
         }
 
+    override suspend fun queryBreedingDetailsForSire(sireId: EntityId): MaleBreedingDetails? {
+        return databaseHandler.readableDatabase.queryMaleBreedingDetails(sireId)
+    }
+
+    override fun breedingDetailsForSire(sireId: EntityId): Flow<MaleBreedingDetails?> =
+        createQueryFlowFor(
+            pertinentTopics = topicChange(sireId) { add(Topic.Animal.BREEDING) },
+            queryBlock = { queryBreedingDetailsForSire(sireId) }
+        )
+
     override suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreedingHistoryEntry> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
@@ -901,7 +918,7 @@ class AnimalRepositoryImpl(
         }
     }
 
-    override fun queryFemaleBreedingRecords(animalId: EntityId): List<AnimalFemaleBreeding> {
+    override fun queryFemaleBreedingRecords(animalId: EntityId): List<FemaleBreeding> {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_ANIMAL_FEMALE_BREEDING,
             arrayOf(animalId.toString())
@@ -910,7 +927,7 @@ class AnimalRepositoryImpl(
         }
     }
 
-    override fun queryFemaleBreedingRecord(femaleBreedingRecordId: EntityId): AnimalFemaleBreeding? {
+    override fun queryFemaleBreeding(femaleBreedingRecordId: EntityId): FemaleBreeding? {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_ANIMAL_FEMALE_BREEDING_BY_ID,
             arrayOf(femaleBreedingRecordId.toString())
@@ -919,7 +936,7 @@ class AnimalRepositoryImpl(
         }
     }
 
-    override fun queryFemaleBreedingRecordForBirthdate(animalId: EntityId, birthDate: LocalDate): AnimalFemaleBreeding? {
+    override fun queryFemaleBreedingForBirthdate(animalId: EntityId, birthDate: LocalDate): FemaleBreeding? {
         val femaleBreedingHistory = queryFemaleBreedingRecords(animalId).takeIf { it.isNotEmpty() } ?: return null
         val speciesInfo = requireNotNull(queryAnimalSpecies(animalId))
         val recordWithMatchingBirthDate = femaleBreedingHistory.firstOrNull { it.birthingDate == birthDate }
@@ -1147,7 +1164,7 @@ class AnimalRepositoryImpl(
                 ServiceTypeTable.Sql.QUERY_SERVICE_TYPE_BY_ID,
                 arrayOf(serviceTypeId.toString())
             ).use { cursor ->
-                cursor.readFirstItem(ServiceTypeTable::serviceTypeFromCursor)
+                cursor.readFirstItem(Cursor::readServiceType)
             }
         }
     }
@@ -3716,8 +3733,8 @@ class AnimalRepositoryImpl(
             )
         }
 
-        private fun animalFemaleBreedingFromCursor(cursor: Cursor): AnimalFemaleBreeding {
-            return AnimalFemaleBreeding(
+        private fun animalFemaleBreedingFromCursor(cursor: Cursor): FemaleBreeding {
+            return FemaleBreeding(
                 id = cursor.getEntityId(AnimalFemaleBreedingTable.Columns.ID),
                 animalId = cursor.getEntityId(COLUMN_FEMALE_BREEDING_ANIMAL_ID),
                 birthingDate = cursor.getOptLocalDate(AnimalFemaleBreedingTable.Columns.BIRTHING_DATE),
@@ -3727,28 +3744,28 @@ class AnimalRepositoryImpl(
                 numberOfAnimalsWeaned = cursor.getInt(AnimalFemaleBreedingTable.Columns.NUMBER_ANIMALS_WEANED),
                 gestationLength = cursor.getOptInt(AnimalFemaleBreedingTable.Columns.GESTATION_LENGTH),
                 maleBreeding = cursor.takeIf { !it.isNull(AnimalMaleBreedingTable.Columns.ID) }?.let {
-                    AnimalMaleBreeding(
+                    MaleBreeding(
                         id = cursor.getEntityId(AnimalMaleBreedingTable.Columns.ID),
                         animalId = cursor.getEntityId(COLUMN_MALE_BREEDING_ANIMAL_ID),
                         dateIn = cursor.getLocalDate(AnimalMaleBreedingTable.Columns.DATE_IN),
                         timeIn = cursor.getLocalTime(AnimalMaleBreedingTable.Columns.TIME_IN),
                         dateOut = cursor.getOptLocalDate(AnimalMaleBreedingTable.Columns.DATE_OUT),
                         timeOut = cursor.getOptLocalTime(AnimalMaleBreedingTable.Columns.TIME_OUT),
-                        serviceType = ServiceTypeTable.serviceTypeFromCursor(cursor)
+                        serviceType = cursor.readServiceType()
                     )
                 }
             )
         }
 
-        private fun animalMaleBreedingFromCursor(cursor: Cursor): AnimalMaleBreeding {
-            return AnimalMaleBreeding(
+        private fun animalMaleBreedingFromCursor(cursor: Cursor): MaleBreeding {
+            return MaleBreeding(
                 id = cursor.getEntityId(AnimalMaleBreedingTable.Columns.ID),
                 animalId = cursor.getEntityId(AnimalMaleBreedingTable.Columns.ANIMAL_ID),
                 dateIn = cursor.getLocalDate(AnimalMaleBreedingTable.Columns.DATE_IN),
                 timeIn = cursor.getLocalTime(AnimalMaleBreedingTable.Columns.TIME_IN),
                 dateOut = cursor.getOptLocalDate(AnimalMaleBreedingTable.Columns.DATE_OUT),
                 timeOut = cursor.getOptLocalTime(AnimalMaleBreedingTable.Columns.TIME_OUT),
-                serviceType = ServiceTypeTable.serviceTypeFromCursor(cursor)
+                serviceType = cursor.readServiceType()
             )
         }
     }
