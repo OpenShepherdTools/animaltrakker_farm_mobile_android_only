@@ -150,7 +150,11 @@ private val QUERY_MALE_BREEDING_DETAILS get() =
         |${MaleBreedingJoin.project { allColumns() }},
         |${projectionForSexModel()},
         |COUNT(${AnimalTable.NAME}.${AnimalTable.Columns.ID}) AS ${Sql.Columns.COUNT}
-        |FROM ${AnimalTable.NAME}
+        |FROM (
+        |   SELECT ${AnimalTable.project { arrayOf(ID, SEX_ID, SIRE_ID, DAM_ID, BIRTH_DATE) }} 
+        |   FROM ${AnimalTable.NAME}
+        |   WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.SIRE_ID} = ?1
+        |) AS ${AnimalTable.NAME}
         |${joinForSexModel(
             joinType = JoinType.INNER,
             foreignKeyTableName = AnimalTable.NAME,
@@ -183,7 +187,7 @@ private val QUERY_MALE_BREEDING_DETAILS get() =
                 foreignColumn = AnimalMaleBreedingTable.Columns.SERVICE_TYPE_ID
             )}
         |   ${AnimalFemaleBreedingTable.join(
-                joinType = JoinType.OUTER_LEFT,
+                joinType = JoinType.INNER,
                 tableQualifier = null,
                 foreignTableName = AnimalMaleBreedingTable.NAME,
                 foreignColumn = AnimalMaleBreedingTable.Columns.ID,
@@ -193,14 +197,8 @@ private val QUERY_MALE_BREEDING_DETAILS get() =
         |) AS ${MaleBreedingJoin.NAME}
         |ON ${AnimalTable.NAME}.${AnimalTable.Columns.SIRE_ID} = ${MaleBreedingJoin.NAME}.${MaleBreedingJoin.Columns.SIRE_ID}
         |   AND ${AnimalTable.NAME}.${AnimalTable.Columns.DAM_ID} = ${MaleBreedingJoin.NAME}.${MaleBreedingJoin.Columns.DAM_ID}
-        |WHERE ${AnimalTable.NAME}.${AnimalTable.Columns.SIRE_ID} = ?1 AND (
-        |   ${MaleBreedingJoin.NAME}.${MaleBreedingJoin.Columns.MALE_BREEDING_ID} IS NULL OR (
-        |       ${AnimalTable.NAME}.${AnimalTable.Columns.DAM_ID} = ${MaleBreedingJoin.NAME}.${MaleBreedingJoin.Columns.DAM_ID} AND (
-        |           ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE} = ${MaleBreedingJoin.NAME}.${MaleBreedingJoin.Columns.BIRTHING_DATE} OR
-        |           ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE} = DATE(${MaleBreedingJoin.NAME}.${MaleBreedingJoin.Columns.BIRTHING_DATE}, '+1 day')
-        |       )
-        |   )
-        |)
+        |   AND ${AnimalTable.NAME}.${AnimalTable.Columns.BIRTH_DATE} BETWEEN ${MaleBreedingJoin.NAME}.${MaleBreedingJoin.Columns.BIRTHING_DATE}
+        |       AND DATE(${MaleBreedingJoin.NAME}.${MaleBreedingJoin.Columns.BIRTHING_DATE}, '+1 day')
         |GROUP BY ${MaleBreedingJoin.NAME}.${MaleBreedingJoin.Columns.MALE_BREEDING_ID},
         |   ${SexTable.NAME}.${SexTable.Columns.ID}
         |ORDER BY ${MaleBreedingJoin.NAME}.${MaleBreedingJoin.Columns.DATE_IN} DESC,
