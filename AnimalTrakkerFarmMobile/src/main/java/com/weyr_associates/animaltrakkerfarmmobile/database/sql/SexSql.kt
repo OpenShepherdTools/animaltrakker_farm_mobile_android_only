@@ -10,21 +10,34 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.core.isNotNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SexTable
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 
+private val SEX_MODEL_COLUMNS: SexTable.Columns.() -> Array<Column> = {
+    arrayOf(
+        ID,
+        NAME,
+        ABBREVIATION,
+        STANDARD,
+        STANDARD_ABBREVIATION,
+        ORDER
+    )
+}
+
 fun projectionForSexModel(
     tableQualifier: String? = null,
     columnQualifier: String? = null
 ): String {
     return """
-        |${SexTable.project(tableQualifier, columnQualifier) { 
-            arrayOf(
-                ID, 
-                NAME, 
-                ABBREVIATION, 
-                STANDARD, 
-                STANDARD_ABBREVIATION, 
-                ORDER) 
-        }},
+        |${SexTable.project(tableQualifier, columnQualifier, SEX_MODEL_COLUMNS)},
         |${projectionForSpeciesModel(tableQualifier, columnQualifier)}
+    """.trimMargin()
+}
+
+fun projectionForSexModelIn(
+    resultsIdentifier: String,
+    columnQualifier: String? = null
+): String {
+    return """
+        |${SexTable.projectIn(resultsIdentifier, columnQualifier, SEX_MODEL_COLUMNS)},
+        |${projectionForSpeciesModelIn(resultsIdentifier, columnQualifier)}
     """.trimMargin()
 }
 
@@ -42,7 +55,7 @@ fun joinForSexModel(
     modelQualifier: String? = null
 ): String {
     return """
-        |${SexTable.join(joinType, modelQualifier, foreignKeyTableName, foreignKeyColumn)}
+        |${SexTable.join(joinType, foreignKeyTableName, foreignKeyColumn, modelQualifier)}
         |${joinForSexModelSubtypes(isOptional = joinType == JoinType.OUTER_LEFT, modelQualifier)}
     """.trimMargin()
 }
@@ -51,7 +64,7 @@ fun joinForSexModelSubtypes(
     isOptional: Boolean = false,
     modelQualifier: String? = null
 ): String {
-    val modelTableAliasName = SexTable.aliasWith(modelQualifier)
+    val modelTableAliasName = SexTable.prefixWith(modelQualifier)
     val submodelJoinType = if (isOptional) JoinType.OUTER_LEFT else JoinType.INNER
     return """
         |${joinForSpeciesModel(submodelJoinType, modelTableAliasName, SexTable.Columns.SPECIES_ID, modelQualifier)}

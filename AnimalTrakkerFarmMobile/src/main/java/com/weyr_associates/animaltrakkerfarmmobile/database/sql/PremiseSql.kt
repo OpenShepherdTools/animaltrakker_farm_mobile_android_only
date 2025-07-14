@@ -49,18 +49,18 @@ fun joinForPremiseModel(
     premiseQualifier: String? = null
 ): String {
     return """
-        |${PremiseTable.join(joinType, premiseQualifier, foreignKeyTableName, foreignKeyColumn)}
+        |${PremiseTable.join(joinType, foreignKeyTableName, foreignKeyColumn, premiseQualifier)}
         |${joinForPremiseModelSubtypes(isOptional = joinType == JoinType.OUTER_LEFT, premiseQualifier)}
     """.trimMargin()
 }
 
 fun joinForPremiseModelSubtypes(isOptional: Boolean = false, premiseQualifier: String? = null): String {
-    val premiseTableAliasName = PremiseTable.aliasWith(premiseQualifier)
+    val premiseTableAliasName = PremiseTable.prefixWith(premiseQualifier)
     val premiseTypeJoinType = if (isOptional) JoinType.OUTER_LEFT else JoinType.INNER
     return """
-        |${PremiseTypeTable.join(premiseTypeJoinType, premiseQualifier, premiseTableAliasName, PremiseTable.Columns.TYPE_ID)}
-        |${StatesTable.join(JoinType.OUTER_LEFT, premiseQualifier, premiseTableAliasName, PremiseTable.Columns.STATE_ID)}
-        |${CountryTable.join(JoinType.OUTER_LEFT, premiseQualifier, premiseTableAliasName, PremiseTable.Columns.COUNTRY_ID)}
+        |${PremiseTypeTable.join(premiseTypeJoinType, premiseTableAliasName, PremiseTable.Columns.TYPE_ID, premiseQualifier)}
+        |${StatesTable.join(JoinType.OUTER_LEFT, premiseTableAliasName, PremiseTable.Columns.STATE_ID, premiseQualifier)}
+        |${CountryTable.join(JoinType.OUTER_LEFT, premiseTableAliasName, PremiseTable.Columns.COUNTRY_ID, premiseQualifier)}
         |${joinForPremiseJurisdictionModel(JoinType.OUTER_LEFT, premiseTableAliasName, PremiseTable.Columns.JURISDICTION_ID, premiseQualifier)}
     """.trimMargin()
 }

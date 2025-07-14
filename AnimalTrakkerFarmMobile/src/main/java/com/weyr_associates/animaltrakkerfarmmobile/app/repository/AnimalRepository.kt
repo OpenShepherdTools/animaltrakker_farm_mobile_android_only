@@ -25,6 +25,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreeding
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.MaleBreedingDetails
@@ -159,6 +160,9 @@ interface AnimalRepository {
 
     suspend fun queryBreedingDetailsForSire(sireId: EntityId): MaleBreedingDetails?
     fun breedingDetailsForSire(sireId: EntityId): Flow<MaleBreedingDetails?>
+
+    suspend fun queryBreedingDetailsForDam(damId: EntityId): FemaleBreedingDetails?
+    fun breedingDetailsForDam(damId: EntityId): Flow<FemaleBreedingDetails?>
 
     suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreedingHistoryEntry>
 

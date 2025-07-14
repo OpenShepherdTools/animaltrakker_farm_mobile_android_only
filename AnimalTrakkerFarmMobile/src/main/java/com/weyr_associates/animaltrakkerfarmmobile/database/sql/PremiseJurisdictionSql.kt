@@ -28,7 +28,7 @@ fun joinForPremiseJurisdictionModel(
 ): String {
     return PremiseJurisdictionTable.join(
         joinType = joinType,
-        tableQualifier = premiseJurisdictionQualifier,
+        tableAliasPrefix = premiseJurisdictionQualifier,
         foreignTableName = foreignKeyTableName,
         foreignColumn = foreignKeyColumn
     )

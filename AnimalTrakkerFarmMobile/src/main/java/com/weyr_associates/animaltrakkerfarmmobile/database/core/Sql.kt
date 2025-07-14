@@ -28,6 +28,7 @@ object Sql {
     object Columns {
         val COUNT = Column.NotNull("count")
         val PRIORITY = Column.NotNull("priority")
+        val YEAR = Column.NotNull("year")
     }
 
     val FORMAT_DATE: DateTimeFormatter = DateTimeFormatterBuilder()

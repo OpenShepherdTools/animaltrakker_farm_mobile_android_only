@@ -99,14 +99,14 @@ private val QUERY_OFFSPRING get() = """
     |FROM ${AnimalTable.NAME}
     |${AnimalFlockPrefixTable.join(
         joinType = JoinType.OUTER_LEFT,
-        tableQualifier = null,
+        tableAliasPrefix = null,
         foreignTableName = AnimalTable.NAME,
         foreignColumn = AnimalTable.Columns.ID,
         localColumn = { ANIMAL_ID }
     )}
     |${FlockPrefixTable.join(
         joinType = JoinType.OUTER_LEFT,
-        tableQualifier = null,
+        tableAliasPrefix = null,
         foreignTableName = AnimalFlockPrefixTable.NAME,
         foreignColumn = AnimalFlockPrefixTable.Columns.FLOCK_PREFIX_ID,
     )}

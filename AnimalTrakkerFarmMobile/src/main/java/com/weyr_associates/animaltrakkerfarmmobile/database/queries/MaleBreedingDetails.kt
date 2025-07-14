@@ -38,7 +38,6 @@ fun Cursor.readMaleBreedingDetails(colQualifier: String? = null): MaleBreedingDe
     val sireId = getEntityId(MaleBreedingJoin.Columns.SIRE_ID.qualifiedBy(colQualifier))
     val breedingEvents = mutableListOf<MaleBreedingDetails.BreedingEvent>()
     val nonEventBirths = mutableListOf<MaleBreedingDetails.TotalBySex>()
-
     do {
         val currentMaleBreedingId = getOptEntityId(MaleBreedingJoin.Columns.MALE_BREEDING_ID)
         when (currentMaleBreedingId) {
@@ -182,13 +181,13 @@ private val QUERY_MALE_BREEDING_DETAILS get() =
         |   FROM ${AnimalMaleBreedingTable.NAME}
         |   ${ServiceTypeTable.join(
                 joinType = JoinType.INNER,
-                tableQualifier = null,
+                tableAliasPrefix = null,
                 foreignTableName = AnimalMaleBreedingTable.NAME,
                 foreignColumn = AnimalMaleBreedingTable.Columns.SERVICE_TYPE_ID
             )}
         |   ${AnimalFemaleBreedingTable.join(
-                joinType = JoinType.INNER,
-                tableQualifier = null,
+                joinType = JoinType.OUTER_LEFT,
+                tableAliasPrefix = null,
                 foreignTableName = AnimalMaleBreedingTable.NAME,
                 foreignColumn = AnimalMaleBreedingTable.Columns.ID,
                 localColumn = { MALE_BREEDING_ID }
