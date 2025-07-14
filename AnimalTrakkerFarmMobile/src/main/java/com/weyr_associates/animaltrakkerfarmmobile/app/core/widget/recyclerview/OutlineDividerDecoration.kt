@@ -10,8 +10,24 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
 
-class OutlineDividerDecoration(context: Context) : RecyclerView.ItemDecoration() {
-    private val inset = context.resources.getDimensionPixelOffset(R.dimen.interior_spacing_margin)
+class OutlineDividerDecoration(
+    context: Context,
+    private val insetDimenRes: Int = R.dimen.interior_spacing_margin,
+    private val sectionPositionProvider: SectionPositionProvider? = null
+) : RecyclerView.ItemDecoration() {
+
+    enum class SectionPosition {
+        SOLITARY,
+        BEGINNING,
+        MIDDLE,
+        END
+    }
+
+    interface SectionPositionProvider {
+        fun positionToSectionPosition(position: Int): SectionPosition
+    }
+
+    private val inset = context.resources.getDimensionPixelOffset(insetDimenRes)
     private val insetInterior = inset / 2
     private val insetPaint = Paint().apply {
         color = ContextCompat.getColor(context, R.color.background_widget)
@@ -28,15 +44,38 @@ class OutlineDividerDecoration(context: Context) : RecyclerView.ItemDecoration()
         val itemPosition = parent.getChildAdapterPosition(view)
         val itemCount = requireNotNull(parent.adapter).itemCount
 
+        val sectionPos = sectionPositionProvider?.positionToSectionPosition(itemPosition)
+            ?: SectionPosition.SOLITARY
+
         when (itemPosition) {
             0 -> {
-                outRect.set(inset, inset, inset, insetInterior)
+                val bottomInset = when (sectionPos) {
+                    SectionPosition.BEGINNING -> 0
+                    else -> insetInterior
+                }
+                outRect.set(inset, inset, inset, bottomInset)
             }
             itemCount - 1 -> {
-                outRect.set(inset, insetInterior, inset, inset)
+                val topInset = when (sectionPos) {
+                    SectionPosition.END -> 0
+                    else -> insetInterior
+                }
+                outRect.set(inset, topInset, inset, inset)
             }
             else -> {
-                outRect.set(inset, insetInterior, inset, insetInterior)
+                val topInset = when (sectionPos) {
+                    SectionPosition.BEGINNING,
+                    SectionPosition.SOLITARY -> insetInterior
+                    SectionPosition.MIDDLE,
+                    SectionPosition.END -> 0
+                }
+                val bottomInset = when (sectionPos) {
+                    SectionPosition.BEGINNING,
+                    SectionPosition.MIDDLE -> 0
+                    SectionPosition.END,
+                    SectionPosition.SOLITARY -> insetInterior
+                }
+                outRect.set(inset, topInset, inset, bottomInset)
             }
         }
     }
@@ -61,6 +100,8 @@ class OutlineDividerDecoration(context: Context) : RecyclerView.ItemDecoration()
         for (index: Int in 0 until childCount) {
             val child = parent.getChildAt(index)
             val itemPosition = parent.getChildAdapterPosition(child)
+            val sectionPosition = sectionPositionProvider?.positionToSectionPosition(itemPosition)
+                ?: SectionPosition.SOLITARY
             parent.getDecoratedBoundsWithMargins(child, childBounds)
             val translationX = child.translationX
             val translationY = child.translationY
@@ -95,7 +136,11 @@ class OutlineDividerDecoration(context: Context) : RecyclerView.ItemDecoration()
                     left.toFloat(),
                     childBounds.top + translationY,
                     right.toFloat(),
-                    childBounds.top + translationY + insetInterior
+                    childBounds.top + translationY + when (sectionPosition) {
+                        SectionPosition.BEGINNING,
+                        SectionPosition.SOLITARY -> insetInterior
+                        else -> 0
+                    }
                 )
             }
             drawCurrentDecoration(canvas)
@@ -110,7 +155,11 @@ class OutlineDividerDecoration(context: Context) : RecyclerView.ItemDecoration()
                 )
                 else -> decorationRect.set(
                     left.toFloat(),
-                    childBounds.bottom + translationY - insetInterior,
+                    childBounds.bottom + translationY - when (sectionPosition) {
+                        SectionPosition.END,
+                        SectionPosition.SOLITARY -> insetInterior
+                        else -> 0
+                    },
                     right.toFloat(),
                     childBounds.bottom + translationY
                 )

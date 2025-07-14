@@ -733,4 +733,6 @@
     <string name="text_date_time_in">Date/Time In</string>
     <string name="text_date_time_out">Date/Time Out</string>
     <string name="text_untracked_breeding">Untracked Breeding</string>
+    <string name="text_no_offspring">No Offspring</string>
+    <string name="text_birthing_date_time">Date/Time Birthing</string>
 </resources>

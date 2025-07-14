@@ -10,23 +10,30 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.core.isNotNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SpeciesTable
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 
+private val SPECIES_MODEL_COLUMNS: SpeciesTable.Columns.() -> Array<Column> = {
+    arrayOf(
+        ID,
+        COMMON_NAME,
+        GENERIC_NAME,
+        EARLY_FEMALE_BREEDING_AGE_IN_DAYS,
+        EARLY_GESTATION_LENGTH_DAYS,
+        LATE_GESTATION_LENGTH_DAYS,
+        TYPICAL_GESTATION_LENGTH_DAYS
+    )
+}
+
 fun projectionForSpeciesModel(
     tableQualifier: String? = null,
     columnQualifier: String? = null
 ): String {
-    return """
-        |${SpeciesTable.project(tableQualifier, columnQualifier) { 
-            arrayOf(
-                ID, 
-                COMMON_NAME, 
-                GENERIC_NAME, 
-                EARLY_FEMALE_BREEDING_AGE_IN_DAYS, 
-                EARLY_GESTATION_LENGTH_DAYS, 
-                LATE_GESTATION_LENGTH_DAYS,
-                TYPICAL_GESTATION_LENGTH_DAYS
-            ) 
-        }}
-    """.trimMargin()
+    return SpeciesTable.project(tableQualifier, columnQualifier, SPECIES_MODEL_COLUMNS)
+}
+
+fun projectionForSpeciesModelIn(
+    resultsIdentifier: String,
+    columnQualifier: String? = null
+): String {
+    return SpeciesTable.projectIn(resultsIdentifier, columnQualifier, SPECIES_MODEL_COLUMNS)
 }
 
 fun fromForSpeciesModel(): String {
@@ -42,7 +49,7 @@ fun joinForSpeciesModel(
     modelQualifier: String? = null
 ): String {
     return """
-        |${SpeciesTable.join(joinType, modelQualifier, foreignKeyTableName, foreignKeyColumn)}
+        |${SpeciesTable.join(joinType, foreignKeyTableName, foreignKeyColumn, modelQualifier)}
     """.trimMargin()
 }
 

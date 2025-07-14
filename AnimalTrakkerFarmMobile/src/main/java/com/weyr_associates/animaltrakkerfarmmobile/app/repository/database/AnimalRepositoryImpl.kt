@@ -37,6 +37,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalD
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalIdHistory
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryAnimalMovementHistory
+import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryFemaleBreedingDetails
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryLatestAnimalMovement
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryMaleBreedingDetails
 import com.weyr_associates.animaltrakkerfarmmobile.database.queries.queryOffspringCountBySexForDam
@@ -130,6 +131,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.EvalTrait
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.EvaluationSummaryAlert
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreeding
+import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingDetails
 import com.weyr_associates.animaltrakkerfarmmobile.model.FemaleBreedingHistoryEntry
 import com.weyr_associates.animaltrakkerfarmmobile.model.Gap
 import com.weyr_associates.animaltrakkerfarmmobile.model.GeneticCharacteristic
@@ -905,6 +907,16 @@ class AnimalRepositoryImpl(
         createQueryFlowFor(
             pertinentTopics = topicChange(sireId) { add(Topic.Animal.BREEDING) },
             queryBlock = { queryBreedingDetailsForSire(sireId) }
+        )
+
+    override suspend fun queryBreedingDetailsForDam(damId: EntityId): FemaleBreedingDetails? {
+        return databaseHandler.readableDatabase.queryFemaleBreedingDetails(damId)
+    }
+
+    override fun breedingDetailsForDam(damId: EntityId): Flow<FemaleBreedingDetails?> =
+        createQueryFlowFor(
+            pertinentTopics = topicChange(damId) { add(Topic.Animal.BREEDING) },
+            queryBlock = { queryBreedingDetailsForDam(damId) }
         )
 
     override suspend fun queryFemaleBreedingHistory(animalId: EntityId): List<FemaleBreedingHistoryEntry> {

@@ -5,21 +5,21 @@ interface TableSpec<T> {
     val columns: T
     val primaryKeyColumnName: Column.NotNull
 
-    fun aliasWith(prefix: String?): String {
+    fun prefixWith(prefix: String?): String {
         return prefix?.let { Sql.applyPrefix(name, it) } ?: name
     }
 
     fun join(
         joinType: JoinType,
-        tableQualifier: String?,
         foreignTableName: String,
         foreignColumn: Column,
+        tableAliasPrefix: String? = null,
         localColumn: (T.() -> Column)? = null
     ): String {
         return Sql.join(
             joinType,
             name,
-            aliasWith(tableQualifier),
+            prefixWith(tableAliasPrefix),
             localColumn?.invoke(columns)?.name
                 ?: primaryKeyColumnName.name,
             foreignTableName,
@@ -28,7 +28,19 @@ interface TableSpec<T> {
     }
 
     fun project(
-        tableAlias: String? = null,
+        tableQualifier: String? = null,
+        colQualifier: String? = null,
+        projector: T.() -> Array<Column>
+    ): String {
+        return projectIn(
+            resultsIdentifier = prefixWith(tableQualifier),
+            colQualifier = colQualifier,
+            projector = projector
+        )
+    }
+
+    fun projectIn(
+        resultsIdentifier: String,
         colQualifier: String? = null,
         projector: T.() -> Array<Column>
     ): String {
@@ -37,7 +49,7 @@ interface TableSpec<T> {
             projection.forEachIndexed { index, column ->
                 append(
                     Sql.columnProjection(
-                        tableIdentifier = aliasWith(tableAlias),
+                        tableIdentifier = resultsIdentifier,
                         columnIdentifier = column.name,
                         columnAlias = column.qualifiedName(colQualifier)
                     )
