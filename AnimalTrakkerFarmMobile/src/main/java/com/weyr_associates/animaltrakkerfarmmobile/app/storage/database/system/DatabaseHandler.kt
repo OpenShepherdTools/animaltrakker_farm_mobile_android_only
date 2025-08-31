@@ -7,6 +7,14 @@ import android.database.sqlite.SQLiteOpenHelper
 class DatabaseHandler(context: Context?, dbName: String?) :
     SQLiteOpenHelper(context, dbName, null, DATABASE_VERSION) {
 
+    init {
+        setOpenParams(
+            SQLiteDatabase.OpenParams.Builder()
+                .setJournalMode(SQLiteDatabase.JOURNAL_MODE_DELETE)
+                .build()
+        )
+    }
+
     override fun onCreate(db: SQLiteDatabase) {
         //NO-OP
     }
