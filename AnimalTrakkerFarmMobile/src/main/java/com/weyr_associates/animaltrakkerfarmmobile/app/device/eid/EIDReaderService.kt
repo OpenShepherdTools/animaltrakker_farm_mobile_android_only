@@ -5,6 +5,8 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
 import android.content.Intent
+import android.content.SharedPreferences
+import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Bundle
@@ -36,7 +38,7 @@ import java.util.Timer
 import java.util.TimerTask
 import java.util.UUID
 
-class EIDReaderService : Service() {
+class EIDReaderService : Service(), OnSharedPreferenceChangeListener {
 
     private enum class ScanAction {
         NONE,
@@ -88,6 +90,8 @@ class EIDReaderService : Service() {
     private var ticksSinceLastStatusSent = 0
     private val byteReceivedBackSemaphore: Any = Any()
 
+    private lateinit var preferences: SharedPreferences
+
     override fun onBind(intent: Intent): IBinder? {
         return messenger.binder
     }
@@ -99,7 +103,7 @@ class EIDReaderService : Service() {
                 MSG_REGISTER_CLIENT -> mClients.add(msg.replyTo)
                 MSG_UNREGISTER_CLIENT -> mClients.remove(msg.replyTo)
                 MSG_UPDATE_STATUS -> sendStatusMessageToUI() // Client requested a status update
-                MSG_RELOAD_PREFERENCES -> loadPreferences(true) // Client requested that the service reload the shared preferences
+                MSG_RELOAD_PREFERENCES -> loadPreferences() // Client requested that the service reload the shared preferences
                 MSG_UPDATE_LOG_FULL -> {
                     sendAllLogMessagesToUI() // Client requested all of the log messages.
                     if (!isRunning) {
@@ -141,16 +145,12 @@ class EIDReaderService : Service() {
     }
 
     private fun updateFileNameMod() {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(
-            baseContext
-        )
         fileNameMod = preferences.getString("filenamemod", "0")
         val editor = preferences.edit()
         var mod = preferences.getString("filenamemod", "0")!!.toInt()
         mod = mod + 1
         editor.putString("filenamemod", mod.toString())
-        editor.commit()
-        loadPreferences(false)
+        editor.apply()
     }
 
     private fun clearDupSet() {
@@ -177,7 +177,6 @@ class EIDReaderService : Service() {
             }
         }
     }
-
 
     private fun informActivityOfThreadSuicide() {
         for (i in mClients.indices.reversed()) {
@@ -367,16 +366,16 @@ class EIDReaderService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-
         isRunning = true
-        loadPreferences(false)
-
+        preferences = PreferenceManager.getDefaultSharedPreferences(this)
+        loadPreferences()
+        registerForPreferenceChanges()
         if (!useSerialEID) {
             Log.i("SerialEID", "Generic Bluetooth Reader")
 
             mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
 
-            timer.scheduleAtFixedRate(object : TimerTask() {
+            timer.schedule(object : TimerTask() {
                 override fun run() {
                     onTimerTickTimerThread()
                 }
@@ -435,24 +434,38 @@ class EIDReaderService : Service() {
         return START_STICKY // run until explicitly stopped.
     }
 
-    private fun loadPreferences(NotifyOfChanges: Boolean) {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(this)
+    private fun loadPreferences() {
+
         useSerialEID = preferences.getBoolean("useserialeid", false)
         shouldDuplicate = preferences.getBoolean("deduplicate", false)
         fileNameMod = preferences.getString("filenamemod", "0")
 
         try {
-            useHTCConnectionWorkaround = preferences.getBoolean("htcconnectworkaround", false)
-
+            val newUseHTCConnectionWorkaround = preferences.getBoolean("htcconnectworkaround", false)
             val newMACAddress = preferences.getString("bluetooth_mac", "00:00:00:00:00:00")
-            if (newMACAddress !== macAddress) {
+            if (newMACAddress != macAddress || newUseHTCConnectionWorkaround != useHTCConnectionWorkaround) {
                 if (macAddress != "00:00:00:00:00:00") {
-                    logMessage("BT: Target Device Changed. You will need to Disconnet/Reconnect.")
+                    logMessage("BT: Target Device Changed. You will need to Disconnect/Reconnect.")
                 }
                 macAddress = newMACAddress
+                useHTCConnectionWorkaround = newUseHTCConnectionWorkaround
                 btStop()
             }
         } catch (nfe: NumberFormatException) {
+        }
+    }
+
+    private fun registerForPreferenceChanges() {
+        preferences.registerOnSharedPreferenceChangeListener(this)
+    }
+
+    private fun unregisterForPreferenceChanges() {
+        preferences.unregisterOnSharedPreferenceChangeListener(this)
+    }
+
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
+        if (key in listOf("useserialeid", "deduplicate", "filenamemod", "bluetooth_mac", "htcconnectworkaround")) {
+            loadPreferences()
         }
     }
 
@@ -974,7 +987,7 @@ class EIDReaderService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-
+        unregisterForPreferenceChanges()
         saveEIDChunk()
 
         // Kill threads
