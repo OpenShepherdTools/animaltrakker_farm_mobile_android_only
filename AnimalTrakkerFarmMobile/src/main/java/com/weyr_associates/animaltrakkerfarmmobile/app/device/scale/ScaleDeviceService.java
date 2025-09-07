@@ -16,6 +16,8 @@ import android.os.RemoteException;
 import android.preference.PreferenceManager;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
+
 import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceService;
 
@@ -31,7 +33,7 @@ import java.util.UUID;
 
 import kotlin.random.Random;
 
-public class ScaleDeviceService extends Service {
+public class ScaleDeviceService extends Service implements SharedPreferences.OnSharedPreferenceChangeListener {
 	//Thread nThread;
 
 	private BluetoothAdapter mBluetoothAdapter = null;
@@ -83,7 +85,9 @@ public class ScaleDeviceService extends Service {
 	private boolean completeline;
 	
 	private int TicksSinceLastStatusSent = 0;
-	
+
+	private SharedPreferences preferences;
+
 	@Override
 	public IBinder onBind(Intent intent) {
 		return mMessenger.getBinder();
@@ -105,7 +109,7 @@ public class ScaleDeviceService extends Service {
 				sendStatusMessageToUI(); // Client requested a status update
 				break;
 			case MSG_RELOAD_PREFERENCES:
-				LoadPreferences(true); // Client requested that the service reload the shared preferences
+				loadPreferences(); // Client requested that the service reload the shared preferences
 				break;
 			case MSG_UPDATE_LOG_FULL:
 //				Log.i("scaleService", "update full log.");
@@ -267,7 +271,9 @@ public class ScaleDeviceService extends Service {
 //		logmsgs = TheDateTimeIs() + "Service Started";
 
 		isScaleRunning = true;
-		LoadPreferences(false);
+		preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
+		loadPreferences();
+		registerOnPreferencesChanged();
 ///		Notification jNotification = new Notification(R.drawable.scale,getText(R.string.scale_service_started), System.currentTimeMillis());
 ///		PendingIntent contentIntent = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), 0);
 ///		jNotification.setLatestEventInfo(this, getText(R.string.scale_service_label), getText(R.string.scale_service_started), contentIntent);
@@ -283,18 +289,32 @@ public class ScaleDeviceService extends Service {
 //		Log.i("scaleService", "Received start id " + startId + ": " + intent);
 		return START_STICKY; // run until explicitly stopped.
 	}
-	private void LoadPreferences(Boolean NotifyOfChanges) {
-		SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
-		try {
 
-			UseHTCConnectionWorkaround = preferences.getBoolean("htcconnectworkaround", false);
-						
+	private void registerOnPreferencesChanged() {
+		preferences.registerOnSharedPreferenceChangeListener(this);
+	}
+
+	private void unregisterOnPreferencesChanged() {
+		preferences.unregisterOnSharedPreferenceChangeListener(this);
+	}
+
+	@Override
+	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, @Nullable String key) {
+		if ("htcconnectworkaround".equals(key) || "bluetooth1_mac".equals(key)) {
+			loadPreferences();
+		}
+	}
+
+	private void loadPreferences() {
+		try {
 			String newMACAddress = preferences.getString("bluetooth1_mac", "00:00:00:00:00:00");
-			if (newMACAddress != MACAddress) {
+			boolean newUseHTCConnectionWorkaround = preferences.getBoolean("htcconnectworkaround", false);
+			if (!newMACAddress.equals(MACAddress) || newUseHTCConnectionWorkaround != UseHTCConnectionWorkaround) {
 				if (!MACAddress.equals("00:00:00:00:00:00")) {
-//					LogMessage("BT: Target Device Changed. You will need to Disconnet/Reconnect.");
+					LogMessage("Scale: Target Device Changed. You will need to Disconnect/Reconnect.");
 				}
 				MACAddress = newMACAddress;
+				UseHTCConnectionWorkaround = newUseHTCConnectionWorkaround;
 				BTstop();
 			}
 			
@@ -769,7 +789,7 @@ public class ScaleDeviceService extends Service {
 	@Override
 	public void onDestroy() {
 		super.onDestroy();
-
+		unregisterOnPreferencesChanged();
 		// Kill threads
 		if (timer != null) {timer.cancel();}
 
