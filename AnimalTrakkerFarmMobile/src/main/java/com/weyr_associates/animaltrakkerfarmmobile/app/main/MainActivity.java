@@ -51,23 +51,29 @@ public class MainActivity extends AppCompatActivity {
         context.startActivity(intent);
     }
 
+    private String TAG = getClass().getSimpleName();
+
     private Boolean KeepScreenOn = false;
     private Boolean UseSerialEID = false;
     private Boolean ResetSettings = false;
-    private Messenger mService = null;
+    private Messenger mEIDService = null;
     private Messenger mScaleService = null;
     private Messenger mBaaCodeService = null;
     private boolean mIsBound;
     private boolean mIsScaleBound;
     private boolean mIsBAABound;
 
-    private final Messenger mMessenger = new Messenger(new IncomingHandler());
+    private final Messenger mEIDMessenger = new Messenger(new EIDMessageHandler());
+    private final Messenger mBaaCodeMessenger = new Messenger(new BaaCodeMessageHandler());
+    private final Messenger mScaleServiceMessenger = new Messenger(new ScaleMessageHandler());
 
     private boolean hasExecutedForegroundChecks = false;
 
     private final RequiredPermissionsWatcher requiredPermissionsWatcher = new RequiredPermissionsWatcher(this);
 
-    private final ServiceConnection mConnection = new LocalServiceConnection();
+    private final ServiceConnection mEIDConnection = new EIDServiceConnection();
+    private final ServiceConnection mBaacodeConnection = new BaacodeServiceConnection();
+    private final ServiceConnection mScaleConnection = new ScaleServiceConnection();
 
     private final OnBackPressedCallback backPressedHandler = new OnBackPressedCallback(true) {
         @Override
@@ -116,12 +122,12 @@ public class MainActivity extends AppCompatActivity {
         super.onPause();
         Log.i("Activity", "Paused" );
         hasExecutedForegroundChecks = false;
-        if (mService != null) {
+        if (mEIDService != null) {
             try {
                 //Stop tags eidService from sending tags
                 Message msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE);
-                msg.replyTo = mMessenger;
-                mService.send(msg);
+                msg.replyTo = mEIDMessenger;
+                mEIDService.send(msg);
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
             }
@@ -233,25 +239,25 @@ public class MainActivity extends AppCompatActivity {
 
         }
         if (mIsBound) { // Request a status update.
-            if (mService != null) {
+            if (mEIDService != null) {
                 Log.i("Activity", "Resume Bound" );
                 try {
                     //Request service reload preferences, in case those changed
                     Message msg = Message.obtain(null, EIDReaderService.MSG_RELOAD_PREFERENCES, 0, 0);
-                    msg.replyTo = mMessenger;
-                    mService.send(msg);
+                    msg.replyTo = mEIDMessenger;
+                    mEIDService.send(msg);
                 } catch (RemoteException e) {}
             }
         }
         if (KeepScreenOn) {
             getWindow().addFlags(FLAG_KEEP_SCREEN_ON);
         }
-        if (mService != null) {
+        if (mEIDService != null) {
             try {
                 //Start eidService sending tags
                 Message msg = Message.obtain(null, EIDReaderService.MSG_SEND_ME_TAGS);
-                msg.replyTo = mMessenger;
-                mService.send(msg);
+                msg.replyTo = mEIDMessenger;
+                mEIDService.send(msg);
 
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
@@ -280,19 +286,19 @@ public class MainActivity extends AppCompatActivity {
         // Establish a connection with the service.  We use an explicit
         // class name because there is no reason to be able to let other
         // applications replace our component.
-        bindService(new Intent(this, EIDReaderService.class), mConnection, Context.BIND_AUTO_CREATE);
+        bindService(new Intent(this, EIDReaderService.class), mEIDConnection, Context.BIND_AUTO_CREATE);
 
         mIsBound = true;
-        if (mService != null) {
+        if (mEIDService != null) {
             try {
                 //Request status update
                 Message msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0);
-                msg.replyTo = mMessenger;
-                mService.send(msg);
+                msg.replyTo = mEIDMessenger;
+                mEIDService.send(msg);
 
                 //Request full log from service.
                 msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
-                mService.send(msg);
+                mEIDService.send(msg);
             } catch (RemoteException e) {}
         }
     }
@@ -301,7 +307,7 @@ public class MainActivity extends AppCompatActivity {
         // Establish a connection with the service.  We use an explicit
         // class name because there is no reason to be able to let other
         // applications replace our component.
-        bindService(new Intent(this, ScaleDeviceService.class), mConnection, Context.BIND_AUTO_CREATE);
+        bindService(new Intent(this, ScaleDeviceService.class), mScaleConnection, Context.BIND_AUTO_CREATE);
 
         mIsScaleBound = true;
         Log.i("Activity","Binding Scale Service");
@@ -309,7 +315,7 @@ public class MainActivity extends AppCompatActivity {
             try {
                 //Request status update
                 Message msg = Message.obtain(null, ScaleDeviceService.MSG_UPDATE_STATUS, 0, 0);
-                msg.replyTo = mMessenger;
+                msg.replyTo = mScaleServiceMessenger;
                 mScaleService.send(msg);
 
                 //Request full log from service.
@@ -317,20 +323,20 @@ public class MainActivity extends AppCompatActivity {
                 mScaleService.send(msg);
             } catch (RemoteException e) {}
         }
-
     }
+
     private void doBindBaaService() {
         // Establish a connection with the service.  We use an explicit
         // class name because there is no reason to be able to let other
         // applications replace our component.
-        bindService(new Intent(this, BaacodeReaderService.class), mConnection, Context.BIND_AUTO_CREATE);
+        bindService(new Intent(this, BaacodeReaderService.class), mBaacodeConnection, Context.BIND_AUTO_CREATE);
 
         mIsBAABound = true;
         if (mBaaCodeService != null) {
             try {
                 //Request status update
                 Message msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_STATUS, 0, 0);
-                msg.replyTo = mMessenger;
+                msg.replyTo = mBaaCodeMessenger;
                 mBaaCodeService.send(msg);
 
                 //Request full log from service.
@@ -342,29 +348,29 @@ public class MainActivity extends AppCompatActivity {
 
     private void doUnbindService() {
 //		Log.i("Activity", "At DoUnbindservice");
-        if (mService != null) {
+        if (mEIDService != null) {
             try {
                 //Stop eidService from sending tags
                 Message msg = Message.obtain(null, EIDReaderService.MSG_NO_TAGS_PLEASE);
-                msg.replyTo = mMessenger;
-                mService.send(msg);
+                msg.replyTo = mEIDMessenger;
+                mEIDService.send(msg);
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
             }
         }
         if (mIsBound) {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
-            if (mService != null) {
+            if (mEIDService != null) {
                 try {
                     Message msg = Message.obtain(null, EIDReaderService.MSG_UNREGISTER_CLIENT);
-                    msg.replyTo = mMessenger;
-                    mService.send(msg);
+                    msg.replyTo = mEIDMessenger;
+                    mEIDService.send(msg);
                 } catch (RemoteException e) {
                     // There is nothing special we need to do if the service has crashed.
                 }
             }
             // Detach our existing connection.
-            unbindService(mConnection);
+            unbindService(mEIDConnection);
             mIsBound = false;
         }
 
@@ -376,7 +382,7 @@ public class MainActivity extends AppCompatActivity {
             try {
                 //Stop scale Service from sending tags
                 Message msg = Message.obtain(null,  ScaleDeviceService.MSG_NO_TAGS_PLEASE);
-                msg.replyTo = mMessenger;
+                msg.replyTo = mScaleServiceMessenger;
                 mScaleService.send(msg);
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
@@ -384,17 +390,17 @@ public class MainActivity extends AppCompatActivity {
         }
         if (mIsScaleBound) {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
-            if (mService != null) {
+            if (mEIDService != null) {
                 try {
                     Message msg = Message.obtain(null, ScaleDeviceService.MSG_UNREGISTER_CLIENT);
-                    msg.replyTo = mMessenger;
+                    msg.replyTo = mScaleServiceMessenger;
                     mScaleService.send(msg);
                 } catch (RemoteException e) {
                     // There is nothing special we need to do if the service has crashed.
                 }
             }
             // Detach our existing connection.
-            unbindService(mConnection);
+            unbindService(mScaleConnection);
             mIsScaleBound = false;
         }
     }
@@ -405,7 +411,7 @@ public class MainActivity extends AppCompatActivity {
             try {
                 //Stop baa Service from sending tags
                 Message msg = Message.obtain(null, BaacodeReaderService.MSG_NO_BAACODES_PLEASE);
-                msg.replyTo = mMessenger;
+                msg.replyTo = mBaaCodeMessenger;
                 mBaaCodeService.send(msg);
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
@@ -413,17 +419,17 @@ public class MainActivity extends AppCompatActivity {
         }
         if (mIsBAABound) {
             // If we have received the service, and hence registered with it, then now is the time to unregister.
-            if (mService != null) {
+            if (mEIDService != null) {
                 try {
                     Message msg = Message.obtain(null, BaacodeReaderService.MSG_UNREGISTER_CLIENT);
-                    msg.replyTo = mMessenger;
-                    mService.send(msg);
+                    msg.replyTo = mBaaCodeMessenger;
+                    mEIDService.send(msg);
                 } catch (RemoteException e) {
                     // There is nothing special we need to do if the service has crashed.
                 }
             }
             // Detach our existing connection.
-            unbindService(mConnection);
+            unbindService(mBaacodeConnection);
             mIsBAABound = false;
         }
     }
@@ -446,41 +452,23 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private class LocalServiceConnection implements ServiceConnection {
+    private class EIDServiceConnection implements ServiceConnection {
         @Override
         public void onServiceConnected(ComponentName className, IBinder service) {
-            mService = new Messenger(service);
+            mEIDService = new Messenger(service);
             try {
                 //Register client with service
                 Message msg = Message.obtain(null, EIDReaderService.MSG_REGISTER_CLIENT);
-                msg.replyTo = mMessenger;
-                mService.send(msg);
+                msg.replyTo = mEIDMessenger;
+                mEIDService.send(msg);
 
                 //Request a status update.
                 msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_STATUS, 0, 0);
-                mService.send(msg);
+                mEIDService.send(msg);
 
                 //Request full log from service.
                 msg = Message.obtain(null, EIDReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
-                mService.send(msg);
-
-                //Register client with service
-                msg = Message.obtain(null, BaacodeReaderService.MSG_REGISTER_CLIENT);
-                msg.replyTo = mMessenger;
-                mService.send(msg);
-
-                //Request a status update.
-                msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_STATUS, 0, 0);
-                mService.send(msg);
-
-                //Request full log from service.
-                msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
-                mService.send(msg);
-
-                //Register client with service
-                msg = Message.obtain(null, ScaleDeviceService.MSG_REGISTER_CLIENT);
-                msg.replyTo = mMessenger;
-                mService.send(msg);
+                mEIDService.send(msg);
 
             } catch (RemoteException e) {
                 // In this case the service has crashed before we could even do anything with it
@@ -491,13 +479,67 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onServiceDisconnected(ComponentName className) {
             // This is called when the connection with the service has been unexpectedly disconnected - process crashed.
-            mService = null;
+            mEIDService = null;
         }
     }
 
-    private class IncomingHandler extends Handler {
+    private class BaacodeServiceConnection implements ServiceConnection {
+        @Override
+        public void onServiceConnected(ComponentName className, IBinder service) {
+            mBaaCodeService = new Messenger(service);
+            try {
+                //Register client with service
+                Message msg = Message.obtain(null, BaacodeReaderService.MSG_REGISTER_CLIENT);
+                msg.replyTo = mBaaCodeMessenger;
+                mBaaCodeService.send(msg);
 
-        public IncomingHandler() {
+                //Request a status update.
+                msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_STATUS, 0, 0);
+                mBaaCodeService.send(msg);
+
+                //Request full log from service.
+                msg = Message.obtain(null, BaacodeReaderService.MSG_UPDATE_LOG_FULL, 0, 0);
+                mBaaCodeService.send(msg);
+
+            } catch (RemoteException e) {
+                // In this case the service has crashed before we could even do anything with it
+            }
+        }
+
+        // this may never run
+        @Override
+        public void onServiceDisconnected(ComponentName className) {
+            // This is called when the connection with the service has been unexpectedly disconnected - process crashed.
+            mBaaCodeService = null;
+        }
+    }
+
+    private class ScaleServiceConnection implements ServiceConnection {
+        @Override
+        public void onServiceConnected(ComponentName className, IBinder service) {
+            mScaleService = new Messenger(service);
+            try {
+                //Register client with service
+                Message msg = Message.obtain(null, ScaleDeviceService.MSG_REGISTER_CLIENT);
+                msg.replyTo = mScaleServiceMessenger;
+                mScaleService.send(msg);
+
+            } catch (RemoteException e) {
+                // In this case the service has crashed before we could even do anything with it
+            }
+        }
+
+        // this may never run
+        @Override
+        public void onServiceDisconnected(ComponentName className) {
+            // This is called when the connection with the service has been unexpectedly disconnected - process crashed.
+            mScaleService = null;
+        }
+    }
+
+    private class EIDMessageHandler extends Handler {
+
+        public EIDMessageHandler() {
             super(Looper.getMainLooper());
         }
 
@@ -507,6 +549,42 @@ public class MainActivity extends AppCompatActivity {
                 Log.i("Activity", "Service informed Activity of Suicide.");
                 doUnbindService();
                 stopService(new Intent(MainActivity.this, EIDReaderService.class));
+            } else {
+                super.handleMessage(msg);
+            }
+        }
+    }
+
+    private class BaaCodeMessageHandler extends Handler {
+
+        public BaaCodeMessageHandler() {
+            super(Looper.getMainLooper());
+        }
+
+        @Override
+        public void handleMessage(Message msg) {
+            if (msg.what == BaacodeReaderService.MSG_THREAD_SUICIDE) {
+                Log.i("Activity", "BaaCode Service informed Activity of Suicide.");
+                doUnbindBaaService();
+                stopService(new Intent(MainActivity.this, BaacodeReaderService.class));
+            } else {
+                super.handleMessage(msg);
+            }
+        }
+    }
+
+    private class ScaleMessageHandler extends Handler {
+
+        public ScaleMessageHandler() {
+            super(Looper.getMainLooper());
+        }
+
+        @Override
+        public void handleMessage(Message msg) {
+            if (msg.what == ScaleDeviceService.MSG_THREAD_SUICIDE) {
+                Log.i("Activity", "Scale Service informed Activity of Suicide.");
+                doUnbindScaleService();
+                stopService(new Intent(MainActivity.this, ScaleDeviceService.class));
             } else {
                 super.handleMessage(msg);
             }
