@@ -17,6 +17,8 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
+
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories;
 import com.weyr_associates.animaltrakkerfarmmobile.BuildConfig;
@@ -35,7 +37,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
 
-public class BaacodeReaderService extends Service {
+public class BaacodeReaderService extends Service implements SharedPreferences.OnSharedPreferenceChangeListener {
 	//Thread nThread;
 	private static final String TEST_BAA = "<Test BAA Code>";
 
@@ -88,7 +90,9 @@ public class BaacodeReaderService extends Service {
 	private boolean completeline;
 	
 	private int TicksSinceLastStatusSent = 0;
-	
+
+	private SharedPreferences preferences;
+
 	@Override
 	public IBinder onBind(Intent intent) {
 		return mMessenger.getBinder();
@@ -107,7 +111,7 @@ public class BaacodeReaderService extends Service {
 				sendStatusMessageToUI(); // Client requested a status update
 				break;
 			case MSG_RELOAD_PREFERENCES:
-				LoadPreferences(true); // Client requested that the service reload the shared preferences
+				loadPreferences(); // Client requested that the service reload the shared preferences
 				break;
 			case MSG_UPDATE_LOG_FULL:
 				sendAllLogMessagesToUI(); // Client requested all of the log messages.
@@ -283,7 +287,10 @@ public class BaacodeReaderService extends Service {
 //		logmsgs = TheDateTimeIs() + "Service Started";
 
 		isBaaRunning = true;
-		LoadPreferences(false);
+		preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
+
+		loadPreferences();
+		registerOnPreferencesChanged();
 ///		Notification lNotification = new Notification(R.drawable.reader,getText(R.string.service_started), System.currentTimeMillis());
 ///		PendingIntent contentIntent = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), 0);
 ///		lNotification.setLatestEventInfo(this, getText(R.string.service_label), getText(R.string.service_started), contentIntent);
@@ -299,18 +306,33 @@ public class BaacodeReaderService extends Service {
 //		Log.i("baaService", "Received start id " + startId + ": " + intent);
 		return START_STICKY; // run until explicitly stopped.
 	}
-	private void LoadPreferences(Boolean NotifyOfChanges) {
-		SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
+
+	private void registerOnPreferencesChanged() {
+		preferences.registerOnSharedPreferenceChangeListener(this);
+	}
+
+	private void unregisterOnPreferencesChanged() {
+		preferences.unregisterOnSharedPreferenceChangeListener(this);
+	}
+
+	@Override
+	public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, @Nullable String key) {
+		if ("htcconnectworkaround".equals(key) || "bluetooth2_mac".equals(key)) {
+			loadPreferences();
+		}
+	}
+
+	private void loadPreferences() {
 		try {
 
-			UseHTCConnectionWorkaround = preferences.getBoolean("htcconnectworkaround", false);
-						
 			String newMACAddress = preferences.getString("bluetooth2_mac", "00:00:00:00:00:00");
-			if (newMACAddress != MACAddress) {
+			boolean newUseHTCConnectionWorkaround = preferences.getBoolean("htcconnectworkaround", false);
+			if (!newMACAddress.equals(MACAddress) || newUseHTCConnectionWorkaround != UseHTCConnectionWorkaround) {
 				if (!MACAddress.equals("00:00:00:00:00:00")) {
-					LogMessage("BT: Target Device Changed. You will need to Disconnet/Reconnect.");
+					LogMessage("BT: Target Device Changed. You will need to Disconnect/Reconnect.");
 				}
 				MACAddress = newMACAddress;
+				UseHTCConnectionWorkaround = newUseHTCConnectionWorkaround;
 				BTstop();
 			}
 			
@@ -813,7 +835,7 @@ public class BaacodeReaderService extends Service {
 	@Override
 	public void onDestroy() {
 		super.onDestroy();
-
+		unregisterOnPreferencesChanged();
 		SaveRawDataChunk(); //Write data to file
 		SaveBAAChunk();
 		
