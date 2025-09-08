@@ -10,7 +10,7 @@ class DatabaseHandler(context: Context?, dbName: String?) :
     init {
         setOpenParams(
             SQLiteDatabase.OpenParams.Builder()
-                .setJournalMode(SQLiteDatabase.JOURNAL_MODE_DELETE)
+                .setJournalMode("DELETE")
                 .build()
         )
     }
