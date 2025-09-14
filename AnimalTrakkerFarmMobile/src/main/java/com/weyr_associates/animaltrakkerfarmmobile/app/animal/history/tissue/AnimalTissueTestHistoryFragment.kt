@@ -80,6 +80,13 @@ abstract class AnimalTissueTestHistoryFragment : Fragment(R.layout.fragment_tiss
             binding.textEventTime.text = tissueTestEvent.eventTime?.formatForDisplay()
             binding.textTissueTestName.text = tissueTestEvent.tissueTestName
             binding.textLaboratoryName.text = tissueTestEvent.labCompanyName
+            binding.textLabAccessionId.text = tissueTestEvent.labAscensionId
+            binding.textResultsDate.text = tissueTestEvent.tissueTestResultsDate?.formatForDisplay()
+            binding.textTissueTestResults.text = tissueTestEvent.tissueTestResults
+            binding.textLabAccessionLabel.isVisible = tissueTestEvent.labAscensionId != null
+            binding.textResultsLabel.isVisible = tissueTestEvent.tissueTestResults != null
+            binding.textResultsDate.isVisible = tissueTestEvent.tissueTestResults != null
+            binding.textTissueTestResults.isVisible = tissueTestEvent.tissueTestResults != null
         }
     }
 }

@@ -2407,7 +2407,10 @@ class AnimalRepositoryImpl(
                 ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE},
                 ${AnimalTissueSampleTakenTable.NAME}.${AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME},
                 COALESCE(${TissueTestTable.NAME}.${TissueTestTable.Columns.NAME}, "Unknown Tissue Test")
-                    AS ${TissueTestTable.Columns.NAME}
+                    AS ${TissueTestTable.Columns.NAME},
+                ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.LABORATORY_ACCESSION_ID},
+                ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.TEST_RESULTS_DATE},
+                ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.TEST_RESULTS}
                 FROM ${AnimalTissueTestRequestTable.NAME}
                 JOIN ${AnimalTissueSampleTakenTable.NAME}
                 ON ${AnimalTissueTestRequestTable.NAME}.${AnimalTissueTestRequestTable.Columns.SAMPLE_TAKEN_ID} =
@@ -3508,7 +3511,10 @@ class AnimalRepositoryImpl(
                 tissueTestName = cursor.getString(TissueTestTable.Columns.NAME),
                 labCompanyName = cursor.getString(CompanyTable.Columns.NAME),
                 eventDate = cursor.getLocalDate(AnimalTissueSampleTakenTable.Columns.SAMPLE_DATE),
-                eventTime = cursor.getOptLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME)
+                eventTime = cursor.getOptLocalTime(AnimalTissueSampleTakenTable.Columns.SAMPLE_TIME),
+                labAscensionId = cursor.getOptString(AnimalTissueTestRequestTable.Columns.LABORATORY_ACCESSION_ID),
+                tissueTestResults = cursor.getOptString(AnimalTissueTestRequestTable.Columns.TEST_RESULTS),
+                tissueTestResultsDate = cursor.getOptLocalDate(AnimalTissueTestRequestTable.Columns.TEST_RESULTS_DATE)
             )
         }
 

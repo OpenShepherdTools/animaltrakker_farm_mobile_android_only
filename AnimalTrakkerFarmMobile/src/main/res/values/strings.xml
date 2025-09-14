@@ -735,4 +735,6 @@
     <string name="text_untracked_breeding">Untracked Breeding</string>
     <string name="text_no_offspring">No Offspring</string>
     <string name="text_birthing_date_time">Date/Time Birthing</string>
+    <string name="text_test_results">Test Results</string>
+    <string name="text_lab_accession_id">Lab Accession ID</string>
 </resources>
