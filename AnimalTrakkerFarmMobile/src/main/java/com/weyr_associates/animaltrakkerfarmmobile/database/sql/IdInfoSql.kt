@@ -12,6 +12,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.core.isNotNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.AnimalIdInfoTable
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo.IdRemoval
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 
 fun Cursor.readIdInfo(colQualifier: String? = null): IdInfo {
     val dateOff = getOptLocalDate(AnimalIdInfoTable.Columns.DATE_OFF.qualifiedBy(colQualifier))
@@ -24,6 +25,7 @@ fun Cursor.readIdInfo(colQualifier: String? = null): IdInfo {
         color = readIdColor(colQualifier),
         location = readIdLocation(colQualifier),
         isOfficial = getBoolean(AnimalIdInfoTable.Columns.IS_OFFICIAL_ID.qualifiedBy(colQualifier)),
+        corrected = removeReason?.id == IdRemoveReason.ID_CORRECT_TAG_DATA,
         dateOn = getLocalDate(AnimalIdInfoTable.Columns.DATE_ON.qualifiedBy(colQualifier)),
         timeOn = getLocalTime(AnimalIdInfoTable.Columns.TIME_ON.qualifiedBy(colQualifier)),
         removal = IdRemoval.from(dateOff, timeOff, removeReason)

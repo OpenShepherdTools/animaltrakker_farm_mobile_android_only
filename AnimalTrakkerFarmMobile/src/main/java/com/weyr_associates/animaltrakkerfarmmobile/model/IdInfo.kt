@@ -16,6 +16,7 @@ data class IdInfo(
     val color: IdColor,
     val location: IdLocation,
     val isOfficial: Boolean,
+    val corrected: Boolean,
     val dateOn: LocalDate,
     val timeOn: LocalTime,
     val removal: IdRemoval?
