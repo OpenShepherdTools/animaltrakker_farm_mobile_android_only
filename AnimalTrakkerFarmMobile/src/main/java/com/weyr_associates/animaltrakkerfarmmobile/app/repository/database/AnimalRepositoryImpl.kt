@@ -84,6 +84,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticCodonT
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.GeneticHornTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdColorTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdLocationTable
+import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdRemoveReasonTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.IdTypeTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.PredefinedNoteTable
 import com.weyr_associates.animaltrakkerfarmmobile.database.tables.ScrapieFlockNumberTable
@@ -3040,6 +3041,14 @@ class AnimalRepositoryImpl(
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.TIME_OFF},
                     ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.REMOVE_REASON_ID},
+                    /*
+                        Note that the next columns use AnimalIdInfoTable.NAME as a qualifier
+                        despite being from IdRemoveReasonTable. See the join on the
+                        animal id info table and id remove reason table below.
+                    */
+                    ${AnimalIdInfoTable.NAME}.${IdRemoveReasonTable.Columns.ID},
+                    ${AnimalIdInfoTable.NAME}.${IdRemoveReasonTable.Columns.REMOVE_REASON},
+                    ${AnimalIdInfoTable.NAME}.${IdRemoveReasonTable.Columns.ORDER},
                     ${SpeciesTable.NAME}.${SpeciesTable.Columns.ID},
                     ${SpeciesTable.NAME}.${SpeciesTable.Columns.COMMON_NAME},
                     ${AnimalBreedTable.NAME}.${BreedTable.Columns.ID},
@@ -3054,8 +3063,10 @@ class AnimalRepositoryImpl(
                 FROM ${AnimalTable.NAME}
                 LEFT OUTER JOIN (
                     SELECT * FROM ${AnimalIdInfoTable.NAME}
+                    LEFT OUTER JOIN ${IdRemoveReasonTable.NAME}
+                        ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.REMOVE_REASON_ID} =
+                            ${IdRemoveReasonTable.NAME}.${IdRemoveReasonTable.Columns.ID}
                     WHERE ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
-                    AND ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.REMOVE_REASON_ID} IS NULL
                 ) AS ${AnimalIdInfoTable.NAME}
                     ON ${AnimalTable.NAME}.${AnimalTable.Columns.ID} = ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ANIMAL_ID}
                 LEFT OUTER JOIN ${IdColorTable.NAME} 
