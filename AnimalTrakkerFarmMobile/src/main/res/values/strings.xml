@@ -737,4 +737,5 @@
     <string name="text_birthing_date_time">Date/Time Birthing</string>
     <string name="text_test_results">Test Results</string>
     <string name="text_lab_accession_id">Lab Accession ID</string>
+    <string name="text_asterisk_corrected">***Corrected</string>
 </resources>

@@ -188,6 +188,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/activity_margin"
         android:layout_marginBottom="@dimen/interior_spacing_margin"
+        app:layout_constraintVertical_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/text_id_number_label"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -199,7 +200,7 @@
         android:layout_marginVertical="@dimen/interior_spacing_margin"
         app:layout_constraintStart_toEndOf="@id/barrier_midpoint_horizontal"
         app:layout_constraintTop_toBottomOf="@id/barrier_midpoint_vertical"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintBottom_toTopOf="@id/divider_section_corrected"/>
     <TextView
         style="?atrkkrBasicInfoLabelStyle"
         android:id="@+id/text_id_color_label"
@@ -217,9 +218,38 @@
         android:layout_marginStart="@dimen/interior_spacing_margin"
         android:layout_marginBottom="@dimen/interior_spacing_margin"
         app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintVertical_bias="0.0"
         app:layout_constraintStart_toEndOf="@id/divider_midpoint_horizontal_bottom"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/text_id_color_label"
         app:layout_constraintBottom_toBottomOf="parent"
         tools:text="Id Color"/>
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrier_section_corrected"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:barrierMargin="@dimen/interior_spacing_margin"
+        app:barrierAllowsGoneWidgets="false"
+        app:constraint_referenced_ids="text_id_number,text_id_color_name"/>
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+        android:id="@+id/divider_section_corrected"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/divider_thickness"
+        android:layout_marginVertical="@dimen/interior_spacing_margin_half"
+        app:layout_constraintStart_toStartOf="@id/text_date_on_label"
+        app:layout_constraintEnd_toEndOf="@id/text_date_on"
+        app:layout_constraintTop_toBottomOf="@id/barrier_section_corrected"/>
+    <TextView
+        style="?atrkkrItemCaptionStyle"
+        android:id="@+id/text_corrected"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/activity_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        android:text="@string/text_asterisk_corrected"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/divider_section_corrected"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:visibility="visible"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

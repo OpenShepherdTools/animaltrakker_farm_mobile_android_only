@@ -84,6 +84,8 @@ abstract class AnimalIdHistoryFragment : Fragment(R.layout.fragment_animal_id_hi
             binding.groupIdRemoval.isVisible = idInfo.removal != null
             binding.textDateOff.text = idInfo.removal?.dateOff?.formatForDisplay() ?: ""
             binding.textRemoveReason.text = idInfo.removal?.reason?.text ?: ""
+            binding.dividerSectionCorrected.isVisible = idInfo.corrected
+            binding.textCorrected.isVisible = idInfo.corrected
         }
     }
 }
