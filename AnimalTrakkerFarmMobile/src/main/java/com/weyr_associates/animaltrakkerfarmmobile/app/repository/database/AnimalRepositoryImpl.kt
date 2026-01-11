@@ -191,9 +191,10 @@ class AnimalRepositoryImpl(
         sexStandard: SexStandard?
     ): List<AnimalBasicInfo> {
         return withContext(Dispatchers.IO) {
+            val query = SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE.takeIf { sexStandard == null }
+                ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD
             databaseHandler.readableDatabase.rawQuery(
-                SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE.takeIf { sexStandard == null }
-                    ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD,
+                query,
                 appendOptionalSexStandardParam(
                     arrayOf(
                         speciesId.toString(),
@@ -212,9 +213,10 @@ class AnimalRepositoryImpl(
         sexStandard: SexStandard?
     ): List<AnimalBasicInfo> {
         return withContext(Dispatchers.IO) {
+            val query = SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME.takeIf { sexStandard == null}
+                ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD
             databaseHandler.readableDatabase.rawQuery(
-                SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME.takeIf { sexStandard == null}
-                    ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD,
+                query,
                 appendOptionalSexStandardParam(
                     arrayOf(
                         speciesId.toString(),
