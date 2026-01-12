@@ -142,7 +142,7 @@ class SelectAnimalViewModel(
 
     private val searchResultsFlow: Flow<Result<SearchResults, SearchError>> = searchFlow.flatMapLatest { search ->
         performSearch(search).mapToResult { SearchError(search, it) }
-    }
+    }.shareIn(viewModelScope, SharingStarted.Lazily)
 
     private val searchErrorFlow: Flow<ErrorReport> =
         searchResultsFlow.filterIsInstance<Result.Failure<SearchResults, SearchError>>()
