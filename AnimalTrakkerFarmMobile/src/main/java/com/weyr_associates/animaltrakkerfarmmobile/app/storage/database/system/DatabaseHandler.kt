@@ -26,6 +26,15 @@ class DatabaseHandler(context: Context?, dbName: String?) :
     override fun onConfigure(db: SQLiteDatabase) {
         super.onConfigure(db)
         db.setForeignKeyConstraintsEnabled(true)
+        // 0x10002 is the bitmask to indicate
+        // that ANALYZE commands should be issued
+        // to collect statistics about tables
+        // and indices for the query plan
+        // optimizer and that those commands
+        // should be issued for any pertinent
+        // table regardless if they have been
+        // accessed by the connection yet.
+        db.execSQL("PRAGMA optimize=0x10002;")
     }
 
     companion object {

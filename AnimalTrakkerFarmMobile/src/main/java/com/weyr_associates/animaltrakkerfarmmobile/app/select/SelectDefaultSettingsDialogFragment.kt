@@ -37,6 +37,7 @@ class SelectDefaultSettingsDialogFragment : SelectItemDialogFragment<ItemEntry>(
 
         const val REQUEST_KEY_SELECT_DEFAULT_SETTINGS = "REQUEST_KEY_SELECT_DEFAULT_SETTINGS"
     }
+
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<ItemEntry> {
         return Factory(context)
     }
