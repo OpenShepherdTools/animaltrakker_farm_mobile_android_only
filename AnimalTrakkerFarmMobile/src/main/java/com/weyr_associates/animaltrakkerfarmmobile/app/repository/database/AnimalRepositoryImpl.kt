@@ -28,6 +28,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.core.insertWithPKOrT
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.isNull
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.put
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.putNull
+import com.weyr_associates.animaltrakkerfarmmobile.database.core.rawQueryCancellable
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.readAllItems
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.readItem
@@ -190,21 +191,19 @@ class AnimalRepositoryImpl(
         speciesId: EntityId,
         sexStandard: SexStandard?
     ): List<AnimalBasicInfo> {
-        return withContext(Dispatchers.IO) {
-            val query = SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE.takeIf { sexStandard == null }
-                ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD
-            databaseHandler.readableDatabase.rawQuery(
-                query,
-                appendOptionalSexStandardParam(
-                    arrayOf(
-                        speciesId.toString(),
-                        idTypeId.toString(),
-                        Sql.escapeWildcards(partialId)
-                    ),
-                    sexStandard
-                )
-            ).use { it.readAllItems(::animalBasicInfoFrom) }
-        }
+        val query = SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE.takeIf { sexStandard == null }
+            ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_ID_TYPE_AND_SEX_STANDARD
+        return databaseHandler.readableDatabase.rawQueryCancellable(
+            query,
+            appendOptionalSexStandardParam(
+                arrayOf(
+                    speciesId.toString(),
+                    idTypeId.toString(),
+                    Sql.escapeWildcards(partialId)
+                ),
+                sexStandard
+            )
+        ) { it.readAllItems(::animalBasicInfoFrom) }
     }
 
     override suspend fun searchAnimalsByName(
@@ -212,20 +211,18 @@ class AnimalRepositoryImpl(
         speciesId: EntityId,
         sexStandard: SexStandard?
     ): List<AnimalBasicInfo> {
-        return withContext(Dispatchers.IO) {
-            val query = SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME.takeIf { sexStandard == null}
-                ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD
-            databaseHandler.readableDatabase.rawQuery(
-                query,
-                appendOptionalSexStandardParam(
-                    arrayOf(
-                        speciesId.toString(),
-                        Sql.escapeWildcards(partialName)
-                    ),
-                    sexStandard
-                )
-            ).use { it.readAllItems(::animalBasicInfoFrom) }
-        }
+        val query = SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME.takeIf { sexStandard == null}
+            ?: SQL_SEARCH_ANIMAL_BASIC_INFO_BY_NAME_AND_SEX_STANDARD
+        return databaseHandler.readableDatabase.rawQueryCancellable(
+            query,
+            appendOptionalSexStandardParam(
+                arrayOf(
+                    speciesId.toString(),
+                    Sql.escapeWildcards(partialName)
+                ),
+                sexStandard
+            )
+        ) { it.readAllItems(::animalBasicInfoFrom) }
     }
 
     override suspend fun queryEIDExistence(eidNumber: String): Boolean {
