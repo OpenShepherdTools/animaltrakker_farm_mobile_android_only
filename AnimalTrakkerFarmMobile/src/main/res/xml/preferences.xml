@@ -42,4 +42,12 @@
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
         android:fragment="com.weyr_associates.animaltrakkerfarmmobile.app.preferences.LabelSettingsPreferencesFragment"/>
+    <Preference
+        android:key="draftersettings"
+        android:title="Drafter Settings"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        android:fragment="com.weyr_associates.animaltrakkerfarmmobile.app.preferences.DrafterSettingsPreferenceFragment"/>
+
 </PreferenceScreen>
