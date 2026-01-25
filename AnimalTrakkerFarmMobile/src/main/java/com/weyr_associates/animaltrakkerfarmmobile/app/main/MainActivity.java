@@ -37,6 +37,7 @@ import androidx.navigation.ui.NavigationUI;
 import com.weyr_associates.animaltrakkerfarmmobile.R;
 import com.weyr_associates.animaltrakkerfarmmobile.app.AboutActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.baacode.BaacodeReaderService;
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.DrafterDeviceService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions;
@@ -62,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean mIsBound;
     private boolean mIsScaleBound;
     private boolean mIsBAABound;
+    private boolean mIsDrafterBound;
 
     private final Messenger mEIDMessenger = new Messenger(new EIDMessageHandler());
     private final Messenger mBaaCodeMessenger = new Messenger(new BaaCodeMessageHandler());
@@ -74,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
     private final ServiceConnection mEIDConnection = new EIDServiceConnection();
     private final ServiceConnection mBaacodeConnection = new BaacodeServiceConnection();
     private final ServiceConnection mScaleConnection = new ScaleServiceConnection();
+    private final ServiceConnection mDrafterConnection = new DrafterServiceConnection();
 
     private final OnBackPressedCallback backPressedHandler = new OnBackPressedCallback(true) {
         @Override
@@ -145,6 +148,7 @@ public class MainActivity extends AppCompatActivity {
             doUnbindService();
             doUnbindScaleService();
             doUnbindBaaService();
+            doUnbindDrafterService();
             stopService(new Intent(MainActivity.this, EIDReaderService.class));
             stopService(new Intent(MainActivity.this, ScaleDeviceService.class));
             stopService(new Intent(MainActivity.this, BaacodeReaderService.class));
@@ -278,6 +282,9 @@ public class MainActivity extends AppCompatActivity {
         if (BaacodeReaderService.isBaaRunning()) {
             doBindBaaService();
         }
+        if (DrafterDeviceService.isRunning()) {
+            doBindDrafterService();
+        }
     }
 
     // Service Binding and unbinding code below
@@ -344,6 +351,11 @@ public class MainActivity extends AppCompatActivity {
                 mBaaCodeService.send(msg);
             } catch (RemoteException e) {}
         }
+    }
+
+    private void doBindDrafterService() {
+        bindService(new Intent(this, DrafterDeviceService.class), mDrafterConnection, Context.BIND_AUTO_CREATE);
+        mIsDrafterBound = true;
     }
 
     private void doUnbindService() {
@@ -432,6 +444,11 @@ public class MainActivity extends AppCompatActivity {
             unbindService(mBaacodeConnection);
             mIsBAABound = false;
         }
+    }
+
+    private void doUnbindDrafterService() {
+        unbindService(mDrafterConnection);
+        mIsDrafterBound = false;
     }
 
     private void checkRequiredPermissions() {
@@ -534,6 +551,16 @@ public class MainActivity extends AppCompatActivity {
         public void onServiceDisconnected(ComponentName className) {
             // This is called when the connection with the service has been unexpectedly disconnected - process crashed.
             mScaleService = null;
+        }
+    }
+
+    private class DrafterServiceConnection implements ServiceConnection {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
         }
     }
 

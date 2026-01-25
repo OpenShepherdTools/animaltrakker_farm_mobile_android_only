@@ -283,6 +283,9 @@
             android:name=".app.device.baacode.BaacodeReaderService"
             android:exported="false" >
         </service>
+        <service
+            android:name=".app.device.drafter.DrafterDeviceService"
+            android:exported="false" />
     </application>
     <queries>
         <intent>
