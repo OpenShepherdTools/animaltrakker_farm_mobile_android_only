@@ -97,7 +97,7 @@ class DrafterDeviceService : LifecycleService() {
             get() = connectionManager.state
 
         override fun sendOpenGateCommand(gateNumber: Int) {
-            sendCommand(Protocol.ENVELOPE_BRACKETS.stuffWith("GN0${gateNumber}"))
+            sendCommand(Protocol.ENVELOPE_BRACKETS.stuffWith("$gateNumber"))
         }
 
         override fun sendCommand(command: String) {
