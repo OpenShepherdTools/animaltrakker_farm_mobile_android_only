@@ -58,15 +58,15 @@ class DrafterPokeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
 
-        binding.buttonGate1.setOnClickListener { drafterConnection.sendOpenGateCommand(0) }
-        binding.buttonGate2.setOnClickListener { drafterConnection.sendOpenGateCommand(1) }
-        binding.buttonGate3.setOnClickListener { drafterConnection.sendOpenGateCommand(2) }
-        binding.buttonGate4.setOnClickListener { drafterConnection.sendOpenGateCommand(3) }
-        binding.buttonGate5.setOnClickListener { drafterConnection.sendOpenGateCommand(4) }
-        binding.buttonGate6.setOnClickListener { drafterConnection.sendOpenGateCommand(5) }
-        binding.buttonGate7.setOnClickListener { drafterConnection.sendOpenGateCommand(6) }
-        binding.buttonGate8.setOnClickListener { drafterConnection.sendOpenGateCommand(7) }
-        binding.buttonGate9.setOnClickListener { drafterConnection.sendOpenGateCommand(8) }
+        binding.buttonGate1.setOnClickListener { drafterConnection.sendOpenGateCommand(1) }
+        binding.buttonGate2.setOnClickListener { drafterConnection.sendOpenGateCommand(2) }
+        binding.buttonGate3.setOnClickListener { drafterConnection.sendOpenGateCommand(3) }
+        binding.buttonGate4.setOnClickListener { drafterConnection.sendOpenGateCommand(4) }
+        binding.buttonGate5.setOnClickListener { drafterConnection.sendOpenGateCommand(5) }
+        binding.buttonGate6.setOnClickListener { drafterConnection.sendOpenGateCommand(6) }
+        binding.buttonGate7.setOnClickListener { drafterConnection.sendOpenGateCommand(7) }
+        binding.buttonGate8.setOnClickListener { drafterConnection.sendOpenGateCommand(8) }
+        binding.buttonGate9.setOnClickListener { drafterConnection.sendOpenGateCommand(9) }
 
         gateButtons = listOf(
             binding.buttonGate1,
