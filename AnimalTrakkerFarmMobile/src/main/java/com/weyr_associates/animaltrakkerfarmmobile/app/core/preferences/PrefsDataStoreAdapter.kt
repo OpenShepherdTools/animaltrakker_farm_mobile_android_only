@@ -10,14 +10,22 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.preference.PreferenceDataStore
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
+/**
+ * This implementation provides the bridge between data store's
+ * asynchronous API and SharedPreferences synchronous API.
+ *
+ * These methods are run with runBlocking to provide
+ * the bridge from asynchronous to synchronous despite
+ * the main thread blocking on these calls.
+ *
+ * Uses of this class will be replaced when preferences
+ * UI no long relies on XML and is moved to Compose.
+ */
 class PrefsDataStoreAdapter(
-    private val scope: CoroutineScope,
     private val dataStore: DataStore<Preferences>
 ) : PreferenceDataStore() {
 
@@ -29,7 +37,7 @@ class PrefsDataStoreAdapter(
     }
 
     override fun putString(key: String, value: String?) {
-        scope.launch {
+        runBlocking {
             dataStore.edit { preferences ->
                 if (value == null) {
                     preferences.remove(stringPreferencesKey(key))
@@ -42,7 +50,7 @@ class PrefsDataStoreAdapter(
 
     override fun getStringSet(
         key: String,
-        defValues: Set<String?>?
+        defValues: Set<String>?
     ): Set<String?>? {
         return runBlocking {
             dataStore.data.map { it[stringSetPreferencesKey(key)] }
@@ -54,7 +62,7 @@ class PrefsDataStoreAdapter(
         key: String,
         values: Set<String>?
     ) {
-        scope.launch {
+        runBlocking {
             dataStore.edit { preferences ->
                 if (values == null) {
                     preferences.remove(stringSetPreferencesKey(key))
@@ -73,7 +81,7 @@ class PrefsDataStoreAdapter(
     }
 
     override fun putInt(key: String, value: Int) {
-        scope.launch {
+        runBlocking {
             dataStore.edit { preferences ->
                 preferences[intPreferencesKey(key)] = value
             }
@@ -88,7 +96,7 @@ class PrefsDataStoreAdapter(
     }
 
     override fun putLong(key: String, value: Long) {
-        scope.launch {
+        runBlocking {
             dataStore.edit { preferences ->
                 preferences[longPreferencesKey(key)] = value
             }
@@ -103,7 +111,7 @@ class PrefsDataStoreAdapter(
     }
 
     override fun putFloat(key: String, value: Float) {
-        scope.launch {
+        runBlocking {
             dataStore.edit { preferences ->
                 preferences[floatPreferencesKey(key)] = value
             }
@@ -118,7 +126,7 @@ class PrefsDataStoreAdapter(
     }
 
     override fun putBoolean(key: String, value: Boolean) {
-        scope.launch {
+        runBlocking {
             dataStore.edit { preferences ->
                 preferences[booleanPreferencesKey(key)] = value
             }

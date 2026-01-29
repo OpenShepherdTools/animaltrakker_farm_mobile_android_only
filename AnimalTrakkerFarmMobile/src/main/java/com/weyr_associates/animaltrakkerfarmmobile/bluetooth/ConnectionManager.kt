@@ -1,188 +1,451 @@
 package com.weyr_associates.animaltrakkerfarmmobile.bluetooth
 
-import android.Manifest
-import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
 import android.content.Context
-import androidx.annotation.RequiresPermission
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.Connection.Error
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
-import java.util.UUID
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
-sealed class SocketResult<out T> {
-    data class Success<T>(val value: T) : SocketResult<T>()
-    data class Error(val reason: ErrorReason) : SocketResult<Nothing>()
+sealed class ConnectionState {
+    data object Stopped : ConnectionState()
+    data class Connecting(val macAddress: String) : ConnectionState()
+    data class Connected(val connection: Connection) : ConnectionState()
+    data class Disconnected(val reason: DisconnectReason) : ConnectionState()
 }
 
-sealed class ErrorReason {
-    data object NotConnected : ErrorReason()
-    data object Connecting : ErrorReason()
-    data object IoError : ErrorReason()
+sealed interface DisconnectReason {
+    data object MissingPermission : DisconnectReason
+    data object BluetoothDisabled : DisconnectReason
+    data object NoMacAddress : DisconnectReason
+    data object ConfigurationChange : DisconnectReason
+    data object ReconnectRequested : DisconnectReason
+    data object ConnectionFailed : DisconnectReason
 }
 
-interface RfcommSocketFactory {
-    fun create(device: BluetoothDevice): BluetoothSocket
-}
+interface Connection {
+    val macAddress: String
+    suspend fun read(buffer: ByteArray): Result<Int, Error>
+    suspend fun write(buffer: ByteArray): Result<Unit, Error>
+    suspend fun reconnect()
 
-class AndroidRfcommSocketFactory(
-    private val serviceUuid: UUID = DEFAULT_SPP_UUID
-) : RfcommSocketFactory {
-
-    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    override fun create(device: BluetoothDevice): BluetoothSocket {
-        return device.createRfcommSocketToServiceRecord(serviceUuid)
-    }
-
-    companion object {
-        /**
-         * Standard Serial Port Profile (SPP) UUID.
-         * Works for the vast majority of RFCOMM devices.
-         */
-        val DEFAULT_SPP_UUID: UUID =
-            UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+    sealed interface Error {
+        data object IO : Error
+        data object Closed : Error
+        data object Disconnected : Error
     }
 }
 
+/**
+ * Manages connections to a single bluetooth device.
+ *
+ * Responds to changes in device configuration (macAddress),
+ * Bluetooth being enabled/disabled, and connection
+ * permissions bring granted by the user.
+ *
+ * When preconditions are met:
+ * - a mac address is configured
+ * - bluetooth is enabled
+ * - bluetooth connect permissions are granted
+ *
+ * The manager will attempt to maintain a
+ * connection to the bluetooth device with
+ * the given mac address.  When the device
+ * becomes disconnected or the client
+ * requests a reconnection, the
+ * manager will attempt to establish
+ * a new connection with a period
+ * given by the connectRetryDelayMs
+ * argument.
+ */
 class ConnectionManager(
-    private val macFlow: Flow<String?>,
-    private val bluetooth: BluetoothController,
-    private val socketFactory: RfcommSocketFactory,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val macAddress: Flow<String?>,
+    private val bluetoothController: BluetoothController,
+    private val connectRetryDelayMs: Long,
+    private val dispatcher: CoroutineDispatcher,
 ) {
 
     companion object {
+
+        /**
+         * Quick factory method to create a
+         * new manager instance supplying
+         * the necessary implementations
+         * of dependencies to operate
+         * in a non-testing env.
+         */
         fun create(
             context: Context,
-            macAddressFlow: Flow<String?>
+            macAddress: Flow<String?>,
         ): ConnectionManager {
             return ConnectionManager(
-                macAddressFlow,
-                AndroidBluetoothController(context),
-                AndroidRfcommSocketFactory(UUID.randomUUID())
+                macAddress = macAddress,
+                bluetoothController = AndroidBluetoothController(context),
+                connectRetryDelayMs = DEFAULT_CONNECT_RETRY_WAIT_MS,
+                dispatcher = Dispatchers.IO
             )
         }
+
+        private const val DEFAULT_CONNECT_RETRY_WAIT_MS = 500L
     }
 
-    private val supervisor = SupervisorJob()
-    private val scope = CoroutineScope(supervisor + dispatcher)
+    /**
+     * Coroutine setup to manage jobs,
+     * coroutine launch and flow collection.
+     */
+    private var supervisor: Job? = null
 
-    private val reconnectSignal = MutableSharedFlow<Unit>(replay = 1)
+    private var scope: CoroutineScope? = null
 
-    private val _state =
-        MutableStateFlow<ConnectionState>(
-            ConnectionState.Disconnected(DisconnectReason.NoMacAddress)
-        )
+    /**
+     * Reconnect trigger to signal
+     * external requests to reconnect.
+     */
+    private val reconnectTrigger = MutableSharedFlow<TriggerType>()
+
+    /**
+     * Internal mutable state representation.
+     */
+    private val _state = MutableStateFlow<ConnectionState>(
+        ConnectionState.Stopped
+    )
+
+    /**
+     * Represents the current connection state
+     * of the manager.
+     */
     val state: StateFlow<ConnectionState> = _state.asStateFlow()
 
-    private var socket: BluetoothSocket? = null
-    private var input: InputStream? = null
-    private var output: OutputStream? = null
-
+    /**
+     * Starts the manager.
+     *
+     * It will begin monitoring
+     * preconditions and attempting
+     * to maintain a connection
+     * to the configured device, if
+     * any.
+     */
     fun start() {
-        reconnectSignal.tryEmit(Unit)
-        scope.launch { stateMachine() }
+        if (supervisor != null) {
+            return
+        }
+        val superVisorJob = SupervisorJob().also { supervisor = it }
+        val scope = CoroutineScope(superVisorJob + dispatcher).also { scope = it }
+        scope.launch { runStateMachine() }
     }
 
+    /**
+     * Stops the manager and cleans up
+     * any existing connection.
+     */
     fun stop() {
-        supervisor.cancel()
-        cleanupSocket()
+        cleanupCoroutines()
+        cleanupSocketForCurrentState()
+        _state.value = ConnectionState.Stopped
     }
 
+    fun requestReconnect() {
+        scope?.launch {
+            reconnectTrigger.emit(TriggerType.RECONNECTION_REQUESTED)
+        }
+    }
+
+    /**
+     * Creates a state machine flow and collects
+     * the state transitions it emits.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private suspend fun stateMachine() {
+    private suspend fun runStateMachine() {
         combine(
-            macFlow,
-            bluetooth.isBluetoothEnabled
-        ) { mac, enabled -> mac to enabled }
-            .flatMapLatest { (mac, enabled) ->
-                eligibility(mac, enabled)
-            }
-            .flatMapLatest { mac ->
-                reconnectSignal.flatMapLatest {
-                    connectOnce(mac)
+            macAddress,
+            bluetoothController.isBluetoothEnabled,
+            bluetoothController.monitorConnectPermission()
+        ) { macAddress, bluetoothEnabled, hasConnectPermission ->
+            // Combine precondition states into a single
+            // value whenever any precondition state changes.
+            Eligibility(
+                macAddress = macAddress,
+                bluetoothEnabled = bluetoothEnabled,
+                permissionGranted = hasConnectPermission
+            )
+        }
+        .distinctUntilChanged() // Don't remit preconditions if they haven't changed.
+        .flatMapLatest { eligibility ->
+            // This is just a hook point to restart
+            // connection attempts if preconditions are currently met.
+            // The reconnect loop will begin if preconditions
+            // are met, and an existing connection will be
+            // closed, effectively kicking off reconnection
+            // of an existing connection.
+            reconnectTrigger.map { triggerType -> ConnectTrigger(eligibility, triggerType) }
+                .onStart { emit(ConnectTrigger(eligibility, TriggerType.CONFIGURATION)) }
+        }
+        .flatMapLatest { trigger ->
+            // When preconditions are not met emit single entry flows
+            // to indicate that we are disconnected for a reason.
+            when {
+                !trigger.eligibility.permissionGranted -> {
+                    flowOf(ConnectionState.Disconnected(DisconnectReason.MissingPermission))
+                }
+                !trigger.eligibility.bluetoothEnabled -> {
+                    flowOf(ConnectionState.Disconnected(DisconnectReason.BluetoothDisabled))
+                }
+                trigger.eligibility.macAddress == null -> {
+                    flowOf(ConnectionState.Disconnected(DisconnectReason.NoMacAddress))
+                }
+                else -> {
+                    // Otherwise, switch to a reconnection flow.
+                    connectLoop(trigger.eligibility.macAddress).onStart {
+                        emit(ConnectionState.Disconnected(
+                            trigger.type.disconnectReason
+                        ))
+                    }
                 }
             }
-            .collect { _state.value = it }
-    }
-
-    private fun eligibility(
-        mac: String?,
-        enabled: Boolean
-    ): Flow<String> = flow {
-        cleanupSocket()
-
-        when {
-            mac == null -> {
-                _state.value =
-                    ConnectionState.Disconnected(DisconnectReason.NoMacAddress)
+        }
+        .scan<ConnectionState, ConnectionState>(ConnectionState.Stopped) { currentState, newState ->
+            // If our current state is ConnectionState.Connected
+            // the bluetooth socket must be cleaned up before
+            // we transition to another state.
+            if (currentState is ConnectionState.Connected) {
+                currentState.connection.requireAs<ConnectionImpl>().close()
             }
-
-            !bluetooth.hasConnectPermission() -> {
-                _state.value =
-                    ConnectionState.Disconnected(DisconnectReason.MissingPermission)
+            newState
+        }
+        .collect {
+            // Don't update the state if not active.
+            if (currentCoroutineContext().isActive) {
+                _state.value = it
             }
+        }
+    }
 
-            !enabled -> {
-                _state.value =
-                    ConnectionState.Disconnected(DisconnectReason.BluetoothDisabled)
+    private fun connectLoop(macAddress: String): Flow<ConnectionState> = flow {
+        while (currentCoroutineContext().isActive) {
+            // Emitting this ConnectionState.Connecting state is crucial to cleaning up the bluetooth
+            // socket from a previous connection if current state is ConnectionState.Connected.
+            emit(ConnectionState.Connecting(macAddress))
+            try {
+                // Make sure we are still active before blocking to connect
+                if (currentCoroutineContext().isActive) {
+                    val socket = bluetoothController.openRfcommSocket(macAddress)
+                    // Only emit if we know we are not cancelled
+                    if (currentCoroutineContext().isActive) {
+                        // Try to emit and clean up socket if we have been cancelled
+                        // in the meantime.
+                        try {
+                            emit(
+                                ConnectionState.Connected(
+                                    ConnectionImpl(
+                                        macAddress,
+                                        socket,
+                                        dispatcher,
+                                        reconnectTrigger
+                                    )
+                                )
+                            )
+                            break
+                        } catch (e: CancellationException) {
+                            cleanupSocket(socket)
+                            // Rethrowing is a must to keep coroutine
+                            // cancellation plumbing working.
+                            throw e
+                        }
+                    } else {
+                        // We are cancelled; clean up the socket
+                        cleanupSocket(socket)
+                    }
+                }
+            } catch (_: SecurityException) {
+                emit(ConnectionState.Disconnected(DisconnectReason.MissingPermission))
+                break
+            } catch (_: IOException) {
+                emit(ConnectionState.Disconnected(DisconnectReason.ConnectionFailed))
+                delay(connectRetryDelayMs)
             }
-
-            else -> emit(mac)
         }
     }
 
-    private fun connectOnce(mac: String): Flow<ConnectionState> = flow {
-        emit(ConnectionState.Connecting)
-
-        try {
-            val device = bluetooth.getRemoteDevice(mac)
-            val sock = socketFactory.create(device)
-            sock.connect()
-
-            socket = sock
-            input = sock.inputStream
-            output = sock.outputStream
-
-            emit(ConnectionState.Connected(mac))
-
-        } catch (_: SecurityException) {
-            emit(ConnectionState.Disconnected(DisconnectReason.MissingPermission))
-            reconnectSignal.emit(Unit)
-        }
-        catch (_: IOException) {
-            emit(ConnectionState.Disconnected(DisconnectReason.ConnectionFailed))
-            reconnectSignal.emit(Unit)
-        }
+    private fun cleanupCoroutines() {
+        supervisor?.cancel()
+        supervisor = null
+        scope = null
     }
 
-    private fun handleIoFailure() {
-        cleanupSocket()
-        _state.value = ConnectionState.Disconnected(DisconnectReason.IOError)
-        reconnectSignal.tryEmit(Unit)
+    private fun cleanupSocketForCurrentState() {
+        _state.value.takeAs<ConnectionState.Connected>()
+            ?.connection?.requireAs<ConnectionImpl>()
+            ?.cleanupSocket()
     }
 
-    private fun cleanupSocket() {
-        try {
-            socket?.close()
-        } catch (_: IOException) {
+    private fun cleanupSocket(socket: BluetoothSocket) {
+        try { socket.close() } catch (_: IOException) {}
+    }
+
+    /**
+     * Represents the values
+     * of state required to
+     * begin establishing
+     * connections.
+     */
+    private data class Eligibility(
+        val macAddress: String?,
+        val bluetoothEnabled: Boolean,
+        val permissionGranted: Boolean
+    )
+
+    private enum class TriggerType {
+        CONFIGURATION,
+        DISCONNECT_DETECTED,
+        RECONNECTION_REQUESTED;
+
+        val disconnectReason: DisconnectReason
+            get() = when (this) {
+                CONFIGURATION -> DisconnectReason.ConfigurationChange
+                DISCONNECT_DETECTED -> DisconnectReason.ConnectionFailed
+                RECONNECTION_REQUESTED -> DisconnectReason.ConnectionFailed
+            }
+    }
+
+    private data class ConnectTrigger(
+        val eligibility: Eligibility,
+        val type: TriggerType
+    )
+
+    @OptIn(ExperimentalAtomicApi::class)
+    private class ConnectionImpl(
+        override val macAddress: String,
+        private val socket: BluetoothSocket,
+        private val ioDispatcher: CoroutineDispatcher,
+        private val reconnectTrigger: MutableSharedFlow<TriggerType>
+    ) : Connection {
+
+        private val inputStream by lazy { socket.inputStream }
+        private val outputStream by lazy { socket.outputStream }
+
+        private val stateMutex = Mutex()
+
+        private var isClosed: Boolean = false
+
+        override suspend fun read(buffer: ByteArray): Result<Int, Error> {
+            stateMutex.withLock {
+                if (isClosed) {
+                    return Result.Failure(Error.Closed)
+                }
+            }
+            return try {
+                val bytesRead = withContext(ioDispatcher) {
+                    inputStream?.read(buffer) ?: -1
+                }
+                if (bytesRead == -1) {
+                    handleSocketError(Error.Disconnected)
+                        .let { Result.Failure(it) }
+                } else {
+                    Result.Success(bytesRead)
+                }
+            }
+            catch (_: IOException) {
+                handleSocketError(Error.IO)
+                    .let { Result.Failure(it) }
+            }
         }
-        socket = null
-        input = null
-        output = null
+
+        override suspend fun write(buffer: ByteArray): Result<Unit, Error> {
+            if (isClosed) {
+                return Result.Failure(Error.Closed)
+            }
+            return try {
+                withContext(ioDispatcher) {
+                    outputStream?.write(buffer)
+                    outputStream?.flush()
+                }
+                Result.Success(Unit)
+            } catch (_: IOException) {
+                handleSocketError(Error.IO)
+                    .let { Result.Failure(it) }
+            }
+        }
+
+        override suspend fun reconnect() {
+            attemptToTriggerReconnect(TriggerType.RECONNECTION_REQUESTED)
+        }
+
+        suspend fun close() {
+            stateMutex.withLock {
+                unsyncedClose()
+            }
+        }
+
+        fun cleanupSocket() {
+            isClosed = true
+            try { inputStream.close() } catch (_: Exception) {}
+            try { outputStream.close() } catch (_: Exception) {}
+            try { socket.close() } catch (_: Exception) {}
+        }
+
+        private suspend fun handleSocketError(cause: Error): Error {
+            var shouldTriggerReconnect = false
+            var errorOccurredWhileClosed = true
+            stateMutex.withLock {
+                if (!isClosed) {
+                    shouldTriggerReconnect = true
+                    errorOccurredWhileClosed = false
+                    unsyncedClose()
+                }
+            }
+            if (shouldTriggerReconnect) {
+                reconnectTrigger.emit(TriggerType.DISCONNECT_DETECTED)
+            }
+            return if (errorOccurredWhileClosed) Error.Closed
+                else cause
+        }
+
+        private suspend fun attemptToTriggerReconnect(triggerType: TriggerType) {
+            var shouldTriggerReconnect = false
+            stateMutex.withLock {
+                if (!isClosed) {
+                    shouldTriggerReconnect = true
+                    unsyncedClose()
+                }
+            }
+            if (shouldTriggerReconnect) {
+                reconnectTrigger.emit(triggerType)
+            }
+        }
+
+        private fun unsyncedClose() {
+            if (!isClosed) {
+                cleanupSocket()
+            }
+        }
     }
 }

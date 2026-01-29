@@ -55,6 +55,11 @@ class BluetoothDevicePreference(context: Context, attrs: AttributeSet)
         }
     }
 
+    public override fun notifyChanged() {
+        super.notifyChanged()
+    }
+
+
     private fun requestEnableBluetooth() {
         enableBluetoothLauncher?.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
             ?: throwPrerequisiteRegistrationError()

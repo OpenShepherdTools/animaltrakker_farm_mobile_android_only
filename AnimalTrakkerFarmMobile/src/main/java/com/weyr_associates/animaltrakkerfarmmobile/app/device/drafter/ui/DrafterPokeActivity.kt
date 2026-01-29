@@ -1,0 +1,193 @@
+package com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui
+
+import android.os.Bundle
+import android.text.InputFilter
+import android.util.Log
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
+import android.widget.Button
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.children
+import androidx.core.widget.addTextChangedListener
+import androidx.lifecycle.lifecycleScope
+import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.hideKeyboard
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.DrafterServiceConnection
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.protocol.Partial
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.protocol.Protocol
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity.CommandEnvelope.ANGLES
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity.CommandEnvelope.BRACES
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity.CommandEnvelope.BRACKETS
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity.CommandEnvelope.NONE
+import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
+import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.DisconnectReason
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityDrafterPokeBinding
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+class DrafterPokeActivity : AppCompatActivity() {
+
+    private val binding by lazy { ActivityDrafterPokeBinding.inflate(layoutInflater) }
+
+    private lateinit var drafterConnection: DrafterServiceConnection
+    private val deviceConnectionStatePresenter = DeviceConnectionStatePresenter(this)
+
+    private enum class CommandEnvelope {
+        NONE,
+        ANGLES,
+        BRACES,
+        BRACKETS,
+    }
+
+    private var selectedCommandEnvelope: CommandEnvelope = NONE
+    private lateinit var gateButtons: List<Button>
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(binding.root)
+
+        binding.buttonGate1.setOnClickListener { drafterConnection.sendOpenGateCommand(0) }
+        binding.buttonGate2.setOnClickListener { drafterConnection.sendOpenGateCommand(1) }
+        binding.buttonGate3.setOnClickListener { drafterConnection.sendOpenGateCommand(2) }
+        binding.buttonGate4.setOnClickListener { drafterConnection.sendOpenGateCommand(3) }
+        binding.buttonGate5.setOnClickListener { drafterConnection.sendOpenGateCommand(4) }
+        binding.buttonGate6.setOnClickListener { drafterConnection.sendOpenGateCommand(5) }
+        binding.buttonGate7.setOnClickListener { drafterConnection.sendOpenGateCommand(6) }
+        binding.buttonGate8.setOnClickListener { drafterConnection.sendOpenGateCommand(7) }
+        binding.buttonGate9.setOnClickListener { drafterConnection.sendOpenGateCommand(8) }
+
+        gateButtons = listOf(
+            binding.buttonGate1,
+            binding.buttonGate2,
+            binding.buttonGate3,
+            binding.buttonGate4,
+            binding.buttonGate5,
+            binding.buttonGate6,
+            binding.buttonGate7,
+            binding.buttonGate8,
+            binding.buttonGate9,
+        )
+
+        binding.inputSendMessage.addTextChangedListener {
+            binding.buttonSendMessage.isEnabled = it?.isNotEmpty() ?: false
+        }
+
+        binding.inputSendMessage.filters = arrayOf(
+            InputFilter { source, start, end, dest, dstart, dend ->
+                //ASCII ONLY
+                source.slice(start until end).filter { it.code <= 127 }
+            }
+        )
+
+        binding.inputSendMessage.setOnEditorActionListener { _, actionId, event ->
+            when {
+                actionId == EditorInfo.IME_ACTION_SEND &&
+                        (event == null || event.action == KeyEvent.ACTION_UP) -> {
+                    val command = binding.inputSendMessage.text.toString()
+                    sendCommand(command)
+                    if (command.isNotEmpty()) {
+                        hideKeyboard()
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+
+        binding.radiosCommandEnvelope.setOnCheckedChangeListener { _, id ->
+            selectedCommandEnvelope = when (id) {
+                R.id.radio_no_envelope -> NONE
+                R.id.radio_braces_envelope -> BRACES
+                R.id.radio_brackets_envelope -> BRACKETS
+                else -> NONE
+            }
+        }
+
+        binding.buttonReconnect.setOnClickListener {
+            drafterConnection.reconnect()
+        }
+
+        drafterConnection = DrafterServiceConnection(this, lifecycle)
+            .also { lifecycle.addObserver(it) }
+
+        deviceConnectionStatePresenter.view = binding.imageConnectionStatus
+        deviceConnectionStatePresenter.bindToFlow(
+            this,
+            lifecycleScope,
+            drafterConnection.connectionState.map { connectionState ->
+                when (connectionState) {
+                    is ConnectionState.Stopped -> DeviceConnectionState.NONE
+                    is ConnectionState.Disconnected -> DeviceConnectionState.NONE
+                    is ConnectionState.Connected -> DeviceConnectionState.CONNECTED
+                    is ConnectionState.Connecting -> DeviceConnectionState.CONNECTING
+                }
+            }
+        )
+
+        collectLatestOnStart(drafterConnection.connectionState) { connectionState ->
+            val isConnected = connectionState is ConnectionState.Connected
+            with(binding) {
+                gateButtons.forEach { it.isEnabled = isConnected }
+                inputSendMessage.isEnabled = isConnected
+                buttonSendMessage.isEnabled = isConnected && commandInputContainsMessage()
+                radiosCommandEnvelope.children.forEach { it.isEnabled = isConnected }
+                buttonReconnect.isEnabled = isConnected
+
+                imageConnectionStatus
+                textConnectionStatus.text = when (connectionState) {
+                    is ConnectionState.Stopped -> "Stopped"
+                    is ConnectionState.Disconnected -> "Disconnected - " + when (connectionState.reason) {
+                        DisconnectReason.MissingPermission -> "Missing Permission"
+                        DisconnectReason.BluetoothDisabled -> "Bluetooth Disabled"
+                        DisconnectReason.ConnectionFailed -> "Connection Failed"
+                        DisconnectReason.NoMacAddress -> "Device Unconfigured"
+                        DisconnectReason.ConfigurationChange -> "Changing Configurations"
+                        DisconnectReason.ReconnectRequested -> "Reconnect Requested"
+                    }
+                    is ConnectionState.Connected -> "Connected -> ${connectionState.connection.macAddress}"
+                    is ConnectionState.Connecting -> "Connecting -> ${connectionState.macAddress}"
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            val partials = flowOf(
+                Partial.createFrom("[3000]"),
+                Partial.createFrom("<BLAH"),
+                Partial.createFrom(">garbage is fun times."),
+                Partial.createFrom("\r\n{IAM IN AN "),
+                Partial.createFrom("ENVELOPE"),
+                Partial.createFrom("\r\nAFTER CR/LF}"),
+                Partial.createFrom(">]}<INCOMPLETE ANGLE ENV["),
+                Partial.createFrom("INCOMPLETE IN BRACKET ENV{INCOM"),
+                Partial.createFrom("PLETE IN BRACE ENV[OFF CLOSERS IN ENV >}]")
+
+            )
+            Protocol.messageParser(partials)
+                .collect { message ->
+                    Log.i("PARSER", "${message.type} : \"${message.content}\"")
+                }
+        }
+    }
+
+    private fun commandInputContainsMessage(): Boolean {
+        return binding.inputSendMessage.text.isNotEmpty()
+    }
+
+    private fun sendCommand(command: String) {
+        if (command.isNotEmpty()) {
+            drafterConnection.sendCommand(
+                when (selectedCommandEnvelope) {
+                    NONE -> command
+                    ANGLES -> "<${command}>"
+                    BRACES -> "{${command}}"
+                    BRACKETS -> "[${command}]"
+                }
+            )
+        }
+    }
+}

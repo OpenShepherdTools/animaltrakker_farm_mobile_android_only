@@ -54,4 +54,8 @@
 
     <dimen name="inset_navigation_group_header">16dp</dimen>
     <dimen name="inset_navigation_item_title">32dp</dimen>
+
+    <!-- Keypad Button Sizes -->
+    <dimen name="size_button_keypad_digits">64dp</dimen>
+
 </resources>

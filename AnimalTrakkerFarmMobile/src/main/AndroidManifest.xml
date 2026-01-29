@@ -271,6 +271,11 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity android:name=".app.device.drafter.ui.DrafterPokeActivity"
+            android:label="Drafter Poke"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="adjustResize"/>
         <service
             android:name=".app.device.eid.EIDReaderService"
             android:exported="false" >

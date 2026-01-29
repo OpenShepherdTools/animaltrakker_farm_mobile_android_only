@@ -10,7 +10,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-val DRAFTER_MAC_ADDRESS = stringPreferencesKey("drafter_mac_address")
+const val KEY_DRAFTER_MAC_ADDRESS = "drafter_mac_address"
+
+val PREF_KEY_DRAFTER_MAC_ADDRESS = stringPreferencesKey(KEY_DRAFTER_MAC_ADDRESS)
 
 val Context.drafterSettingsDataStore: DataStore<Preferences> by preferencesDataStore("settings_device_drafter")
 
@@ -25,16 +27,18 @@ class DrafterSettingsPreferences(context: Context) : DrafterSettings {
 
     override val drafterMacAddress: Flow<String?>
         get() = applicationContext.drafterSettingsDataStore.data
-            .map { preferences -> preferences[DRAFTER_MAC_ADDRESS] }
+            .map { preferences -> preferences[PREF_KEY_DRAFTER_MAC_ADDRESS] }
             .distinctUntilChanged()
 
     override suspend fun updateDrafterMacAddress(macAddress: String?) {
         applicationContext.drafterSettingsDataStore.edit { preferences ->
             if (macAddress == null) {
-                preferences.remove(DRAFTER_MAC_ADDRESS)
+                preferences.remove(PREF_KEY_DRAFTER_MAC_ADDRESS)
             } else {
-                preferences[DRAFTER_MAC_ADDRESS] = macAddress
+                preferences[PREF_KEY_DRAFTER_MAC_ADDRESS] = macAddress
             }
         }
     }
+
+
 }

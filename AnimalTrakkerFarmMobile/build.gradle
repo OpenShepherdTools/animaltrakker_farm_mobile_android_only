@@ -4,8 +4,8 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
     id 'kotlin-parcelize'
-    id 'org.jetbrains.kotlin.plugin.serialization' version '2.0.21'
-    id 'com.github.jk1.dependency-license-report' version '2.9'
+    id 'org.jetbrains.kotlin.plugin.serialization' version '2.3.0'
+    id 'com.github.jk1.dependency-license-report' version '3.0.1'
 }
 
 android {
@@ -18,7 +18,7 @@ android {
 //            keyPassword 'LTPUx1191'
 //        }
 //    }
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.weyr_associates.animaltrakkerfarmmobile'
@@ -68,21 +68,21 @@ dependencies {
     implementation project(':zxinglibweyr')
     implementation project(':escposprinter')
 
-    implementation 'androidx.core:core-ktx:1.15.0'
-    implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'androidx.activity:activity-ktx:1.9.3'
+    implementation 'androidx.core:core-ktx:1.17.0'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.activity:activity-ktx:1.12.2'
     implementation "androidx.preference:preference-ktx:1.2.1"
-    implementation "androidx.navigation:navigation-ui-ktx:2.8.3"
-    implementation 'androidx.navigation:navigation-fragment-ktx:2.8.3'
-    implementation 'com.google.android.material:material:1.12.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.2.0'
+    implementation "androidx.navigation:navigation-ui-ktx:2.9.6"
+    implementation 'androidx.navigation:navigation-fragment-ktx:2.9.6'
+    implementation 'com.google.android.material:material:1.13.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
     implementation 'com.handheldgroup.tools:serialport:1.6.1'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0'
     implementation 'androidx.lifecycle:lifecycle-service:2.10.0'
     implementation 'androidx.datastore:datastore-preferences:1.2.0'
 
     testImplementation "junit:junit:4.13.2"
-    testImplementation "androidx.test:core:1.6.1"
+    testImplementation "androidx.test:core:1.7.0"
 }
 
 def readVersionCode() {

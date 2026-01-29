@@ -282,9 +282,9 @@ public class MainActivity extends AppCompatActivity {
         if (BaacodeReaderService.isBaaRunning()) {
             doBindBaaService();
         }
-        if (DrafterDeviceService.isRunning()) {
+//        if (DrafterDeviceService.isRunning()) {
             doBindDrafterService();
-        }
+//        }
     }
 
     // Service Binding and unbinding code below
