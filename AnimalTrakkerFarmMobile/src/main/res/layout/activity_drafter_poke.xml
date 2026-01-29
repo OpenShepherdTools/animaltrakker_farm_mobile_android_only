@@ -193,7 +193,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textSize="16dp"
-                android:text="< >"/>
+                android:text="&lt; &gt;"/>
             <RadioButton
                 android:id="@+id/radio_braces_envelope"
                 android:layout_width="0dp"

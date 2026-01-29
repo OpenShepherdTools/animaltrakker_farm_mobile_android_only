@@ -12,7 +12,7 @@ abstract class CursorRecyclerViewAdapter<VH : RecyclerView.ViewHolder>(
 ) : RecyclerView.Adapter<VH>() {
 
     private var dataValid: Boolean = cursor != null
-    private var rowIdColumn: Int = if (dataValid) cursor?.getColumnIndex("_id") ?: -1 else -1
+    private var rowIdColumn: Int = if (dataValid) cursor?.getColumnIndex("id") ?: -1 else -1
 
     init {
         setHasStableIds(true)
@@ -63,7 +63,7 @@ abstract class CursorRecyclerViewAdapter<VH : RecyclerView.ViewHolder>(
         cursor = newCursor
 
         if (newCursor != null) {
-            rowIdColumn = newCursor.getColumnIndex("_id")
+            rowIdColumn = newCursor.getColumnIndex("id")
             dataValid = true
             notifyDataSetChanged()
         } else {

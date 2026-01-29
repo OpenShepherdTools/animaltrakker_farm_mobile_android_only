@@ -19,7 +19,11 @@ class Partial(
 data class Envelope(
     val open: Char,
     val close: Char
-)
+) {
+    fun stuffWith(message: String): String {
+        return "${open}${message}${close}"
+    }
+}
 
 data class Message(
     val type: Type,

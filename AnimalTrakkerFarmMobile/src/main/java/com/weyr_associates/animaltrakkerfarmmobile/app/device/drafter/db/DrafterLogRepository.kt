@@ -6,7 +6,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
@@ -17,6 +16,22 @@ interface DrafterLogRepository {
 }
 
 class DrafterLogRepositoryImpl(context: Context) : DrafterLogRepository {
+
+    companion object {
+        fun getInstance(context: Context): DrafterLogRepository {
+            if (instance == null) {
+                synchronized(lock) {
+                    if (instance == null) {
+                        instance = DrafterLogRepositoryImpl(context)
+                    }
+                }
+            }
+            return requireNotNull(instance)
+        }
+
+        private var instance: DrafterLogRepository? = null
+        private val lock = Any()
+    }
 
     private val appContext = context.applicationContext
 

@@ -1,22 +1,28 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui
 
+import android.database.Cursor
 import android.os.Bundle
 import android.text.InputFilter
-import android.util.Log
 import android.view.KeyEvent
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.hideKeyboard
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.DrafterServiceConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.protocol.Partial
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.db.DrafterLogRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.db.LogType
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.protocol.Protocol
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity.CommandEnvelope.ANGLES
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity.CommandEnvelope.BRACES
@@ -25,9 +31,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.Drafter
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.DisconnectReason
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityDrafterPokeBinding
-import kotlinx.coroutines.flow.flowOf
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewLogEntryBinding
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 class DrafterPokeActivity : AppCompatActivity() {
 
@@ -45,6 +50,9 @@ class DrafterPokeActivity : AppCompatActivity() {
 
     private var selectedCommandEnvelope: CommandEnvelope = NONE
     private lateinit var gateButtons: List<Button>
+
+    private val logEntryAdapter = LogEntryAdapter()
+    private val logRepository = DrafterLogRepositoryImpl.getInstance(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,14 +109,35 @@ class DrafterPokeActivity : AppCompatActivity() {
         binding.radiosCommandEnvelope.setOnCheckedChangeListener { _, id ->
             selectedCommandEnvelope = when (id) {
                 R.id.radio_no_envelope -> NONE
+                R.id.radio_angles_envelope -> ANGLES
                 R.id.radio_braces_envelope -> BRACES
                 R.id.radio_brackets_envelope -> BRACKETS
                 else -> NONE
             }
         }
 
+        binding.buttonSendMessage.setOnClickListener {
+            val command = binding.inputSendMessage.text.toString()
+            sendCommand(command)
+        }
+
         binding.buttonReconnect.setOnClickListener {
             drafterConnection.reconnect()
+        }
+
+        with(binding.recyclerLogs) {
+            adapter = logEntryAdapter
+            layoutManager = LinearLayoutManager(
+                this@DrafterPokeActivity,
+                RecyclerView.VERTICAL,
+                true
+            )
+            addItemDecoration(
+                DividerItemDecoration(
+                    context,
+                    RecyclerView.VERTICAL
+                )
+            )
         }
 
         drafterConnection = DrafterServiceConnection(this, lifecycle)
@@ -154,23 +183,8 @@ class DrafterPokeActivity : AppCompatActivity() {
             }
         }
 
-        lifecycleScope.launch {
-            val partials = flowOf(
-                Partial.createFrom("[3000]"),
-                Partial.createFrom("<BLAH"),
-                Partial.createFrom(">garbage is fun times."),
-                Partial.createFrom("\r\n{IAM IN AN "),
-                Partial.createFrom("ENVELOPE"),
-                Partial.createFrom("\r\nAFTER CR/LF}"),
-                Partial.createFrom(">]}<INCOMPLETE ANGLE ENV["),
-                Partial.createFrom("INCOMPLETE IN BRACKET ENV{INCOM"),
-                Partial.createFrom("PLETE IN BRACE ENV[OFF CLOSERS IN ENV >}]")
-
-            )
-            Protocol.messageParser(partials)
-                .collect { message ->
-                    Log.i("PARSER", "${message.type} : \"${message.content}\"")
-                }
+        collectLatestOnStart(logRepository.allLogs()) { cursor ->
+            logEntryAdapter.swapCursor(cursor)
         }
     }
 
@@ -182,11 +196,41 @@ class DrafterPokeActivity : AppCompatActivity() {
         if (command.isNotEmpty()) {
             drafterConnection.sendCommand(
                 when (selectedCommandEnvelope) {
-                    NONE -> command
-                    ANGLES -> "<${command}>"
-                    BRACES -> "{${command}}"
-                    BRACKETS -> "[${command}]"
-                }
+                    NONE -> null
+                    ANGLES -> Protocol.ENVELOPE_ANGLES
+                    BRACES -> Protocol.ENVELOPE_BRACES
+                    BRACKETS -> Protocol.ENVELOPE_BRACKETS
+                }?.stuffWith(command) ?: command
+            )
+        }
+    }
+
+    class LogEntryViewHolder(private val binding: ViewLogEntryBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(id: Long, logType: LogType, message: String, timestamp: String) {
+            binding.textLogType.text = logType.name
+            binding.textLogMessage.text = message
+            binding.textLogTimestamp.text = timestamp
+        }
+    }
+
+    private class LogEntryAdapter : CursorRecyclerViewAdapter<LogEntryViewHolder>(null) {
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LogEntryViewHolder {
+            return LogEntryViewHolder(
+                ViewLogEntryBinding.inflate(
+                    LayoutInflater.from(parent.context),
+                    parent,
+                    false
+                )
+            )
+        }
+
+        override fun onBindViewHolder(holder: LogEntryViewHolder, cursor: Cursor) {
+            holder.bind(
+                cursor.getLong(0),
+                LogType.fromCode(cursor.getString(1)),
+                cursor.getString(2),
+                cursor.getString(3)
             )
         }
     }
