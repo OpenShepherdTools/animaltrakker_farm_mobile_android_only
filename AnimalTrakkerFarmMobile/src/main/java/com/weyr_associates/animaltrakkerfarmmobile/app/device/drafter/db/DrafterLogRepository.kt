@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.db
 
 import android.content.Context
 import android.database.Cursor
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -12,7 +13,7 @@ import kotlinx.coroutines.withContext
 
 interface DrafterLogRepository {
     fun allLogs(): Flow<Cursor>
-    suspend fun insertLog(type: LogType, message: String)
+    suspend fun insertLog(type: LogType, message: String, dispatcher: CoroutineDispatcher)
 }
 
 class DrafterLogRepositoryImpl(context: Context) : DrafterLogRepository {
@@ -47,8 +48,8 @@ class DrafterLogRepositoryImpl(context: Context) : DrafterLogRepository {
             .onStart { emit(drafterLogDatabase.getAllLogs()) }
     }
 
-    override suspend fun insertLog(type: LogType, message: String) {
-        withContext(Dispatchers.IO) {
+    override suspend fun insertLog(type: LogType, message: String, dispatcher: CoroutineDispatcher) {
+        withContext(dispatcher) {
             drafterLogDatabase.insertLog(type.code, message)
             allLogsRequery.emit(Unit)
         }

@@ -147,7 +147,7 @@ class DrafterLogDatabaseHelper private constructor(
             null,
             null,
             null,
-            "$COLUMN_TIMESTAMP DESC"
+            "$COLUMN_TIMESTAMP DESC, $COLUMN_ID DESC"
         )
     }
 
@@ -166,7 +166,7 @@ class DrafterLogDatabaseHelper private constructor(
             arrayOf(type),
             null,
             null,
-            "$COLUMN_TIMESTAMP DESC"
+            "$COLUMN_TIMESTAMP DESC, $COLUMN_ID DESC"
         )
     }
 
@@ -184,7 +184,7 @@ class DrafterLogDatabaseHelper private constructor(
             arrayOf(startDate, endDate),
             null,
             null,
-            "$COLUMN_TIMESTAMP DESC"
+            "$COLUMN_TIMESTAMP DESC, $COLUMN_ID DESC"
         )
     }
 
@@ -214,7 +214,7 @@ class DrafterLogDatabaseHelper private constructor(
             arrayOf("%$searchQuery%"),
             null,
             null,
-            "$COLUMN_TIMESTAMP DESC"
+            "$COLUMN_TIMESTAMP DESC, $COLUMN_ID DESC"
         )
     }
 
@@ -329,7 +329,7 @@ class DrafterLogDatabaseHelper private constructor(
             null,
             null,
             null,
-            "$COLUMN_TIMESTAMP DESC",
+            "$COLUMN_TIMESTAMP DESC, $COLUMN_ID DESC",
             "1"
         )
     }
@@ -348,7 +348,7 @@ class DrafterLogDatabaseHelper private constructor(
             null,
             null,
             null,
-            "$COLUMN_TIMESTAMP DESC",
+            "$COLUMN_TIMESTAMP DESC, $COLUMN_ID DESC",
             "$offset,$limit"
         )
     }

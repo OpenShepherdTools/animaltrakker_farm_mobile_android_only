@@ -7,14 +7,7 @@ import java.nio.ByteBuffer
 class Partial(
     val buffer: ByteArray,
     val count: Int
-) {
-    companion object {
-        fun createFrom(value: String): Partial {
-            val buffer = value.toByteArray(Charsets.US_ASCII)
-            return Partial(buffer = buffer.copyOf(128), buffer.size)
-        }
-    }
-}
+)
 
 data class Envelope(
     val open: Char,
@@ -51,6 +44,14 @@ object Protocol {
 
     fun envelopeThatOpensWith(char: Char) = ENVELOPES.firstOrNull { it.open == char }
     fun envelopeThatClosesWith(char: Char) = ENVELOPES.firstOrNull { it.close == char }
+
+    object Messages {
+        const val MODEL_QUERY = "[ZN]"
+        const val MODEL_RESPONSE = "[3000]"
+        fun makeOpenGateMessage(gateNumber: Int): String {
+            return ENVELOPE_BRACKETS.stuffWith("$gateNumber")
+        }
+    }
 
     fun messageParser(partials: Flow<Partial>): Flow<Message> {
 

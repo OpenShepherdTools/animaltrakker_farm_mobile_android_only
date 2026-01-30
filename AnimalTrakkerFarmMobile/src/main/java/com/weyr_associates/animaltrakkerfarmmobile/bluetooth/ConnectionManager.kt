@@ -12,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -30,8 +29,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -91,7 +88,9 @@ class ConnectionManager(
     private val macAddress: Flow<String?>,
     private val bluetoothController: BluetoothController,
     private val connectRetryDelayMs: Long,
-    private val dispatcher: CoroutineDispatcher,
+    private val coroutineScope: CoroutineScope,
+    private val containmentDispatcher: CoroutineDispatcher,
+    private val ioDispatcher: CoroutineDispatcher,
 ) {
 
     companion object {
@@ -106,12 +105,16 @@ class ConnectionManager(
         fun create(
             context: Context,
             macAddress: Flow<String?>,
+            coroutineScope: CoroutineScope,
+            containmentDispatcher: CoroutineDispatcher
         ): ConnectionManager {
             return ConnectionManager(
                 macAddress = macAddress,
                 bluetoothController = AndroidBluetoothController(context),
                 connectRetryDelayMs = DEFAULT_CONNECT_RETRY_WAIT_MS,
-                dispatcher = Dispatchers.IO
+                coroutineScope = coroutineScope,
+                containmentDispatcher = containmentDispatcher,
+                ioDispatcher = Dispatchers.IO
             )
         }
 
@@ -122,9 +125,7 @@ class ConnectionManager(
      * Coroutine setup to manage jobs,
      * coroutine launch and flow collection.
      */
-    private var supervisor: Job? = null
-
-    private var scope: CoroutineScope? = null
+    private var job: Job? = null
 
     /**
      * Reconnect trigger to signal
@@ -155,12 +156,12 @@ class ConnectionManager(
      * any.
      */
     fun start() {
-        if (supervisor != null) {
+        if (job != null) {
             return
         }
-        val superVisorJob = SupervisorJob().also { supervisor = it }
-        val scope = CoroutineScope(superVisorJob + dispatcher).also { scope = it }
-        scope.launch { runStateMachine() }
+        job = coroutineScope.launch(containmentDispatcher) {
+            runStateMachine()
+        }
     }
 
     /**
@@ -174,7 +175,7 @@ class ConnectionManager(
     }
 
     fun requestReconnect() {
-        scope?.launch {
+        coroutineScope.launch(containmentDispatcher) {
             reconnectTrigger.emit(TriggerType.RECONNECTION_REQUESTED)
         }
     }
@@ -257,7 +258,9 @@ class ConnectionManager(
             try {
                 // Make sure we are still active before blocking to connect
                 if (currentCoroutineContext().isActive) {
-                    val socket = bluetoothController.openRfcommSocket(macAddress)
+                    val socket = withContext(ioDispatcher) {
+                        bluetoothController.openRfcommSocket(macAddress)
+                    }
                     // Only emit if we know we are not cancelled
                     if (currentCoroutineContext().isActive) {
                         // Try to emit and clean up socket if we have been cancelled
@@ -268,7 +271,8 @@ class ConnectionManager(
                                     ConnectionImpl(
                                         macAddress,
                                         socket,
-                                        dispatcher,
+                                        containmentDispatcher,
+                                        ioDispatcher,
                                         reconnectTrigger
                                     )
                                 )
@@ -296,9 +300,8 @@ class ConnectionManager(
     }
 
     private fun cleanupCoroutines() {
-        supervisor?.cancel()
-        supervisor = null
-        scope = null
+        job?.cancel()
+        job = null
     }
 
     private fun cleanupSocketForCurrentState() {
@@ -345,6 +348,7 @@ class ConnectionManager(
     private class ConnectionImpl(
         override val macAddress: String,
         private val socket: BluetoothSocket,
+        private val containmentDispatcher: CoroutineDispatcher,
         private val ioDispatcher: CoroutineDispatcher,
         private val reconnectTrigger: MutableSharedFlow<TriggerType>
     ) : Connection {
@@ -352,46 +356,47 @@ class ConnectionManager(
         private val inputStream by lazy { socket.inputStream }
         private val outputStream by lazy { socket.outputStream }
 
-        private val stateMutex = Mutex()
-
         private var isClosed: Boolean = false
 
         override suspend fun read(buffer: ByteArray): Result<Int, Error> {
-            stateMutex.withLock {
+            return withContext(containmentDispatcher) {
                 if (isClosed) {
-                    return Result.Failure(Error.Closed)
-                }
-            }
-            return try {
-                val bytesRead = withContext(ioDispatcher) {
-                    inputStream?.read(buffer) ?: -1
-                }
-                if (bytesRead == -1) {
-                    handleSocketError(Error.Disconnected)
-                        .let { Result.Failure(it) }
+                    Result.Failure(Error.Closed)
                 } else {
-                    Result.Success(bytesRead)
+                    try {
+                        val bytesRead = withContext(ioDispatcher) {
+                            inputStream?.read(buffer) ?: -1
+                        }
+                        if (bytesRead == -1) {
+                            handleSocketError(Error.Disconnected)
+                                .let { Result.Failure(it) }
+                        } else {
+                            Result.Success(bytesRead)
+                        }
+                    } catch (_: IOException) {
+                        handleSocketError(Error.IO)
+                            .let { Result.Failure(it) }
+                    }
                 }
-            }
-            catch (_: IOException) {
-                handleSocketError(Error.IO)
-                    .let { Result.Failure(it) }
             }
         }
 
         override suspend fun write(buffer: ByteArray): Result<Unit, Error> {
-            if (isClosed) {
-                return Result.Failure(Error.Closed)
-            }
-            return try {
-                withContext(ioDispatcher) {
-                    outputStream?.write(buffer)
-                    outputStream?.flush()
+            return withContext(containmentDispatcher) {
+                if (isClosed) {
+                    Result.Failure(Error.Closed)
+                } else {
+                    try {
+                        withContext(ioDispatcher) {
+                            outputStream?.write(buffer)
+                            outputStream?.flush()
+                        }
+                        Result.Success(Unit)
+                    } catch (_: IOException) {
+                        handleSocketError(Error.IO)
+                            .let { Result.Failure(it) }
+                    }
                 }
-                Result.Success(Unit)
-            } catch (_: IOException) {
-                handleSocketError(Error.IO)
-                    .let { Result.Failure(it) }
             }
         }
 
@@ -400,8 +405,8 @@ class ConnectionManager(
         }
 
         suspend fun close() {
-            stateMutex.withLock {
-                unsyncedClose()
+            withContext(containmentDispatcher) {
+                internalClose()
             }
         }
 
@@ -415,12 +420,10 @@ class ConnectionManager(
         private suspend fun handleSocketError(cause: Error): Error {
             var shouldTriggerReconnect = false
             var errorOccurredWhileClosed = true
-            stateMutex.withLock {
-                if (!isClosed) {
-                    shouldTriggerReconnect = true
-                    errorOccurredWhileClosed = false
-                    unsyncedClose()
-                }
+            if (!isClosed) {
+                shouldTriggerReconnect = true
+                errorOccurredWhileClosed = false
+                internalClose()
             }
             if (shouldTriggerReconnect) {
                 reconnectTrigger.emit(TriggerType.DISCONNECT_DETECTED)
@@ -431,18 +434,16 @@ class ConnectionManager(
 
         private suspend fun attemptToTriggerReconnect(triggerType: TriggerType) {
             var shouldTriggerReconnect = false
-            stateMutex.withLock {
-                if (!isClosed) {
-                    shouldTriggerReconnect = true
-                    unsyncedClose()
-                }
+            if (!isClosed) {
+                shouldTriggerReconnect = true
+                internalClose()
             }
             if (shouldTriggerReconnect) {
                 reconnectTrigger.emit(triggerType)
             }
         }
 
-        private fun unsyncedClose() {
+        private fun internalClose() {
             if (!isClosed) {
                 cleanupSocket()
             }
