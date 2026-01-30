@@ -46,7 +46,7 @@ object Protocol {
     fun envelopeThatClosesWith(char: Char) = ENVELOPES.firstOrNull { it.close == char }
 
     object Messages {
-        const val MODEL_QUERY = "[ZN]"
+        const val MODEL_QUERY = "{ZN}"
         const val MODEL_RESPONSE = "[3000]"
         fun makeOpenGateMessage(gateNumber: Int): String {
             return ENVELOPE_BRACKETS.stuffWith("$gateNumber")
