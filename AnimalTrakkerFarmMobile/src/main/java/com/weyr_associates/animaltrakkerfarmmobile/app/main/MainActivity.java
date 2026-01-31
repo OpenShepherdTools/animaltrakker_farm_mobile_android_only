@@ -37,7 +37,7 @@ import androidx.navigation.ui.NavigationUI;
 import com.weyr_associates.animaltrakkerfarmmobile.R;
 import com.weyr_associates.animaltrakkerfarmmobile.app.AboutActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.baacode.BaacodeReaderService;
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.DrafterDeviceService;
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DevicesService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceService;
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissions;
@@ -354,7 +354,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void doBindDrafterService() {
-        bindService(new Intent(this, DrafterDeviceService.class), mDrafterConnection, Context.BIND_AUTO_CREATE);
+        bindService(new Intent(this, DevicesService.class), mDrafterConnection, Context.BIND_AUTO_CREATE);
         mIsDrafterBound = true;
     }
 

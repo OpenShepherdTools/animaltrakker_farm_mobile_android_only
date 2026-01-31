@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui
+package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.ui
 
 import android.database.Cursor
 import android.os.Bundle
@@ -18,16 +18,19 @@ import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.hideKeyboard
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.CursorRecyclerViewAdapter
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.DrafterServiceConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.db.DrafterLogRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.db.LogType
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.protocol.Protocol
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity.CommandEnvelope.ANGLES
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity.CommandEnvelope.BRACES
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity.CommandEnvelope.BRACKETS
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity.CommandEnvelope.NONE
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DeviceLogDatabaseHelper
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterServiceConnection
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DrafterLogRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.LogType
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterDevice
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.Protocol
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.ui.DrafterPokeActivity.CommandEnvelope.ANGLES
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.ui.DrafterPokeActivity.CommandEnvelope.BRACES
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.ui.DrafterPokeActivity.CommandEnvelope.BRACKETS
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.ui.DrafterPokeActivity.CommandEnvelope.NONE
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.DisconnectReason
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityDrafterPokeBinding
@@ -183,8 +186,8 @@ class DrafterPokeActivity : AppCompatActivity() {
             }
         }
 
-        collectLatestOnStart(logRepository.allLogs()) { cursor ->
-            logEntryAdapter.swapCursor(cursor)
+        collectLatestOnStart(logRepository.allLogs(DrafterDevice.DEVICE_NAME)) { cursor ->
+            logEntryAdapter.swapCursor(cursor)?.close()
         }
     }
 
@@ -226,11 +229,15 @@ class DrafterPokeActivity : AppCompatActivity() {
         }
 
         override fun onBindViewHolder(holder: LogEntryViewHolder, cursor: Cursor) {
+            val idIndex = cursor.getColumnIndexOrThrow(DeviceLogDatabaseHelper.COLUMN_ID)
+            val typeIndex = cursor.getColumnIndexOrThrow(DeviceLogDatabaseHelper.COLUMN_TYPE)
+            val messageIndex = cursor.getColumnIndex(DeviceLogDatabaseHelper.COLUMN_MESSAGE)
+            val timestampIndex = cursor.getColumnIndex(DeviceLogDatabaseHelper.COLUMN_TIMESTAMP)
             holder.bind(
-                cursor.getLong(0),
-                LogType.fromCode(cursor.getString(1)),
-                cursor.getString(2),
-                cursor.getString(3)
+                cursor.getLong(idIndex),
+                LogType.fromCode(cursor.getString(typeIndex)),
+                cursor.getString(messageIndex),
+                cursor.getString(timestampIndex)
             )
         }
     }

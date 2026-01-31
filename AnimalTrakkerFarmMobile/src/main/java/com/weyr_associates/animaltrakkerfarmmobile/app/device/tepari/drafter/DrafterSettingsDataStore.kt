@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter
+package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter
 
 import android.content.Context
 import androidx.datastore.core.DataStore

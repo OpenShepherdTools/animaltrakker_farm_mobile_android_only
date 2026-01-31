@@ -8,7 +8,7 @@ import androidx.navigation.fragment.findNavController
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui.DrafterPokeActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.ui.DrafterPokeActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ScanAndPrintActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementActivity
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuRootBinding

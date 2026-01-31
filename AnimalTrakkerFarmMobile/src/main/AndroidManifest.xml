@@ -271,7 +271,7 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
-        <activity android:name=".app.device.drafter.ui.DrafterPokeActivity"
+        <activity android:name=".app.device.tepari.drafter.ui.DrafterPokeActivity"
             android:label="Drafter Poke"
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
@@ -289,7 +289,7 @@
             android:exported="false" >
         </service>
         <service
-            android:name=".app.device.drafter.DrafterDeviceService"
+            android:name=".app.device.DevicesService"
             android:exported="false" />
     </application>
     <queries>

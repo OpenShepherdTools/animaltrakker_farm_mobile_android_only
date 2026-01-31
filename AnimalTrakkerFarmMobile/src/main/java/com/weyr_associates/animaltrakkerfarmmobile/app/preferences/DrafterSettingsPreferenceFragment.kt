@@ -4,10 +4,10 @@ import android.os.Bundle
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.preferences.PrefsDataStoreAdapter
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.DrafterSettings
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.DrafterSettingsPreferences
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.KEY_DRAFTER_MAC_ADDRESS
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.drafterSettingsDataStore
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterSettingsPreferences
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.KEY_DRAFTER_MAC_ADDRESS
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.drafterSettingsDataStore
 
 class DrafterSettingsPreferenceFragment : BasePreferencesFragment() {
 

@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.db
+package com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging
 
 enum class LogType(val code: String) {
     SENT("sent"),

@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.ui
+package com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview
 
 import android.database.Cursor
 import androidx.recyclerview.widget.RecyclerView

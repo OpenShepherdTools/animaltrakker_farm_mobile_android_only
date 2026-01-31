@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter
+package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter
 
 import android.content.ComponentName
 import android.content.Context
@@ -10,6 +10,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.coroutineScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DevicesService
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,13 +72,14 @@ class DrafterServiceConnection(
     }
 
     private fun checkServiceIsRunning() {
-        if (!DrafterDeviceService.isRunning) {
-            appContext.startService(Intent(appContext, DrafterDeviceService::class.java))
+        if (!DevicesService.isRunning) {
+            appContext.startService(Intent(appContext, DevicesService::class.java))
         }
     }
 
     private fun bindToService() {
-        val intent = Intent(appContext, DrafterDeviceService::class.java)
+        val intent = Intent(appContext, DevicesService::class.java)
+            .also { it.action = DevicesService.ACTION_BIND_DRAFTER }
         if (appContext.bindService(intent, this, Context.BIND_AUTO_CREATE)) {
             bindingState = BindingState.BOUND
         } else {

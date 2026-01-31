@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.device.drafter.protocol
+package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.transform
