@@ -62,7 +62,9 @@ abstract class BasePreferencesFragment : PreferenceFragmentCompat(), OnSharedPre
     }
 
     private fun updatePrefSummary(preference: Preference) {
-        (preference as? ListPreference)?.setSummary(preference.getEntry())
-            ?: (preference as? EditTextPreference)?.setSummary(preference.text)
+        if (preference.summaryProvider == null) {
+            (preference as? ListPreference)?.setSummary(preference.getEntry())
+                ?: (preference as? EditTextPreference)?.setSummary(preference.text)
+        }
     }
 }

@@ -30,6 +30,7 @@ class BluetoothDevicePreference(context: Context, attrs: AttributeSet)
 
     init {
         isEnabled = getContext().packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
+        setDefaultValue(DevicePreferences.MacAddressNotConfigured.VALUE)
         tryLoadBondedDevicesAsEntries()
     }
 
@@ -54,11 +55,6 @@ class BluetoothDevicePreference(context: Context, attrs: AttributeSet)
             loadBondedDevicesAndShowDialog()
         }
     }
-
-    public override fun notifyChanged() {
-        super.notifyChanged()
-    }
-
 
     private fun requestEnableBluetooth() {
         enableBluetoothLauncher?.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
@@ -136,14 +132,14 @@ class BluetoothDevicePreference(context: Context, attrs: AttributeSet)
                 entries[i] = dev.name
                 entryValues[i] = dev.address
             }
-            setEntries(entries)
-            setEntryValues(entryValues)
+            setEntries(arrayOf(DevicePreferences.MacAddressNotConfigured.ENTRY, *entries))
+            setEntryValues(arrayOf(DevicePreferences.MacAddressNotConfigured.VALUE, *entryValues))
         }
     }
 
     private fun loadEmptyEntries() {
-        entries = emptyArray()
-        entryValues = emptyArray()
+        entries = arrayOf(DevicePreferences.MacAddressNotConfigured.ENTRY)
+        entryValues = arrayOf(DevicePreferences.MacAddressNotConfigured.VALUE)
     }
 
     private fun checkBluetoothEnabled(): Boolean {

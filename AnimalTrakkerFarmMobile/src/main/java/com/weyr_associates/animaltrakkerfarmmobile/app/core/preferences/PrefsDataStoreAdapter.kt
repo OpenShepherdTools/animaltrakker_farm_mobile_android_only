@@ -132,4 +132,12 @@ class PrefsDataStoreAdapter(
             }
         }
     }
+
+    fun remove(key: String) {
+        runBlocking {
+            dataStore.edit { preferences ->
+                preferences.remove(stringPreferencesKey(key))
+            }
+        }
+    }
 }

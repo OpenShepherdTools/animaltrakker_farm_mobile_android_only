@@ -5,6 +5,7 @@ import android.content.Context
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.preferences.DevicePreferences
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.Connection.Error
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -186,8 +187,16 @@ class ConnectionManager(
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private suspend fun runStateMachine() {
+        val macAddressConfigured = macAddress.map { macAddress ->
+            when {
+                macAddress == null -> null
+                macAddress == DevicePreferences.MacAddressNotConfigured.VALUE -> null
+                !bluetoothController.isMacAddressValid(macAddress) -> null
+                else -> macAddress
+            }
+        }
         combine(
-            macAddress,
+            macAddressConfigured,
             bluetoothController.isBluetoothEnabled,
             bluetoothController.monitorConnectPermission()
         ) { macAddress, bluetoothEnabled, hasConnectPermission ->

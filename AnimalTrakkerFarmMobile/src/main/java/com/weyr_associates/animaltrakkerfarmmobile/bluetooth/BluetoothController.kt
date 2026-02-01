@@ -35,6 +35,8 @@ interface BluetoothController {
 
     fun hasConnectPermission(): Boolean
 
+    fun isMacAddressValid(macAddress: String): Boolean
+
     fun monitorConnectPermission(permissionCheckWaitMs: Long = DEFAULT_PERMISSION_CHECK_WAIT_MS): Flow<Boolean>
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
@@ -91,6 +93,10 @@ class AndroidBluetoothController(
         } else {
             true
         }
+    }
+
+    override fun isMacAddressValid(macAddress: String): Boolean {
+        return BluetoothAdapter.checkBluetoothAddress(macAddress)
     }
 
     override fun monitorConnectPermission(permissionCheckWaitMs: Long): Flow<Boolean> = flow {

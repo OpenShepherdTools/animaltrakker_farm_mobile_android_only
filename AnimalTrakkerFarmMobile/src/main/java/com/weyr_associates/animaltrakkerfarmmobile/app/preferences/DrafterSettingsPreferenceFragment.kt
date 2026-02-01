@@ -23,7 +23,7 @@ class DrafterSettingsPreferenceFragment : BasePreferencesFragment() {
             views when their values change.
         */
         drafterSettings = DrafterSettingsPreferences(requireContext())
-        collectLatestOnStart(drafterSettings.drafterMacAddress) {
+        collectLatestOnStart(drafterSettings.drafterMacAddress) { macAddress ->
             findPreference<BluetoothDevicePreference>(KEY_DRAFTER_MAC_ADDRESS)?.let {
                 it.summaryProvider = null
                 it.summary = it.entry
