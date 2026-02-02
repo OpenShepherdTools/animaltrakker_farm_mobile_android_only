@@ -1,4 +1,256 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.transform
+import java.io.ByteArrayOutputStream
+import kotlin.experimental.and
+import kotlin.experimental.or
+import kotlin.experimental.xor
+
+class Partial(
+    val buffer: ByteArray,
+    val count: Int
+)
+
+sealed interface Received {
+
+    fun contents(): ByteArray
+
+    class Message(
+        val source: Byte,
+        val destination: Byte,
+        val command: Byte,
+        data: ByteArray,
+        val crc: Byte,
+        payload: ByteArray
+    ) : Received {
+
+        private val data = data.copyOf()
+        private val payload = payload.copyOf()
+
+        fun data(): ByteArray = data.copyOf()
+        fun payload(): ByteArray = payload.copyOf()
+        override fun contents() = payload()
+
+        val isCrcValid: Boolean by lazy {
+            crc == Protocol.computeCRC(
+                data = payload,
+                start = Protocol.FRAME_INDEX_START,
+                end = payload.size - Protocol.FRAME_END_OFFSET_CRC
+            )
+        }
+    }
+
+    class Slop(private val contents: ByteArray) : Received {
+        override fun contents() = contents.copyOf()
+    }
+
+    companion object {
+
+        fun create(payload: ByteArray): Received {
+
+            if (payload.size < Protocol.MINIMUM_INCOMING_MSG_BYTE_COUNT) {
+                return Slop(payload)
+            }
+
+            val startFrameByte = payload[Protocol.FRAME_INDEX_START]
+            val endFrameByte = payload[payload.size - Protocol.FRAME_END_OFFSET_END]
+            val escapeByte = payload[payload.size - Protocol.FRAME_END_OFFSET_ESCAPE]
+
+            if (startFrameByte == Protocol.BYTE_FRAME_START &&
+                escapeByte == Protocol.BYTE_ESCAPE_CODE &&
+                endFrameByte == Protocol.BYTE_FRAME_END) {
+
+                val srcAddrByte = payload[Protocol.FRAME_INDEX_ADDR_SRC]
+                val dstAddrByte = payload[Protocol.FRAME_INDEX_ADDR_DST]
+                val cmdByte = payload[payload.size - Protocol.FRAME_END_OFFSET_CRC]
+                val indexDataStart = Protocol.FRAME_INDEX_DATA_START
+                val indexDataEnd = payload.size - Protocol.FRAME_END_OFFSET_ESCAPE
+                val hasData = Protocol.FRAME_INDEX_DATA_START < (indexDataEnd)
+                val data = if (!hasData) byteArrayOf()
+                    else payload.sliceArray(indexDataStart until indexDataEnd)
+                val crcByte = payload[payload.size - Protocol.FRAME_END_OFFSET_CRC]
+
+                return Message(
+                    source = srcAddrByte,
+                    destination = dstAddrByte,
+                    command = cmdByte,
+                    data = data,
+                    crc = crcByte,
+                    payload
+                )
+            }
+            return Slop(payload)
+        }
+
+        fun slop(payload: ByteArray): Slop {
+            return Slop(payload)
+        }
+    }
+}
+
 object Protocol {
+
+    // [STX][DST][SRC][DATA][CRC][ETX]
+
+    // FRAMING
+
+    const val BYTE_FRAME_START = 0x02.toByte()  // STX
+    const val BYTE_FRAME_END = 0x03.toByte()    // ETX
+    const val BYTE_ESCAPE_CODE = 0x10.toByte()  // DLE
+
+    // ADDRESSING
+
+    const val BYTE_ADDR_DFLT = 0x01.toByte()    // Default Address
+    const val BYTE_ADDR_BCAST = 0xFF.toByte()  // Broadcast Address
+    const val BYTE_ADDR_HOST = 0xF0.toByte()    // Host Address
+
+    // COMMANDS
+
+    const val BYTE_GET_CONFIG = 0x29.toByte()  // Get_Config
+    const val BYTE_GET_CONFIG_MODE = 0x31.toByte() // Get_Config Mode Register
+
+    const val BYTE_GET_VERSION = 0x09.toByte() // Get_Version
+
+    // RESPONSES
+
+    const val BYTE_ACK = 0x06.toByte() // ACK
+    const val BYTE_NAK = 0x15.toByte() // NAK
+
+    // NOTIFICATIONS
+
+    const val BYTE_ID_MSG = 0x23.toByte() // ID_message
+
+    // PRE-CANNED COMMANDS
+
+    val CMD_GET_VERSION = byteArrayOf(
+        BYTE_FRAME_START,
+        BYTE_ADDR_BCAST,  // DST
+        BYTE_ADDR_HOST,   // SRC
+        BYTE_GET_VERSION, // CMD
+        0x4b.toByte(),    // CRC
+        BYTE_FRAME_END
+    )
+
+    val CMD_GET_MODE = byteArrayOf(
+        BYTE_FRAME_START,
+        BYTE_ADDR_DFLT,        // DST
+        BYTE_ADDR_HOST,        // SRC
+        BYTE_GET_CONFIG,       // CMD
+        BYTE_GET_CONFIG_MODE,  // CMD
+        0x63.toByte(),         // CRC
+        BYTE_FRAME_END
+    )
+
+    // LIMITS
+
+    const val MINIMUM_INCOMING_MSG_BYTE_COUNT = 7
+    const val MAXIMUM_RUNNING_MSG_BYTE_COUNT = 128
+
+    // INDICES AND OFFSETS
+
+    const val FRAME_INDEX_START = 0
+    const val FRAME_INDEX_ADDR_DST = 1
+    const val FRAME_INDEX_ADDR_SRC = 2
+    const val FRAME_INDEX_COMMAND = 3
+    const val FRAME_INDEX_DATA_START = 4
+    const val FRAME_END_OFFSET_END = 1
+    const val FRAME_END_OFFSET_CRC = 2
+    const val FRAME_END_OFFSET_ESCAPE = 3
+
+    fun computeCRC(data: ByteArray, start: Int = 0, end: Int = data.size): Byte {
+        var crc = 0x00.toByte()
+        for (index: Int in start until end) {
+            var byte = data[index];
+            repeat(times = 8) {
+                if (((crc and 0x01.toByte()) xor (byte and 0x01.toByte())) != 0x00.toByte()) {
+                    crc = crc xor 0x70.toByte()
+                    crc = crc.toInt().shr(1).toByte()
+                    crc = crc or 0x80.toByte()
+                } else {
+                    crc = crc.toInt().shr(1).toByte()
+                    crc = crc and 0x7F.toByte()
+                }
+                byte = byte.toInt().shr(1).toByte()
+            }
+        }
+        return crc
+    }
+
+    private enum class Reading {
+        FRAME,
+        SLOP
+    }
+
+    private class ParseContext {
+        private val buffer = ByteArrayOutputStream()
+
+        var isReading = Reading.SLOP
+        var isEscaped = false
+
+        val byteCount: Int
+            get() = buffer.size() + if (isEscaped) 1 else 0
+
+        fun consume(byte: Byte) {
+            consumeEscapeIfEscaped()
+            buffer.write(byte.toInt())
+        }
+
+        fun capture(): ByteArray {
+            consumeEscapeIfEscaped()
+            return buffer.toByteArray().also {
+                buffer.reset()
+            }
+        }
+
+        private fun consumeEscapeIfEscaped() {
+            if (isEscaped) {
+                buffer.write(BYTE_ESCAPE_CODE.toInt())
+                isEscaped = false
+            }
+        }
+    }
+
+    fun messageParser(partials: Flow<Partial>): Flow<Received> {
+
+        val ctx = ParseContext()
+
+        return partials.transform { partial ->
+            val received = partial.buffer.sliceArray(0 until partial.count)
+            received.forEach { byte ->
+                if (byte == BYTE_ESCAPE_CODE) {
+                    if (ctx.isEscaped) {
+                        ctx.consume(byte)
+                    } else {
+                        ctx.isEscaped = true
+                    }
+                }
+                else if (byte == BYTE_FRAME_START) {
+                    if (ctx.isEscaped) {
+                        ctx.consume(byte)
+                    } else {
+                        if (0 < ctx.byteCount) {
+                            emit(Received.create(ctx.capture()))
+                        }
+                        ctx.consume(byte)
+                        ctx.isReading = Reading.FRAME
+                    }
+                } else if (byte == BYTE_FRAME_END) {
+                    if (ctx.isEscaped || ctx.isReading == Reading.SLOP) {
+                        ctx.consume(byte)
+                    } else {
+                        ctx.consume(byte)
+                        emit(Received.create(ctx.capture()))
+                        ctx.isReading = Reading.SLOP
+                    }
+                } else {
+                    ctx.consume(byte)
+                }
+                if (MAXIMUM_RUNNING_MSG_BYTE_COUNT <= ctx.byteCount) {
+                    emit(Received.slop(ctx.capture()))
+                    ctx.isReading = Reading.SLOP
+                }
+            }
+        }
+    }
 }

@@ -2,19 +2,26 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader
 
 import android.content.Context
 import android.os.Binder
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DeviceLogRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.LogType
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettingsPreferences
+import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.Connection
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionManager
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.DisconnectReason
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.plus
 
@@ -24,7 +31,7 @@ class ReaderDeviceBinder(
 ) : Binder(), ReaderDevice {
 
     companion object {
-        private const val READ_BUFFER_SIZE = 128
+        private const val READ_BUFFER_SIZE = 256
     }
 
     private var isRunning = false
@@ -72,6 +79,8 @@ class ReaderDeviceBinder(
     private fun monitorConnectionState(): Job {
         return connectionManager.state
             .logConnectionStateChanges()
+            .monitorForConnections()
+            .handleConnection()
             .launchIn(coroutineScope + containmentDispatcher)
     }
 
@@ -92,6 +101,54 @@ class ReaderDeviceBinder(
                 is ConnectionState.Connecting -> "Connecting to ${it.macAddress}"
             }
             writeToLog(LogType.INFO, logMessage)
+        }
+    }
+
+    private fun Flow<ConnectionState>.monitorForConnections(): Flow<Connection> {
+        return filterIsInstance<ConnectionState.Connected>()
+            .map { it.connection }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun Flow<Connection>.handleConnection(): Flow<Unit> {
+        return flatMapLatest { connection ->
+            Protocol.messageParser(readDataPacketsFrom(connection))
+                .onEach { message -> handleMessage(connection, message) }
+                .map { }
+        }
+    }
+
+    private suspend fun handleMessage(connection: Connection, message: Received) {
+        val tag = when (message) {
+            is Received.Message -> "MESSAGE(CRC:${if (message.isCrcValid) "VALID" else "INVALID"})"
+            is Received.Slop -> "SLOP"
+        }
+        writeToLog(
+            type = LogType.RECEIVED,
+            message = "$tag : ${message.contents().toHexString()}"
+        )
+    }
+
+    private fun readDataPacketsFrom(connection: Connection) = flow {
+        while (true) {
+            val buffer = ByteArray(READ_BUFFER_SIZE)
+            when (val result = connection.read(buffer)) {
+                is Result.Success -> {
+                    val read = result.data
+                    if (0 < read) {
+                        emit(Partial(buffer, read))
+                    }
+                }
+
+                is Result.Failure -> {
+                    writeToLog(
+                        type = LogType.ERROR,
+                        message = "Failed to receive message, reconnect requested"
+                    )
+                    connection.reconnect()
+                    break
+                }
+            }
         }
     }
 
