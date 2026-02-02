@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterIsInstance
@@ -125,9 +126,17 @@ class ReaderDeviceBinder(
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun Flow<Connection>.handleConnection(): Flow<Unit> {
         return flatMapLatest { connection ->
-            sendMessage(connection, Protocol.CMD_GET_VERSION)
-            sendMessage(connection, Protocol.CMD_GET_MODE)
-            connection.write(Protocol.CMD_GET_MODE)
+            flow<Unit> {
+                while (true) {
+                    val result1 = sendMessage(connection, Protocol.CMD_GET_VERSION)
+                    delay(3000)
+                    val result2 = sendMessage(connection, Protocol.CMD_GET_MODE)
+                    if (result1 is Result.Failure || result2 is Result.Failure) {
+                        break;
+                    }
+                    delay(5000)
+                }
+            }.launchIn(coroutineScope + Dispatchers.IO.limitedParallelism(1))
             Protocol.messageParser(readDataPacketsFrom(connection))
                 .onEach { message -> handleMessage(connection, message) }
                 .map { }
@@ -168,7 +177,7 @@ class ReaderDeviceBinder(
         }
     }
 
-    private suspend fun sendMessage(connection: Connection, message: ByteArray) {
+    private suspend fun sendMessage(connection: Connection, message: ByteArray): Result<Unit, Connection.Error> {
         val result = connection.write(message)
         when (result) {
             is Result.Success -> {
@@ -182,6 +191,7 @@ class ReaderDeviceBinder(
                 connection.reconnect()
             }
         }
+        return result
     }
 
     private suspend fun writeToLog(type: LogType, message: String) {
