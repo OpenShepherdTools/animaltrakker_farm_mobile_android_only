@@ -3,9 +3,16 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <com.weyr_associates.animaltrakkerfarmmobile.app.preferences.BluetoothDevicePreference
         android:key="drafter_mac_address"
-        android:title="Bluetooth Device"
+        android:title="Drafter Bluetooth Device"
         app:iconSpaceReserved="false"
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
         android:dialogTitle="Choose Bluetooth Drafter Device"/>
+    <com.weyr_associates.animaltrakkerfarmmobile.app.preferences.BluetoothDevicePreference
+        android:key="drafter_reader_mac_address"
+        android:title="Reader Bluetooth Device"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        android:dialogTitle="Choose Bluetooth Reader Device"/>
 </PreferenceScreen>

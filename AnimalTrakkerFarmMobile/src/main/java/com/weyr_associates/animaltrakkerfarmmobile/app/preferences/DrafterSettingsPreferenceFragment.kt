@@ -4,10 +4,12 @@ import android.os.Bundle
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.preferences.PrefsDataStoreAdapter
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterSettings
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterSettingsPreferences
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.KEY_DRAFTER_MAC_ADDRESS
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.drafterSettingsDataStore
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettingsPreferences
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.KEY_DRAFTER_MAC_ADDRESS
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.KEY_DRAFTER_READER_MAC_ADDRESS
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.PREF_KEY_DRAFTER_READER_MAC_ADDRESS
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafterSettingsDataStore
 
 class DrafterSettingsPreferenceFragment : BasePreferencesFragment() {
 
@@ -23,10 +25,15 @@ class DrafterSettingsPreferenceFragment : BasePreferencesFragment() {
             views when their values change.
         */
         drafterSettings = DrafterSettingsPreferences(requireContext())
-        collectLatestOnStart(drafterSettings.drafterMacAddress) { macAddress ->
-            findPreference<BluetoothDevicePreference>(KEY_DRAFTER_MAC_ADDRESS)?.let {
-                it.summaryProvider = null
-                it.summary = it.entry
+        mapOf(
+            KEY_DRAFTER_MAC_ADDRESS to drafterSettings.drafterMacAddress,
+            KEY_DRAFTER_READER_MAC_ADDRESS to drafterSettings.readerMacAddress
+        ).forEach { (key, flow) ->
+            collectLatestOnStart(flow) {
+                findPreference<BluetoothDevicePreference>(key)?.let {
+                    it.summaryProvider = null
+                    it.summary = it.entry
+                }
             }
         }
     }
@@ -34,14 +41,16 @@ class DrafterSettingsPreferenceFragment : BasePreferencesFragment() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         preferenceManager.preferenceDataStore = PrefsDataStoreAdapter(requireContext().drafterSettingsDataStore)
         setPreferencesFromResource(R.xml.preferences_drafter_settings, rootKey)
-        findPreference<BluetoothDevicePreference>(KEY_DRAFTER_MAC_ADDRESS)?.let {
-            /*
-                We want to set summaries when values change, so
-                remove any default or built in summary providers.
-                They won't work anyway because of the inability
-                to monitor changes mentioned above.
-            */
-            it.summaryProvider = null
+        /*
+            We want to set summaries when values change, so
+            remove any default or built in summary providers.
+            They won't work anyway because of the inability
+            to monitor changes mentioned above.
+        */
+        arrayOf(KEY_DRAFTER_MAC_ADDRESS, KEY_DRAFTER_READER_MAC_ADDRESS).forEach { key ->
+            findPreference<BluetoothDevicePreference>(key)?.let {
+                it.summaryProvider = null
+            }
         }
     }
 }

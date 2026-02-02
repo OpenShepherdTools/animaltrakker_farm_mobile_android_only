@@ -23,7 +23,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionSt
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DeviceLogDatabaseHelper
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterServiceConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DrafterLogRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DeviceLogRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.LogType
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterDevice
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.Protocol
@@ -55,7 +55,7 @@ class DrafterPokeActivity : AppCompatActivity() {
     private lateinit var gateButtons: List<Button>
 
     private val logEntryAdapter = LogEntryAdapter()
-    private val logRepository = DrafterLogRepositoryImpl.getInstance(this)
+    private val logRepository = DeviceLogRepositoryImpl.getInstance(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
 
-interface DrafterLogRepository {
+interface DeviceLogRepository {
     fun allLogs(device: String, debounceMs: Long = DEFAULT_LOG_QUERY_DEBOUNCE): Flow<Cursor>
     suspend fun insertLog(device: String, type: LogType, message: String, dispatcher: CoroutineDispatcher)
 
@@ -22,21 +22,21 @@ interface DrafterLogRepository {
     }
 }
 
-class DrafterLogRepositoryImpl(context: Context) : DrafterLogRepository {
+class DeviceLogRepositoryImpl(context: Context) : DeviceLogRepository {
 
     companion object {
-        fun getInstance(context: Context): DrafterLogRepository {
+        fun getInstance(context: Context): DeviceLogRepository {
             if (instance == null) {
                 synchronized(lock) {
                     if (instance == null) {
-                        instance = DrafterLogRepositoryImpl(context)
+                        instance = DeviceLogRepositoryImpl(context)
                     }
                 }
             }
             return requireNotNull(instance)
         }
 
-        private var instance: DrafterLogRepository? = null
+        private var instance: DeviceLogRepository? = null
         private val lock = Any()
     }
 

@@ -1,0 +1,91 @@
+package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.IBinder
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.coroutineScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.DevicesService
+import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+
+class ReaderServiceConnection(
+    context: Context,
+    private val lifecycle: Lifecycle
+) : ServiceConnection, LifecycleEventObserver, ReaderDevice {
+
+    private val appContext: Context = context.applicationContext
+    private val shouldBeBound: Boolean get() = lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)
+    private var bindingState: BindingState = BindingState.UNBOUND
+
+    private var readerDevice = MutableStateFlow<ReaderDevice?>(null)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val connectionState: StateFlow<ConnectionState> = readerDevice.flatMapLatest { device ->
+        when (device) { null -> { emptyFlow() } else -> { device.connectionState }}
+    }.stateIn(lifecycle.coroutineScope, SharingStarted.Lazily, ConnectionState.Stopped)
+
+
+    override fun reconnect() {
+        readerDevice.value?.reconnect()
+    }
+
+    override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
+        checkServiceIsRunning()
+        assessBindingRequirement()
+    }
+
+    override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+        readerDevice.update { service?.takeAs<ReaderDevice>() }
+    }
+
+    override fun onServiceDisconnected(name: ComponentName?) {
+        readerDevice.update { null }
+    }
+
+    private fun assessBindingRequirement() {
+        if (shouldBeBound && bindingState == BindingState.UNBOUND) {
+            bindToService()
+        } else if (!shouldBeBound && bindingState == BindingState.BOUND) {
+            unbindFromService()
+        }
+    }
+
+    private fun checkServiceIsRunning() {
+        if (!DevicesService.isRunning) {
+            appContext.startService(Intent(appContext, DevicesService::class.java))
+        }
+    }
+
+    private fun bindToService() {
+        val intent = Intent(appContext, DevicesService::class.java)
+            .also { it.action = DevicesService.ACTION_BIND_READER }
+        if (appContext.bindService(intent, this, Context.BIND_AUTO_CREATE)) {
+            bindingState = BindingState.BOUND
+        } else {
+            unbindFromService()
+        }
+    }
+
+    private fun unbindFromService() {
+        appContext.unbindService(this)
+        bindingState = BindingState.UNBOUND
+    }
+
+    private enum class BindingState {
+        UNBOUND,
+        BOUND
+    }
+}

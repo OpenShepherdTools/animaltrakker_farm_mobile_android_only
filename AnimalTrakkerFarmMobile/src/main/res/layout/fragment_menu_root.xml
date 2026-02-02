@@ -76,6 +76,12 @@
             android:text="Drafter Poke" />
         <Button
             style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_reader_poke"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Reader Poke" />
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
             android:id="@+id/btn_quit_app"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -4,8 +4,10 @@ import android.content.Context
 import android.os.Binder
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DrafterLogRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DeviceLogRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.LogType
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettingsPreferences
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.Connection
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionManager
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
@@ -38,7 +40,7 @@ class DrafterDeviceBinder(
 
     private val drafterSettings: DrafterSettings = DrafterSettingsPreferences(context)
 
-    private val logRepository = DrafterLogRepositoryImpl.Companion.getInstance(context)
+    private val logRepository = DeviceLogRepositoryImpl.Companion.getInstance(context)
 
     private var connectionMonitorJob: Job? = null
 
