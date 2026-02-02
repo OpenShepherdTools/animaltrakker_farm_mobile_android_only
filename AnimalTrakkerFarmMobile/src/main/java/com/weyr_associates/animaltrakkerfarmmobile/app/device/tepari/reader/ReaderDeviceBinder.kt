@@ -32,6 +32,19 @@ class ReaderDeviceBinder(
 
     companion object {
         private const val READ_BUFFER_SIZE = 256
+
+        private val HEX_FORMAT = HexFormat {
+            upperCase = true
+            number {
+                prefix = "0x"
+                removeLeadingZeros = false
+            }
+            bytes {
+                bytesPerGroup = 1
+                groupSeparator = "."
+            }
+        }
+
     }
 
     private var isRunning = false
@@ -112,6 +125,9 @@ class ReaderDeviceBinder(
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun Flow<Connection>.handleConnection(): Flow<Unit> {
         return flatMapLatest { connection ->
+            sendMessage(connection, Protocol.CMD_GET_VERSION)
+            sendMessage(connection, Protocol.CMD_GET_MODE)
+            connection.write(Protocol.CMD_GET_MODE)
             Protocol.messageParser(readDataPacketsFrom(connection))
                 .onEach { message -> handleMessage(connection, message) }
                 .map { }
@@ -125,7 +141,7 @@ class ReaderDeviceBinder(
         }
         writeToLog(
             type = LogType.RECEIVED,
-            message = "$tag : ${message.contents().toHexString()}"
+            message = "$tag : ${message.contents().toHexString(HEX_FORMAT)}"
         )
     }
 
@@ -148,6 +164,22 @@ class ReaderDeviceBinder(
                     connection.reconnect()
                     break
                 }
+            }
+        }
+    }
+
+    private suspend fun sendMessage(connection: Connection, message: ByteArray) {
+        val result = connection.write(message)
+        when (result) {
+            is Result.Success -> {
+                writeToLog(LogType.SENT, message.toHexString(HEX_FORMAT))
+            }
+            is Result.Failure -> {
+                writeToLog(
+                    type = LogType.ERROR,
+                    message = "Failed to send message, reconnect requested: \"${message}\""
+                )
+                connection.reconnect()
             }
         }
     }
