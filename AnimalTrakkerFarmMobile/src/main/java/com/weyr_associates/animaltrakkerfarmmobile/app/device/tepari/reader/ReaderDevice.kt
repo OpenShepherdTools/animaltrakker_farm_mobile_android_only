@@ -25,5 +25,9 @@ interface ReaderDevice {
 
     val lastEID: StateFlow<String?>
 
+    fun queryVersion()
+    fun queryMode()
+    fun changeMode(mode: Mode)
+
     fun reconnect()
 }

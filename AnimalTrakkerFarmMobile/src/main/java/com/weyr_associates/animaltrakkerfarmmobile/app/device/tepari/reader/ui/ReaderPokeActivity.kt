@@ -39,10 +39,6 @@ class ReaderPokeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
 
-        binding.buttonReconnect.setOnClickListener {
-            readerConnection.reconnect()
-        }
-
         with(binding.recyclerLogs) {
             adapter = logEntryAdapter
             layoutManager = LinearLayoutManager(
@@ -115,13 +111,12 @@ class ReaderPokeActivity : AppCompatActivity() {
 
         val connectedFlow = readerConnection.connectionState.map { it is ConnectionState.Connected }
 
-        val canChangeMode = combine(
-            connectedFlow, readerConnection.canChangeMode
-        ) { connected, canChange -> connected && canChange }
+        collectLatestOnStart(connectedFlow) { connected ->
+            binding.buttonReconnect.isEnabled = connected
+        }
 
-        collectLatestOnStart(canChangeMode) { canChange ->
-            binding.buttonModeMaster.isEnabled = canChange
-            binding.buttonModeSlave.isEnabled = canChange
+        binding.buttonReconnect.setOnClickListener {
+            readerConnection.reconnect()
         }
 
         val canQueryVersion = combine(
@@ -132,12 +127,37 @@ class ReaderPokeActivity : AppCompatActivity() {
             binding.buttonQueryVersion.isEnabled = canQuery
         }
 
+        binding.buttonQueryVersion.setOnClickListener {
+            readerConnection.queryVersion()
+        }
+
         val canQueryMode = combine(
             connectedFlow, readerConnection.canQueryMode
         ) { connected, canQuery -> connected && canQuery }
 
         collectLatestOnStart(canQueryMode) { canQuery ->
             binding.buttonQueryMode.isEnabled = canQuery
+        }
+
+        binding.buttonQueryMode.setOnClickListener {
+            readerConnection.queryMode()
+        }
+
+        val canChangeMode = combine(
+            connectedFlow, readerConnection.canChangeMode
+        ) { connected, canChange -> connected && canChange }
+
+        collectLatestOnStart(canChangeMode) { canChange ->
+            binding.buttonModeMaster.isEnabled = canChange
+            binding.buttonModeSlave.isEnabled = canChange
+        }
+
+        binding.buttonModeMaster.setOnClickListener {
+            readerConnection.changeMode(Mode.MASTER)
+        }
+
+        binding.buttonModeSlave.setOnClickListener {
+            readerConnection.changeMode(Mode.SLAVE_REQUEST)
         }
 
         collectLatestOnStart(logRepository.allLogs(ReaderDevice.DEVICE_NAME)) { cursor ->

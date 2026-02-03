@@ -54,6 +54,18 @@ class ReaderServiceConnection(
     override val lastEID: StateFlow<String?> =
         flatMapLatestFromDevice(null) { it.lastEID }
 
+    override fun queryVersion() {
+        readerDevice.value?.queryVersion()
+    }
+
+    override fun queryMode() {
+        readerDevice.value?.queryMode()
+    }
+
+    override fun changeMode(mode: Mode) {
+        readerDevice.value?.changeMode(mode)
+    }
+
     override fun reconnect() {
         readerDevice.value?.reconnect()
     }

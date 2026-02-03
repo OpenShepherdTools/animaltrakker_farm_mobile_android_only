@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 
 class ReaderDeviceBinder(
@@ -118,6 +119,7 @@ class ReaderDeviceBinder(
         data class MessageReceived(val received: Received.Message) : ControlEvent
         data object RequestTimeout : ControlEvent
         data object QueryVersion : ControlEvent
+        data object QueryMode : ControlEvent
         data class ChangeMode(val mode: Mode) : ControlEvent
     }
 
@@ -159,10 +161,8 @@ class ReaderDeviceBinder(
     private val controlState = MutableStateFlow<ControlState>(DisconnectedControlState)
 
     private val triggerQueryVersion = MutableSharedFlow<ControlEvent.QueryVersion>()
-        .filter { controlState.value.takeAs<ConnectedControlState>()?.isAcceptingCommands ?: false }
-
+    private val triggerQueryMode = MutableSharedFlow<ControlEvent.QueryMode>()
     private val triggerChangeMode = MutableSharedFlow<ControlEvent.ChangeMode>()
-        .filter { controlState.value.takeAs<ConnectedControlState>()?.isAcceptingCommands ?: false }
 
     override val connectionState: StateFlow<ConnectionState>
         get() = connectionManager.state
@@ -184,6 +184,24 @@ class ReaderDeviceBinder(
 
     override val lastEID: StateFlow<String?> = controlState.map { it.lastEID }
         .stateIn(coroutineScope, SharingStarted.Lazily, null)
+
+    override fun queryVersion() {
+        coroutineScope.launch {
+            triggerQueryVersion.emit(ControlEvent.QueryVersion)
+        }
+    }
+
+    override fun queryMode() {
+        coroutineScope.launch {
+            triggerQueryMode.emit(ControlEvent.QueryMode)
+        }
+    }
+
+    override fun changeMode(mode: Mode) {
+        coroutineScope.launch {
+            triggerChangeMode.emit(ControlEvent.ChangeMode(mode))
+        }
+    }
 
     override fun reconnect() {
         connectionManager.requestReconnect()
@@ -222,8 +240,19 @@ class ReaderDeviceBinder(
         return flatMapLatest { connectionState ->
             when (connectionState) {
                 is ConnectionState.Connected -> {
+                    val triggerQueryVersion = triggerQueryVersion.filter {
+                        controlState.value.takeAs<ConnectedControlState>()?.isAcceptingCommands ?: false
+                    }
+                    val triggerQueryMode = triggerQueryMode.filter {
+                        controlState.value.takeAs<ConnectedControlState>()?.isAcceptingCommands ?: false
+                    }
+                    val triggerChangeMode = triggerChangeMode.filter {
+                        controlState.value.takeAs<ConnectedControlState>()?.isAcceptingCommands ?: false
+                    }
                     val controlEventFlow = merge(
                         triggerQueryVersion,
+                        triggerQueryMode,
+                        triggerChangeMode,
                         triggerChangeMode,
                         handleConnection(connectionState.connection)
                             .map { ControlEvent.MessageReceived(it) },
@@ -275,6 +304,18 @@ class ReaderDeviceBinder(
                             currentState
                         }
                     }
+                    is ControlEvent.QueryMode -> {
+                        if (currentState.isAcceptingCommands) {
+                            sendMessage(connection, Protocol.CMD_GET_MODE)
+                            currentState.copy(
+                                mode = currentState.mode.copy(isLoading = true),
+                                canQueryMode = false,
+                                pendingCommand = Command.QUERY_MODE
+                            )
+                        } else {
+                            currentState
+                        }
+                    }
                     is ControlEvent.ChangeMode -> {
                         if (currentState.isAcceptingCommands) {
                             sendMessage(connection, Protocol.CMD_GET_MODE)
@@ -295,7 +336,7 @@ class ReaderDeviceBinder(
                                 val data = received.data()
                                 val command = received.data()[0]
                                 when (command) {
-                                    Protocol.BYTE_CMD_REC_VERSION -> {
+                                    Protocol.BYTE_CMD_GET_VERSION -> {
                                         if (!isSuccess) {
                                             writeToLog(LogType.ERROR, "NAK when querying version.")
                                         }

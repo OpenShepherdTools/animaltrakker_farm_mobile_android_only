@@ -127,7 +127,6 @@ object Protocol {
     const val BYTE_CONFIG_MODE_SLAVE_REQUEST = 0x02.toByte()
 
     const val BYTE_CMD_GET_VERSION = 0x09.toByte() // Get_Version
-    const val BYTE_CMD_REC_VERSION = 0x43.toByte() // Get_Version Response
 
     // RESPONSES
 
