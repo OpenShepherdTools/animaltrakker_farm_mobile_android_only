@@ -123,7 +123,7 @@ class ReaderPokeActivity : AppCompatActivity() {
             connectedFlow, readerConnection.canQueryVersion
         ) { connected, canChange -> connected && canChange }
 
-        collectLatestOnStart(canQueryVersion) { canQuery ->
+        collectLatestOnStart(connectedFlow) { canQuery ->
             binding.buttonQueryVersion.isEnabled = canQuery
         }
 
@@ -135,7 +135,7 @@ class ReaderPokeActivity : AppCompatActivity() {
             connectedFlow, readerConnection.canQueryMode
         ) { connected, canQuery -> connected && canQuery }
 
-        collectLatestOnStart(canQueryMode) { canQuery ->
+        collectLatestOnStart(connectedFlow) { canQuery ->
             binding.buttonQueryMode.isEnabled = canQuery
         }
 
@@ -147,7 +147,7 @@ class ReaderPokeActivity : AppCompatActivity() {
             connectedFlow, readerConnection.canChangeMode
         ) { connected, canChange -> connected && canChange }
 
-        collectLatestOnStart(canChangeMode) { canChange ->
+        collectLatestOnStart(connectedFlow) { canChange ->
             binding.buttonModeMaster.isEnabled = canChange
             binding.buttonModeSlave.isEnabled = canChange
         }

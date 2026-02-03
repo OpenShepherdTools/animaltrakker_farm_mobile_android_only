@@ -3,7 +3,6 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader
 import android.content.Context
 import android.os.Binder
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DeviceLogRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.LogType
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettings
@@ -21,7 +20,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -30,7 +28,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -102,20 +99,16 @@ class ReaderDeviceBinder(
     }
 
     private data class ConnectedControlState(
-        val initialization: Initialization = Initialization(),
         override val version: PropState<String> = PropState(prop = null),
-        override val canQueryVersion: Boolean = false,
+        override val canQueryVersion: Boolean = true,
         override val mode: PropState<Mode> = PropState(prop = null),
-        override val canQueryMode: Boolean = false,
-        override val canChangeMode: Boolean = false,
+        override val canQueryMode: Boolean = true,
+        override val canChangeMode: Boolean = true,
         override val lastEID: String? = null,
         val pendingCommand: Command? = null
-    ) : ControlState {
-        val isAcceptingCommands = initialization.isInitialized && pendingCommand == null
-    }
+    ) : ControlState
 
     private sealed interface ControlEvent {
-        data object Initialize : ControlEvent
         data class MessageReceived(val received: Received.Message) : ControlEvent
         data object RequestTimeout : ControlEvent
         data object QueryVersion : ControlEvent
@@ -240,19 +233,9 @@ class ReaderDeviceBinder(
         return flatMapLatest { connectionState ->
             when (connectionState) {
                 is ConnectionState.Connected -> {
-                    val triggerQueryVersion = triggerQueryVersion.filter {
-                        controlState.value.takeAs<ConnectedControlState>()?.isAcceptingCommands ?: false
-                    }
-                    val triggerQueryMode = triggerQueryMode.filter {
-                        controlState.value.takeAs<ConnectedControlState>()?.isAcceptingCommands ?: false
-                    }
-                    val triggerChangeMode = triggerChangeMode.filter {
-                        controlState.value.takeAs<ConnectedControlState>()?.isAcceptingCommands ?: false
-                    }
                     val controlEventFlow = merge(
                         triggerQueryVersion,
                         triggerQueryMode,
-                        triggerChangeMode,
                         triggerChangeMode,
                         handleConnection(connectionState.connection)
                             .map { ControlEvent.MessageReceived(it) },
@@ -265,151 +248,118 @@ class ReaderDeviceBinder(
     }
 
     private fun reduceControlState(connection: Connection, controlEvents: Flow<ControlEvent>): Flow<ConnectedControlState> {
-        return controlEvents.onStart { emit(ControlEvent.Initialize) }
-            .scan(ConnectedControlState(canChangeMode = false, canQueryVersion = false)) { currentState, event ->
-                when (event) {
-                    is ControlEvent.Initialize -> {
-                        if (!currentState.initialization.isInitialized) {
-                            if (!currentState.initialization.hasRequestedVersion) {
-                                sendMessage(connection, Protocol.CMD_GET_VERSION)
-                                currentState.copy(
-                                    initialization = currentState.initialization.copy(hasRequestedVersion = true),
-                                    version = currentState.version.copy(isLoading = true, inError = false),
-                                    pendingCommand = Command.QUERY_VERSION
-                                )
-                            } else if (currentState.initialization.hasReceivedVersion &&
-                                currentState.initialization.hasRequestedMode) {
-                                sendMessage(connection, Protocol.CMD_GET_MODE)
-                                currentState.copy(
-                                    initialization = currentState.initialization.copy(hasRequestedMode = true),
-                                    mode = currentState.mode.copy(isLoading = true, inError = false),
-                                    pendingCommand = Command.QUERY_MODE
-                                )
-                            } else {
-                                currentState
-                            }
-                        } else {
-                            currentState
-                        }
-                    }
-                    is ControlEvent.QueryVersion -> {
-                        if (currentState.isAcceptingCommands) {
-                            sendMessage(connection, Protocol.CMD_GET_VERSION)
-                            currentState.copy(
-                                version = currentState.version.copy(isLoading = true),
-                                canQueryVersion = false,
-                                pendingCommand = Command.QUERY_VERSION
-                            )
-                        } else {
-                            currentState
-                        }
-                    }
-                    is ControlEvent.QueryMode -> {
-                        if (currentState.isAcceptingCommands) {
-                            sendMessage(connection, Protocol.CMD_GET_MODE)
-                            currentState.copy(
-                                mode = currentState.mode.copy(isLoading = true),
-                                canQueryMode = false,
-                                pendingCommand = Command.QUERY_MODE
-                            )
-                        } else {
-                            currentState
-                        }
-                    }
-                    is ControlEvent.ChangeMode -> {
-                        if (currentState.isAcceptingCommands) {
-                            sendMessage(connection, Protocol.CMD_GET_MODE)
-                            currentState.copy(
-                                mode = currentState.mode.copy(isLoading = true),
-                                canChangeMode = false,
-                                pendingCommand = Command.CHANGE_MODE
-                            )
-                        } else {
-                            currentState
-                        }
-                    }
-                    is ControlEvent.MessageReceived -> {
-                        val received = event.received
-                        when (val ack = received.command) {
-                            Protocol.BYTE_ACK, Protocol.BYTE_NAK -> {
-                                val isSuccess = ack == Protocol.BYTE_ACK
-                                val data = received.data()
-                                val command = received.data()[0]
-                                when (command) {
-                                    Protocol.BYTE_CMD_GET_VERSION -> {
-                                        if (!isSuccess) {
-                                            writeToLog(LogType.ERROR, "NAK when querying version.")
-                                        }
-                                        currentState.copy(
-                                            initialization = currentState.initialization.copy(
-                                                hasReceivedVersion = true
-                                            ),
-                                            version = PropState(
-                                                prop = if (isSuccess)
-                                                    data.sliceArray(1 until data.size - 1)
-                                                        .toString(Charsets.US_ASCII) else null,
-                                                isLoading = false,
-                                                inError = !isSuccess
-                                            ),
-                                            canQueryVersion = true,
-                                            pendingCommand = null
-                                        )
+        return controlEvents.scan(ConnectedControlState()) { currentState, event ->
+            when (event) {
+                is ControlEvent.QueryVersion -> {
+                    //if (currentState.canQueryVersion) {
+                        sendMessage(connection, Protocol.CMD_GET_VERSION)
+                        currentState.copy(
+                            version = currentState.version.copy(isLoading = true),
+                            canQueryVersion = false,
+                            pendingCommand = Command.QUERY_VERSION
+                        )
+//                    } else {
+//                        currentState
+//                    }
+                }
+                is ControlEvent.QueryMode -> {
+                    //if (currentState.canChangeMode) {
+                        sendMessage(connection, Protocol.CMD_GET_MODE)
+                        currentState.copy(
+                            mode = currentState.mode.copy(isLoading = true),
+                            canQueryMode = false,
+                            pendingCommand = Command.QUERY_MODE
+                        )
+//                    } else {
+//                        currentState
+//                    }
+                }
+                is ControlEvent.ChangeMode -> {
+                    //if (currentState.canChangeMode) {
+                        sendMessage(connection, Protocol.CMD_GET_MODE)
+                        currentState.copy(
+                            mode = currentState.mode.copy(isLoading = true),
+                            canChangeMode = false,
+                            pendingCommand = Command.CHANGE_MODE
+                        )
+//                    } else {
+//                        currentState
+//                    }
+                }
+                is ControlEvent.MessageReceived -> {
+                    val received = event.received
+                    when (val ack = received.command) {
+                        Protocol.BYTE_ACK, Protocol.BYTE_NAK -> {
+                            val isSuccess = ack == Protocol.BYTE_ACK
+                            val data = received.data()
+                            val command = received.data()[0]
+                            when (command) {
+                                Protocol.BYTE_CMD_GET_VERSION -> {
+                                    if (!isSuccess) {
+                                        writeToLog(LogType.ERROR, "NAK when querying version.")
                                     }
-                                    Protocol.BYTE_CMD_GET_CONFIG -> {
-                                        if (!isSuccess) {
-                                            writeToLog(LogType.ERROR, "NAK when querying mode.")
-                                        }
-                                        currentState.copy(
-                                            initialization = currentState.initialization.copy(
-                                                hasReceivedMode = true
-                                            ),
-                                            mode = PropState(
-                                                prop = if (isSuccess) Mode.fromConfigRegister(
-                                                    event.received.data()[1]
-                                                ) else null,
-                                                isLoading = false,
-                                                inError = !isSuccess
-                                            ),
-                                            canQueryMode = true,
-                                            pendingCommand = null
-                                        )
-                                    }
-                                    Protocol.BYTE_CMD_SET_CONFIG -> {
-                                        if (isSuccess) {
-                                            sendMessage(connection, Protocol.CMD_GET_MODE)
-                                            currentState.copy(
-                                                mode = currentState.mode.copy(
-                                                    isLoading = false,
-                                                    inError = false
-                                                ),
-                                                canChangeMode = true,
-                                                canQueryMode = false,
-                                                pendingCommand = Command.QUERY_MODE
-                                            )
-                                        } else {
-                                            writeToLog(LogType.ERROR, "NAK when setting mode.")
-                                            currentState.copy(
-                                                mode = PropState(
-                                                    prop = null,
-                                                    isLoading = false,
-                                                    inError = true
-                                                ),
-                                                canChangeMode = true,
-                                                pendingCommand = null
-                                            )
-                                        }
-                                    }
-                                    else -> currentState
+                                    currentState.copy(
+                                        version = PropState(
+                                            prop = if (isSuccess)
+                                                data.sliceArray(1 until data.size - 1)
+                                                    .toString(Charsets.US_ASCII) else null,
+                                            isLoading = false,
+                                            inError = !isSuccess
+                                        ),
+                                        canQueryVersion = true,
+                                        pendingCommand = null
+                                    )
                                 }
+                                Protocol.BYTE_CMD_GET_CONFIG -> {
+                                    if (!isSuccess) {
+                                        writeToLog(LogType.ERROR, "NAK when querying mode.")
+                                    }
+                                    currentState.copy(
+                                        mode = PropState(
+                                            prop = if (isSuccess) Mode.fromConfigRegister(
+                                                event.received.data()[1]
+                                            ) else null,
+                                            isLoading = false,
+                                            inError = !isSuccess
+                                        ),
+                                        canQueryMode = true,
+                                        pendingCommand = null
+                                    )
+                                }
+                                Protocol.BYTE_CMD_SET_CONFIG -> {
+                                    if (isSuccess) {
+                                        sendMessage(connection, Protocol.CMD_GET_MODE)
+                                        currentState.copy(
+                                            mode = currentState.mode.copy(
+                                                isLoading = false,
+                                                inError = false
+                                            ),
+                                            canChangeMode = true,
+                                            canQueryMode = false,
+                                            pendingCommand = Command.QUERY_MODE
+                                        )
+                                    } else {
+                                        writeToLog(LogType.ERROR, "NAK when setting mode.")
+                                        currentState.copy(
+                                            mode = PropState(
+                                                prop = null,
+                                                isLoading = false,
+                                                inError = true
+                                            ),
+                                            canChangeMode = true,
+                                            pendingCommand = null
+                                        )
+                                    }
+                                }
+                                else -> currentState
                             }
-                            else -> currentState
                         }
-                    }
-                    is ControlEvent.RequestTimeout -> {
-                        currentState
+                        else -> currentState
                     }
                 }
+                else -> currentState
             }
+        }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
