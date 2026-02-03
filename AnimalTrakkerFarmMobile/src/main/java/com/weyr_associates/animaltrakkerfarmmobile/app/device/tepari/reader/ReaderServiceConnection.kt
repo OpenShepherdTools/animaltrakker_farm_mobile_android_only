@@ -13,11 +13,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DevicesService
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -32,11 +33,26 @@ class ReaderServiceConnection(
 
     private var readerDevice = MutableStateFlow<ReaderDevice?>(null)
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override val connectionState: StateFlow<ConnectionState> = readerDevice.flatMapLatest { device ->
-        when (device) { null -> { emptyFlow() } else -> { device.connectionState }}
-    }.stateIn(lifecycle.coroutineScope, SharingStarted.Lazily, ConnectionState.Stopped)
+    override val connectionState: StateFlow<ConnectionState> =
+        flatMapLatestFromDevice(ConnectionState.Stopped) { it.connectionState }
 
+    override val version: StateFlow<PropState<String>> =
+        flatMapLatestFromDevice(PropState(null)) { it.version }
+
+    override val canQueryVersion: StateFlow<Boolean> =
+        flatMapLatestFromDevice(false) { it.canQueryVersion }
+
+    override val mode: StateFlow<PropState<Mode>> =
+        flatMapLatestFromDevice(PropState(null)) { it.mode }
+
+    override val canQueryMode: StateFlow<Boolean> =
+        flatMapLatestFromDevice(false) { it.canChangeMode }
+
+    override val canChangeMode: StateFlow<Boolean> =
+        flatMapLatestFromDevice(false) { it.canChangeMode }
+
+    override val lastEID: StateFlow<String?> =
+        flatMapLatestFromDevice(null) { it.lastEID }
 
     override fun reconnect() {
         readerDevice.value?.reconnect()
@@ -53,6 +69,13 @@ class ReaderServiceConnection(
 
     override fun onServiceDisconnected(name: ComponentName?) {
         readerDevice.update { null }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun <T> flatMapLatestFromDevice(default: T, mapper: (ReaderDevice) -> Flow<T>): StateFlow<T> {
+        return readerDevice.flatMapLatest { device ->
+            when (device) { null -> { flowOf(default) } else -> mapper(device) }
+        }.stateIn(lifecycle.coroutineScope, SharingStarted.Lazily, default)
     }
 
     private fun assessBindingRequirement() {

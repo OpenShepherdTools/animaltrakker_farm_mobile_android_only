@@ -89,6 +89,18 @@ sealed interface Received {
     }
 }
 
+enum class Mode(val register: Byte) {
+    MASTER(Protocol.BYTE_CONFIG_MODE_MASTER),
+    SLAVE_CONTINUOUS(Protocol.BYTE_CONFIG_MODE_SLAVE_CONTINUOUS),
+    SLAVE_REQUEST(Protocol.BYTE_CONFIG_MODE_SLAVE_REQUEST);
+
+    companion object {
+        fun fromConfigRegister(register: Byte): Mode? {
+            return entries.firstOrNull { it.register == register }
+        }
+    }
+}
+
 object Protocol {
 
     // [STX][DST][SRC][DATA][CRC][ETX]
@@ -107,10 +119,15 @@ object Protocol {
 
     // COMMANDS
 
-    const val BYTE_GET_CONFIG = 0x29.toByte()  // Get_Config
-    const val BYTE_GET_CONFIG_MODE = 0x31.toByte() // Get_Config Mode Register
+    const val BYTE_CMD_GET_CONFIG = 0x29.toByte()  // Get_Config
+    const val BYTE_CMD_SET_CONFIG = 0x28.toByte()  // Set_Config
+    const val BYTE_CONFIG_REG_MODE = 0x31.toByte() // Config Register Mode
+    const val BYTE_CONFIG_MODE_MASTER = 0x00.toByte()
+    const val BYTE_CONFIG_MODE_SLAVE_CONTINUOUS = 0x01.toByte()
+    const val BYTE_CONFIG_MODE_SLAVE_REQUEST = 0x02.toByte()
 
-    const val BYTE_GET_VERSION = 0x09.toByte() // Get_Version
+    const val BYTE_CMD_GET_VERSION = 0x09.toByte() // Get_Version
+    const val BYTE_CMD_REC_VERSION = 0x43.toByte() // Get_Version Response
 
     // RESPONSES
 
@@ -125,10 +142,10 @@ object Protocol {
 
     val CMD_GET_VERSION = byteArrayOf(
         BYTE_FRAME_START,
-        BYTE_ADDR_BCAST,  // DST
-        BYTE_ADDR_HOST,   // SRC
-        BYTE_GET_VERSION, // CMD
-        0x4b.toByte(),    // CRC
+        BYTE_ADDR_BCAST,      // DST
+        BYTE_ADDR_HOST,       // SRC
+        BYTE_CMD_GET_VERSION, // CMD
+        0x4b.toByte(),        // CRC
         BYTE_FRAME_END
     )
 
@@ -136,11 +153,23 @@ object Protocol {
         BYTE_FRAME_START,
         BYTE_ADDR_DFLT,        // DST
         BYTE_ADDR_HOST,        // SRC
-        BYTE_GET_CONFIG,       // CMD
-        BYTE_GET_CONFIG_MODE,  // CMD
+        BYTE_CMD_GET_CONFIG,   // CMD
+        BYTE_CONFIG_REG_MODE,  // CMD
         0x63.toByte(),         // CRC
         BYTE_FRAME_END
     )
+
+    fun makeSetModeCommand(mode: Mode): ByteArray {
+        val checkedPart = byteArrayOf(
+            BYTE_FRAME_START,
+            BYTE_ADDR_BCAST,
+            BYTE_ADDR_HOST,
+            BYTE_CMD_SET_CONFIG,
+            mode.register
+        )
+        val crc = computeCRC(checkedPart)
+        return checkedPart + crc + BYTE_FRAME_END
+    }
 
     // LIMITS
 
@@ -152,7 +181,6 @@ object Protocol {
     const val FRAME_INDEX_START = 0
     const val FRAME_INDEX_ADDR_DST = 1
     const val FRAME_INDEX_ADDR_SRC = 2
-    const val FRAME_INDEX_COMMAND = 3
     const val FRAME_INDEX_DATA_START = 4
     const val FRAME_END_OFFSET_END = 1
     const val FRAME_END_OFFSET_CRC = 2

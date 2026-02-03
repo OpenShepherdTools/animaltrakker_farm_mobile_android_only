@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -17,13 +16,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionSt
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DeviceLogDatabaseHelper
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.DeviceLogRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.LogType
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterDevice
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Mode
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.ReaderDevice
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.ReaderServiceConnection
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.DisconnectReason
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityReaderPokeBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewLogEntryBinding
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 class ReaderPokeActivity : AppCompatActivity() {
@@ -97,6 +97,47 @@ class ReaderPokeActivity : AppCompatActivity() {
                     is ConnectionState.Connecting -> "Connecting -> ${connectionState.macAddress}"
                 }
             }
+        }
+
+        collectLatestOnStart(readerConnection.version) { version ->
+            binding.textFirmwareVersion.text = version.prop ?: "???"
+        }
+
+        collectLatestOnStart(readerConnection.mode) { mode ->
+            binding.textReaderMode.text = mode.prop?.let {
+                when (it) {
+                    Mode.MASTER -> "Master"
+                    Mode.SLAVE_CONTINUOUS -> "Slave Continuous"
+                    Mode.SLAVE_REQUEST -> "Slave Request"
+                }
+            } ?: "???"
+        }
+
+        val connectedFlow = readerConnection.connectionState.map { it is ConnectionState.Connected }
+
+        val canChangeMode = combine(
+            connectedFlow, readerConnection.canChangeMode
+        ) { connected, canChange -> connected && canChange }
+
+        collectLatestOnStart(canChangeMode) { canChange ->
+            binding.buttonModeMaster.isEnabled = canChange
+            binding.buttonModeSlave.isEnabled = canChange
+        }
+
+        val canQueryVersion = combine(
+            connectedFlow, readerConnection.canQueryVersion
+        ) { connected, canChange -> connected && canChange }
+
+        collectLatestOnStart(canQueryVersion) { canQuery ->
+            binding.buttonQueryVersion.isEnabled = canQuery
+        }
+
+        val canQueryMode = combine(
+            connectedFlow, readerConnection.canQueryMode
+        ) { connected, canQuery -> connected && canQuery }
+
+        collectLatestOnStart(canQueryMode) { canQuery ->
+            binding.buttonQueryMode.isEnabled = canQuery
         }
 
         collectLatestOnStart(logRepository.allLogs(ReaderDevice.DEVICE_NAME)) { cursor ->

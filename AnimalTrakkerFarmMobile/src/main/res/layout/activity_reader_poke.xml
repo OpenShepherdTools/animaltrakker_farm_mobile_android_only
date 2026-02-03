@@ -102,13 +102,33 @@
             tools:text="[Reader Mode]"/>
         <Button
             style="?atrkkrActionButtonStyle"
+            android:id="@+id/button_query_version"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/interior_spacing_margin"
+            android:text="Query"
+            app:layout_constraintStart_toStartOf="@id/text_firmware_version"
+            app:layout_constraintEnd_toStartOf="@id/button_reconnect"
+            app:layout_constraintTop_toBottomOf="@id/barrier_reader_data"/>
+        <Button
+            style="?atrkkrActionButtonStyle"
             android:id="@+id/button_reconnect"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/interior_spacing_margin"
             android:text="Reconnect"
-            app:layout_constraintStart_toStartOf="@id/text_firmware_version"
+            app:layout_constraintStart_toEndOf="@id/button_query_version"
             app:layout_constraintEnd_toStartOf="@id/guideline_horizontal_midpoint"
+            app:layout_constraintTop_toBottomOf="@id/barrier_reader_data"/>
+        <Button
+            style="?atrkkrActionButtonStyle"
+            android:id="@+id/button_query_mode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/interior_spacing_margin"
+            android:text="Query"
+            app:layout_constraintStart_toEndOf="@id/guideline_horizontal_midpoint"
+            app:layout_constraintEnd_toStartOf="@id/button_mode_master"
             app:layout_constraintTop_toBottomOf="@id/barrier_reader_data"/>
         <Button
             style="?atrkkrActionButtonStyle"
@@ -117,7 +137,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/interior_spacing_margin"
             android:text="Master"
-            app:layout_constraintStart_toEndOf="@id/guideline_horizontal_midpoint"
+            app:layout_constraintStart_toEndOf="@id/button_query_mode"
             app:layout_constraintEnd_toStartOf="@id/button_mode_slave"
             app:layout_constraintTop_toBottomOf="@id/barrier_reader_data"/>
         <Button
@@ -130,6 +150,14 @@
             app:layout_constraintStart_toEndOf="@id/button_mode_master"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/barrier_reader_data"/>
+        <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+            android:layout_width="@dimen/divider_thickness"
+            android:layout_height="0dp"
+            android:orientation="vertical"
+            app:layout_constraintStart_toStartOf="@id/guideline_horizontal_midpoint"
+            app:layout_constraintEnd_toEndOf="@id/guideline_horizontal_midpoint"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
     <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
         android:id="@+id/divider_commands_logs"
