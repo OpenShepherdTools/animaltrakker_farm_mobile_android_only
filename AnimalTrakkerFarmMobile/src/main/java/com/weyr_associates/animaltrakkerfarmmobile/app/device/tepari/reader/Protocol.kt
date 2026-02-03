@@ -164,6 +164,7 @@ object Protocol {
             BYTE_ADDR_BCAST,
             BYTE_ADDR_HOST,
             BYTE_CMD_SET_CONFIG,
+            BYTE_CONFIG_REG_MODE,
             mode.register
         )
         val crc = computeCRC(checkedPart)
