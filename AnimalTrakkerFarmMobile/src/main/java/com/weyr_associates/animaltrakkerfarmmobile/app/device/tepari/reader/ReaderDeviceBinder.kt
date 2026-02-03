@@ -276,7 +276,7 @@ class ReaderDeviceBinder(
                 }
                 is ControlEvent.ChangeMode -> {
                     //if (currentState.canChangeMode) {
-                        sendMessage(connection, Protocol.CMD_GET_MODE)
+                        sendMessage(connection, Protocol.makeSetModeCommand(event.mode))
                         currentState.copy(
                             mode = currentState.mode.copy(isLoading = true),
                             canChangeMode = false,
