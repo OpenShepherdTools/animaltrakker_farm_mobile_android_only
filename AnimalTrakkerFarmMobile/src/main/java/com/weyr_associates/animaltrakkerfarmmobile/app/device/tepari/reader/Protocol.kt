@@ -164,9 +164,11 @@ object Protocol {
             BYTE_ADDR_BCAST,
             BYTE_ADDR_HOST,
             BYTE_CMD_SET_CONFIG,
-            BYTE_CONFIG_REG_MODE,
-            mode.register
-        )
+            BYTE_CONFIG_REG_MODE
+        ) + when (mode) {
+            Mode.SLAVE_REQUEST -> byteArrayOf(BYTE_ESCAPE_CODE, mode.register)
+            else -> byteArrayOf(mode.register)
+        }
         val crc = computeCRC(checkedPart)
         return checkedPart + crc + BYTE_FRAME_END
     }
