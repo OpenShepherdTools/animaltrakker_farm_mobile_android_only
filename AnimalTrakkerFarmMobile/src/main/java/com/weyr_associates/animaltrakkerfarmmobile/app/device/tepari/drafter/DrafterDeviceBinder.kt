@@ -99,21 +99,34 @@ class DrafterDeviceBinder(
     }
 
     private fun Flow<ConnectionState>.logConnectionStateChanges(): Flow<ConnectionState> {
+        var hasLoggedConnecting = false
         return onEach {
-            val logMessage = when (it) {
-                is ConnectionState.Stopped -> "Host Service Stopped"
-                is ConnectionState.Disconnected -> "Disconnected - " + when (it.reason) {
-                    DisconnectReason.MissingPermission -> "Bluetooth Permission Missing"
-                    DisconnectReason.BluetoothDisabled -> "Bluetooth Disabled"
-                    DisconnectReason.ConnectionFailed -> "Connection Attempt Failed"
-                    DisconnectReason.NoMacAddress -> "Unconfigured Device"
-                    DisconnectReason.ConfigurationChange -> "Device Configuration Changed"
-                    DisconnectReason.ReconnectRequested -> "Reconnect Requested"
+            val shouldLog = it !is ConnectionState.Connecting &&
+                    (it !is ConnectionState.Disconnected || it.reason != DisconnectReason.ConnectionFailed) ||
+                    (it is ConnectionState.Connecting && !hasLoggedConnecting)
+
+            if (shouldLog) {
+                val logMessage = when (it) {
+                    is ConnectionState.Stopped -> "Host Service Stopped"
+                    is ConnectionState.Disconnected -> "Disconnected - " + when (it.reason) {
+                        DisconnectReason.MissingPermission -> "Bluetooth Permission Missing"
+                        DisconnectReason.BluetoothDisabled -> "Bluetooth Disabled"
+                        DisconnectReason.ConnectionFailed -> "Connection Attempt Failed"
+                        DisconnectReason.NoMacAddress -> "Unconfigured Device"
+                        DisconnectReason.ConfigurationChange -> "Device Configuration Changed"
+                        DisconnectReason.ReconnectRequested -> "Reconnect Requested"
+                    }
+                    is ConnectionState.Connected -> "Connected to ${it.connection.macAddress}"
+                    is ConnectionState.Connecting -> "Connecting to ${it.macAddress}"
                 }
-                is ConnectionState.Connected -> "Connected to ${it.connection.macAddress}"
-                is ConnectionState.Connecting -> "Connecting to ${it.macAddress}"
+                when {
+                    it is ConnectionState.Connecting -> { hasLoggedConnecting = true }
+                    it !is ConnectionState.Disconnected ||
+                            it.reason != DisconnectReason.ConnectionFailed -> { hasLoggedConnecting = false }
+                    else -> Unit
+                }
+                writeToLog(LogType.INFO, logMessage)
             }
-            writeToLog(LogType.INFO, logMessage)
         }
     }
 
