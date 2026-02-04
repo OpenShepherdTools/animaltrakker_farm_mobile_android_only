@@ -10,6 +10,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHist
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.ui.DrafterPokeActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.ui.ReaderPokeActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.scale.ui.ScalePokeActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ScanAndPrintActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManagementActivity
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.FragmentMenuRootBinding
@@ -54,6 +55,9 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
             }
             btnReaderPoke.setOnClickListener {
                 startActivity(Intent(requireActivity(), ReaderPokeActivity::class.java))
+            }
+            btnScalePoke.setOnClickListener {
+                startActivity(Intent(requireActivity(), ScalePokeActivity::class.java))
             }
             btnQuitApp.setOnClickListener {
                 requireActivity().finishAffinity()

@@ -8,6 +8,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSett
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettingsPreferences
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.KEY_DRAFTER_MAC_ADDRESS
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.KEY_DRAFTER_READER_MAC_ADDRESS
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.KEY_DRAFTER_SCALE_MAC_ADDRESS
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.PREF_KEY_DRAFTER_READER_MAC_ADDRESS
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafterSettingsDataStore
 
@@ -27,7 +28,8 @@ class DrafterSettingsPreferenceFragment : BasePreferencesFragment() {
         drafterSettings = DrafterSettingsPreferences(requireContext())
         mapOf(
             KEY_DRAFTER_MAC_ADDRESS to drafterSettings.drafterMacAddress,
-            KEY_DRAFTER_READER_MAC_ADDRESS to drafterSettings.readerMacAddress
+            KEY_DRAFTER_READER_MAC_ADDRESS to drafterSettings.readerMacAddress,
+            KEY_DRAFTER_SCALE_MAC_ADDRESS to drafterSettings.scaleMacAddress
         ).forEach { (key, flow) ->
             collectLatestOnStart(flow) {
                 findPreference<BluetoothDevicePreference>(key)?.let {

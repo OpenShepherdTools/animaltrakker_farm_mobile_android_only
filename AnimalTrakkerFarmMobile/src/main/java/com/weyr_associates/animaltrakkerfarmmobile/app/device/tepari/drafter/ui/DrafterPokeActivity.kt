@@ -169,7 +169,6 @@ class DrafterPokeActivity : AppCompatActivity() {
                 radiosCommandEnvelope.children.forEach { it.isEnabled = isConnected }
                 buttonReconnect.isEnabled = isConnected
 
-                imageConnectionStatus
                 textConnectionStatus.text = when (connectionState) {
                     is ConnectionState.Stopped -> "Stopped"
                     is ConnectionState.Disconnected -> "Disconnected - " + when (connectionState.reason) {
