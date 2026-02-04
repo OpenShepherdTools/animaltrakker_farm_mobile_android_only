@@ -15,4 +15,11 @@
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
         android:dialogTitle="Choose Bluetooth Reader Device"/>
+    <com.weyr_associates.animaltrakkerfarmmobile.app.preferences.BluetoothDevicePreference
+        android:key="drafter_scale_mac_address"
+        android:title="Scale Bluetooth Device"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"
+        android:dialogTitle="Choose Bluetooth Scale Device"/>
 </PreferenceScreen>
