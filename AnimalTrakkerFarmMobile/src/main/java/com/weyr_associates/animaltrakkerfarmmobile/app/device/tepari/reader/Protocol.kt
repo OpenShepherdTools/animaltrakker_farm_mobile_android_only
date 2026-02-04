@@ -67,8 +67,45 @@ sealed interface Received {
                 val indexDataStart = Protocol.FRAME_INDEX_DATA_START
                 val indexDataEnd = payload.size - Protocol.FRAME_END_OFFSET_ESCAPE
                 val hasData = Protocol.FRAME_INDEX_DATA_START < (indexDataEnd)
-                val data = if (!hasData) byteArrayOf()
+                val dataEscaped = if (!hasData) byteArrayOf()
                     else payload.sliceArray(indexDataStart until indexDataEnd)
+                val data = if (dataEscaped.isEmpty()) dataEscaped else {
+                    val dataBuffer = ByteArrayOutputStream()
+                    var isEscaped = false
+                    //This whole forEach loop needs to be extracted
+                    //ideally we have methods to escape and unescape
+                    //a byte array.
+                    dataEscaped.forEach { byte ->
+                        if (isEscaped) {
+                            when (byte) {
+                                Protocol.BYTE_FRAME_START,
+                                Protocol.BYTE_FRAME_END,
+                                Protocol.BYTE_ESCAPE_CODE -> {
+                                    dataBuffer.write(byte.toInt())
+                                    isEscaped = false
+                                }
+                                else -> {
+                                    //NON-LOCAL RETURN FROM create()
+                                    return Slop(payload)
+                                }
+                            }
+                        } else {
+                            when (byte) {
+                                Protocol.BYTE_ESCAPE_CODE -> {
+                                    isEscaped = true
+                                }
+                                Protocol.BYTE_FRAME_START, Protocol.BYTE_FRAME_END -> {
+                                    //NON-LOCAL RETURN FROM create()
+                                    return Slop(payload)
+                                }
+                                else -> {
+                                    dataBuffer.write(byte.toInt())
+                                }
+                            }
+                        }
+                    }
+                    dataBuffer.toByteArray()
+                }
                 val crcByte = payload[payload.size - Protocol.FRAME_END_OFFSET_CRC]
 
                 return Message(
