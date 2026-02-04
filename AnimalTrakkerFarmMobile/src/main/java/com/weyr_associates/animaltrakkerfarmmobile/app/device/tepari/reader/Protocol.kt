@@ -63,7 +63,7 @@ sealed interface Received {
 
                 val srcAddrByte = payload[Protocol.FRAME_INDEX_ADDR_SRC]
                 val dstAddrByte = payload[Protocol.FRAME_INDEX_ADDR_DST]
-                val cmdByte = payload[payload.size - Protocol.FRAME_END_OFFSET_CRC]
+                val cmdByte = payload[Protocol.FRAME_INDEX_COMMAND]
                 val indexDataStart = Protocol.FRAME_INDEX_DATA_START
                 val indexDataEnd = payload.size - Protocol.FRAME_END_OFFSET_ESCAPE
                 val hasData = Protocol.FRAME_INDEX_DATA_START < (indexDataEnd)
@@ -183,6 +183,7 @@ object Protocol {
     const val FRAME_INDEX_START = 0
     const val FRAME_INDEX_ADDR_DST = 1
     const val FRAME_INDEX_ADDR_SRC = 2
+    const val FRAME_INDEX_COMMAND = 3
     const val FRAME_INDEX_DATA_START = 4
     const val FRAME_END_OFFSET_END = 1
     const val FRAME_END_OFFSET_CRC = 2
