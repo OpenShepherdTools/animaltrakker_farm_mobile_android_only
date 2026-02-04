@@ -188,6 +188,103 @@ object Protocol {
     const val FRAME_END_OFFSET_CRC = 2
     const val FRAME_END_OFFSET_ESCAPE = 3
 
+    object Payload {
+
+        enum class Type {
+            CMD,
+            ACK,
+            NAK
+        }
+
+        interface Builder {
+            var destination: Byte
+            var source: Byte
+            var command: Byte
+            var type: Type
+            fun data(builderAction: DataBuilder.() -> Unit)
+        }
+
+        interface DataBuilder {
+            fun add(byte: Byte)
+            fun add(bytes: ByteArray)
+        }
+
+        /**
+         * Helper to avoid writing the integer conversion
+         * on every call.
+         */
+        private fun ByteArrayOutputStream.write(byte: Byte) {
+            write(byte.toInt())
+        }
+
+        private class DataBuilderImpl : DataBuilder {
+            private val buffer = ByteArrayOutputStream()
+            override fun add(byte: Byte) {
+                buffer.write(byte.toInt())
+            }
+            override fun add(bytes: ByteArray) {
+                buffer.write(bytes)
+            }
+            fun build(): ByteArray {
+                return buffer.toByteArray()
+            }
+        }
+
+        private class BuilderImpl : Builder {
+
+            private val dataBuilderImpl = DataBuilderImpl()
+
+            override var destination: Byte = BYTE_ADDR_DFLT
+            override var source: Byte = BYTE_ADDR_HOST
+            override var type: Type = Type.CMD
+            override var command: Byte = BYTE_CMD_GET_VERSION
+
+            override fun data(builderAction: DataBuilder.() -> Unit) {
+                builderAction(dataBuilderImpl)
+            }
+
+            private fun ByteArrayOutputStream.writeData(byte: Byte) {
+                when (byte) {
+                    BYTE_FRAME_START, BYTE_FRAME_END, BYTE_ESCAPE_CODE -> {
+                        write(BYTE_ESCAPE_CODE)
+                        write(byte)
+                    }
+                    else -> write(byte)
+                }
+            }
+
+            fun build(): ByteArray {
+                val buffer = ByteArrayOutputStream()
+                buffer.write(BYTE_FRAME_START)
+                buffer.write(destination)
+                buffer.write(source)
+                buffer.write(when(type) {
+                    Type.CMD -> command
+                    Type.ACK -> BYTE_ACK
+                    Type.NAK -> BYTE_NAK
+                })
+                if (type != Type.CMD) {
+                    buffer.writeData(command)
+                }
+                val dataBuffer = dataBuilderImpl.build()
+                dataBuffer.forEach {
+                    buffer.writeData(it)
+                }
+                if (type != Type.CMD) {
+                    buffer.write(BYTE_ESCAPE_CODE)
+                }
+                val checkedBuffer = buffer.toByteArray()
+                val crc = computeCRC(checkedBuffer)
+                return checkedBuffer + crc + BYTE_FRAME_END
+            }
+        }
+
+        fun make(builderAction: Builder.() -> Unit): ByteArray {
+            return BuilderImpl().apply(builderAction).build()
+        }
+    }
+
+
     fun computeCRC(data: ByteArray, start: Int = 0, end: Int = data.size): Byte {
         var crc = 0x00.toByte()
         for (index: Int in start until end) {
