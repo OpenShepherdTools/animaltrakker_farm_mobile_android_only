@@ -165,6 +165,8 @@ object Protocol {
 
     const val BYTE_CMD_GET_VERSION = 0x09.toByte() // Get_Version
 
+    const val BYTE_CMD_GET_EID = 0x22.toByte() // Get_Single_ID
+
     // RESPONSES
 
     const val BYTE_ACK = 0x06.toByte() // ACK
@@ -192,6 +194,15 @@ object Protocol {
         BYTE_CMD_GET_CONFIG,   // CMD
         BYTE_CONFIG_REG_MODE,  // CMD
         0x63.toByte(),         // CRC
+        BYTE_FRAME_END
+    )
+
+    val CMD_GET_SINGLE_ID = byteArrayOf(
+        BYTE_FRAME_START,
+        BYTE_ADDR_BCAST,
+        BYTE_ADDR_HOST,
+        BYTE_CMD_GET_EID,
+        0x7a.toByte(),
         BYTE_FRAME_END
     )
 

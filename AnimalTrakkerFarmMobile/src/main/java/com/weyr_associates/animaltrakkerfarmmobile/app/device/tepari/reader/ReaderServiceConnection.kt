@@ -66,6 +66,10 @@ class ReaderServiceConnection(
         readerDevice.value?.changeMode(mode)
     }
 
+    override fun captureEID() {
+        readerDevice.value?.captureEID()
+    }
+
     override fun reconnect() {
         readerDevice.value?.reconnect()
     }

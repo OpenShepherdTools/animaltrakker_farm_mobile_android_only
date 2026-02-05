@@ -158,6 +158,51 @@
             app:layout_constraintEnd_toEndOf="@id/guideline_horizontal_midpoint"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"/>
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/barrier_meta_buttons"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="button_query_version,button_reconnect,button_query_mode,button_mode_master,button_mode_slave"/>
+        <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+            android:id="@+id/divider_meta_and_eid"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/divider_thickness"
+            android:layout_marginTop="@dimen/interior_spacing_margin"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/barrier_meta_buttons"/>
+        <TextView
+            style="?atrkkrBasicInfoLabelStyle"
+            android:id="@+id/text_label_last_eid"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/activity_margin"
+            android:layout_marginVertical="@dimen/interior_spacing_margin"
+            android:text="Last EID"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/divider_meta_and_eid"/>
+        <TextView
+            style="?atrkkrBasicInfoTextStyle"
+            android:id="@+id/text_last_last_eid"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/interior_spacing_margin"
+            android:text="[LAST EID]"
+            app:layout_constraintStart_toStartOf="@id/text_label_last_eid"
+            app:layout_constraintTop_toBottomOf="@id/text_label_last_eid"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+        <Button
+            style="?atrkkrActionButtonStyle"
+            android:id="@+id/button_capture_eid"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/interior_spacing_margin"
+            android:layout_marginVertical="@dimen/interior_spacing_margin"
+            android:text="Read EID"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/divider_meta_and_eid"
+            app:layout_constraintBottom_toBottomOf="parent"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
     <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
         android:id="@+id/divider_commands_logs"

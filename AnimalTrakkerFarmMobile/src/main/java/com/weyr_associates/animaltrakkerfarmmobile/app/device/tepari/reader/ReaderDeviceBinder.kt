@@ -67,7 +67,8 @@ class ReaderDeviceBinder(
     private enum class Command {
         QUERY_VERSION,
         QUERY_MODE,
-        CHANGE_MODE
+        CHANGE_MODE,
+        CAPTURE_EID,
     }
 
     private data class Initialization(
@@ -114,6 +115,7 @@ class ReaderDeviceBinder(
         data object QueryVersion : ControlEvent
         data object QueryMode : ControlEvent
         data class ChangeMode(val mode: Mode) : ControlEvent
+        data object CaptureEid : ControlEvent
     }
 
     private var isRunning = false
@@ -156,6 +158,7 @@ class ReaderDeviceBinder(
     private val triggerQueryVersion = MutableSharedFlow<ControlEvent.QueryVersion>()
     private val triggerQueryMode = MutableSharedFlow<ControlEvent.QueryMode>()
     private val triggerChangeMode = MutableSharedFlow<ControlEvent.ChangeMode>()
+    private val triggerCaptureEid = MutableSharedFlow<ControlEvent.CaptureEid>()
 
     override val connectionState: StateFlow<ConnectionState>
         get() = connectionManager.state
@@ -193,6 +196,12 @@ class ReaderDeviceBinder(
     override fun changeMode(mode: Mode) {
         coroutineScope.launch {
             triggerChangeMode.emit(ControlEvent.ChangeMode(mode))
+        }
+    }
+
+    override fun captureEID() {
+        coroutineScope.launch {
+            triggerCaptureEid.emit(ControlEvent.CaptureEid)
         }
     }
 
@@ -249,6 +258,7 @@ class ReaderDeviceBinder(
                         triggerQueryVersion,
                         triggerQueryMode,
                         triggerChangeMode,
+                        triggerCaptureEid,
                         handleConnection(connectionState.connection)
                             .map { ControlEvent.MessageReceived(it) },
                     )
@@ -297,6 +307,10 @@ class ReaderDeviceBinder(
 //                    } else {
 //                        currentState
 //                    }
+                }
+                is ControlEvent.CaptureEid -> {
+                    sendMessage(connection, Protocol.CMD_GET_SINGLE_ID)
+                    currentState
                 }
                 is ControlEvent.MessageReceived -> {
                     val received = event.received

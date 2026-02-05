@@ -160,6 +160,14 @@ class ReaderPokeActivity : AppCompatActivity() {
             readerConnection.changeMode(Mode.SLAVE_REQUEST)
         }
 
+        collectLatestOnStart(readerConnection.lastEID) { eid ->
+            binding.textLastLastEid.text = eid
+        }
+
+        binding.buttonCaptureEid.setOnClickListener {
+            readerConnection.captureEID()
+        }
+
         collectLatestOnStart(logRepository.allLogs(ReaderDevice.DEVICE_NAME)) { cursor ->
             logEntryAdapter.swapCursor(cursor)?.close()
         }

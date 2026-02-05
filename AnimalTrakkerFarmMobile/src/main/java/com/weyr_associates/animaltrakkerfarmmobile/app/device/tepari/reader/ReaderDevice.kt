@@ -28,6 +28,6 @@ interface ReaderDevice {
     fun queryVersion()
     fun queryMode()
     fun changeMode(mode: Mode)
-
+    fun captureEID()
     fun reconnect()
 }
