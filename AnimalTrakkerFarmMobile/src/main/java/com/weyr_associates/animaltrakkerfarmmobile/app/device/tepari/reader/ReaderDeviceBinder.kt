@@ -380,6 +380,21 @@ class ReaderDeviceBinder(
                                 else -> currentState
                             }
                         }
+                        Protocol.BYTE_CMD_REC_EID -> {
+                            val data = received.data()
+                            val idLength = data[Protocol.DATA_ID_INDEX_ID_LENGTH]
+                            val idBytes = data.sliceArray(Protocol.DATA_ID_INDEX_ID_START until idLength)
+                            val idString = idBytes.toString(Charsets.US_ASCII)
+//                            val typeLength = data[Protocol.DATA_ID_INDEX_TYPE_LENGTH_OFFSET + idLength]
+//                            val typeStart = Protocol.DATA_ID_INDEX_TYPE_START_OFFSET + idLength
+//                            val typeBytes = data.sliceArray(typeStart until typeStart + typeLength)
+//                            val typeString = typeBytes.toString(Charsets.US_ASCII)
+//                            val timeStampLength = data[Protocol.DATA_ID_INDEX_TIMESTAMP_LENGTH_OFFSET + idLength + typeLength]
+//                            val timeStampStart = Protocol.DATA_ID_INDEX_TIMESTAMP_START_OFFSET + idLength + typeLength
+//                            val timeStampBytes = data.sliceArray(timeStampStart until timeStampStart + timeStampLength)
+//                            val timeStampString = timeStampBytes.toString(Charsets.US_ASCII)
+                            currentState.copy(lastEID = idString)
+                        }
                         else -> currentState
                     }
                 }

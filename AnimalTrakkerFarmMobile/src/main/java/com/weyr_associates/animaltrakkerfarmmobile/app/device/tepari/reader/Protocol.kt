@@ -166,6 +166,7 @@ object Protocol {
     const val BYTE_CMD_GET_VERSION = 0x09.toByte() // Get_Version
 
     const val BYTE_CMD_GET_EID = 0x22.toByte() // Get_Single_ID
+    const val BYTE_CMD_REC_EID = 0x23.toByte() // ID Message
 
     // RESPONSES
 
@@ -236,6 +237,13 @@ object Protocol {
     const val FRAME_END_OFFSET_END = 1
     const val FRAME_END_OFFSET_CRC = 2
     const val FRAME_END_OFFSET_ESCAPE = 3
+
+    const val DATA_ID_INDEX_ID_LENGTH = 1
+    const val DATA_ID_INDEX_ID_START = 2
+    const val DATA_ID_INDEX_TYPE_LENGTH_OFFSET = 2
+    const val DATA_ID_INDEX_TYPE_START_OFFSET = 3
+    const val DATA_ID_INDEX_TIMESTAMP_LENGTH_OFFSET = 3
+    const val DATA_ID_INDEX_TIMESTAMP_START_OFFSET = 4
 
     object Payload {
 
@@ -332,7 +340,6 @@ object Protocol {
             return BuilderImpl().apply(builderAction).build()
         }
     }
-
 
     fun computeCRC(data: ByteArray, start: Int = 0, end: Int = data.size): Byte {
         var crc = 0x00.toByte()
