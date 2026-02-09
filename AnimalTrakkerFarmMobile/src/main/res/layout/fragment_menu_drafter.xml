@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/main_menu_screen_margin">
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_drafter_poke"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Drafter Poke" />
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_reader_poke"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Reader Poke" />
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_scale_poke"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Scale Poke" />
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_capture_weights"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Weight Capture"/>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

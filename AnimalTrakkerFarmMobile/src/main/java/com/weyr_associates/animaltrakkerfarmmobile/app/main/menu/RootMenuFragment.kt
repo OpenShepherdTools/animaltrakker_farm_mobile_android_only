@@ -51,13 +51,7 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
                 startActivity(Intent(requireActivity(), DatabaseManagementActivity::class.java))
             }
             btnDrafterPoke.setOnClickListener {
-                startActivity(Intent(requireActivity(), DrafterPokeActivity::class.java))
-            }
-            btnReaderPoke.setOnClickListener {
-                startActivity(Intent(requireActivity(), ReaderPokeActivity::class.java))
-            }
-            btnScalePoke.setOnClickListener {
-                startActivity(Intent(requireActivity(), ScalePokeActivity::class.java))
+                findNavController().navigate(R.id.nav_dst_menu_drafter_poke)
             }
             btnQuitApp.setOnClickListener {
                 requireActivity().finishAffinity()
