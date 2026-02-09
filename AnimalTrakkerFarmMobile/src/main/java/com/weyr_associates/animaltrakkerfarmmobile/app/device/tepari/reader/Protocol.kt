@@ -1,5 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Protocol.BYTE_ESCAPE_CODE
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Protocol.BYTE_FRAME_END
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Protocol.BYTE_FRAME_START
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Protocol.FRAME_INDEX_DATA_START
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.transform
 import java.io.ByteArrayOutputStream
@@ -57,62 +61,26 @@ sealed interface Received {
             val endFrameByte = payload[payload.size - Protocol.FRAME_END_OFFSET_END]
             val escapeByte = payload[payload.size - Protocol.FRAME_END_OFFSET_ESCAPE]
 
-            if (startFrameByte == Protocol.BYTE_FRAME_START &&
-                escapeByte == Protocol.BYTE_ESCAPE_CODE &&
-                endFrameByte == Protocol.BYTE_FRAME_END) {
+            if (startFrameByte == BYTE_FRAME_START &&
+                escapeByte == BYTE_ESCAPE_CODE &&
+                endFrameByte == BYTE_FRAME_END) {
 
                 val srcAddrByte = payload[Protocol.FRAME_INDEX_ADDR_SRC]
                 val dstAddrByte = payload[Protocol.FRAME_INDEX_ADDR_DST]
                 val cmdByte = payload[Protocol.FRAME_INDEX_COMMAND]
-                val indexDataStart = Protocol.FRAME_INDEX_DATA_START
+                val indexDataStart = FRAME_INDEX_DATA_START
                 val indexDataEnd = payload.size - Protocol.FRAME_END_OFFSET_ESCAPE
-                val hasData = Protocol.FRAME_INDEX_DATA_START < (indexDataEnd)
-                val dataEscaped = if (!hasData) byteArrayOf()
+                val hasData = FRAME_INDEX_DATA_START < (indexDataEnd)
+                val data = if (!hasData) byteArrayOf()
                     else payload.sliceArray(indexDataStart until indexDataEnd)
-                val data = if (dataEscaped.isEmpty()) dataEscaped else {
-                    val dataBuffer = ByteArrayOutputStream()
-                    var isEscaped = false
-                    //This whole forEach loop needs to be extracted
-                    //ideally we have methods to escape and unescape
-                    //a byte array.
-                    dataEscaped.forEach { byte ->
-                        if (isEscaped) {
-                            when (byte) {
-                                Protocol.BYTE_FRAME_START,
-                                Protocol.BYTE_FRAME_END,
-                                Protocol.BYTE_ESCAPE_CODE -> {
-                                    dataBuffer.write(byte.toInt())
-                                    isEscaped = false
-                                }
-                                else -> {
-                                    //NON-LOCAL RETURN FROM create()
-                                    return Slop(payload)
-                                }
-                            }
-                        } else {
-                            when (byte) {
-                                Protocol.BYTE_ESCAPE_CODE -> {
-                                    isEscaped = true
-                                }
-                                Protocol.BYTE_FRAME_START, Protocol.BYTE_FRAME_END -> {
-                                    //NON-LOCAL RETURN FROM create()
-                                    return Slop(payload)
-                                }
-                                else -> {
-                                    dataBuffer.write(byte.toInt())
-                                }
-                            }
-                        }
-                    }
-                    dataBuffer.toByteArray()
-                }
+                val dataUnescaped = data.unescape()
                 val crcByte = payload[payload.size - Protocol.FRAME_END_OFFSET_CRC]
 
                 return Message(
                     source = srcAddrByte,
                     destination = dstAddrByte,
                     command = cmdByte,
-                    data = data,
+                    data = dataUnescaped,
                     crc = crcByte,
                     payload
                 )
@@ -238,12 +206,10 @@ object Protocol {
     const val FRAME_END_OFFSET_CRC = 2
     const val FRAME_END_OFFSET_ESCAPE = 3
 
-    const val DATA_ID_INDEX_ID_LENGTH = 1
-    const val DATA_ID_INDEX_ID_START = 2
-    const val DATA_ID_INDEX_TYPE_LENGTH_OFFSET = 2
-    const val DATA_ID_INDEX_TYPE_START_OFFSET = 3
-    const val DATA_ID_INDEX_TIMESTAMP_LENGTH_OFFSET = 3
-    const val DATA_ID_INDEX_TIMESTAMP_START_OFFSET = 4
+    const val DATA_ID_INDEX_ID_LENGTH = 0
+    const val DATA_ID_INDEX_ID_START = 1
+    const val DATA_ID_INDEX_TYPE_START_OFFSET = 1
+    const val DATA_ID_INDEX_TIMESTAMP_START_OFFSET = 1
 
     object Payload {
 
@@ -264,14 +230,6 @@ object Protocol {
         interface DataBuilder {
             fun add(byte: Byte)
             fun add(bytes: ByteArray)
-        }
-
-        /**
-         * Helper to avoid writing the integer conversion
-         * on every call.
-         */
-        private fun ByteArrayOutputStream.write(byte: Byte) {
-            write(byte.toInt())
         }
 
         private class DataBuilderImpl : DataBuilder {
@@ -300,16 +258,6 @@ object Protocol {
                 builderAction(dataBuilderImpl)
             }
 
-            private fun ByteArrayOutputStream.writeData(byte: Byte) {
-                when (byte) {
-                    BYTE_FRAME_START, BYTE_FRAME_END, BYTE_ESCAPE_CODE -> {
-                        write(BYTE_ESCAPE_CODE)
-                        write(byte)
-                    }
-                    else -> write(byte)
-                }
-            }
-
             fun build(): ByteArray {
                 val buffer = ByteArrayOutputStream()
                 buffer.write(BYTE_FRAME_START)
@@ -321,11 +269,11 @@ object Protocol {
                     Type.NAK -> BYTE_NAK
                 })
                 if (type != Type.CMD) {
-                    buffer.writeData(command)
+                    buffer.writeWithEscapes(command)
                 }
                 val dataBuffer = dataBuilderImpl.build()
                 dataBuffer.forEach {
-                    buffer.writeData(it)
+                    buffer.writeWithEscapes(it)
                 }
                 if (type != Type.CMD) {
                     buffer.write(BYTE_ESCAPE_CODE)
@@ -436,4 +384,87 @@ object Protocol {
             }
         }
     }
+}
+
+/**
+ * Produces a new [ByteArray] that includes prefixes
+ * each control byte ([Protocol.BYTE_FRAME_START], [Protocol.BYTE_FRAME_END],
+ * and [Protocol.BYTE_ESCAPE_CODE]) with an instance of the
+ * [Protocol.BYTE_ESCAPE_CODE] byte.
+ */
+fun ByteArray.escape(): ByteArray {
+    val buffer = ByteArrayOutputStream()
+    forEach { buffer.writeWithEscapes(it) }
+    return buffer.toByteArray()
+}
+
+/**
+ * Produces a new [ByteArray] that removes prefixes
+ * occurring before each control byte ([Protocol.BYTE_FRAME_START],
+ * [Protocol.BYTE_FRAME_END], and [Protocol.BYTE_ESCAPE_CODE]).
+ *
+ * Throws [IllegalStateException] if a non-control byte
+ * occurs after the escape byte or if a control byte
+ * appears without an escape byte preceding it.
+ */
+fun ByteArray.unescape(): ByteArray {
+    return if (isEmpty()) byteArrayOf() else {
+        val dataBuffer = ByteArrayOutputStream()
+        var isEscaped = false
+        //This whole forEach loop needs to be extracted
+        //ideally we have methods to escape and unescape
+        //a byte array.
+        forEach { byte ->
+            if (isEscaped) {
+                when (byte) {
+                    BYTE_FRAME_START,
+                    BYTE_FRAME_END,
+                    BYTE_ESCAPE_CODE -> {
+                        dataBuffer.write(byte.toInt())
+                        isEscaped = false
+                    }
+                    else -> {
+                        throw IllegalStateException("Escape is applied to a byte that is not a control byte.")
+                    }
+                }
+            } else {
+                when (byte) {
+                    BYTE_ESCAPE_CODE -> {
+                        isEscaped = true
+                    }
+                    BYTE_FRAME_START, BYTE_FRAME_END -> {
+                        throw IllegalStateException("Control byte encountered without an escape byte prefix.")
+                    }
+                    else -> {
+                        dataBuffer.write(byte.toInt())
+                    }
+                }
+            }
+        }
+        dataBuffer.toByteArray()
+    }
+}
+
+/**
+ * Writes the given byte, possibly preceding it
+ * with an escape byte ([Protocol.BYTE_ESCAPE_CODE])
+ * if the byte is a control byte ([Protocol.BYTE_FRAME_START],
+ * [Protocol.BYTE_FRAME_END], and [Protocol.BYTE_ESCAPE_CODE]).
+ */
+fun ByteArrayOutputStream.writeWithEscapes(byte: Byte) {
+    when (byte) {
+        BYTE_FRAME_START, BYTE_FRAME_END, BYTE_ESCAPE_CODE -> {
+            write(BYTE_ESCAPE_CODE)
+            write(byte)
+        }
+        else -> write(byte)
+    }
+}
+
+/**
+ * Helper to avoid writing the integer conversion
+ * on every call.
+ */
+fun ByteArrayOutputStream.write(byte: Byte) {
+    write(byte.toInt())
 }

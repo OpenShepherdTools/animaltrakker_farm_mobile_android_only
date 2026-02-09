@@ -382,17 +382,22 @@ class ReaderDeviceBinder(
                         }
                         Protocol.BYTE_CMD_REC_EID -> {
                             val data = received.data()
-                            val idLength = data[Protocol.DATA_ID_INDEX_ID_LENGTH]
-                            val idBytes = data.sliceArray(Protocol.DATA_ID_INDEX_ID_START until idLength)
+                            val idLength = data[Protocol.DATA_ID_INDEX_ID_LENGTH].toInt()
+                            val idBytes = data.sliceArray(Protocol.DATA_ID_INDEX_ID_START until idLength - 1).unescape()
                             val idString = idBytes.toString(Charsets.US_ASCII)
-//                            val typeLength = data[Protocol.DATA_ID_INDEX_TYPE_LENGTH_OFFSET + idLength]
+//                            val typeLength = data[idLength].toInt()
 //                            val typeStart = Protocol.DATA_ID_INDEX_TYPE_START_OFFSET + idLength
-//                            val typeBytes = data.sliceArray(typeStart until typeStart + typeLength)
+//                            val typeBytes = data.sliceArray(typeStart until typeStart + typeLength - 1).unescape()
 //                            val typeString = typeBytes.toString(Charsets.US_ASCII)
-//                            val timeStampLength = data[Protocol.DATA_ID_INDEX_TIMESTAMP_LENGTH_OFFSET + idLength + typeLength]
-//                            val timeStampStart = Protocol.DATA_ID_INDEX_TIMESTAMP_START_OFFSET + idLength + typeLength
-//                            val timeStampBytes = data.sliceArray(timeStampStart until timeStampStart + timeStampLength)
-//                            val timeStampString = timeStampBytes.toString(Charsets.US_ASCII)
+//                            val timeStampLength = data[idLength + typeLength].toInt()
+//                            val timeStampString = if (0 < timeStampLength) {
+//                                val timeStampStart =
+//                                    Protocol.DATA_ID_INDEX_TIMESTAMP_START_OFFSET + idLength + typeLength
+//                                val timeStampBytes =
+//                                    data.sliceArray(timeStampStart until timeStampStart + timeStampLength - 1)
+//                                        .unescape()
+//                                timeStampBytes.toString(Charsets.US_ASCII)
+//                            } else null
                             currentState.copy(lastEID = idString)
                         }
                         else -> currentState
