@@ -126,10 +126,14 @@ object Protocol {
 
     const val BYTE_CMD_GET_CONFIG = 0x29.toByte()  // Get_Config
     const val BYTE_CMD_SET_CONFIG = 0x28.toByte()  // Set_Config
+
     const val BYTE_CONFIG_REG_MODE = 0x31.toByte() // Config Register Mode
     const val BYTE_CONFIG_MODE_MASTER = 0x00.toByte()
     const val BYTE_CONFIG_MODE_SLAVE_CONTINUOUS = 0x01.toByte()
     const val BYTE_CONFIG_MODE_SLAVE_REQUEST = 0x02.toByte()
+
+    const val BYTE_CONFIG_REG_EID_FORMAT = 0x32.toByte() // Config Register EID Format
+    const val BYTE_CONFIG_EID_FORMAT_FRAMED_ASCII = 0x01.toByte() // ASCII Notation
 
     const val BYTE_CMD_GET_VERSION = 0x09.toByte() // Get_Version
 

@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.Dev
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.LogType
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettingsPreferences
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Protocol.Payload.Type
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.Connection
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionManager
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -405,6 +407,18 @@ class ReaderDeviceBinder(
                 }
                 else -> currentState
             }
+        }.onStart {
+            sendMessage(connection, Protocol.makeSetModeCommand(Mode.SLAVE_REQUEST))
+            sendMessage(connection, Protocol.Payload.make {
+                destination = Protocol.BYTE_ADDR_BCAST
+                source = Protocol.BYTE_ADDR_HOST
+                type = Type.CMD
+                command = Protocol.BYTE_CMD_SET_CONFIG
+                data {
+                    add(Protocol.BYTE_CONFIG_REG_EID_FORMAT)
+                    add(Protocol.BYTE_CONFIG_EID_FORMAT_FRAMED_ASCII)
+                }
+            })
         }
     }
 
