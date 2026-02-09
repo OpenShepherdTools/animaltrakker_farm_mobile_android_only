@@ -218,6 +218,7 @@ class CaptureWeightsActivity : AppCompatActivity() {
         val weight = binding.textWeight.text.toString()
         val eid = binding.textLastLastEid.text.toString()
         val gate = gateNumber.toString()
+        drafterConnection.sendOpenGateCommand(gateNumber)
         viewModel.captureWeight(timeStamp, eid, weight, gate)
         binding.textWeight.text = null
         binding.textLastLastEid.text = null
