@@ -48,6 +48,11 @@ object Protocol {
     object Messages {
         const val MODEL_QUERY = "{ZN}"
         const val MODEL_RESPONSE = "[3000]"
+
+        const val EVENT_TARGET_CLAMPED = "{RH}"
+        const val EVENT_TARGET_RECLAMPED = "{RR}"
+        const val EVENT_TARGET_RELEASED = "{RD}"
+
         fun makeOpenGateMessage(gateNumber: Int): String {
             return ENVELOPE_BRACKETS.stuffWith("$gateNumber")
         }

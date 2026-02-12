@@ -17,13 +17,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 
@@ -73,6 +79,12 @@ class DrafterDeviceBinder(
 
     override val connectionState: StateFlow<ConnectionState>
         get() = connectionManager.state
+
+    private val _captureState = MutableStateFlow(CaptureState.NONE)
+    override val captureState: StateFlow<CaptureState> = _captureState.asStateFlow()
+
+    private val _events = MutableSharedFlow<DrafterEvent>()
+    override val events: SharedFlow<DrafterEvent> = _events.asSharedFlow()
 
     override fun sendOpenGateCommand(gateNumber: Int) {
         sendCommand(Protocol.Messages.makeOpenGateMessage(gateNumber))
@@ -156,9 +168,30 @@ class DrafterDeviceBinder(
     }
 
     private suspend fun handleProtocolMessage(connection: Connection, message: String) {
-        when (message) {
-            Protocol.Messages.MODEL_QUERY -> {
+        when {
+            message == Protocol.Messages.MODEL_QUERY -> {
                 sendMessage(connection, Protocol.Messages.MODEL_RESPONSE)
+            }
+            message == Protocol.Messages.EVENT_TARGET_CLAMPED -> {
+                _captureState.update { CaptureState.CAPTURED }
+                _events.emit(DrafterEvent.Captured)
+            }
+            message == Protocol.Messages.EVENT_TARGET_RECLAMPED -> {
+                _captureState.update { CaptureState.CAPTURED }
+                _events.emit(DrafterEvent.Captured)
+            }
+            message.startsWith(Protocol.Messages.EVENT_TARGET_RELEASED) -> {
+                val paramString = message.removePrefix(Protocol.Messages.EVENT_TARGET_RELEASED)
+                val unframed = paramString.removePrefix("[GN").removeSuffix("]")
+                val gateNumber = unframed.toIntOrNull()
+                _captureState.update { CaptureState.NONE }
+                _events.emit(DrafterEvent.Released(gateNumber ?: 0))
+                if (null == gateNumber || gateNumber !in 1..9  ) {
+                    writeToLog(
+                        LogType.ERROR,
+                        "Received gate message with indeterminate gate number or suspicious gate number: $message"
+                    )
+                }
             }
         }
     }

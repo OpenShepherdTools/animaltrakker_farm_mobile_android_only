@@ -14,10 +14,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.DevicesService
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -37,6 +39,15 @@ class DrafterServiceConnection(
         when (device) { null -> { emptyFlow() } else -> { device.connectionState }}
     }.stateIn(lifecycle.coroutineScope, SharingStarted.Lazily, ConnectionState.Stopped)
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val captureState: StateFlow<CaptureState> = drafterDevice.flatMapLatest { device ->
+        when (device) { null -> { emptyFlow() } else -> { device.captureState }}
+    }.stateIn(lifecycle.coroutineScope, started = SharingStarted.Lazily, CaptureState.NONE)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val events: SharedFlow<DrafterEvent> = drafterDevice.flatMapLatest { device ->
+        when (device) { null -> { emptyFlow() } else -> { device.events } }
+    }.shareIn(lifecycle.coroutineScope, started = SharingStarted.Lazily)
 
     override fun sendOpenGateCommand(gateNumber: Int) {
         drafterDevice.value?.sendOpenGateCommand(gateNumber)
