@@ -23,7 +23,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.DisconnectReason
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityReaderPokeBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewLogEntryBinding
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 class ReaderPokeActivity : AppCompatActivity() {
@@ -119,10 +118,6 @@ class ReaderPokeActivity : AppCompatActivity() {
             readerConnection.reconnect()
         }
 
-        val canQueryVersion = combine(
-            connectedFlow, readerConnection.canQueryVersion
-        ) { connected, canChange -> connected && canChange }
-
         collectLatestOnStart(connectedFlow) { canQuery ->
             binding.buttonQueryVersion.isEnabled = canQuery
         }
@@ -131,10 +126,6 @@ class ReaderPokeActivity : AppCompatActivity() {
             readerConnection.queryVersion()
         }
 
-        val canQueryMode = combine(
-            connectedFlow, readerConnection.canQueryMode
-        ) { connected, canQuery -> connected && canQuery }
-
         collectLatestOnStart(connectedFlow) { canQuery ->
             binding.buttonQueryMode.isEnabled = canQuery
         }
@@ -142,10 +133,6 @@ class ReaderPokeActivity : AppCompatActivity() {
         binding.buttonQueryMode.setOnClickListener {
             readerConnection.queryMode()
         }
-
-        val canChangeMode = combine(
-            connectedFlow, readerConnection.canChangeMode
-        ) { connected, canChange -> connected && canChange }
 
         collectLatestOnStart(connectedFlow) { canChange ->
             binding.buttonModeMaster.isEnabled = canChange

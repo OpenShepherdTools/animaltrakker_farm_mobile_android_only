@@ -4,6 +4,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Prot
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Protocol.BYTE_FRAME_END
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Protocol.BYTE_FRAME_START
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Protocol.FRAME_INDEX_DATA_START
+import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Protocol.Payload.Type
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.transform
 import java.io.ByteArrayOutputStream
@@ -135,6 +136,8 @@ object Protocol {
     const val BYTE_CONFIG_REG_EID_FORMAT = 0x32.toByte() // Config Register EID Format
     const val BYTE_CONFIG_EID_FORMAT_FRAMED_ASCII = 0x01.toByte() // ASCII Notation
 
+    const val BYTE_CONFIG_REG_EID_TIMEOUT = 0x34.toByte()
+
     const val BYTE_CMD_GET_VERSION = 0x09.toByte() // Get_Version
 
     const val BYTE_CMD_GET_EID = 0x22.toByte() // Get_Single_ID
@@ -192,6 +195,32 @@ object Protocol {
         }
         val crc = computeCRC(checkedPart)
         return checkedPart + crc + BYTE_FRAME_END
+    }
+
+    fun makeSetFormatToFramedEID(): ByteArray {
+        return Payload.make {
+            destination = BYTE_ADDR_BCAST
+            source = BYTE_ADDR_HOST
+            type = Type.CMD
+            command = BYTE_CMD_SET_CONFIG
+            data {
+                add(BYTE_CONFIG_REG_EID_FORMAT)
+                add(BYTE_CONFIG_EID_FORMAT_FRAMED_ASCII)
+            }
+        }
+    }
+
+    fun makeSetEIDTimeout(timeoutMilliseconds: Int): ByteArray {
+        return Payload.make {
+            destination = BYTE_ADDR_BCAST
+            source = BYTE_ADDR_HOST
+            type = Type.CMD
+            command = BYTE_CMD_SET_CONFIG
+            data {
+                add(BYTE_CONFIG_REG_EID_TIMEOUT)
+                add((timeoutMilliseconds / 100).toByte())
+            }
+        }
     }
 
     // LIMITS

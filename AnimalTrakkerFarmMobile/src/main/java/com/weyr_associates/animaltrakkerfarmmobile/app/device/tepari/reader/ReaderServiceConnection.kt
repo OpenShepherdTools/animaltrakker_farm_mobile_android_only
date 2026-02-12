@@ -39,17 +39,9 @@ class ReaderServiceConnection(
     override val version: StateFlow<PropState<String>> =
         flatMapLatestFromDevice(PropState(null)) { it.version }
 
-    override val canQueryVersion: StateFlow<Boolean> =
-        flatMapLatestFromDevice(false) { it.canQueryVersion }
-
     override val mode: StateFlow<PropState<Mode>> =
         flatMapLatestFromDevice(PropState(null)) { it.mode }
 
-    override val canQueryMode: StateFlow<Boolean> =
-        flatMapLatestFromDevice(false) { it.canChangeMode }
-
-    override val canChangeMode: StateFlow<Boolean> =
-        flatMapLatestFromDevice(false) { it.canChangeMode }
 
     override val lastEID: StateFlow<String?> =
         flatMapLatestFromDevice(null) { it.lastEID }

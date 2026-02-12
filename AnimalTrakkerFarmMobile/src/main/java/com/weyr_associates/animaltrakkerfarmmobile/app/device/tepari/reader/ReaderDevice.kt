@@ -17,11 +17,8 @@ interface ReaderDevice {
     val connectionState: StateFlow<ConnectionState>
 
     val version: StateFlow<PropState<String>>
-    val canQueryVersion: StateFlow<Boolean>
 
     val mode: StateFlow<PropState<Mode>>
-    val canQueryMode: StateFlow<Boolean>
-    val canChangeMode: StateFlow<Boolean>
 
     val lastEID: StateFlow<String?>
 
