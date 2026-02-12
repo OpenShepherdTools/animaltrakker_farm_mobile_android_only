@@ -12,6 +12,9 @@ data class PropState<T> (
 interface ReaderDevice {
     companion object {
         const val DEVICE_NAME = "TEPARI_READER"
+        const val DEFAULT_EID_TIMEOUT_MS = 5000
+        const val MIN_EID_TIMEOUT_MS = 0
+        const val MAX_EID_TIMEOUT_MS = 25500
     }
 
     val connectionState: StateFlow<ConnectionState>

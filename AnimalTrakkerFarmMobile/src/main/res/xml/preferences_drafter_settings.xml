@@ -15,6 +15,12 @@
         app:allowDividerAbove="true"
         app:allowDividerBelow="true"
         android:dialogTitle="Choose Bluetooth Reader Device"/>
+    <EditTextPreference
+        android:key="drafter_reader_eid_timeout_ms"
+        android:title="Reader EID Timeout (ms)"
+        app:iconSpaceReserved="false"
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="true"/>
     <com.weyr_associates.animaltrakkerfarmmobile.app.preferences.BluetoothDevicePreference
         android:key="drafter_scale_mac_address"
         android:title="Scale Bluetooth Device"

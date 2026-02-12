@@ -7,7 +7,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.Dev
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.common.logging.LogType
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.DrafterSettingsPreferences
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.Protocol.Payload.Type
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.Connection
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionManager
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
@@ -109,6 +108,9 @@ class ReaderDeviceBinder(
     private var isRunning = false
 
     private val drafterSettings: DrafterSettings = DrafterSettingsPreferences(context)
+
+    private val eidTimeout = drafterSettings.readerEIDTimeoutMillis
+        .stateIn(coroutineScope, SharingStarted.Lazily, ReaderDevice.DEFAULT_EID_TIMEOUT_MS)
 
     private val logRepository = DeviceLogRepositoryImpl.getInstance(context)
 
@@ -287,7 +289,7 @@ class ReaderDeviceBinder(
             }
             InitializationStep.FORMAT if reqCommand == Protocol.BYTE_CMD_SET_CONFIG -> {
                 if (isAck) {
-                    sendMessage(connection, Protocol.makeSetEIDTimeout(5000))
+                    sendMessage(connection, Protocol.makeSetEIDTimeout(eidTimeout.value))
                     return Initializing(step = InitializationStep.EID_TIMEOUT)
                 } else {
                     writeToLog(
