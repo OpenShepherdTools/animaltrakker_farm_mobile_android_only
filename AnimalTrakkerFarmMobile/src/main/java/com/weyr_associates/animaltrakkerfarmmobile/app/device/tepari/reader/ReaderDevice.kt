@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader
 
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
 data class PropState<T> (
@@ -8,6 +9,13 @@ data class PropState<T> (
     val isLoading: Boolean = false,
     val inError: Boolean = false
 )
+
+sealed interface ReaderEvent {
+    data class CapturedEID(val prefix: String, val idNumber: String) : ReaderEvent {
+        val eid by lazy { "${prefix}_${idNumber}" }
+    }
+    data object CaptureEIDFailed : ReaderEvent
+}
 
 interface ReaderDevice {
     companion object {
@@ -18,6 +26,7 @@ interface ReaderDevice {
     }
 
     val connectionState: StateFlow<ConnectionState>
+    val events: SharedFlow<ReaderEvent>
 
     val version: StateFlow<PropState<String>>
 

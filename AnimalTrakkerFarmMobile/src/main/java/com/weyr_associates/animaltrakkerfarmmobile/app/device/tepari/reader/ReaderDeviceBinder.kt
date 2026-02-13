@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -54,6 +55,9 @@ class ReaderDeviceBinder(
                 groupSeparator = "."
             }
         }
+
+        private const val NUM_DIGITS_EID_PREFIX = 3
+        private const val NUM_DIGITS_EID_NUMBER = 12
     }
 
     private enum class Command {
@@ -152,6 +156,9 @@ class ReaderDeviceBinder(
 
     override val connectionState: StateFlow<ConnectionState>
         get() = connectionManager.state
+
+    private val _events = MutableSharedFlow<ReaderEvent>()
+    override val events = _events.asSharedFlow()
 
     override val version: StateFlow<PropState<String>> = controlState.map { it.version }
             .stateIn(coroutineScope, SharingStarted.Lazily, PropState(prop = null))
@@ -338,7 +345,7 @@ class ReaderDeviceBinder(
             }
             is ControlEvent.CaptureEid -> {
                 sendMessage(connection, Protocol.CMD_GET_SINGLE_ID)
-                state
+                state.copy(pendingCommand = Command.CAPTURE_EID)
             }
             is ControlEvent.MessageReceived -> {
                 val received = event.received
@@ -386,7 +393,7 @@ class ReaderDeviceBinder(
                                             isLoading = false,
                                             inError = false
                                         ),
-                                        pendingCommand = Command.QUERY_MODE
+                                        pendingCommand = null
                                     )
                                 } else {
                                     writeToLog(LogType.ERROR, "NAK when setting mode.")
@@ -406,11 +413,29 @@ class ReaderDeviceBinder(
                     Protocol.BYTE_CMD_REC_EID -> {
                         val data = received.data()
                         val idLength = data[Protocol.DATA_ID_INDEX_ID_LENGTH].toInt()
-                        val idBytes =
-                            data.sliceArray(Protocol.DATA_ID_INDEX_ID_START until idLength - 1)
-                                .unescape()
-                        val idString = idBytes.toString(Charsets.US_ASCII)
-                        state.copy(lastEID = idString)
+                        if (1 == idLength) {
+                            if (state.pendingCommand == Command.CAPTURE_EID) {
+                                _events.emit(ReaderEvent.CaptureEIDFailed)
+                                state.copy(pendingCommand = null)
+                            } else {
+                                state
+                            }
+                        } else {
+                            val idBytes = data.sliceArray(Protocol.DATA_ID_INDEX_ID_START until idLength)
+                            val idString = idBytes.toString(Charsets.US_ASCII).removePrefix("0")
+                            if (state.pendingCommand == Command.CAPTURE_EID) {
+                                val prefix = idString.take(NUM_DIGITS_EID_PREFIX)
+                                val idNumber = idString.takeLast(NUM_DIGITS_EID_NUMBER)
+                                _events.emit(ReaderEvent.CapturedEID(prefix, idNumber))
+                            }
+                            state.copy(
+                                lastEID = idString,
+                                pendingCommand = when (val currentCommand = state.pendingCommand) {
+                                    Command.CAPTURE_EID -> null
+                                    else -> currentCommand
+                                }
+                            )
+                        }
                     }
                     else -> state
                 }

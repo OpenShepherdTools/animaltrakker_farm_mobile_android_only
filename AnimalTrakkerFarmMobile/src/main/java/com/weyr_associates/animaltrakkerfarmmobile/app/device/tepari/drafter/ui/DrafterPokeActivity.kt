@@ -143,8 +143,7 @@ class DrafterPokeActivity : AppCompatActivity() {
             )
         }
 
-        drafterConnection = DrafterServiceConnection(this, lifecycle)
-            .also { lifecycle.addObserver(it) }
+        drafterConnection = DrafterServiceConnection(this, lifecycleScope)
 
         deviceConnectionStatePresenter.view = binding.imageConnectionStatus
         deviceConnectionStatePresenter.bindToFlow(

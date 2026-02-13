@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -77,6 +78,9 @@ class ScaleDeviceBinder(
     override val connectionState: StateFlow<ConnectionState>
         get() = connectionManager.state
 
+    private val _events = MutableSharedFlow<ScaleEvent>()
+    override val events = _events.asSharedFlow()
+
     private val lockedWeight = MutableSharedFlow<Float?>()
     override val lastLockedWeight: StateFlow<Float?> = lockedWeight.stateIn(
         coroutineScope, SharingStarted.WhileSubscribed(), null)
@@ -85,6 +89,14 @@ class ScaleDeviceBinder(
         coroutineScope.launch(containmentDispatcher) {
             connectionManager.state.value.takeAs<ConnectionState.Connected>()?.let {
                 sendMessage(it.connection, command)
+            }
+        }
+    }
+
+    override fun sendEID(prefix: String, idNumber: String) {
+        coroutineScope.launch {
+            connectionManager.state.value.takeAs<ConnectionState.Connected>()?.let {
+                sendMessage(it.connection, "$prefix $idNumber")
             }
         }
     }
@@ -162,6 +174,7 @@ class ScaleDeviceBinder(
                 val weightString = unpacked.removePrefix(Protocol.MSG_ID_WEIGHT_LOCKED)
                 val weight = weightString.toFloatOrNull()
                 if (weight != null) {
+                    _events.emit(ScaleEvent.CapturedWeight(weight))
                     lockedWeight.emit(weight)
                 }
             }

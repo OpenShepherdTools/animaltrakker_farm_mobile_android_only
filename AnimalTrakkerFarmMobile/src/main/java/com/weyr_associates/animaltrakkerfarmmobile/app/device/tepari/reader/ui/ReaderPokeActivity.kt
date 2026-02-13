@@ -53,8 +53,7 @@ class ReaderPokeActivity : AppCompatActivity() {
             )
         }
 
-        readerConnection = ReaderServiceConnection(this, lifecycle)
-            .also { lifecycle.addObserver(it) }
+        readerConnection = ReaderServiceConnection(this, lifecycleScope)
 
         deviceConnectionStatePresenter.view = binding.imageConnectionStatus
         deviceConnectionStatePresenter.bindToFlow(

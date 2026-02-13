@@ -5,42 +5,65 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.IBinder
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.coroutineScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DevicesService
 import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
 class ScaleServiceConnection(
     context: Context,
-    private val lifecycle: Lifecycle
-) : ServiceConnection, LifecycleEventObserver, ScaleDevice {
+    private val coroutineScope: CoroutineScope,
+    shouldBindImmediately: Boolean = true
+) : ServiceConnection, ScaleDevice {
 
     private val appContext: Context = context.applicationContext
-    private val shouldBeBound: Boolean get() = lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)
     private var bindingState: BindingState = BindingState.UNBOUND
 
     private var scaleDevice = MutableStateFlow<ScaleDevice?>(null)
 
+    var shouldBeBound: Boolean = shouldBindImmediately
+        set(value) {
+            val changed = value != field
+            field = value
+            if (changed) {
+                checkServiceIsRunning()
+                assessBindingRequirement()
+            }
+        }
+
+    init {
+        checkServiceIsRunning()
+        assessBindingRequirement()
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     override val connectionState: StateFlow<ConnectionState> = scaleDevice.flatMapLatest { device ->
         when (device) { null -> { emptyFlow() } else -> { device.connectionState }}
-    }.stateIn(lifecycle.coroutineScope, SharingStarted.Lazily, ConnectionState.Stopped)
+    }.stateIn(coroutineScope, SharingStarted.Lazily, ConnectionState.Stopped)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val lastLockedWeight: StateFlow<Float?> = scaleDevice.flatMapLatest { device ->
         when (device) { null -> { emptyFlow() } else -> { device.lastLockedWeight } }
-    }.stateIn(lifecycle.coroutineScope, SharingStarted.Lazily, null)
+    }.stateIn(coroutineScope, SharingStarted.Lazily, null)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val events: SharedFlow<ScaleEvent> = scaleDevice.flatMapLatest { device ->
+        when (device) { null -> { emptyFlow() } else -> { device.events } }
+    }.shareIn(coroutineScope, SharingStarted.Lazily)
+
+    override fun sendEID(prefix: String, idNumber: String) {
+        scaleDevice.value?.sendEID(prefix, idNumber)
+    }
 
     override fun sendCommand(command: String) {
         scaleDevice.value?.sendCommand(command)
@@ -48,11 +71,6 @@ class ScaleServiceConnection(
 
     override fun reconnect() {
         scaleDevice.value?.reconnect()
-    }
-
-    override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
-        checkServiceIsRunning()
-        assessBindingRequirement()
     }
 
     override fun onServiceConnected(name: ComponentName?, service: IBinder?) {

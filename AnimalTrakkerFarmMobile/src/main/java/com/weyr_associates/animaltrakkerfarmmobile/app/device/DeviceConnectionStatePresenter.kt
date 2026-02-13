@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -40,6 +41,10 @@ class DeviceConnectionStatePresenter(private val context: Context, view: View? =
             _view = WeakReference(value)
             updateDisplay()
         }
+
+    fun bindToFlow(lifecycleOwner: LifecycleOwner, flow: Flow<DeviceConnectionState>): Job {
+        return bindToFlow(lifecycleOwner, lifecycleOwner.lifecycleScope, flow)
+    }
 
     fun bindToFlow(
         lifecycleOwner: LifecycleOwner,

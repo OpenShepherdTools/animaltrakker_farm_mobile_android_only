@@ -1,57 +1,39 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari
 
-import android.app.Application
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.widget.doOnTextChanged
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.application
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.viewModelScope
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.CaptureWeightsViewModel.Capture
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterDevice
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterServiceConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.ReaderDevice
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.reader.ReaderServiceConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.scale.Protocol
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.scale.ScaleDevice
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.scale.ScaleServiceConnection
-import com.weyr_associates.animaltrakkerfarmmobile.app.storage.files.AppDirectories
-import com.weyr_associates.animaltrakkerfarmmobile.bluetooth.ConnectionState
-import com.weyr_associates.animaltrakkerfarmmobile.database.core.Sql
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityCaptureWeightsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemSimpleTextBinding
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import java.io.File
-import java.time.LocalDate
-import java.time.LocalDateTime
 
 class CaptureWeightsActivity : AppCompatActivity() {
 
     private val binding by lazy { ActivityCaptureWeightsBinding.inflate(layoutInflater) }
     private val viewModel by viewModels<CaptureWeightsViewModel>()
 
-    private lateinit var drafterConnection: DrafterServiceConnection
     private val drafterConnectionStatePresenter = DeviceConnectionStatePresenter(this)
-
-    private lateinit var readerConnection: ReaderServiceConnection
     private val readerConnectionStatePresenter = DeviceConnectionStatePresenter(this)
-
-    private lateinit var scaleConnection: ScaleServiceConnection
     private val scaleConnectionStatePresenter = DeviceConnectionStatePresenter(this)
 
     private val capturesAdapter = CapturesAdapter()
@@ -60,128 +42,69 @@ class CaptureWeightsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
 
-        drafterConnection = DrafterServiceConnection(this, lifecycle)
-            .also { lifecycle.addObserver(it) }
-
         drafterConnectionStatePresenter.view = binding.imageDrafterConnectionStatus
-        drafterConnectionStatePresenter.bindToFlow(
-            this,
-            lifecycleScope,
-            drafterConnection.connectionState.map { connectionState ->
-                when (connectionState) {
-                    is ConnectionState.Stopped -> DeviceConnectionState.NONE
-                    is ConnectionState.Disconnected -> DeviceConnectionState.NONE
-                    is ConnectionState.Connected -> DeviceConnectionState.CONNECTED
-                    is ConnectionState.Connecting -> DeviceConnectionState.CONNECTING
-                }
-            }
-        )
+        drafterConnectionStatePresenter.bindToFlow(this, viewModel.drafterConnectionState)
 
-        collectLatestOnStart(drafterConnection.connectionState) { updateGateButtonState() }
+        collectLatestOnStart(viewModel.canRequestOpenGate) { canRequestOpenGate ->
+            updateGateButtonState(canRequestOpenGate)
+        }
 
         binding.imageDrafterConnectionStatus.setOnClickListener {
-            startActivity(
-                DeviceLogsActivity.newIntent(
-                    context = this,
-                    title = "Drafter Logs",
-                    deviceName = DrafterDevice.DEVICE_NAME
-                )
-            )
+            openDeviceLogs(title = "Drafter Logs", deviceName = DrafterDevice.DEVICE_NAME)
         }
-
-        readerConnection = ReaderServiceConnection(this, lifecycle)
-            .also { lifecycle.addObserver(it) }
 
         readerConnectionStatePresenter.view = binding.imageReaderConnectionStatus
-        readerConnectionStatePresenter.bindToFlow(
-            this,
-            lifecycleScope,
-            readerConnection.connectionState.map { connectionState ->
-                when (connectionState) {
-                    is ConnectionState.Stopped -> DeviceConnectionState.NONE
-                    is ConnectionState.Disconnected -> DeviceConnectionState.NONE
-                    is ConnectionState.Connected -> DeviceConnectionState.CONNECTED
-                    is ConnectionState.Connecting -> DeviceConnectionState.CONNECTING
-                }
-            }
-        )
+        readerConnectionStatePresenter.bindToFlow(this, viewModel.readerConnectionState)
 
-        collectLatestOnStart(readerConnection.connectionState) { connectionState ->
-            binding.buttonCaptureEid.isEnabled = connectionState is ConnectionState.Connected
-        }
-
-        collectLatestOnStart(readerConnection.lastEID) { eid ->
-            binding.textLastLastEid.text = eid
+        collectLatestOnStart(viewModel.canRequestEIDCapture) { canRequestCapture ->
+            binding.buttonCaptureEid.isEnabled = canRequestCapture
         }
 
         binding.imageReaderConnectionStatus.setOnClickListener {
-            startActivity(
-                DeviceLogsActivity.newIntent(
-                    context = this,
-                    title = "Reader Logs",
-                    deviceName = ReaderDevice.DEVICE_NAME
-                )
-            )
+            openDeviceLogs(title = "Reader Logs", deviceName = ReaderDevice.DEVICE_NAME)
         }
-
-        binding.textLastLastEid.doOnTextChanged { _, _, _, _ -> updateGateButtonState() }
-
-        scaleConnection = ScaleServiceConnection(this, lifecycle)
-            .also { lifecycle.addObserver(it) }
 
         scaleConnectionStatePresenter.view = binding.imageScaleConnectionStatus
-        scaleConnectionStatePresenter.bindToFlow(
-            this,
-            lifecycleScope,
-            scaleConnection.connectionState.map { connectionState ->
-                when (connectionState) {
-                    is ConnectionState.Stopped -> DeviceConnectionState.NONE
-                    is ConnectionState.Disconnected -> DeviceConnectionState.NONE
-                    is ConnectionState.Connected -> DeviceConnectionState.CONNECTED
-                    is ConnectionState.Connecting -> DeviceConnectionState.CONNECTING
-                }
-            }
-        )
+        scaleConnectionStatePresenter.bindToFlow(this, viewModel.scaleConnectionState)
 
-        collectLatestOnStart(scaleConnection.connectionState) { connectionState ->
-            binding.buttonTakeWeight.isEnabled = connectionState is ConnectionState.Connected
+        collectLatestOnStart(viewModel.canRequestWeightCapture) { canRequestWeight ->
+            binding.buttonTakeWeight.isEnabled = canRequestWeight
         }
 
-        collectLatestOnStart(scaleConnection.lastLockedWeight) { weight ->
-            binding.textWeight.text = weight?.let { String.format("%.2f", it) } ?: ""
+        collectLatestOnStart(viewModel.sessionSteps) { sessionStep ->
+            updateSessionStepDisplayState(sessionStep)
+        }
+
+        observeOneTimeEventsOnStart(viewModel.events) { event ->
+            handleEvents(event)
         }
 
         binding.imageScaleConnectionStatus.setOnClickListener {
-            startActivity(
-                DeviceLogsActivity.newIntent(
-                    context = this,
-                    title = "Scale Logs",
-                    deviceName = ScaleDevice.DEVICE_NAME
-                )
-            )
+            openDeviceLogs(title = "Scale Logs", deviceName = ScaleDevice.DEVICE_NAME)
         }
 
-        binding.textWeight.doOnTextChanged { _, _, _, _ -> updateGateButtonState() }
-
         binding.buttonTakeWeight.setOnClickListener {
-            scaleConnection.sendCommand(Protocol.Messages.WEIGHT_QUERY_LOCKED)
+            viewModel.requestCaptureWeight()
         }
 
         binding.buttonCaptureEid.setOnClickListener {
-            readerConnection.captureEID()
+            viewModel.requestCaptureEID()
         }
 
         binding.buttonGate1.setOnClickListener {
-            captureWeightAndReleaseThroughGate(1)
+            viewModel.requestOpenGate(1)
         }
+
         binding.buttonGate2.setOnClickListener {
-            captureWeightAndReleaseThroughGate(2)
+            viewModel.requestOpenGate(2)
         }
+
         binding.buttonGate3.setOnClickListener {
-            captureWeightAndReleaseThroughGate(3)
+            viewModel.requestOpenGate(3)
         }
+
         binding.buttonGate4.setOnClickListener {
-            captureWeightAndReleaseThroughGate(4)
+            viewModel.requestOpenGate(4)
         }
 
         with(binding.recyclerCaptures) {
@@ -204,24 +127,145 @@ class CaptureWeightsActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateGateButtonState() {
-        val shouldEnableGateButtons = drafterConnection.connectionState.value is ConnectionState.Connected &&
-            binding.textWeight.text.isNotEmpty() && binding.textLastLastEid.text.isNotEmpty()
-        binding.buttonGate1.isEnabled = shouldEnableGateButtons
-        binding.buttonGate2.isEnabled = shouldEnableGateButtons
-        binding.buttonGate3.isEnabled = shouldEnableGateButtons
-        binding.buttonGate4.isEnabled = shouldEnableGateButtons
+    private fun handleEvents(event: SessionEvent) {
+        val message = when (event) {
+            CaptureOccurredMidSession -> "Target captured mid capture session"
+            is EarlyReleaseThroughGate -> "Target released prematurely through gate ${event.gateNumber}"
+            is CaptureSessionCompleted -> "Target id and weight captured. Released through gate ${event.gateNumber}"
+        }
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
-    private fun captureWeightAndReleaseThroughGate(gateNumber: Int) {
-        val timeStamp = LocalDateTime.now()
-        val weight = binding.textWeight.text.toString()
-        val eid = binding.textLastLastEid.text.toString()
-        val gate = gateNumber.toString()
-        drafterConnection.sendOpenGateCommand(gateNumber)
-        viewModel.captureWeight(timeStamp, eid, weight, gate)
-        binding.textWeight.text = null
-        binding.textLastLastEid.text = null
+    private fun updateSessionStepDisplayState(sessionStep: SessionStep) {
+        when (sessionStep) {
+            is CaptureTargetStep -> {
+                showCaptureTargetStatusAsCaptured(false)
+                binding.textCaptureTargetStatus.text = "Waiting to Capture Target"
+                hideAllStepStatuses()
+                binding.textLastLastEid.text = null
+                binding.textWeight.text = null
+            }
+            is CaptureEIDStep -> {
+                showCaptureTargetStatusAsCaptured(true)
+                binding.textCaptureTargetStatus.text = "Target Captured -> Scan EID"
+                showEIDStepStatusWithCaptureState(sessionStep.captureState)
+                hideWeightStepStatus()
+                hideGateStepStatus()
+                binding.textLastLastEid.text = "..."
+                binding.textWeight.text = "..."
+            }
+            is CaptureWeightStep -> {
+                showCaptureTargetStatusAsCaptured(true)
+                binding.textCaptureTargetStatus.text = "EID Scanned -> Read Weight"
+                showEIDStepStatusAsComplete()
+                showWeightStepStatusWithCaptureState(sessionStep.captureState)
+                hideGateStepStatus()
+                binding.textLastLastEid.text = sessionStep.eidEvent.eid
+                binding.textWeight.text = "..."
+            }
+            is ReleaseThroughGateStep -> {
+                showCaptureTargetStatusAsCaptured(true)
+                binding.textCaptureTargetStatus.text = "Weight Read -> Release to Gate"
+                showEIDStepStatusAsComplete()
+                showWeightStepStatusAsComplete()
+                showGateStepStatusWithCaptureState(sessionStep.captureState)
+                binding.textLastLastEid.text = sessionStep.eidEvent.eid
+                binding.textWeight.text = String.format("%.2f", sessionStep.weightEvent.weight)
+            }
+        }
+    }
+
+    private fun showCaptureTargetStatusAsCaptured(showAsCaptured: Boolean) {
+        binding.contentCaptureTargetStatus.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(this, if (showAsCaptured) R.color.status_ok else R.color.background_widget)
+        )
+    }
+
+    private fun hideAllStepStatuses() {
+        hideEIDStepStatus()
+        hideWeightStepStatus()
+        hideGateStepStatus()
+    }
+
+    private fun hideEIDStepStatus() {
+        hideStepStatus(binding.imageCompletenessEid, binding.progressCaptureEid)
+    }
+
+    private fun hideWeightStepStatus() {
+        hideStepStatus(binding.imageCompletenessWeight, binding.progressCaptureWeight)
+    }
+
+    private fun hideGateStepStatus() {
+        hideStepStatus(binding.imageCompletenessGate, binding.progressCaptureGate)
+    }
+
+    private fun hideStepStatus(statusImage: ImageView, statusProgress: ProgressBar) {
+        statusImage.visibility = View.INVISIBLE
+        statusProgress.isVisible = false
+    }
+
+    private fun showEIDStepStatusAsComplete() {
+        showStepStatusAsComplete(binding.imageCompletenessEid, binding.progressCaptureEid)
+    }
+
+    private fun showWeightStepStatusAsComplete() {
+        showStepStatusAsComplete(binding.imageCompletenessWeight, binding.progressCaptureWeight)
+    }
+
+    private fun showStepStatusAsComplete(statusImage: ImageView, statusProgress: ProgressBar) {
+        statusImage.visibility = View.VISIBLE
+        statusImage.backgroundTintList = statusColorSuccess()
+        statusProgress.isVisible = false
+    }
+
+    private fun showEIDStepStatusWithCaptureState(captureState: CaptureState) {
+        showStepStatusWithCaptureState(binding.imageCompletenessEid, binding.progressCaptureEid, captureState)
+    }
+
+    private fun showWeightStepStatusWithCaptureState(captureState: CaptureState) {
+        showStepStatusWithCaptureState(binding.imageCompletenessWeight, binding.progressCaptureWeight, captureState)
+    }
+
+    private fun showGateStepStatusWithCaptureState(captureState: CaptureState) {
+        showStepStatusWithCaptureState(binding.imageCompletenessGate, binding.progressCaptureGate, captureState)
+    }
+
+    private fun showStepStatusWithCaptureState(statusImage: ImageView, statusProgress: ProgressBar, captureState: CaptureState) {
+        statusImage.visibility = if (captureState != CaptureState.SENT) View.VISIBLE else View.INVISIBLE
+        statusImage.backgroundTintList = when (captureState) {
+            CaptureState.FAIL -> statusColorError()
+            else -> statusColorNeutral()
+        }
+        statusProgress.isVisible = captureState == CaptureState.SENT
+    }
+
+    private fun statusColorSuccess(): ColorStateList {
+        return ColorStateList.valueOf(
+            ContextCompat.getColor(this, R.color.status_ok)
+        )
+    }
+
+    private fun statusColorError(): ColorStateList {
+        return ColorStateList.valueOf(
+            ContextCompat.getColor(this, R.color.status_error)
+        )
+    }
+
+    private fun statusColorNeutral(): ColorStateList {
+        return ColorStateList.valueOf(
+            ContextCompat.getColor(this, R.color.background_widget)
+        )
+    }
+
+    private fun updateGateButtonState(canRequestOpenGate: Boolean) {
+        binding.buttonGate1.isEnabled = canRequestOpenGate
+        binding.buttonGate2.isEnabled = canRequestOpenGate
+        binding.buttonGate3.isEnabled = canRequestOpenGate
+        binding.buttonGate4.isEnabled = canRequestOpenGate
+    }
+
+    private fun openDeviceLogs(deviceName: String, title: String) {
+        startActivity(DeviceLogsActivity.newIntent(this, title, deviceName))
     }
 
     private class CapturesAdapter : RecyclerView.Adapter<CaptureViewHolder>() {
@@ -254,42 +298,6 @@ class CaptureWeightsActivity : AppCompatActivity() {
     private class CaptureViewHolder(private val itemBinding: ItemSimpleTextBinding) : RecyclerView.ViewHolder(itemBinding.root) {
         fun bind(capture: Capture) {
             itemBinding.root.text = capture.toLogEntry()
-        }
-    }
-}
-
-class CaptureWeightsViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val logFileName = "weight-capture_${Sql.formatDate(LocalDate.now())}.log"
-    private val logDispatcher = Dispatchers.IO.limitedParallelism(1)
-
-    private val _captures = MutableStateFlow<List<Capture>>(emptyList())
-    val captures = _captures.asStateFlow()
-
-    fun captureWeight(timeStamp: LocalDateTime, eid: String, weight: String, gate: String) {
-        val capture = Capture(timeStamp, eid, weight, gate)
-        _captures.update { it.toMutableList().apply { add(0, capture)} }
-        viewModelScope.launch(logDispatcher) {
-            writeCaptureToLog(capture)
-        }
-    }
-
-    private fun writeCaptureToLog(capture: Capture) {
-        val logFile = File(
-            AppDirectories.reportsDirectory(application),
-            logFileName
-        )
-        logFile.appendText("${capture.toLogEntry()}\n")
-    }
-
-    data class Capture(
-        val timeStamp: LocalDateTime,
-        val eid: String,
-        val weight: String,
-        val gate: String
-    ) {
-        fun toLogEntry(): String {
-            return "${Sql.formatDateTime(timeStamp)},$eid,$weight,$gate"
         }
     }
 }

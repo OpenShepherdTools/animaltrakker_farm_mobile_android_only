@@ -126,8 +126,7 @@ class ScalePokeActivity : AppCompatActivity() {
             )
         }
 
-        scaleConnection = ScaleServiceConnection(this, lifecycle)
-            .also { lifecycle.addObserver(it) }
+        scaleConnection = ScaleServiceConnection(this, lifecycleScope)
 
         deviceConnectionStatePresenter.view = binding.imageConnectionStatus
         deviceConnectionStatePresenter.bindToFlow(

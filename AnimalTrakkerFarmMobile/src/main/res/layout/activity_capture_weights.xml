@@ -95,16 +95,54 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/panel_connection_status"/>
+    <ImageView
+        android:id="@+id/content_capture_target_status"
+        android:layout_width="0dp"
+        android:layout_height="128dp"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginTop="32dp"
+        android:background="@drawable/background_status_indicator"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/divider_connection_status"/>
+    <TextView
+        style="?atrkkrBasicInfoTextStyle"
+        android:id="@+id/text_capture_target_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="@id/content_capture_target_status"
+        app:layout_constraintEnd_toEndOf="@id/content_capture_target_status"
+        app:layout_constraintTop_toTopOf="@id/content_capture_target_status"
+        app:layout_constraintBottom_toBottomOf="@id/content_capture_target_status"
+        tools:text="[CAPTURE TARGET STATUS]"/>
     <TextView
         style="?atrkkrBasicInfoTextStyle"
         android:id="@+id/text_label_capture_weight"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/activity_margin"
-        android:layout_marginTop="48dp"
+        android:layout_marginTop="32dp"
         android:text="Capture Weight"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/divider_connection_status"/>
+        app:layout_constraintTop_toBottomOf="@id/barrier_scan_eid_controls"/>
+    <ImageView
+        android:id="@+id/image_completeness_weight"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        android:background="@drawable/background_status_indicator"
+        app:layout_constraintVertical_bias="1.0"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/divider_capture_weight_label"/>
+    <ProgressBar
+        android:id="@+id/progress_capture_weight"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        app:layout_constraintStart_toStartOf="@id/image_completeness_weight"
+        app:layout_constraintEnd_toEndOf="@id/image_completeness_weight"
+        app:layout_constraintTop_toTopOf="@id/image_completeness_weight"
+        app:layout_constraintBottom_toBottomOf="@id/image_completeness_weight"/>
     <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
         android:id="@+id/divider_capture_weight_label"
         android:layout_width="0dp"
@@ -121,16 +159,15 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/activity_margin"
         android:layout_marginVertical="@dimen/interior_spacing_margin"
-        android:text="Last Locked Weight"
+        android:text="Weight"
         app:layout_constraintTop_toBottomOf="@id/divider_capture_weight_label"
         app:layout_constraintStart_toStartOf="parent"/>
     <TextView
         style="?atrkkrBasicInfoTextStyle"
         android:id="@+id/text_weight"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/text_label_weight"
-        app:layout_constraintEnd_toEndOf="@id/text_label_weight"
         app:layout_constraintStart_toStartOf="@id/text_label_weight"
         tools:text="[Weight]"/>
     <Button
@@ -155,10 +192,28 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/activity_margin"
-        android:layout_marginTop="48dp"
+        android:layout_marginTop="32dp"
         android:text="Scan EID"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/barrier_capture_weight_controls"/>
+        app:layout_constraintTop_toBottomOf="@id/content_capture_target_status"/>
+    <ImageView
+        android:id="@+id/image_completeness_eid"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        android:background="@drawable/background_status_indicator"
+        app:layout_constraintVertical_bias="1.0"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/divider_scan_id_label"/>
+    <ProgressBar
+        android:id="@+id/progress_capture_eid"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        app:layout_constraintStart_toStartOf="@id/image_completeness_eid"
+        app:layout_constraintEnd_toEndOf="@id/image_completeness_eid"
+        app:layout_constraintTop_toTopOf="@id/image_completeness_eid"
+        app:layout_constraintBottom_toBottomOf="@id/image_completeness_eid"/>
     <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
         android:id="@+id/divider_scan_id_label"
         android:layout_width="0dp"
@@ -175,7 +230,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/activity_margin"
         android:layout_marginVertical="@dimen/interior_spacing_margin"
-        android:text="Last EID"
+        android:text="EID"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/divider_scan_id_label"/>
     <TextView
@@ -186,7 +241,7 @@
         android:layout_marginBottom="@dimen/interior_spacing_margin"
         app:layout_constraintStart_toStartOf="@id/text_label_last_eid"
         app:layout_constraintTop_toBottomOf="@id/text_label_last_eid"
-        tools:text="[LAST EID]"/>
+        tools:text="[EID]"/>
     <Button
         style="?atrkkrActionButtonStyle"
         android:id="@+id/button_capture_eid"
@@ -209,10 +264,28 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/activity_margin"
-        android:layout_marginTop="48dp"
+        android:layout_marginTop="32dp"
         android:text="Select Gate"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/barrier_scan_eid_controls"/>
+        app:layout_constraintTop_toBottomOf="@id/barrier_capture_weight_controls"/>
+    <ImageView
+        android:id="@+id/image_completeness_gate"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginVertical="@dimen/interior_spacing_margin"
+        android:background="@drawable/background_status_indicator"
+        app:layout_constraintVertical_bias="1.0"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/divider_select_gate_label"/>
+    <ProgressBar
+        android:id="@+id/progress_capture_gate"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        app:layout_constraintStart_toStartOf="@id/image_completeness_gate"
+        app:layout_constraintEnd_toEndOf="@id/image_completeness_gate"
+        app:layout_constraintTop_toTopOf="@id/image_completeness_gate"
+        app:layout_constraintBottom_toBottomOf="@id/image_completeness_gate"/>
     <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
         android:id="@+id/divider_select_gate_label"
         android:layout_width="0dp"
