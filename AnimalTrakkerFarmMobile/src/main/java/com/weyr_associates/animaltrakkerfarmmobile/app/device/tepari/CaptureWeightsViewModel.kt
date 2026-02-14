@@ -172,7 +172,7 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
     }
 
     private fun captureWeight(timeStamp: LocalDateTime, eid: String, weight: Float, gate: Int) {
-        val capture = Capture(timeStamp, eid, String.format("", weight), gate.toString())
+        val capture = Capture(timeStamp, eid, String.format("%.2f", weight), gate.toString())
         _captures.update { it.toMutableList().apply { add(0, capture)} }
         viewModelScope.launch(logDispatcher) {
             writeCaptureToLog(capture)
