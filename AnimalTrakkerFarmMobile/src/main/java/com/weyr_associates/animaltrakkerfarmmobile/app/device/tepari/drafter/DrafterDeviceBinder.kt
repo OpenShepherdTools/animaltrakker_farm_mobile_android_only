@@ -53,7 +53,7 @@ class DrafterDeviceBinder(
     private val containmentDispatcher = Dispatchers.Default.limitedParallelism(1)
     private val writeLogDispatcher = Dispatchers.IO.limitedParallelism(1)
 
-    private val connectionManager = ConnectionManager.Companion.create(
+    private val connectionManager = ConnectionManager.create(
         context,
         drafterSettings.drafterMacAddress,
         coroutineScope,
@@ -182,7 +182,8 @@ class DrafterDeviceBinder(
             }
             message.startsWith(Protocol.Messages.EVENT_TARGET_RELEASED) -> {
                 val paramString = message.removePrefix(Protocol.Messages.EVENT_TARGET_RELEASED)
-                val unframed = paramString.removePrefix("[GN").removeSuffix("]")
+                val unframed = paramString.removePrefix(Protocol.Messages.EVENT_GATE_OPENED_PREFIX)
+                    .removeSuffix(Protocol.Messages.EVENT_GATE_OPENED_SUFFIX)
                 val gateNumber = unframed.toIntOrNull()
                 _captureState.update { CaptureState.NONE }
                 _events.emit(DrafterEvent.Released(gateNumber ?: 0))

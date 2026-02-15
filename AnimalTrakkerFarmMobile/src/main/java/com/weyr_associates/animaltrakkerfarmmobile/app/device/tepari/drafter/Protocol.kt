@@ -24,7 +24,6 @@ data class Message(
 ) {
     enum class Type {
         PROTOCOL,
-        OUTOFBAND,
         INCOMPLETE
     }
 }
@@ -35,15 +34,10 @@ object Protocol {
     val ENVELOPE_BRACES = Envelope('{', '}')
     val ENVELOPE_ANGLES = Envelope('<', '>')
 
-    val ENVELOPES = arrayOf(ENVELOPE_BRACKETS, ENVELOPE_BRACES, ENVELOPE_ANGLES)
-
     const val CARRIAGE_RETURN = '\r'
     const val LINE_FEED = '\n'
 
     const val RUNNING_MAX_LENGTH = 512
-
-    fun envelopeThatOpensWith(char: Char) = ENVELOPES.firstOrNull { it.open == char }
-    fun envelopeThatClosesWith(char: Char) = ENVELOPES.firstOrNull { it.close == char }
 
     object Messages {
         const val MODEL_QUERY = "{ZN}"
@@ -53,6 +47,9 @@ object Protocol {
         const val EVENT_TARGET_RECLAMPED = "{RR}"
         const val EVENT_TARGET_RELEASED = "{RD}"
 
+        const val EVENT_GATE_OPENED_PREFIX = "[GN"
+        const val EVENT_GATE_OPENED_SUFFIX = "]"
+
         fun makeOpenGateMessage(gateNumber: Int): String {
             return ENVELOPE_BRACKETS.stuffWith("$gateNumber")
         }
@@ -61,7 +58,6 @@ object Protocol {
     fun messageParser(partials: Flow<Partial>): Flow<Message> {
 
         val running = StringBuilder()
-        var currentEnvelope: Envelope? = null
         var hasPendingCarriageReturn = false
 
         fun consumePendingCarriageReturn() {
@@ -78,25 +74,10 @@ object Protocol {
             }
         }
 
-        fun captureRunningAsOutOfBand(): String {
+        fun captureRunningAsProtocolMessage(): String {
             hasPendingCarriageReturn = false
             return running.toString().also  {
                 running.clear()
-            }
-        }
-
-        fun openEnvelopAtIndex(envelope: Envelope): String {
-            consumePendingCarriageReturn()
-            return captureRunningAsIncomplete().also {
-                running.append(envelope.open)
-                currentEnvelope = envelope
-            }
-        }
-
-        fun closeEnvelopeWithValueAtIndex(value: Char): String {
-            return running.append(value).toString().also {
-                running.clear()
-                currentEnvelope = null
             }
         }
 
@@ -105,29 +86,19 @@ object Protocol {
             val byteBuffer = ByteBuffer.wrap(partial.buffer, 0, partial.count)
             val partialString = Charsets.US_ASCII.decode(byteBuffer)
 
-            partialString.forEachIndexed { index, value ->
+            partialString.forEach { value ->
 
                 // Determine if the current character value is special
-                val valueOpensEnvelope = envelopeThatOpensWith(value)
-                val valueClosesEnvelope = envelopeThatClosesWith(value)
                 val isCarriageReturn = value == CARRIAGE_RETURN
                 val isLineFeed = value == LINE_FEED
 
-                if (valueOpensEnvelope != null) {
-                    val incomplete = openEnvelopAtIndex(valueOpensEnvelope)
-                    incomplete.takeIf { it.isNotEmpty() }?.let { content ->
-                        emit(Message(Message.Type.INCOMPLETE, content))
-                    }
-                } else if (valueClosesEnvelope != null && valueClosesEnvelope == currentEnvelope) {
-                    val content = closeEnvelopeWithValueAtIndex(value)
-                    emit(Message(Message.Type.PROTOCOL, content))
-                } else if (isCarriageReturn && currentEnvelope == null) {
+                if (isCarriageReturn) {
                     consumePendingCarriageReturn()
                     hasPendingCarriageReturn = true
                 } else if (isLineFeed && hasPendingCarriageReturn) {
-                    val outOfBand = captureRunningAsOutOfBand()
+                    val outOfBand = captureRunningAsProtocolMessage()
                     outOfBand.takeIf { it.isNotEmpty() }?.let { content ->
-                        emit(Message(Message.Type.OUTOFBAND, content))
+                        emit(Message(Message.Type.PROTOCOL, content))
                     }
                 } else {
                     consumePendingCarriageReturn()
