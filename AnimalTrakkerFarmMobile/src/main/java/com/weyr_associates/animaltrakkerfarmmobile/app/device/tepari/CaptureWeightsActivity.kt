@@ -18,7 +18,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
-import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionStatePresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.CaptureWeightsViewModel.Capture
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterDevice
@@ -148,7 +147,7 @@ class CaptureWeightsActivity : AppCompatActivity() {
             is CaptureEIDStep -> {
                 showCaptureTargetStatusAsCaptured(true)
                 binding.textCaptureTargetStatus.text = "Target Captured -> Scan EID"
-                showEIDStepStatusWithCaptureState(sessionStep.captureState)
+                showEIDStepStatusWithRequestState(sessionStep.captureEIDState)
                 hideWeightStepStatus()
                 hideGateStepStatus()
                 binding.textLastLastEid.text = "..."
@@ -157,8 +156,11 @@ class CaptureWeightsActivity : AppCompatActivity() {
             is CaptureWeightStep -> {
                 showCaptureTargetStatusAsCaptured(true)
                 binding.textCaptureTargetStatus.text = "EID Scanned -> Read Weight"
-                showEIDStepStatusAsComplete()
-                showWeightStepStatusWithCaptureState(sessionStep.captureState)
+                when (val requestState = sessionStep.captureEIDState) {
+                    RequestState.IDLE -> showEIDStepStatusAsComplete()
+                    else -> showEIDStepStatusWithRequestState(requestState)
+                }
+                showWeightStepStatusWithRequestState(sessionStep.captureWeightState)
                 hideGateStepStatus()
                 binding.textLastLastEid.text = sessionStep.eidEvent.eid
                 binding.textWeight.text = "..."
@@ -166,9 +168,15 @@ class CaptureWeightsActivity : AppCompatActivity() {
             is ReleaseThroughGateStep -> {
                 showCaptureTargetStatusAsCaptured(true)
                 binding.textCaptureTargetStatus.text = "Weight Read -> Release to Gate"
-                showEIDStepStatusAsComplete()
-                showWeightStepStatusAsComplete()
-                showGateStepStatusWithCaptureState(sessionStep.captureState)
+                when (val requestState = sessionStep.captureEIDState) {
+                    RequestState.IDLE -> showEIDStepStatusAsComplete()
+                    else -> showEIDStepStatusWithRequestState(requestState)
+                }
+                when (val requestState = sessionStep.captureWeightState) {
+                    RequestState.IDLE -> showWeightStepStatusAsComplete()
+                    else -> showWeightStepStatusWithRequestState(requestState)
+                }
+                showGateStepStatusWithRequestState(sessionStep.openGateState)
                 binding.textLastLastEid.text = sessionStep.eidEvent.eid
                 binding.textWeight.text = String.format("%.2f", sessionStep.weightEvent.weight)
             }
@@ -218,25 +226,25 @@ class CaptureWeightsActivity : AppCompatActivity() {
         statusProgress.isVisible = false
     }
 
-    private fun showEIDStepStatusWithCaptureState(captureState: CaptureState) {
-        showStepStatusWithCaptureState(binding.imageCompletenessEid, binding.progressCaptureEid, captureState)
+    private fun showEIDStepStatusWithRequestState(requestState: RequestState) {
+        showStepStatusWithRequestState(binding.imageCompletenessEid, binding.progressCaptureEid, requestState)
     }
 
-    private fun showWeightStepStatusWithCaptureState(captureState: CaptureState) {
-        showStepStatusWithCaptureState(binding.imageCompletenessWeight, binding.progressCaptureWeight, captureState)
+    private fun showWeightStepStatusWithRequestState(requestState: RequestState) {
+        showStepStatusWithRequestState(binding.imageCompletenessWeight, binding.progressCaptureWeight, requestState)
     }
 
-    private fun showGateStepStatusWithCaptureState(captureState: CaptureState) {
-        showStepStatusWithCaptureState(binding.imageCompletenessGate, binding.progressCaptureGate, captureState)
+    private fun showGateStepStatusWithRequestState(requestState: RequestState) {
+        showStepStatusWithRequestState(binding.imageCompletenessGate, binding.progressCaptureGate, requestState)
     }
 
-    private fun showStepStatusWithCaptureState(statusImage: ImageView, statusProgress: ProgressBar, captureState: CaptureState) {
-        statusImage.visibility = if (captureState != CaptureState.SENT) View.VISIBLE else View.INVISIBLE
-        statusImage.backgroundTintList = when (captureState) {
-            CaptureState.FAIL -> statusColorError()
+    private fun showStepStatusWithRequestState(statusImage: ImageView, statusProgress: ProgressBar, requestState: RequestState) {
+        statusImage.visibility = if (requestState != RequestState.SENT) View.VISIBLE else View.INVISIBLE
+        statusImage.backgroundTintList = when (requestState) {
+            RequestState.FAIL -> statusColorError()
             else -> statusColorNeutral()
         }
-        statusProgress.isVisible = captureState == CaptureState.SENT
+        statusProgress.isVisible = requestState == RequestState.SENT
     }
 
     private fun statusColorSuccess(): ColorStateList {

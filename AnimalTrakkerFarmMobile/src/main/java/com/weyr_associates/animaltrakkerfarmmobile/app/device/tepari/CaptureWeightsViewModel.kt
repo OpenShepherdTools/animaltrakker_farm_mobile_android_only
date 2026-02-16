@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.DeviceConnectionState
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.tepari.drafter.DrafterServiceConnection
@@ -47,8 +46,25 @@ sealed interface SessionStep {
     }
 }
 
-enum class CaptureState {
-    WAIT,
+interface StepCanCaptureEID {
+    val canRequestEID: Boolean
+        get() = captureEIDState != RequestState.SENT
+    val captureEIDState: RequestState
+}
+
+interface StepCanCaptureWeight {
+    val canRequestWeight: Boolean
+        get() = captureWeightState != RequestState.SENT
+    val captureWeightState: RequestState
+}
+
+interface StepCanOpenGate {
+    val canOpenGate: Boolean
+        get() = openGateState != RequestState.SENT
+    val openGateState: RequestState
+}
+enum class RequestState {
+    IDLE,
     SENT,
     FAIL
 }
@@ -57,21 +73,26 @@ data class CaptureTargetStep(override val sessionId: Int = 0) : SessionStep
 
 data class CaptureEIDStep(
     override val sessionId: Int,
-    val captureState: CaptureState
-) : SessionStep
+    override val captureEIDState: RequestState = RequestState.IDLE,
+    override val openGateState: RequestState = RequestState.IDLE
+) : SessionStep, StepCanCaptureEID, StepCanOpenGate
 
 data class CaptureWeightStep(
     override val sessionId: Int,
     val eidEvent: ReaderEvent.CapturedEID,
-    val captureState: CaptureState
-) : SessionStep
+    override val captureEIDState: RequestState = RequestState.IDLE,
+    override val captureWeightState: RequestState = RequestState.IDLE,
+    override val openGateState: RequestState = RequestState.IDLE
+) : SessionStep, StepCanCaptureEID, StepCanCaptureWeight, StepCanOpenGate
 
 data class ReleaseThroughGateStep(
     override val sessionId: Int,
     val eidEvent: ReaderEvent.CapturedEID,
     val weightEvent: ScaleEvent.CapturedWeight,
-    val captureState: CaptureState
-) : SessionStep
+    override val captureEIDState: RequestState = RequestState.IDLE,
+    override val captureWeightState: RequestState = RequestState.IDLE,
+    override val openGateState: RequestState = RequestState.IDLE
+) : SessionStep, StepCanCaptureEID, StepCanCaptureWeight, StepCanOpenGate
 
 sealed interface SessionAction
 
@@ -121,18 +142,21 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
         .stateIn(viewModelScope, SharingStarted.Lazily, DeviceConnectionState.NONE)
 
     val canRequestEIDCapture: StateFlow<Boolean> = combine(readerConnectionState, sessionSteps) { connectionState, sessionStep ->
-        connectionState == DeviceConnectionState.CONNECTED && (sessionStep.takeAs<CaptureEIDStep>()
-            ?.let { it.captureState == CaptureState.WAIT || it.captureState == CaptureState.FAIL } ?: false)
+        val isConnected = connectionState == DeviceConnectionState.CONNECTED
+        val canRequest = sessionStep is StepCanCaptureEID && sessionStep.canRequestEID
+        isConnected && canRequest
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val canRequestWeightCapture: StateFlow<Boolean> = combine(scaleConnectionState, sessionSteps) { connectionState, sessionStep ->
-        connectionState == DeviceConnectionState.CONNECTED && (sessionStep.takeAs<CaptureWeightStep>()
-            ?.let { it.captureState == CaptureState.WAIT || it.captureState == CaptureState.FAIL } ?: false)
+        val isConnected = connectionState == DeviceConnectionState.CONNECTED
+        val canRequest = sessionStep is StepCanCaptureWeight && sessionStep.canRequestWeight
+        isConnected && canRequest
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val canRequestOpenGate: StateFlow<Boolean> = combine(drafterConnectionState, sessionSteps) { connectionState, sessionStep ->
-        connectionState == DeviceConnectionState.CONNECTED && (sessionStep.takeAs<ReleaseThroughGateStep>()
-            ?.let { it.captureState == CaptureState.WAIT || it.captureState == CaptureState.FAIL } ?: false)
+        val isConnected = connectionState == DeviceConnectionState.CONNECTED
+        val canRequest = sessionStep is StepCanOpenGate && sessionStep.canOpenGate
+        isConnected && canRequest
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val _captures = MutableStateFlow<List<Capture>>(emptyList())
@@ -171,8 +195,8 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
         }
     }
 
-    private fun captureWeight(timeStamp: LocalDateTime, eid: String, weight: Float, gate: Int) {
-        val capture = Capture(timeStamp, eid, String.format("%.2f", weight), gate.toString())
+    private fun captureWeight(timeStamp: LocalDateTime, eid: String?, weight: Float?, gate: Int) {
+        val capture = Capture(timeStamp, eid ?: "No EID", weight?.let { String.format("%.2f", weight) } ?: "No Weight", gate.toString())
         _captures.update { it.toMutableList().apply { add(0, capture)} }
         viewModelScope.launch(logDispatcher) {
             writeCaptureToLog(capture)
@@ -201,6 +225,26 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
         return when (event) {
             is DrafterEvent.Released -> {
                 when (currentStep) {
+                    is CaptureEIDStep -> {
+                        captureWeight(
+                            LocalDateTime.now(),
+                            null,
+                            null,
+                            event.gateNumber
+                        )
+                        eventChannel.send(CaptureSessionCompleted(event.gateNumber))
+                        SessionStep.initialStepFrom(currentStep)
+                    }
+                    is CaptureWeightStep -> {
+                        captureWeight(
+                            LocalDateTime.now(),
+                            currentStep.eidEvent.eid,
+                            null,
+                            event.gateNumber
+                        )
+                        eventChannel.send(CaptureSessionCompleted(event.gateNumber))
+                        SessionStep.initialStepFrom(currentStep)
+                    }
                     is ReleaseThroughGateStep -> {
                         captureWeight(
                             LocalDateTime.now(),
@@ -223,7 +267,7 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
                         readerConnection.captureEID()
                         CaptureEIDStep(
                             sessionId = currentStep.sessionId,
-                            captureState = CaptureState.SENT
+                            captureEIDState = RequestState.SENT
                         )
                     }
                     else -> {
@@ -244,7 +288,21 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
                         CaptureWeightStep(
                             sessionId = currentStep.sessionId,
                             eidEvent = event,
-                            captureState = CaptureState.SENT
+                            captureWeightState = RequestState.SENT
+                        )
+                    }
+                    is CaptureWeightStep -> {
+                        scaleConnection.sendEID(event.prefix, event.idNumber)
+                        currentStep.copy(
+                            eidEvent = event,
+                            captureEIDState = RequestState.SENT
+                        )
+                    }
+                    is ReleaseThroughGateStep -> {
+                        scaleConnection.sendEID(event.prefix, event.idNumber)
+                        currentStep.copy(
+                            eidEvent = event,
+                            captureEIDState = RequestState.SENT
                         )
                     }
                     else -> currentStep
@@ -253,7 +311,13 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
             is ReaderEvent.CaptureEIDFailed -> {
                 when (currentStep) {
                     is CaptureEIDStep -> {
-                        currentStep.copy(captureState = CaptureState.FAIL)
+                        currentStep.copy(captureEIDState = RequestState.FAIL)
+                    }
+                    is CaptureWeightStep -> {
+                        currentStep.copy(captureEIDState = RequestState.FAIL)
+                    }
+                    is ReleaseThroughGateStep -> {
+                        currentStep.copy(captureEIDState = RequestState.FAIL)
                     }
                     else -> currentStep
                 }
@@ -270,7 +334,13 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
                             sessionId = currentStep.sessionId,
                             eidEvent = currentStep.eidEvent,
                             weightEvent = event,
-                            captureState = CaptureState.WAIT
+                            captureWeightState = RequestState.IDLE
+                        )
+                    }
+                    is ReleaseThroughGateStep -> {
+                        currentStep.copy(
+                            weightEvent = event,
+                            captureWeightState = RequestState.IDLE
                         )
                     }
                     else -> currentStep
@@ -282,34 +352,63 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
     private suspend fun reduceStepForSessionAction(currentStep: SessionStep, action: SessionAction): SessionStep {
         return when (action) {
             is RequestEID -> {
-                when (currentStep) {
-                    is CaptureEIDStep if currentStep.captureState != CaptureState.SENT &&
-                            readerConnectionState.value == DeviceConnectionState.CONNECTED-> {
-                        readerConnection.captureEID()
-                        currentStep.copy(captureState = CaptureState.SENT)
+                if (readerConnectionState.value == DeviceConnectionState.CONNECTED) {
+                    when (currentStep) {
+                        is CaptureEIDStep if currentStep.canRequestEID -> {
+                            readerConnection.captureEID()
+                            currentStep.copy(captureEIDState = RequestState.SENT)
+                        }
+                        is CaptureWeightStep if currentStep.canRequestEID -> {
+                            readerConnection.captureEID()
+                            currentStep.copy(captureEIDState = RequestState.SENT)
+                        }
+                        is ReleaseThroughGateStep if currentStep.canRequestEID -> {
+                            readerConnection.captureEID()
+                            currentStep.copy(captureEIDState = RequestState.SENT)
+                        }
+                        else -> currentStep
                     }
-                    else -> currentStep
-                }
+                } else { currentStep }
             }
             is RequestWeight -> {
-                when (currentStep) {
-                    is CaptureWeightStep if currentStep.captureState != CaptureState.SENT &&
-                        scaleConnectionState.value == DeviceConnectionState.CONNECTED -> {
-                        scaleConnection.sendEID(currentStep.eidEvent.prefix, currentStep.eidEvent.idNumber)
-                        currentStep.copy(captureState = CaptureState.SENT)
+                if (scaleConnectionState.value == DeviceConnectionState.CONNECTED) {
+                    when (currentStep) {
+                        is CaptureWeightStep if currentStep.canRequestWeight -> {
+                            scaleConnection.sendEID(
+                                currentStep.eidEvent.prefix,
+                                currentStep.eidEvent.idNumber
+                            )
+                            currentStep.copy(captureWeightState = RequestState.SENT)
+                        }
+                        is ReleaseThroughGateStep if currentStep.canRequestWeight -> {
+                            scaleConnection.sendEID(
+                                currentStep.eidEvent.prefix,
+                                currentStep.eidEvent.idNumber
+                            )
+                            currentStep.copy(captureWeightState = RequestState.SENT)
+                        }
+                        else -> currentStep
                     }
-                    else -> currentStep
-                }
+                } else { currentStep }
             }
             is RequestOpenGate -> {
-                when (currentStep) {
-                    is ReleaseThroughGateStep if currentStep.captureState != CaptureState.SENT &&
-                        drafterConnectionState.value == DeviceConnectionState.CONNECTED -> {
-                        drafterConnection.sendOpenGateCommand(action.gateNumber)
-                        currentStep.copy(captureState = CaptureState.SENT)
+                if (drafterConnectionState.value == DeviceConnectionState.CONNECTED) {
+                    when (currentStep) {
+                        is CaptureEIDStep if currentStep.canOpenGate -> {
+                            drafterConnection.sendOpenGateCommand(action.gateNumber)
+                            currentStep.copy(openGateState = RequestState.SENT)
+                        }
+                        is CaptureWeightStep if currentStep.canOpenGate -> {
+                            drafterConnection.sendOpenGateCommand(action.gateNumber)
+                            currentStep.copy(openGateState = RequestState.SENT)
+                        }
+                        is ReleaseThroughGateStep if currentStep.canOpenGate -> {
+                            drafterConnection.sendOpenGateCommand(action.gateNumber)
+                            currentStep.copy(openGateState = RequestState.SENT)
+                        }
+                        else -> currentStep
                     }
-                    else -> currentStep
-                }
+                } else { currentStep }
             }
         }
     }
