@@ -151,7 +151,7 @@ class CaptureWeightsActivity : AppCompatActivity() {
                 hideWeightStepStatus()
                 hideGateStepStatus()
                 binding.textLastLastEid.text = "..."
-                binding.textWeight.text = sessionStep.weightEvent?.let { weight ->
+                binding.textWeight.text = sessionStep.weightEvent?.weight?.let { weight ->
                     String.format("%.2f", weight)
                 } ?: "..."
             }
@@ -165,7 +165,7 @@ class CaptureWeightsActivity : AppCompatActivity() {
                 showWeightStepStatusWithRequestState(sessionStep.captureWeightState)
                 hideGateStepStatus()
                 binding.textLastLastEid.text = sessionStep.eidEvent.eid
-                binding.textWeight.text = sessionStep.weightEvent?.let { weight ->
+                binding.textWeight.text = sessionStep.weightEvent?.weight?.let { weight ->
                     String.format("%.2f", weight)
                 } ?: "..."
             }
