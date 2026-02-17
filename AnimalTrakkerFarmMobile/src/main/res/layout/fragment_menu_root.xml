@@ -73,7 +73,7 @@
             android:id="@+id/btn_drafter_poke"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Drafter Poke" />
+            android:text="Tepari Testing" />
         <Button
             style="?atrkkrMenuCTAButtonStyle"
             android:id="@+id/btn_quit_app"

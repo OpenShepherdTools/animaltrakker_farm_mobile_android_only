@@ -14,19 +14,22 @@
             android:id="@+id/btn_drafter_poke"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Drafter Poke" />
+            android:text="Drafter Poke"
+            android:visibility="gone"/>
         <Button
             style="?atrkkrMenuCTAButtonStyle"
             android:id="@+id/btn_reader_poke"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Reader Poke" />
+            android:text="Reader Poke"
+            android:visibility="gone"/>
         <Button
             style="?atrkkrMenuCTAButtonStyle"
             android:id="@+id/btn_scale_poke"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Scale Poke" />
+            android:text="Scale Poke"
+            android:visibility="gone"/>
         <Button
             style="?atrkkrMenuCTAButtonStyle"
             android:id="@+id/btn_capture_weights"
