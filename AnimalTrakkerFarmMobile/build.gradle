@@ -106,7 +106,7 @@ def readVersionName() {
         def versionMinor = versionProps['VERSION_MINOR'].toInteger()
         def versionBuild = versionProps['VERSION_BUILD'].toInteger()
 
-        return "${versionMajor}.${versionMinor}.${versionBuild}"
+        return "${versionMajor}.${versionMinor}.${versionBuild}-tepari-test"
     } else {
         throw new GradleException("version.properties file not found!")
     }
