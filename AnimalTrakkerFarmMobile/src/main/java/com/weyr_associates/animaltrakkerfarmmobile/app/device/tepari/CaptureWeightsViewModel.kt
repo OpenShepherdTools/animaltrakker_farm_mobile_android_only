@@ -74,12 +74,14 @@ data class CaptureTargetStep(override val sessionId: Int = 0) : SessionStep
 data class CaptureEIDStep(
     override val sessionId: Int,
     override val captureEIDState: RequestState = RequestState.IDLE,
-    override val openGateState: RequestState = RequestState.IDLE
+    override val openGateState: RequestState = RequestState.IDLE,
+    val weightEvent: ScaleEvent.CapturedWeight? = null
 ) : SessionStep, StepCanCaptureEID, StepCanOpenGate
 
 data class CaptureWeightStep(
     override val sessionId: Int,
     val eidEvent: ReaderEvent.CapturedEID,
+    val weightEvent: ScaleEvent.CapturedWeight? = null,
     override val captureEIDState: RequestState = RequestState.IDLE,
     override val captureWeightState: RequestState = RequestState.IDLE,
     override val openGateState: RequestState = RequestState.IDLE
@@ -229,7 +231,7 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
                         captureWeight(
                             LocalDateTime.now(),
                             null,
-                            null,
+                            currentStep.weightEvent?.weight,
                             event.gateNumber
                         )
                         eventChannel.send(CaptureSessionCompleted(event.gateNumber))
@@ -239,7 +241,7 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
                         captureWeight(
                             LocalDateTime.now(),
                             currentStep.eidEvent.eid,
-                            null,
+                            currentStep.weightEvent?.weight,
                             event.gateNumber
                         )
                         eventChannel.send(CaptureSessionCompleted(event.gateNumber))
@@ -288,6 +290,8 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
                         CaptureWeightStep(
                             sessionId = currentStep.sessionId,
                             eidEvent = event,
+                            weightEvent = currentStep.weightEvent,
+                            captureEIDState = RequestState.IDLE,
                             captureWeightState = RequestState.SENT
                         )
                     }
@@ -295,14 +299,16 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
                         scaleConnection.sendEID(event.prefix, event.idNumber)
                         currentStep.copy(
                             eidEvent = event,
-                            captureEIDState = RequestState.SENT
+                            captureEIDState = RequestState.IDLE,
+                            captureWeightState = RequestState.SENT
                         )
                     }
                     is ReleaseThroughGateStep -> {
                         scaleConnection.sendEID(event.prefix, event.idNumber)
                         currentStep.copy(
                             eidEvent = event,
-                            captureEIDState = RequestState.SENT
+                            captureEIDState = RequestState.IDLE,
+                            captureWeightState = RequestState.SENT
                         )
                     }
                     else -> currentStep
@@ -329,6 +335,9 @@ class CaptureWeightsViewModel(application: Application) : AndroidViewModel(appli
         return when (event) {
             is ScaleEvent.CapturedWeight -> {
                 when (currentStep) {
+                    is CaptureEIDStep -> {
+                        currentStep.copy(weightEvent = event)
+                    }
                     is CaptureWeightStep -> {
                         ReleaseThroughGateStep(
                             sessionId = currentStep.sessionId,
