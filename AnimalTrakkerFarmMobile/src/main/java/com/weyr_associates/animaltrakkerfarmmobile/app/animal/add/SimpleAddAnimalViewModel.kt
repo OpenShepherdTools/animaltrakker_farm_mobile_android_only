@@ -182,9 +182,9 @@ class SimpleAddAnimalViewModel(
     val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     init {
-        idEntryManager.idNumber1 = savedStateHandle[AddAnimal.EXTRA_PRIMARY_ID_NUMBER] ?: ""
         viewModelScope.launch {
             loadDefaults()
+            applyArguments()
         }
     }
 
@@ -305,6 +305,18 @@ class SimpleAddAnimalViewModel(
                 )
             )
         }.also { idEntryManager.applyConfigs(it) }
+    }
+
+    private fun applyArguments() {
+        val idNumber: String? = savedStateHandle[AddAnimal.EXTRA_PRIMARY_ID_NUMBER]
+        val idType: IdType? = savedStateHandle.get<EntityId>(AddAnimal.EXTRA_PRIMARY_ID_TYPE_ID)?.let { idTypeId ->
+            idTypeRepo.queryForIdType(idTypeId)
+        }
+        if (idNumber != null && idType != null) {
+            //Type must be set first so format of id number is accepted
+            idEntryManager.selectIdType1(idType)
+            idEntryManager.idNumber1 = idNumber
+        }
     }
 
     private fun executeClearData() {
