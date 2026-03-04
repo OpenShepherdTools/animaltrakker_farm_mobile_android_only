@@ -42,6 +42,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
+import com.weyr_associates.animaltrakkerfarmmobile.model.OwnerId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.animalBirthDateFrom
@@ -54,6 +55,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -63,6 +65,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class SimpleAddAnimalViewModel(
+    private val mode: Mode,
     private val savedStateHandle: SavedStateHandle,
     private val databaseHandler: DatabaseHandler,
     private val loadActiveDefaultSettings: LoadActiveDefaultSettings,
@@ -78,8 +81,14 @@ class SimpleAddAnimalViewModel(
     private val idValidations: IdValidations,
     private val baseFarmTagOnEIDFeature: BaseFarmTagOnEIDFeature,
     private val autoUpdateTrichId: AutoIncrementNextTrichIdFeature,
-    private val scrapieFlockRepository: ScrapieFlockRepository
+    private val scrapieFlockRepository: ScrapieFlockRepository,
+    private val addAnimalValuesRepository: AddAnimalValuesRepository
 ) : ViewModel() {
+
+    enum class Mode {
+        STANDARD,
+        QUICK_ENTRY
+    }
 
     sealed interface Event
 
@@ -111,7 +120,6 @@ class SimpleAddAnimalViewModel(
     }
 
     private var defaultOwner: Owner? = null
-    private var defaultIdConfigs: IdConfigs? = null
 
     private var breederId = EntityId.UNKNOWN
     private var breederTypeId = 0
@@ -183,8 +191,7 @@ class SimpleAddAnimalViewModel(
 
     init {
         viewModelScope.launch {
-            loadDefaults()
-            applyArguments()
+            loadDefaultsAndPrepopulateFields()
         }
     }
 
@@ -238,11 +245,17 @@ class SimpleAddAnimalViewModel(
         super.onCleared()
     }
 
-    private suspend fun loadDefaults() {
+    private suspend fun loadDefaultsAndPrepopulateFields() {
 
         val defaults = withContext(Dispatchers.IO) {
             loadActiveDefaultSettings()
         }
+
+        val lastAddAnimalValues = if (mode == Mode.QUICK_ENTRY) {
+            withContext(Dispatchers.IO) {
+                addAnimalValuesRepository.values.first()
+            }
+        } else null
 
         breederId = defaults.breederId ?: EntityId.UNKNOWN
         breederTypeId = defaults.breederType ?: Breeder.Type.CONTACT.code
@@ -252,13 +265,49 @@ class SimpleAddAnimalViewModel(
 
         autoUpdateTrichId.configureFromSettings(defaults)
 
-        val eidIdTypeDeferred = viewModelScope.async {
-            idTypeRepo.queryForIdType(IdType.ID_TYPE_ID_EID)
-        }
+        val prepopulatedValues = resolvePrepopulatedValues(defaults, lastAddAnimalValues)
+
         val breedDeferred = viewModelScope.async {
-            breedRepo.queryBreed(defaults.breedId)
+            prepopulatedValues.breedId?.let {
+                breedRepo.queryBreed(it)
+            }
         }
+
         val ownerDeferred = viewModelScope.async {
+            prepopulatedValues.ownerId?.let {
+                ownerRepo.queryOwner(it)
+            }
+        }
+
+        val sexDeferred = viewModelScope.async {
+            prepopulatedValues.sexId?.let {
+                sexRepo.querySexById(it)
+            }
+        }
+
+        val idConfigsDeferred = viewModelScope.async {
+            loadDefaultIdConfigs.resolveConfigFor(
+                idTypeId = prepopulatedValues.primaryIdValues.typeId,
+                idColorId = prepopulatedValues.primaryIdValues.colorId,
+                idLocationId = prepopulatedValues.primaryIdValues.locationId
+            )?.let { primaryIdConfig ->
+                IdConfigs(
+                    primary = primaryIdConfig,
+                    secondary = loadDefaultIdConfigs.resolveConfigFor(
+                        idTypeId = prepopulatedValues.secondaryIdValues.typeId,
+                        idColorId = prepopulatedValues.secondaryIdValues.colorId,
+                        idLocationId = prepopulatedValues.secondaryIdValues.locationId
+                    ),
+                    tertiary = loadDefaultIdConfigs.resolveConfigFor(
+                        idTypeId = prepopulatedValues.tertiaryIdValues.typeId,
+                        idColorId = prepopulatedValues.tertiaryIdValues.colorId,
+                        idLocationId = prepopulatedValues.tertiaryIdValues.locationId
+                    )
+                )
+            }
+        }
+
+        val defaultOwnerDeferred = viewModelScope.async {
             val ownerId = defaults.ownerId
             val ownerType = defaults.ownerType
             when {
@@ -268,55 +317,85 @@ class SimpleAddAnimalViewModel(
                 else -> null
             }
         }
-        val sexDeferred = viewModelScope.async {
-            sexRepo.querySexById(defaults.sexId)
-        }
-
-        val idType1Deferred = viewModelScope.async {
-            idTypeRepo.queryForIdType(
-                savedStateHandle[AddAnimal.EXTRA_PRIMARY_ID_TYPE_ID]
-                    ?: defaults.idTypeIdPrimary
-            )
-        }
-
-        val idConfigsDeferred = viewModelScope.async {
-            loadDefaultIdConfigs()
-        }
 
         awaitAll(
-            eidIdTypeDeferred,
             breedDeferred,
             ownerDeferred,
             sexDeferred,
-            idType1Deferred,
             idConfigsDeferred
         )
 
         _selectedBreed.update { breedDeferred.await() }
+        _selectedOwner.update { ownerDeferred.await() }
         _selectedSex.update { sexDeferred.await() }
-        _selectedOwner.update {
-            ownerDeferred.await().also { defaultOwner = it }
-        }
+        _selectedAgeYears.update {  prepopulatedValues.ageYears }
+        _selectedAgeMonths.update { prepopulatedValues.ageMonths }
 
-        defaultIdConfigs = idConfigsDeferred.await().let {
-            it.copy(
-                primary = it.primary.copy(
-                    idType = requireNotNull(idType1Deferred.await())
-                )
-            )
-        }.also { idEntryManager.applyConfigs(it) }
+        defaultOwner = defaultOwnerDeferred.await()
+
+        idConfigsDeferred.await()?.let { idEntryManager.applyConfigs(it) }
+
+        savedStateHandle.get<String>(AddAnimal.EXTRA_PRIMARY_ID_NUMBER)?.let {
+            idEntryManager.updateIdNumber1(it, notifyOfChange = true)
+        }
     }
 
-    private fun applyArguments() {
-        val idNumber: String? = savedStateHandle[AddAnimal.EXTRA_PRIMARY_ID_NUMBER]
-        val idType: IdType? = savedStateHandle.get<EntityId>(AddAnimal.EXTRA_PRIMARY_ID_TYPE_ID)?.let { idTypeId ->
-            idTypeRepo.queryForIdType(idTypeId)
+    private fun resolvePrepopulatedValues(defaults: DefaultSettings, addAnimalValues: AddAnimalValues?): AddAnimalValues {
+        val prepopulatedValues = when {
+            mode == Mode.QUICK_ENTRY &&
+            addAnimalValues != null &&
+            addAnimalValues.speciesId == defaults.speciesId -> {
+                addAnimalValues
+            }
+            else -> {
+                addAnimalValuesFromDefaults(defaults)
+            }
         }
-        if (idNumber != null && idType != null) {
-            //Type must be set first so format of id number is accepted
-            idEntryManager.selectIdType1(idType)
-            idEntryManager.idNumber1 = idNumber
+        val idTypeIdArg: EntityId? = savedStateHandle.get<EntityId>(AddAnimal.EXTRA_PRIMARY_ID_TYPE_ID)
+        return if (idTypeIdArg != null) {
+            prepopulatedValues.copy(
+                primaryIdValues = AddAnimalValues.IdValues(
+                    typeId = idTypeIdArg,
+                    colorId = defaults.defaultIdColorFromIdType(idTypeIdArg),
+                    locationId = defaults.defaultIdLocationFromIdType(idTypeIdArg)
+                )
+            )
+        } else {
+            prepopulatedValues
         }
+    }
+
+    private fun addAnimalValuesFromDefaults(defaults: DefaultSettings): AddAnimalValues {
+        val ownerId = defaults.ownerId
+        val ownerType = defaults.ownerType
+        return AddAnimalValues(
+            speciesId = defaults.speciesId,
+            breedId = defaults.breedId,
+            sexId = defaults.sexId,
+            ownerId = if (ownerId != null && ownerType != null) {
+                OwnerId(
+                    id = ownerId,
+                    type = Owner.Type.fromCode(ownerType)
+                )
+            } else null,
+            ageYears = 0,
+            ageMonths = 0,
+            primaryIdValues = AddAnimalValues.IdValues(
+                typeId = defaults.idTypeIdPrimary,
+                colorId = defaults.defaultIdColorFromIdType(defaults.idTypeIdPrimary),
+                locationId = defaults.defaultIdLocationFromIdType(defaults.idTypeIdPrimary)
+            ),
+            secondaryIdValues = AddAnimalValues.IdValues(
+                typeId = defaults.idTypeIdSecondary,
+                colorId = defaults.idTypeIdSecondary?.let { defaults.defaultIdColorFromIdType(it) },
+                locationId = defaults.idTypeIdSecondary?.let { defaults.defaultIdLocationFromIdType(it) }
+            ),
+            tertiaryIdValues = AddAnimalValues.IdValues(
+                typeId = defaults.idTypeIdTertiary,
+                colorId = defaults.idTypeIdTertiary?.let { defaults.defaultIdColorFromIdType(it) },
+                locationId = defaults.idTypeIdTertiary?.let { defaults.defaultIdLocationFromIdType(it) }
+            )
+        )
     }
 
     private fun executeClearData() {
@@ -470,6 +549,37 @@ class SimpleAddAnimalViewModel(
             )
 
             val succeeded = animalId.isValid
+
+            if (succeeded && mode == Mode.QUICK_ENTRY) {
+                addAnimalValuesRepository.putValues(
+                    AddAnimalValues(
+                        speciesId = speciesId.value,
+                        breedId = selectedBreedId,
+                        ownerId = OwnerId(
+                            id = selectedOwnerId,
+                            type = selectedOwnerTypeId
+                        ),
+                        sexId = selectedSexId,
+                        ageYears = selectedAgeYears.value,
+                        ageMonths = selectedAgeMonths.value,
+                        primaryIdValues = AddAnimalValues.IdValues(
+                            typeId = idEntry1.type.id,
+                            colorId = idEntry1.color.id,
+                            locationId = idEntry1.location.id
+                        ),
+                        secondaryIdValues = AddAnimalValues.IdValues(
+                            typeId = idEntry2?.type?.id,
+                            colorId = idEntry2?.color?.id,
+                            locationId = idEntry2?.location?.id
+                        ),
+                        tertiaryIdValues = AddAnimalValues.IdValues(
+                            typeId = idEntry3?.type?.id,
+                            colorId = idEntry3?.color?.id,
+                            locationId = idEntry3?.location?.id
+                        )
+                    )
+                )
+            }
 
             postEvent(
                 if (succeeded) UpdateDatabaseEvent.Success(animalName, animalId)
