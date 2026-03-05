@@ -54,17 +54,23 @@ class IdEntryManager(
     private val _idNumber1 = MutableStateFlow("")
     override var idNumber1: String
         get() = _idNumber1.value
-        set(value) { _idNumber1.update { value } }
+        set(value) {
+            updateIdNumber1(value, notifyOfChange = false)
+        }
 
     private val _idNumber2 = MutableStateFlow("")
     override var idNumber2: String
         get() = _idNumber2.value
-        set(value) { _idNumber2.update { value } }
+        set(value) {
+            updateIdNumber2(value, notifyOfChange = false)
+        }
 
     private val _idNumber3 = MutableStateFlow("")
     override var idNumber3: String
         get() = _idNumber3.value
-        set(value) { _idNumber3.update { value } }
+        set(value) {
+            updateIdNumber3(value, notifyOfChange = false)
+        }
 
     private val _selectedIdType1 = MutableStateFlow<IdType?>(null)
     override val selectedIdType1 = _selectedIdType1.asStateFlow()
@@ -216,6 +222,27 @@ class IdEntryManager(
 
     override fun selectIdLocation3(idLocation: IdLocation?) {
         _selectedIdLocation3.update { idLocation }
+    }
+
+    fun updateIdNumber1(value: String?, notifyOfChange: Boolean = true) {
+        _idNumber1.update { value ?: "" }
+        if (notifyOfChange) {
+            coroutineScope.launch { _events.emit(InputEvent.IdNumber1Changed) }
+        }
+    }
+
+    fun updateIdNumber2(value: String?, notifyOfChange: Boolean = true) {
+        _idNumber2.update { value ?: "" }
+        if (notifyOfChange) {
+            coroutineScope.launch { _events.emit(InputEvent.IdNumber2Changed) }
+        }
+    }
+
+    fun updateIdNumber3(value: String?, notifyOfChange: Boolean = true) {
+        _idNumber3.update { value ?: "" }
+        if (notifyOfChange) {
+            coroutineScope.launch { _events.emit(InputEvent.IdNumber3Changed) }
+        }
     }
 
     override fun onEIDScanned(eidString: String) {

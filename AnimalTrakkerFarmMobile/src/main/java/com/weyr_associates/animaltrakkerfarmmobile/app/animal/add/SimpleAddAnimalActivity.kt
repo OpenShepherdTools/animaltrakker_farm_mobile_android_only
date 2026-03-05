@@ -101,7 +101,10 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
 
     private val viewModel: SimpleAddAnimalViewModel
             by viewModels<SimpleAddAnimalViewModel> {
-                ViewModelFactory(this)
+                ViewModelFactory(this, when (intent?.action) {
+                    AddAnimal.ACTION_ADD_AND_SELECT -> SimpleAddAnimalViewModel.Mode.QUICK_ENTRY
+                    else -> SimpleAddAnimalViewModel.Mode.STANDARD
+                })
             }
 
     private lateinit var binding: ActivitySimpleAddAnimalBinding
@@ -362,7 +365,7 @@ class SimpleAddAnimalActivity : AppCompatActivity() {
     }
 }
 
-private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
+private class ViewModelFactory(context: Context, private val mode: SimpleAddAnimalViewModel.Mode) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
 
@@ -392,9 +395,12 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                     idColorRepository = idColorRepo,
                     idLocationRepository = idLocationRepo
                 )
-
+                val addAnimalValuesRepository = AddAnimalValuesRepositoryImpl(
+                    appContext.addAnimalValuesStore
+                )
                 @Suppress("UNCHECKED_CAST")
                 return SimpleAddAnimalViewModel(
+                    mode,
                     savedStateHandle = extras.createSavedStateHandle(),
                     databaseHandler = dbh,
                     loadActiveDefaultSettings = loadActiveDefaultSettings,
@@ -415,7 +421,8 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                         loadActiveDefaultSettings = loadActiveDefaultSettings,
                         defaultSettingsRepository = defSettingsRepo
                     ),
-                    scrapieFlockRepository = scrapieFlockRepo
+                    scrapieFlockRepository = scrapieFlockRepo,
+                    addAnimalValuesRepository = addAnimalValuesRepository
                 ) as T
             }
             else -> {

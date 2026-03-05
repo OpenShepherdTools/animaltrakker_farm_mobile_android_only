@@ -45,18 +45,24 @@ class LoadDefaultIdConfigs(
         return IdConfigs(requireNotNull(primaryConfig), secondaryConfig, tertiaryConfig)
     }
 
-    private fun resolveConfigForIdType(defaultSettings: DefaultSettings, idTypeId: EntityId?): IdConfig? {
+    fun resolveConfigForIdType(defaultSettings: DefaultSettings, idTypeId: EntityId?): IdConfig? {
+        return idTypeId?.let { idTypeId ->
+            resolveConfigFor(
+                idTypeId = idTypeId,
+                idColorId = defaultSettings.defaultIdColorFromIdType(idTypeId),
+                idLocationId = defaultSettings.defaultIdLocationFromIdType(idTypeId)
+            )
+        }
+    }
+
+    fun resolveConfigFor(idTypeId: EntityId?, idColorId: EntityId?, idLocationId: EntityId?): IdConfig? {
         return idTypeId?.let {
             idTypeRepository.queryForIdType(idTypeId)
         }?.let { idType ->
             IdConfig(
                 idType = idType,
-                idColor = defaultSettings.defaultIdColorFromIdType(idTypeId)?.let {
-                    idColorRepository.queryIdColor(it)
-                },
-                idLocation = defaultSettings.defaultIdLocationFromIdType(idTypeId)?.let {
-                    idLocationRepository.queryIdLocation(it)
-                }
+                idColor = idColorId?.let { idColorRepository.queryIdColor(it) },
+                idLocation = idLocationId?.let { idLocationRepository.queryIdLocation(it) }
             )
         }
     }

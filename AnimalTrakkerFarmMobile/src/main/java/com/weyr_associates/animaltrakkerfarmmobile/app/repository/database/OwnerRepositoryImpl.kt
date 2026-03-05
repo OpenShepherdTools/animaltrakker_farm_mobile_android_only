@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.core.readFirstItem
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.OwnerRepository
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import com.weyr_associates.animaltrakkerfarmmobile.model.OwnerId
 
 class OwnerRepositoryImpl(private val databaseHandler: DatabaseHandler) : OwnerRepository {
 
@@ -15,10 +16,14 @@ class OwnerRepositoryImpl(private val databaseHandler: DatabaseHandler) : OwnerR
             .use { it.readAllItems(OwnerUnion::ownerFromCursor) }
     }
 
-    override fun queryOwner(ownerId: EntityId, typeCode: Int): Owner? {
+    override fun queryOwner(ownerId: EntityId, typeId: Int): Owner? {
         return databaseHandler.readableDatabase.rawQuery(
             OwnerUnion.Sql.SQL_QUERY_OWNER_BY_ID_AND_TYPE,
-            arrayOf(ownerId.toString(), typeCode.toString())
+            arrayOf(ownerId.toString(), typeId.toString())
         ).use { it.readFirstItem(OwnerUnion::ownerFromCursor) }
+    }
+
+    override fun queryOwner(ownerId: OwnerId): Owner? {
+        return queryOwner(ownerId.id, ownerId.type.code)
     }
 }

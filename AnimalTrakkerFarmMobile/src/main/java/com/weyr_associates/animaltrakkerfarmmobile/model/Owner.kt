@@ -2,6 +2,14 @@ package com.weyr_associates.animaltrakkerfarmmobile.model
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
+import kotlinx.serialization.Serializable
+
+@Parcelize
+@Serializable
+data class OwnerId(
+    val id: EntityId,
+    val type: Owner.Type
+) : Parcelable
 
 /**
  * Owner is not uniquely identified by its id field,

@@ -9,11 +9,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimalValuesRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimalValuesRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.addAnimalValuesStore
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.viewBinding
 import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.ErrorReportDialog
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectDefaultSettingsDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
@@ -40,6 +44,7 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
     private lateinit var databaseHandler: DatabaseHandler
     private lateinit var loadActiveDefaultSettingsInfo: LoadActiveDefaultSettingsInfo
     private lateinit var saveActiveDefaultSettings: SaveActiveDefaultSettings
+    private lateinit var addAnimalValuesRepository: AddAnimalValuesRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +61,9 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
         )
         saveActiveDefaultSettings = SaveActiveDefaultSettings(
             activeDefaultSettings
+        )
+        addAnimalValuesRepository = AddAnimalValuesRepositoryImpl(
+            requireContext().addAnimalValuesStore
         )
         setupActiveDefaultsSelectionListener()
         setupActiveDefaultsInfoRefresh()
@@ -106,7 +114,10 @@ class SetupMenuFragment : Fragment(R.layout.fragment_menu_setup) {
     private fun onDefaultSettingsSelected(defaultSettingsId: EntityId) {
         try {
             saveActiveDefaultSettings(defaultSettingsId)
-            lifecycleScope.launch { refreshDefaultsInfo() }
+            lifecycleScope.launch {
+                addAnimalValuesRepository.clear()
+                refreshDefaultsInfo()
+            }
         } catch(ex: Exception) {
             ErrorReportDialog.show(requireContext(), ErrorReport(
                 action = "Save Default Settings",
