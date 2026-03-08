@@ -19,6 +19,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.ADMINISTER_DRUGS
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.GENERAL_ANIMAL_CARE
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.OPEN_WORK_FLOW
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.VACCINES_AND_DEWORMERS
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.ConfigureAnimalCare
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.EditHoofCheck
@@ -76,6 +77,11 @@ class AnimalActionsActivity : AppCompatActivity() {
         fun newIntentForGeneralAnimalCare(context: Context) =
             Intent(context, AnimalActionsActivity::class.java).apply {
                 putExtra(EXTRA_ANIMAL_ACTIONS_FEATURE, GENERAL_ANIMAL_CARE as Parcelable)
+            }
+
+        fun newIntentForWorkFlow(context: Context) =
+            Intent(context, AnimalActionsActivity::class.java).apply {
+                putExtra(EXTRA_ANIMAL_ACTIONS_FEATURE, OPEN_WORK_FLOW as Parcelable)
             }
 
         private const val EXTRA_ANIMAL_ACTIONS_FEATURE = "EXTRA_ANIMAL_ACTIONS_FEATURE"
@@ -154,7 +160,11 @@ class AnimalActionsActivity : AppCompatActivity() {
     private lateinit var actionsAdapter: AnimalActionAdapter
 
     private lateinit var drugTypeSelectionPresenter: ItemSelectionPresenter<DrugType>
+
+    private lateinit var workflowOptionSelectionPresenter: ItemSelectionPresenter<WorkflowOption>
+
     private var selectedDrugType: DrugType? = null
+    private var selectedWorkflowOption: WorkflowOption? = null
 
     private data class ActionsUpdate(val isConfigured: Boolean, val actions: ActionSet?)
 
@@ -266,6 +276,19 @@ class AnimalActionsActivity : AppCompatActivity() {
             viewModel.onConfigureAnimalCare()
         }
 
+        workflowOptionSelectionPresenter = workflowOptionSelectionPresenter(
+            button = binding.spinnerWorkflowOptionSelection
+        ) { workflowOption ->
+            selectedWorkflowOption = workflowOption
+            workflowOptionSelectionPresenter.displaySelectedItem(workflowOption)
+        }
+
+        binding.buttonAddWorkflowOption.setOnClickListener {
+            selectedWorkflowOption?.let { workflowOption ->
+                viewModel.onConfigureWorkflowOption(workflowOption)
+            }
+        }
+
         onBackPressedDispatcher.addCallback(this, backConfirmationHandler)
 
         configureDisplayForAction()
@@ -281,6 +304,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                 binding.containerAnimalCare.isVisible = false
                 binding.containerAddOtherDrugs.isVisible = false
                 binding.containerAddVaccinesDewormers.isVisible = true
+                binding.containerAddWorkflowOption.isVisible = false
             }
             ADMINISTER_DRUGS -> {
                 title = getString(R.string.title_activity_give_drugs)
@@ -290,6 +314,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                 binding.containerAnimalCare.isVisible = false
                 binding.containerAddOtherDrugs.isVisible = true
                 binding.containerAddVaccinesDewormers.isVisible = false
+                binding.containerAddWorkflowOption.isVisible = false
             }
             GENERAL_ANIMAL_CARE -> {
                 title = getString(R.string.title_activity_general_animal_care)
@@ -299,6 +324,17 @@ class AnimalActionsActivity : AppCompatActivity() {
                 binding.containerAnimalCare.isVisible = true
                 binding.containerAddOtherDrugs.isVisible = false
                 binding.containerAddVaccinesDewormers.isVisible = false
+                binding.containerAddWorkflowOption.isVisible = false
+            }
+            OPEN_WORK_FLOW -> {
+                title = getString(R.string.title_activity_open_workflow)
+                binding.textConfigurationRequired.text = getString(
+                    R.string.text_open_workflow_configuration_required
+                )
+                binding.containerAnimalCare.isVisible = false
+                binding.containerAddOtherDrugs.isVisible = false
+                binding.containerAddVaccinesDewormers.isVisible = false
+                binding.containerAddWorkflowOption.isVisible = true
             }
         }
     }
@@ -497,6 +533,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                         VACCINES_AND_DEWORMERS -> R.string.toast_administer_vaccine_dewormer_success
                         ADMINISTER_DRUGS -> R.string.toast_administer_drugs_success
                         GENERAL_ANIMAL_CARE -> R.string.toast_general_animal_care_success
+                        OPEN_WORK_FLOW -> R.string.toast_open_workflow_success
                     },
                     Toast.LENGTH_SHORT
                 ).show()
@@ -508,6 +545,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                         VACCINES_AND_DEWORMERS -> R.string.toast_administer_vaccine_dewormer_error
                         ADMINISTER_DRUGS -> R.string.toast_administer_drugs_error
                         GENERAL_ANIMAL_CARE -> R.string.toast_general_animal_care_error
+                        OPEN_WORK_FLOW -> R.string.toast_open_workflow_error
                     },
                     Toast.LENGTH_SHORT
                 ).show()

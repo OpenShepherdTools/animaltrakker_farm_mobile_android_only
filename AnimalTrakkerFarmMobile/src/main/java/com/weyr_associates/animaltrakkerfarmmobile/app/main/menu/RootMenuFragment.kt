@@ -6,6 +6,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.AnimalHistoryActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.checkDatabaseValidityThen
 import com.weyr_associates.animaltrakkerfarmmobile.app.label.ScanAndPrintActivity
@@ -39,6 +40,11 @@ class RootMenuFragment : Fragment(R.layout.fragment_menu_root) {
             btnAnimalHistory.setOnClickListener {
                 checkDatabaseValidityThen {
                     startActivity(AnimalHistoryActivity.newIntent(requireContext()))
+                }
+            }
+            btnAnimalWorkflow.setOnClickListener {
+                checkDatabaseValidityThen {
+                    startActivity(AnimalActionsActivity.newIntentForWorkFlow(requireContext()))
                 }
             }
             btnSetup.setOnClickListener {

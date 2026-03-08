@@ -144,6 +144,9 @@ class AnimalActionsViewModel(
                     AnimalActionsFeature.VACCINES_AND_DEWORMERS -> {
                         actionSet.areDrugsConfigured
                 }
+                AnimalActionsFeature.OPEN_WORK_FLOW -> {
+                    actionSet.isConfigured
+                }
             }
         } ?: false
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
@@ -360,6 +363,26 @@ class AnimalActionsViewModel(
         _actions.update { it?.removeDrugAction(drugAction) }
     }
 
+    fun onConfigureWorkflowOption(workflowOption: WorkflowOption) {
+        when (workflowOption) {
+            WorkflowOption.VACCINE -> {
+                onConfigureDrugAction(DrugType.ID_VACCINE)
+            }
+            WorkflowOption.DEWORMER -> {
+                onConfigureDrugAction(DrugType.ID_DEWORMER)
+            }
+            WorkflowOption.CHECK_HOOVES,
+                WorkflowOption.CHECK_HORNS,
+                WorkflowOption.SHOE,
+                WorkflowOption.SHEAR,
+                WorkflowOption.WEAN,
+                WorkflowOption.WEIGH -> {
+                onAnimalCareWorkflowOptionConfigured(workflowOption)
+            }
+            else -> Unit
+        }
+    }
+
     fun onAnimalActionActivated(action: AnimalAction) {
         when (action) {
             is DrugAction -> {
@@ -542,6 +565,48 @@ class AnimalActionsViewModel(
         }?.map {
             it.configuration.drugApplicationInfo.id
         }?.toSet() ?: emptySet()
+    }
+
+    private fun onAnimalCareWorkflowOptionConfigured(workflowOption: WorkflowOption) {
+        viewModelScope.launch {
+            _actions.update { actionSet ->
+                (actionSet ?: ActionSet(targetSpeciesId = speciesIdForDrugDoses.value)).let {
+                    when (workflowOption) {
+                        WorkflowOption.CHECK_HOOVES -> {
+                            if (it.hoofCheck == null) {
+                                it.copy(hoofCheck = HoofCheckAction())
+                            } else it
+                        }
+                        WorkflowOption.CHECK_HORNS -> {
+                            if (it.hornCheck == null) {
+                                it.copy(hornCheck = HornCheckAction())
+                            } else it
+                        }
+                        WorkflowOption.SHOE -> {
+                            if (it.shoeing == null) {
+                                it.copy(shoeing = ShoeAction())
+                            } else it
+                        }
+                        WorkflowOption.SHEAR -> {
+                            if (it.shearing == null) {
+                                it.copy(shearing = ShearAction())
+                            } else it
+                        }
+                        WorkflowOption.WEAN -> {
+                            if (it.weaning == null) {
+                                it.copy(weaning = WeanAction(isActionable = animalInfo.value.canBeWeaned()))
+                            } else it
+                        }
+                        WorkflowOption.WEIGH -> {
+                            if (it.weight == null) {
+                                it.copy(weight = WeightAction(units = queryWeightUnits()))
+                            } else it
+                        }
+                        else -> it
+                    }
+                }
+            }
+        }
     }
 
     private fun executeClearData() {
