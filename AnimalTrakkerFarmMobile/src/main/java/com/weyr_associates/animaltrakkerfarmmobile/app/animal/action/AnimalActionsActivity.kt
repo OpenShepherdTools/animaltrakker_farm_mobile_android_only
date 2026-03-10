@@ -522,7 +522,8 @@ class AnimalActionsActivity : AppCompatActivity() {
                     ConfigureDrugAction.EditRequest(
                         event.actionId,
                         event.configuration,
-                        event.excludedDrugIds
+                        event.excludedDrugIds,
+                        animalActionsFeature == OPEN_WORK_FLOW
                     )
                 )
             }

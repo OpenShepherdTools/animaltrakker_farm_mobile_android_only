@@ -33,6 +33,9 @@ object DrugTypeTable : TableSpec<Columns> {
         val QUERY_ALL_DRUG_TYPES get() =
             """SELECT * FROM ${NAME}
                 ORDER BY ${Columns.ORDER}"""
+        val QUERY_DRUG_TYPE_BY_ID get() =
+            """SELECT * FROM ${NAME}
+                WHERE ${Columns.ID} = ?"""
     }
 
     override val name: String = NAME

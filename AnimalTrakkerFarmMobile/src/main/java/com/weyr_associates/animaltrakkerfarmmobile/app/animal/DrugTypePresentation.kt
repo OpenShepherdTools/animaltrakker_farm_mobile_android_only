@@ -6,7 +6,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 object DrugTypePresentation {
-    fun nameForType(context: Context, drugTypeId: EntityId, default: Int = R.string.text_drug): String {
+    fun nameForType(context: Context, drugTypeId: EntityId?, default: Int = R.string.text_drug): String {
         return context.getString(
             when (drugTypeId) {
                 DrugType.ID_DEWORMER -> R.string.text_drug_type_dewormer

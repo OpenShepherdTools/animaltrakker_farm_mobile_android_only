@@ -6,8 +6,6 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 enum class WorkflowOption : Parcelable {
     DRUG,
-    VACCINE,
-    DEWORMER,
     CHECK_HOOVES,
     CHECK_HORNS,
     SHOE,

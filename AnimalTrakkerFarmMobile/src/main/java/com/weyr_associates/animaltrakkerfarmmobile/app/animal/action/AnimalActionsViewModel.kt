@@ -72,7 +72,7 @@ class AnimalActionsViewModel(
     ) : Event
 
     data class AddDrugConfigurationEvent(
-        val drugTypeId: EntityId,
+        val drugTypeId: EntityId?,
         val excludedDrugIds: Set<EntityId>
     ) : Event
 
@@ -196,7 +196,7 @@ class AnimalActionsViewModel(
         dataSaved,
         actions
     ) { animalInfoState, isUpdatingDatabase, dataSaved, actionSet ->
-        val actionSetIsConfigured = actionSet?.isAnimalCareConfigured ?: false
+        val actionSetIsConfigured = actionSet?.isConfigured ?: false
         val animalInfoLoaded = animalInfoState is Loaded
         val hasCompletedVaccines = actionSet?.vaccines?.any { it.isComplete } ?: false
         val hasCompletedDewormers = actionSet?.dewormers?.any { it.isComplete } ?: false
@@ -313,7 +313,7 @@ class AnimalActionsViewModel(
         }
     }
 
-    fun onConfigureDrugAction(drugTypeId: EntityId) {
+    fun onConfigureDrugAction(drugTypeId: EntityId?) {
         val excludedDrugIds = collectExcludedDrugIdsForDrugType(drugTypeId)
         viewModelScope.launch {
             eventsChannel.send(
@@ -365,11 +365,8 @@ class AnimalActionsViewModel(
 
     fun onConfigureWorkflowOption(workflowOption: WorkflowOption) {
         when (workflowOption) {
-            WorkflowOption.VACCINE -> {
-                onConfigureDrugAction(DrugType.ID_VACCINE)
-            }
-            WorkflowOption.DEWORMER -> {
-                onConfigureDrugAction(DrugType.ID_DEWORMER)
+            WorkflowOption.DRUG -> {
+                onConfigureDrugAction(null)
             }
             WorkflowOption.CHECK_HOOVES,
                 WorkflowOption.CHECK_HORNS,
@@ -557,7 +554,7 @@ class AnimalActionsViewModel(
 
     private fun AnimalBasicInfo?.canBeWeaned(): Boolean = this == null || !isWeaned
 
-    private fun collectExcludedDrugIdsForDrugType(drugTypeId: EntityId): Set<EntityId> {
+    private fun collectExcludedDrugIdsForDrugType(drugTypeId: EntityId?): Set<EntityId> {
         return when (drugTypeId) {
             DrugType.ID_VACCINE -> actions.value?.vaccines
             DrugType.ID_DEWORMER -> actions.value?.dewormers

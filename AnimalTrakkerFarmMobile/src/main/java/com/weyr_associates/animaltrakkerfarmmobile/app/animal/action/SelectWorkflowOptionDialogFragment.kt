@@ -72,8 +72,6 @@ private class SelectWorkflowOptionDisplayTextProvider(context: Context) : ItemDi
         return appContext.getString(
             when (item) {
                 WorkflowOption.DRUG -> R.string.text_select_workflow_option_drug
-                WorkflowOption.VACCINE -> R.string.text_select_workflow_option_vaccine
-                WorkflowOption.DEWORMER -> R.string.text_select_workflow_option_dewormer
                 WorkflowOption.CHECK_HOOVES -> R.string.text_select_workflow_option_check_hooves
                 WorkflowOption.CHECK_HORNS -> R.string.text_select_workflow_option_check_horns
                 WorkflowOption.SHOE -> R.string.text_select_workflow_option_shoeing
