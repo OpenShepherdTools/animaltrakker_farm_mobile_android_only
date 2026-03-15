@@ -21,6 +21,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActio
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.GENERAL_ANIMAL_CARE
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.OPEN_WORK_FLOW
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.VACCINES_AND_DEWORMERS
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.alert.AddAlertAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.ConfigureAnimalCare
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.EditHoofCheck
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
@@ -143,6 +144,14 @@ class AnimalActionsActivity : AppCompatActivity() {
 
     private val editDrugActionLauncher = registerForActivityResult(ConfigureDrugAction.EditContract()) { result ->
         result?.let { viewModel.onDrugActionConfigurationEdited(it.actionId, it.configuration) }
+    }
+
+    private val configureAddAlertConfigurationLauncher = registerForActivityResult(AddAnimalAlert.ConfigureContract()) { result ->
+        if (result != null) { viewModel.onAddAlertActionConfigured(result) }
+    }
+
+    private val editAddAlertConfigurationLauncher = registerForActivityResult(AddAnimalAlert.EditConfigurationContract()) { result ->
+        if (result != null) { viewModel.onAddAlertActionConfigurationEdited(result.actionId, result.configuration) }
     }
 
     private val editHoofCheckLauncher = registerForActivityResult(EditHoofCheck.Contract()) { result ->
@@ -360,6 +369,7 @@ class AnimalActionsActivity : AppCompatActivity() {
             is WeightAction -> showWeightActionMenuBottomSheet(action)
             is HoofCheckAction -> showHoofCheckActionMenuBottomSheet(action)
             is HornCheckAction -> showHornCheckActionMenuBottomSheet(action)
+            is AddAlertAction -> showAddAlertActionMenuBottomSheet(action)
             else -> showGeneralActionMenuBottomSheet(action)
         }
     }
@@ -461,6 +471,27 @@ class AnimalActionsActivity : AppCompatActivity() {
         }.show()
     }
 
+    private fun showAddAlertActionMenuBottomSheet(action: AddAlertAction) {
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = getString(R.string.text_add_alert),
+            subtitle = action.configuration.alertText,
+            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.EDIT -> {
+                    viewModel.onEditAddAlertAction(action)
+                }
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(action)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(action)
+                }
+            }
+        }.show()
+    }
+
     private fun showGeneralActionMenuBottomSheet(action: AnimalAction) {
         AnimalActionMenuBottomSheetDialog(
             this,
@@ -525,6 +556,14 @@ class AnimalActionsActivity : AppCompatActivity() {
                         event.excludedDrugIds,
                         animalActionsFeature == OPEN_WORK_FLOW
                     )
+                )
+            }
+            is AnimalActionsViewModel.AddAlertConfigurationEvent -> {
+                configureAddAlertConfigurationLauncher.launch(Unit)
+            }
+            is AnimalActionsViewModel.EditAlertConfigurationEvent -> {
+                editAddAlertConfigurationLauncher.launch(
+                    AddAnimalAlert.EditConfigRequest(event.actionId, event.configuration)
                 )
             }
             AnimalActionsViewModel.UpdateDatabaseEvent.Success -> {

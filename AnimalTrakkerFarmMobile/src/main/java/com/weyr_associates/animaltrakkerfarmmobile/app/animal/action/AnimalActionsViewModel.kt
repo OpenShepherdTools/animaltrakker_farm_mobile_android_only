@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.alert.AddAlertAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.AnimalCareConfiguration
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
@@ -32,6 +33,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.HoofCheck
 import com.weyr_associates.animaltrakkerfarmmobile.model.HornCheck
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -82,6 +84,13 @@ class AnimalActionsViewModel(
         val excludedDrugIds: Set<EntityId>
     ) : Event
 
+    data object AddAlertConfigurationEvent : Event
+
+    data class EditAlertConfigurationEvent(
+        val actionId: UUID,
+        val configuration: AddAlertAction.Configuration
+    ) : Event
+
     sealed interface UpdateDatabaseEvent : Event {
         data object Success : UpdateDatabaseEvent
         data object AnimalDoesNotExist : UpdateDatabaseEvent
@@ -115,6 +124,7 @@ class AnimalActionsViewModel(
     val animalInfo = animalInfoState.map { it.takeAs<Loaded>()?.animalBasicInfo }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val animalWeight = animalInfoState.flatMapConcat {
         flow {
             emit(null)
@@ -166,6 +176,9 @@ class AnimalActionsViewModel(
         val canClearOtherDrugs = actionSet?.otherDrugs
             ?.any { it.isComplete != it.configuration.autoApplyDrug } ?: false
         val canClearAnyDrugs = canClearVaccines || canClearDewormers || canClearOtherDrugs
+        val canClearAlerts = actionSet?.alerts?.any {
+            it.isComplete != it.configuration.shouldAutomaticallyAdd
+        } ?: false
         val canClearWeight = actionSet?.weight?.isComplete ?: false
         val canClearHooves = actionSet?.hoofCheck?.isComplete ?: false
         val canClearHorns = actionSet?.hornCheck?.isComplete ?: false
@@ -174,7 +187,7 @@ class AnimalActionsViewModel(
         val canClearWeaning = actionSet?.weaning?.isComplete ?: false
         val canClearAnyData = canClearAnyDrugs || canClearWeight ||
                 canClearHooves || canClearHorns || canClearShoeing ||
-                canClearShearing || canClearWeaning
+                canClearShearing || canClearWeaning || canClearAlerts
         actionSetIsConfigured && canClearAnyData
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
@@ -201,6 +214,7 @@ class AnimalActionsViewModel(
         val hasCompletedVaccines = actionSet?.vaccines?.any { it.isComplete } ?: false
         val hasCompletedDewormers = actionSet?.dewormers?.any { it.isComplete } ?: false
         val hasCompletedOtherDrugs = actionSet?.otherDrugs?.any { it.isComplete } ?: false
+        val hasAlertsToAdd = actionSet?.alerts?.any { it.isComplete } ?: false
         val hasCompletedHoofCheck = actionSet?.hoofCheck?.isComplete ?: false
         val hasCompletedHornCheck = actionSet?.hornCheck?.isComplete ?: false
         val hasCompletedShoeing = actionSet?.shoeing?.isComplete ?: false
@@ -211,7 +225,8 @@ class AnimalActionsViewModel(
                 hasCompletedShoeing || hasCompletedShearing || hasCompletedWeaning ||
                 hasCompletedWeight
         !dataSaved && !isUpdatingDatabase && animalInfoLoaded && actionSetIsConfigured &&
-                (hasCompletedVaccines || hasCompletedDewormers || hasCompletedOtherDrugs || hasCompletedAnimalCare)
+                (hasCompletedVaccines || hasCompletedDewormers || hasCompletedOtherDrugs ||
+                        hasCompletedAnimalCare || hasAlertsToAdd)
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     init {
@@ -363,6 +378,36 @@ class AnimalActionsViewModel(
         _actions.update { it?.removeDrugAction(drugAction) }
     }
 
+    fun onAddAlertActionConfigured(configuration: AddAlertAction.Configuration) {
+        _actions.update {
+            it?.addAddAlertAction(configuration)
+        }
+    }
+
+    fun onEditAddAlertAction(addAlertAction: AddAlertAction) {
+        _actions.value?.let {
+            if (it.alerts.contains(addAlertAction)) {
+                viewModelScope.launch {
+                    eventsChannel.send(
+                        EditAlertConfigurationEvent(
+                            addAlertAction.actionId,
+                            addAlertAction.configuration
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    fun onAddAlertActionConfigurationEdited(actionId: UUID, configuration: AddAlertAction.Configuration) {
+        _actions.update {
+            it?.updateAddAlertAction(
+                actionId,
+                configuration
+            )
+        }
+    }
+
     fun onConfigureWorkflowOption(workflowOption: WorkflowOption) {
         when (workflowOption) {
             WorkflowOption.DRUG -> {
@@ -375,6 +420,12 @@ class AnimalActionsViewModel(
                 WorkflowOption.WEAN,
                 WorkflowOption.WEIGH -> {
                 onAnimalCareWorkflowOptionConfigured(workflowOption)
+            }
+
+            WorkflowOption.ALERT -> {
+                viewModelScope.launch {
+                    eventsChannel.send(AddAlertConfigurationEvent)
+                }
             }
             else -> Unit
         }
@@ -409,6 +460,11 @@ class AnimalActionsViewModel(
                             isComplete = canBeWeaned && !action.isComplete
                         )
                     )
+                }
+            }
+            is AddAlertAction -> {
+                _actions.update { actionSet ->
+                    actionSet?.markShouldAddAlertForAction(action, !action.shouldAddAlert)
                 }
             }
         }
@@ -469,6 +525,11 @@ class AnimalActionsViewModel(
                     it?.copy(weight = it.weight?.copy(weight = null))
                 }
             }
+            is AddAlertAction -> {
+                _actions.update {
+                    it?.markShouldAddAlertForAction(action, action.configuration.shouldAutomaticallyAdd)
+                }
+            }
         }
     }
 
@@ -507,6 +568,11 @@ class AnimalActionsViewModel(
             is WeightAction -> {
                 _actions.update {
                     it?.copy(weight = null)
+                }
+            }
+            is AddAlertAction -> {
+                _actions.update {
+                    it?.removeAddAlertAction(action)
                 }
             }
         }

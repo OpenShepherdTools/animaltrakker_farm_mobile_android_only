@@ -58,6 +58,8 @@ class TrackAnimalActions(
                 actions.dewormers.filter { it.isActionable && it.isComplete } +
                 actions.otherDrugs.filter { it.isActionable && it.isComplete }
 
+        val alertsToAdd = actions.alerts.filter { it.shouldAddAlert }
+
         val weightAction = actions.weight
         val hoovesAction = actions.hoofCheck
         val hornsAction = actions.hornCheck
@@ -66,6 +68,7 @@ class TrackAnimalActions(
         val weanAction = actions.weaning
 
         val hasCompletedActions = completedDrugActions.isNotEmpty() ||
+                alertsToAdd.isNotEmpty() ||
                 weightAction?.isComplete ?: false ||
                 hoovesAction?.isComplete ?: false ||
                 hornsAction?.isComplete ?: false ||
@@ -173,6 +176,11 @@ class TrackAnimalActions(
                         }
                         drugWithdrawals.forEach { drugWithdrawal ->
                             animalRepository.addDrugWithdrawalAlertForAnimal(animalId, drugWithdrawal, timeStamp)
+                        }
+                    }
+                    if (alertsToAdd.isNotEmpty()) {
+                        alertsToAdd.forEach { addAlertAction ->
+                            animalRepository.addAlertForAnimal(animalId, addAlertAction.configuration.alertText, timeStamp)
                         }
                     }
                     if (weightAction != null && weightAction.isComplete && weightAction.weight != null) {

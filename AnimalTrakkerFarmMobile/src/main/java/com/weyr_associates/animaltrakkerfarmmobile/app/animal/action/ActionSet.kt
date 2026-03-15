@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.alert.AddAlertAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.ShearAction
@@ -7,7 +8,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.S
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
-import com.weyr_associates.animaltrakkerfarmmobile.model.DrugApplicationInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import java.util.UUID
@@ -23,7 +23,8 @@ data class ActionSet(
     val hornCheck: HornCheckAction? = null,
     val shoeing: ShoeAction? = null,
     val weaning: WeanAction? = null,
-    val shearing: ShearAction? = null
+    val shearing: ShearAction? = null,
+    val alerts: List<AddAlertAction> = emptyList()
 ) {
     companion object {
         const val MAX_NUM_DEWORMERS = 4
@@ -49,7 +50,8 @@ data class ActionSet(
                 hornCheck != null ||
                 shoeing != null ||
                 shearing != null ||
-                weaning != null
+                weaning != null ||
+                alerts.isNotEmpty()
 
     val isAnimalCareConfigured: Boolean
         get() = weight != null ||
@@ -126,17 +128,52 @@ data class ActionSet(
         }
     }
 
+    fun addAddAlertAction(configuration: AddAlertAction.Configuration): ActionSet {
+        return copy(alerts = alerts + AddAlertAction(configuration))
+    }
+
+    fun updateAddAlertAction(
+        actionId: UUID,
+        configuration: AddAlertAction.Configuration
+    ): ActionSet {
+        return copy(alerts = this.alerts.toMutableList().apply {
+            replaceAll { addAlertAction ->
+                if (addAlertAction.actionId != actionId) {
+                    addAlertAction
+                } else {
+                    addAlertAction.copy(configuration = configuration)
+                }
+            }
+        }.toList())
+    }
+
+    fun removeAddAlertAction(addAlertAction: AddAlertAction): ActionSet {
+        return copy(alerts = alerts.toMutableList().apply {
+            removeIf { it.actionId == addAlertAction.actionId }
+        }.toList())
+    }
+
+    fun markShouldAddAlertForAction(addAlertAction: AddAlertAction, shouldAddAlert: Boolean): ActionSet {
+        val index = alerts.indexOfFirst { it.actionId == addAlertAction.actionId }
+        return if (index != -1) {
+            copy(alerts = alerts.toMutableList().apply {
+                this[index] = this[index].copy(shouldAddAlert = shouldAddAlert)
+            }.toList())
+        } else this
+    }
+
     fun resetAllActions(): ActionSet {
         return copy(
-            vaccines = vaccines.reset(),
-            dewormers = dewormers.reset(),
-            otherDrugs = otherDrugs.reset(),
+            vaccines = vaccines.resetDrugActions(),
+            dewormers = dewormers.resetDrugActions(),
+            otherDrugs = otherDrugs.resetDrugActions(),
             weight = weight?.copy(weight = null),
             hoofCheck = hoofCheck?.copy(hoofCheck = null),
             hornCheck = hornCheck?.copy(hornCheck = null),
             shoeing = shoeing?.copy(isComplete = false),
             shearing = shearing?.copy(isComplete = false),
-            weaning = weaning?.copy(isComplete = false)
+            weaning = weaning?.copy(isComplete = false),
+            alerts = alerts.resetAddAlertActions()
         )
     }
 
@@ -217,7 +254,7 @@ data class ActionSet(
         }
     }
 
-    private fun List<DrugAction>.reset(): List<DrugAction> {
+    private fun List<DrugAction>.resetDrugActions(): List<DrugAction> {
         val visitedDrugIds = mutableMapOf<EntityId, Boolean>()
         forEach { drugAction ->
             val drugId = drugAction.configuration.drugApplicationInfo.drugId
@@ -227,6 +264,10 @@ data class ActionSet(
             val isMultipleOfSameDrug = visitedDrugIds[it.configuration.drugApplicationInfo.drugId] == true
             it.reset(isApplied = if (isMultipleOfSameDrug) false else null)
         }
+    }
+
+    private fun List<AddAlertAction>.resetAddAlertActions(): List<AddAlertAction> {
+        return map { it.reset() }
     }
 
     private fun drugActionsForDrug(drugTypeId: EntityId): List<DrugAction> = when (drugTypeId) {

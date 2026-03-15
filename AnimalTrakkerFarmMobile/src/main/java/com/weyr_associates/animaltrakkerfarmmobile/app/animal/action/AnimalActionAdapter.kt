@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.AsyncListDiffer
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.alert.AddAlertAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.ShearAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.ShoeAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
@@ -36,6 +37,7 @@ class AnimalActionAdapter(
         private const val VIEW_TYPE_WEAN_ACTION = 4
         private const val VIEW_TYPE_SHOE_ACTION = 5
         private const val VIEW_TYPE_SHEAR_ACTION = 6
+        private const val VIEW_TYPE_ADD_ALERT_ACTION = 7
 
         private val ITEM_CALLBACK = object : DiffUtil.ItemCallback<AnimalAction>() {
             override fun areItemsTheSame(oldItem: AnimalAction, newItem: AnimalAction): Boolean {
@@ -55,7 +57,7 @@ class AnimalActionAdapter(
         val listToSubmit = actionSet?.let {
             it.vaccines + it.dewormers + it.otherDrugs +
                     it.hoofCheck + it.hornCheck + it.weaning +
-                    it.shoeing + it.shearing + it.weight
+                    it.shoeing + it.shearing + it.weight + it.alerts
         }?.filterNotNull() ?: emptyList()
         asyncListDiffer.submitList(listToSubmit, callback)
     }
@@ -73,6 +75,7 @@ class AnimalActionAdapter(
             is ShoeAction -> VIEW_TYPE_SHOE_ACTION
             is ShearAction -> VIEW_TYPE_SHEAR_ACTION
             is WeanAction -> VIEW_TYPE_WEAN_ACTION
+            is AddAlertAction -> VIEW_TYPE_ADD_ALERT_ACTION
             else -> throw IllegalStateException("Unsupported action type.")
         }
     }
@@ -116,6 +119,11 @@ class AnimalActionAdapter(
                 onActionActivated = onActionActivated,
                 onActionMenuActivated = onActionMenuActivated
             )
+            VIEW_TYPE_ADD_ALERT_ACTION -> AddAlertActionViewHolder(
+                binding = ItemAnimalActionCheckoffBinding.inflate(layoutInflater),
+                onActionActivated = onActionActivated,
+                onActionMenuActivated = onActionMenuActivated
+            )
             else -> throw IllegalStateException("Unknown View Type")
         }
     }
@@ -155,6 +163,11 @@ class AnimalActionAdapter(
             VIEW_TYPE_WEAN_ACTION -> holder.takeAs<WeanActionViewHolder>()?.let { weanActionVH ->
                 asyncListDiffer.currentList[position]?.takeAs<WeanAction>()?.let { weanAction ->
                     weanActionVH.bind(weanAction)
+                }
+            }
+            VIEW_TYPE_ADD_ALERT_ACTION -> holder.takeAs<AddAlertActionViewHolder>()?.let { addAlertActionVH ->
+                asyncListDiffer.currentList[position]?.takeAs<AddAlertAction>()?.let { addAlertAction ->
+                    addAlertActionVH.bind(addAlertAction)
                 }
             }
         }
