@@ -14,6 +14,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.MenuOption
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionCheckoffBinding
@@ -38,6 +39,7 @@ class AnimalActionAdapter(
         private const val VIEW_TYPE_SHOE_ACTION = 5
         private const val VIEW_TYPE_SHEAR_ACTION = 6
         private const val VIEW_TYPE_ADD_ALERT_ACTION = 7
+        private const val VIEW_TYPE_TAKE_NOTES_ACTION = 8
 
         private val ITEM_CALLBACK = object : DiffUtil.ItemCallback<AnimalAction>() {
             override fun areItemsTheSame(oldItem: AnimalAction, newItem: AnimalAction): Boolean {
@@ -57,7 +59,7 @@ class AnimalActionAdapter(
         val listToSubmit = actionSet?.let {
             it.vaccines + it.dewormers + it.otherDrugs +
                     it.hoofCheck + it.hornCheck + it.weaning +
-                    it.shoeing + it.shearing + it.weight + it.alerts
+                    it.shoeing + it.shearing + it.weight + it.alerts + it.notes
         }?.filterNotNull() ?: emptyList()
         asyncListDiffer.submitList(listToSubmit, callback)
     }
@@ -76,6 +78,7 @@ class AnimalActionAdapter(
             is ShearAction -> VIEW_TYPE_SHEAR_ACTION
             is WeanAction -> VIEW_TYPE_WEAN_ACTION
             is AddAlertAction -> VIEW_TYPE_ADD_ALERT_ACTION
+            is TakeNotesAction -> VIEW_TYPE_TAKE_NOTES_ACTION
             else -> throw IllegalStateException("Unsupported action type.")
         }
     }
@@ -124,6 +127,11 @@ class AnimalActionAdapter(
                 onActionActivated = onActionActivated,
                 onActionMenuActivated = onActionMenuActivated
             )
+            VIEW_TYPE_TAKE_NOTES_ACTION -> TakeNotesActionViewHolder(
+                binding = ItemAnimalActionCheckoffBinding.inflate(layoutInflater),
+                onActionActivated = onActionActivated,
+                onActionMenuActivated = onActionMenuActivated
+            )
             else -> throw IllegalStateException("Unknown View Type")
         }
     }
@@ -168,6 +176,11 @@ class AnimalActionAdapter(
             VIEW_TYPE_ADD_ALERT_ACTION -> holder.takeAs<AddAlertActionViewHolder>()?.let { addAlertActionVH ->
                 asyncListDiffer.currentList[position]?.takeAs<AddAlertAction>()?.let { addAlertAction ->
                     addAlertActionVH.bind(addAlertAction)
+                }
+            }
+            VIEW_TYPE_TAKE_NOTES_ACTION -> holder.takeAs<TakeNotesActionViewHolder>()?.let { takeNotesActionVH ->
+                asyncListDiffer.currentList[position]?.takeAs<TakeNotesAction>()?.let { takeNotesAction ->
+                    takeNotesActionVH.bind(takeNotesAction)
                 }
             }
         }

@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.ShoeAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
@@ -24,7 +25,8 @@ data class ActionSet(
     val shoeing: ShoeAction? = null,
     val weaning: WeanAction? = null,
     val shearing: ShearAction? = null,
-    val alerts: List<AddAlertAction> = emptyList()
+    val alerts: List<AddAlertAction> = emptyList(),
+    val notes: List<TakeNotesAction> = emptyList()
 ) {
     companion object {
         const val MAX_NUM_DEWORMERS = 4
@@ -51,7 +53,8 @@ data class ActionSet(
                 shoeing != null ||
                 shearing != null ||
                 weaning != null ||
-                alerts.isNotEmpty()
+                alerts.isNotEmpty() ||
+                notes.isNotEmpty()
 
     val isAnimalCareConfigured: Boolean
         get() = weight != null ||
@@ -162,6 +165,37 @@ data class ActionSet(
         } else this
     }
 
+    fun addTakeNotesAction(configuration: TakeNotesAction.Configuration): ActionSet {
+        return copy(notes = this.notes + TakeNotesAction(configuration))
+    }
+
+    fun updateTakeNotesAction(actionId: UUID, configuration: TakeNotesAction.Configuration): ActionSet {
+        return copy(notes = this.notes.toMutableList().apply {
+            replaceAll { takeNotesAction ->
+                if (takeNotesAction.actionId != actionId) {
+                    takeNotesAction
+                } else {
+                    takeNotesAction.copy(configuration = configuration)
+                }
+            }
+        }.toList())
+    }
+
+    fun removeTakeNotesAction(takeNotesAction: TakeNotesAction): ActionSet {
+        return copy(notes = notes.toMutableList().apply {
+            removeIf { it.actionId == takeNotesAction.actionId }
+        }.toList())
+    }
+
+    fun markShouldTakeNotesForAction(takeNotesAction: TakeNotesAction, shouldTakeNotes: Boolean): ActionSet {
+        val index = notes.indexOfFirst { it.actionId == takeNotesAction.actionId }
+        return if (index != -1) {
+            copy(notes = notes.toMutableList().apply {
+                this[index] = this[index].copy(shouldTakeNotes = shouldTakeNotes)
+            }.toList())
+        } else this
+    }
+
     fun resetAllActions(): ActionSet {
         return copy(
             vaccines = vaccines.resetDrugActions(),
@@ -173,7 +207,8 @@ data class ActionSet(
             shoeing = shoeing?.copy(isComplete = false),
             shearing = shearing?.copy(isComplete = false),
             weaning = weaning?.copy(isComplete = false),
-            alerts = alerts.resetAddAlertActions()
+            alerts = alerts.resetAddAlertActions(),
+            notes = notes.resetAllNoteActions()
         )
     }
 
@@ -267,6 +302,10 @@ data class ActionSet(
     }
 
     private fun List<AddAlertAction>.resetAddAlertActions(): List<AddAlertAction> {
+        return map { it.reset() }
+    }
+
+    private fun List<TakeNotesAction>.resetAllNoteActions(): List<TakeNotesAction> {
         return map { it.reset() }
     }
 

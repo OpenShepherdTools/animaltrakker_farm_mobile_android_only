@@ -10,6 +10,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.ShoeAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.EmitsAnimalAlerts
@@ -86,9 +87,16 @@ class AnimalActionsViewModel(
 
     data object AddAlertConfigurationEvent : Event
 
+    data object TakeNotesConfigurationEvent : Event
+
     data class EditAlertConfigurationEvent(
         val actionId: UUID,
         val configuration: AddAlertAction.Configuration
+    ) : Event
+
+    data class EditTakeNotesConfigurationEvent(
+        val actionId: UUID,
+        val configuration: TakeNotesAction.Configuration
     ) : Event
 
     sealed interface UpdateDatabaseEvent : Event {
@@ -179,6 +187,9 @@ class AnimalActionsViewModel(
         val canClearAlerts = actionSet?.alerts?.any {
             it.isComplete != it.configuration.shouldAutomaticallyAdd
         } ?: false
+        val canClearNotes = actionSet?.notes?.any {
+            it.isComplete != it.configuration.shouldAutomaticallyTake
+        } ?: false
         val canClearWeight = actionSet?.weight?.isComplete ?: false
         val canClearHooves = actionSet?.hoofCheck?.isComplete ?: false
         val canClearHorns = actionSet?.hornCheck?.isComplete ?: false
@@ -187,7 +198,8 @@ class AnimalActionsViewModel(
         val canClearWeaning = actionSet?.weaning?.isComplete ?: false
         val canClearAnyData = canClearAnyDrugs || canClearWeight ||
                 canClearHooves || canClearHorns || canClearShoeing ||
-                canClearShearing || canClearWeaning || canClearAlerts
+                canClearShearing || canClearWeaning || canClearAlerts ||
+                canClearNotes
         actionSetIsConfigured && canClearAnyData
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
@@ -215,6 +227,7 @@ class AnimalActionsViewModel(
         val hasCompletedDewormers = actionSet?.dewormers?.any { it.isComplete } ?: false
         val hasCompletedOtherDrugs = actionSet?.otherDrugs?.any { it.isComplete } ?: false
         val hasAlertsToAdd = actionSet?.alerts?.any { it.isComplete } ?: false
+        val hasNotesToAdd = actionSet?.notes?.any { it.isComplete } ?: false
         val hasCompletedHoofCheck = actionSet?.hoofCheck?.isComplete ?: false
         val hasCompletedHornCheck = actionSet?.hornCheck?.isComplete ?: false
         val hasCompletedShoeing = actionSet?.shoeing?.isComplete ?: false
@@ -226,7 +239,7 @@ class AnimalActionsViewModel(
                 hasCompletedWeight
         !dataSaved && !isUpdatingDatabase && animalInfoLoaded && actionSetIsConfigured &&
                 (hasCompletedVaccines || hasCompletedDewormers || hasCompletedOtherDrugs ||
-                        hasCompletedAnimalCare || hasAlertsToAdd)
+                        hasCompletedAnimalCare || hasAlertsToAdd || hasNotesToAdd)
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     init {
@@ -408,6 +421,33 @@ class AnimalActionsViewModel(
         }
     }
 
+    fun onTakeNotesActionConfigured(configuration: TakeNotesAction.Configuration) {
+        _actions.update {
+            it?.addTakeNotesAction(configuration)
+        }
+    }
+
+    fun onEditTakeNotesAction(takeNotesAction: TakeNotesAction) {
+        _actions.value?.let {
+            if (it.notes.contains(takeNotesAction)) {
+                viewModelScope.launch {
+                    eventsChannel.send(
+                        EditTakeNotesConfigurationEvent(
+                            takeNotesAction.actionId,
+                            takeNotesAction.configuration
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    fun onTakeNotesActionConfigurationEdited(actionId: UUID, configuration: TakeNotesAction.Configuration) {
+        _actions.update {
+            it?.updateTakeNotesAction(actionId, configuration)
+        }
+    }
+
     fun onConfigureWorkflowOption(workflowOption: WorkflowOption) {
         when (workflowOption) {
             WorkflowOption.DRUG -> {
@@ -421,10 +461,14 @@ class AnimalActionsViewModel(
                 WorkflowOption.WEIGH -> {
                 onAnimalCareWorkflowOptionConfigured(workflowOption)
             }
-
             WorkflowOption.ALERT -> {
                 viewModelScope.launch {
                     eventsChannel.send(AddAlertConfigurationEvent)
+                }
+            }
+            WorkflowOption.NOTE -> {
+                viewModelScope.launch {
+                    eventsChannel.send(TakeNotesConfigurationEvent)
                 }
             }
             else -> Unit
@@ -465,6 +509,11 @@ class AnimalActionsViewModel(
             is AddAlertAction -> {
                 _actions.update { actionSet ->
                     actionSet?.markShouldAddAlertForAction(action, !action.shouldAddAlert)
+                }
+            }
+            is TakeNotesAction -> {
+                _actions.update { actionSet ->
+                    actionSet?.markShouldTakeNotesForAction(action, !action.shouldTakeNotes)
                 }
             }
         }
@@ -530,6 +579,11 @@ class AnimalActionsViewModel(
                     it?.markShouldAddAlertForAction(action, action.configuration.shouldAutomaticallyAdd)
                 }
             }
+            is TakeNotesAction -> {
+                _actions.update {
+                    it?.markShouldTakeNotesForAction(action, action.configuration.shouldAutomaticallyTake)
+                }
+            }
         }
     }
 
@@ -573,6 +627,11 @@ class AnimalActionsViewModel(
             is AddAlertAction -> {
                 _actions.update {
                     it?.removeAddAlertAction(action)
+                }
+            }
+            is TakeNotesAction -> {
+                _actions.update {
+                    it?.removeTakeNotesAction(action)
                 }
             }
         }

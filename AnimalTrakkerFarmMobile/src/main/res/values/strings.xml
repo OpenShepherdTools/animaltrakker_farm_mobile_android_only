@@ -753,9 +753,12 @@
     <string name="text_select_workflow_option_shearing">Shearing</string>
     <string name="text_select_workflow_option_weaning">Weaning</string>
     <string name="text_select_workflow_option_weighing">Weighing</string>
-    <string name="text_select_workflow_option_take_notes">Take Note(s)</string>
+    <string name="text_select_workflow_option_take_notes">Take Notes</string>
     <string name="text_select_workflow_option_add_alert">Add Alert</string>
     <string name="title_configure_animal_alert">Configure Animal Alert</string>
     <string name="text_add_alert">Add Alert</string>
     <string name="text_animal_action_auto_select_add_alert">Auto select to add alert</string>
+    <string name="text_take_notes">Take Notes</string>
+    <string name="text_animal_action_auto_select_take_notes">Auto select to take notes</string>
+    <string name="title_activity_take_notes_configuration">Configure Notes</string>
 </resources>

@@ -59,6 +59,7 @@ class TrackAnimalActions(
                 actions.otherDrugs.filter { it.isActionable && it.isComplete }
 
         val alertsToAdd = actions.alerts.filter { it.shouldAddAlert }
+        val notesToAdd = actions.notes.filter { it.shouldTakeNotes }
 
         val weightAction = actions.weight
         val hoovesAction = actions.hoofCheck
@@ -69,6 +70,7 @@ class TrackAnimalActions(
 
         val hasCompletedActions = completedDrugActions.isNotEmpty() ||
                 alertsToAdd.isNotEmpty() ||
+                notesToAdd.isNotEmpty() ||
                 weightAction?.isComplete ?: false ||
                 hoovesAction?.isComplete ?: false ||
                 hornsAction?.isComplete ?: false ||
@@ -181,6 +183,16 @@ class TrackAnimalActions(
                     if (alertsToAdd.isNotEmpty()) {
                         alertsToAdd.forEach { addAlertAction ->
                             animalRepository.addAlertForAnimal(animalId, addAlertAction.configuration.alertText, timeStamp)
+                        }
+                    }
+                    if (notesToAdd.isNotEmpty()) {
+                        notesToAdd.forEach { notesToAdd ->
+                            animalRepository.addNotesToAnimal(
+                                animalId,
+                                notesToAdd.configuration.customNote,
+                                notesToAdd.configuration.predefinedNotes.map { it.id },
+                                timeStamp
+                            )
                         }
                     }
                     if (weightAction != null && weightAction.isComplete && weightAction.weight != null) {

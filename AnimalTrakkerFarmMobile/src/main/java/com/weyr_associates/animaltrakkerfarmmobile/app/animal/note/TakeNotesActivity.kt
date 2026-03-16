@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.FragmentResultListener
 import androidx.lifecycle.Lifecycle
@@ -24,6 +25,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.observeOneTimeEvents
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityId
@@ -41,11 +43,11 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityTakeNotesBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemPredefinedNoteBinding
-import com.weyr_associates.animaltrakkerfarmmobile.model.DefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.PredefinedNote
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class TakeNotesActivity : AppCompatActivity() {
 
@@ -57,6 +59,18 @@ class TakeNotesActivity : AppCompatActivity() {
             }
         }
 
+        fun newIntentToConfigure(context: Context) =
+            Intent(context, TakeNotesActivity::class.java).apply {
+                action = TakeNotes.ACTION_NEW_CONFIGURATION
+            }
+
+        fun newIntentToEditConfiguration(context: Context, actionId: UUID, configuration: TakeNotesAction.Configuration) =
+            Intent(context, TakeNotesActivity::class.java).apply {
+                action = TakeNotes.ACTION_EDIT_CONFIGURATION
+                putExtra(TakeNotes.EXTRA_ACTION_ID, actionId)
+                putExtra(TakeNotes.EXTRA_CONFIGURATION, configuration)
+            }
+
         private const val EXTRA_REPLACING_NOTE_ID = "EXTRA_REPLACING_NOTE_ID"
         private const val TAG_FRAGMENT_SELECT_NOTE = "TAG_FRAGMENT_SELECT_NOTE"
     }
@@ -65,13 +79,32 @@ class TakeNotesActivity : AppCompatActivity() {
         ActivityTakeNotesBinding.inflate(layoutInflater)
     }
 
+    private val actionIdExtra: UUID by lazy {
+        requireNotNull(intent.getSerializableExtra(TakeNotes.EXTRA_ACTION_ID)) as UUID
+    }
+
+    private val configurationExtra: TakeNotesAction.Configuration by lazy {
+        requireNotNull(intent.getParcelableExtra<TakeNotesAction.Configuration>(TakeNotes.EXTRA_CONFIGURATION))
+    }
+
     private val notesAdapter = PredefinedNoteAdapter(
         onUpdateNote = { id -> selectNoteToReplace(id) },
         onClearNote = { id -> clearNote(id) }
     )
 
-    private val viewModel by viewModels<TakeNotesViewModel>() {
-        ViewModelFactory(this)
+    private val viewModel by viewModels<TakeNotesViewModel> {
+        when (intent.action) {
+            TakeNotes.ACTION_EDIT_CONFIGURATION -> {
+                ViewModelFactory(
+                    this,
+                    configurationExtra.customNote,
+                    configurationExtra.predefinedNotes
+                )
+            }
+            else -> {
+                ViewModelFactory(this)
+            }
+        }
     }
 
     private val onNoteSelected = FragmentResultListener { _, result ->
@@ -93,6 +126,9 @@ class TakeNotesActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             binding.inputCustomNoteText.requestFocus()
         }
+        if (intent.action == TakeNotes.ACTION_NEW_CONFIGURATION || intent.action == TakeNotes.ACTION_EDIT_CONFIGURATION) {
+            title = getString(R.string.title_activity_take_notes_configuration)
+        }
         binding.buttonPanelTop.show(UI_CLEAR_DATA or UI_ACTION_UPDATE_DATABASE)
         binding.buttonPanelTop.clearDataButton.setOnClickListener {
             viewModel.clearData()
@@ -100,9 +136,20 @@ class TakeNotesActivity : AppCompatActivity() {
         binding.buttonPanelTop.mainActionButton.setOnClickListener {
             viewModel.saveData()
         }
+        binding.buttonConfigureNotes.setOnClickListener {
+            saveConfiguration()
+        }
+        binding.buttonPanelTop.isVisible = intent.action != TakeNotes.ACTION_NEW_CONFIGURATION &&
+                intent.action != TakeNotes.ACTION_EDIT_CONFIGURATION
+        binding.groupConfigurationControls.isVisible = intent.action == TakeNotes.ACTION_NEW_CONFIGURATION ||
+                intent.action == TakeNotes.ACTION_EDIT_CONFIGURATION
+        if (intent.action == TakeNotes.ACTION_EDIT_CONFIGURATION) {
+            binding.checkboxAutoSelectNotes.isChecked = configurationExtra.shouldAutomaticallyTake
+        }
         binding.buttonAddNote.setOnClickListener {
             addNewNote()
         }
+        binding.inputCustomNoteText.setText(viewModel.customNoteText)
         binding.inputCustomNoteText.addTextChangedListener {
             viewModel.customNoteText = it.toString()
         }
@@ -135,6 +182,7 @@ class TakeNotesActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.canSaveData.collectLatest { canSave ->
                     binding.buttonPanelTop.mainActionButton.isEnabled = canSave
+                    binding.buttonConfigureNotes.isEnabled = canSave
                 }
             }
         }
@@ -151,6 +199,37 @@ class TakeNotesActivity : AppCompatActivity() {
             this,
             onNoteSelected
         )
+    }
+
+    private fun saveConfiguration() {
+        when (intent.action) {
+            TakeNotes.ACTION_NEW_CONFIGURATION -> {
+                setResult(RESULT_OK, Intent().putExtra(
+                    TakeNotes.EXTRA_CONFIGURATION,
+                    TakeNotesAction.Configuration(
+                        customNote = binding.inputCustomNoteText.text?.toString()?.takeIf { it.isNotBlank() },
+                        predefinedNotes = viewModel.notes.value.items,
+                        shouldAutomaticallyTake = binding.checkboxAutoSelectNotes.isChecked
+                    )
+                ))
+                finish()
+            }
+            TakeNotes.ACTION_EDIT_CONFIGURATION -> {
+                setResult(RESULT_OK, Intent().apply {
+                    putExtra(TakeNotes.EXTRA_ACTION_ID, actionIdExtra)
+                    putExtra(
+                        TakeNotes.EXTRA_CONFIGURATION,
+                        TakeNotesAction.Configuration(
+                            customNote = binding.inputCustomNoteText.text?.toString()?.takeIf { it.isNotBlank() },
+                            predefinedNotes = viewModel.notes.value.items,
+                            shouldAutomaticallyTake = binding.checkboxAutoSelectNotes.isChecked
+                        )
+                    )
+                })
+                finish()
+            }
+            else -> Unit
+        }
     }
 
     private fun addNewNote() {
@@ -270,7 +349,11 @@ private class NoteSpacingDecoration(context: Context) : RecyclerView.ItemDecorat
     }
 }
 
-private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
+private class ViewModelFactory(
+    context: Context,
+    private val initCustomNote: String? = null,
+    private val initPredefinedNotes: List<PredefinedNote>? = null
+) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
 
@@ -286,7 +369,9 @@ private class ViewModelFactory(context: Context) : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 TakeNotesViewModel(
                     extras.createSavedStateHandle(),
-                    animalRepo
+                    animalRepo,
+                    initCustomNote,
+                    initPredefinedNotes
                 ) as T
             }
             else -> throw IllegalStateException("ViewModel of type ${modelClass.simpleName} not supported.")

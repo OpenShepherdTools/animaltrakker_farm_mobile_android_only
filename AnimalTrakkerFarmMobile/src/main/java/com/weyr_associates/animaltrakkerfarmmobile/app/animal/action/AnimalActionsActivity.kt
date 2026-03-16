@@ -34,12 +34,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.Config
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.AnimalActionMenuBottomSheetDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.MenuOption
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotes
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
@@ -152,6 +154,14 @@ class AnimalActionsActivity : AppCompatActivity() {
 
     private val editAddAlertConfigurationLauncher = registerForActivityResult(AddAnimalAlert.EditConfigurationContract()) { result ->
         if (result != null) { viewModel.onAddAlertActionConfigurationEdited(result.actionId, result.configuration) }
+    }
+
+    private val configureTakeNotesLauncher = registerForActivityResult(TakeNotes.NewConfigurationContract()) { result ->
+        if (result != null) { viewModel.onTakeNotesActionConfigured(result) }
+    }
+
+    private val editTakeNotesConfigurationLauncher = registerForActivityResult(TakeNotes.EditConfigurationContract()) { result ->
+        if (result != null) { viewModel.onTakeNotesActionConfigurationEdited(result.actionId, result.configuration) }
     }
 
     private val editHoofCheckLauncher = registerForActivityResult(EditHoofCheck.Contract()) { result ->
@@ -370,6 +380,7 @@ class AnimalActionsActivity : AppCompatActivity() {
             is HoofCheckAction -> showHoofCheckActionMenuBottomSheet(action)
             is HornCheckAction -> showHornCheckActionMenuBottomSheet(action)
             is AddAlertAction -> showAddAlertActionMenuBottomSheet(action)
+            is TakeNotesAction -> showTakeNotesActionMenuBottomSheet(action)
             else -> showGeneralActionMenuBottomSheet(action)
         }
     }
@@ -492,6 +503,28 @@ class AnimalActionsActivity : AppCompatActivity() {
         }.show()
     }
 
+    private fun showTakeNotesActionMenuBottomSheet(action: TakeNotesAction) {
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = getString(R.string.text_take_notes),
+            subtitle = action.configuration.customNote?.takeIf { it.isNotBlank() } ?:
+                action.configuration.predefinedNotes.joinToString { it.text },
+            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.EDIT -> {
+                    viewModel.onEditTakeNotesAction(action)
+                }
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(action)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(action)
+                }
+            }
+        }.show()
+    }
+
     private fun showGeneralActionMenuBottomSheet(action: AnimalAction) {
         AnimalActionMenuBottomSheetDialog(
             this,
@@ -564,6 +597,14 @@ class AnimalActionsActivity : AppCompatActivity() {
             is AnimalActionsViewModel.EditAlertConfigurationEvent -> {
                 editAddAlertConfigurationLauncher.launch(
                     AddAnimalAlert.EditConfigRequest(event.actionId, event.configuration)
+                )
+            }
+            is AnimalActionsViewModel.TakeNotesConfigurationEvent -> {
+                configureTakeNotesLauncher.launch(Unit)
+            }
+            is AnimalActionsViewModel.EditTakeNotesConfigurationEvent -> {
+                editTakeNotesConfigurationLauncher.launch(
+                    TakeNotes.EditConfigRequest(event.actionId, event.configuration)
                 )
             }
             AnimalActionsViewModel.UpdateDatabaseEvent.Success -> {
