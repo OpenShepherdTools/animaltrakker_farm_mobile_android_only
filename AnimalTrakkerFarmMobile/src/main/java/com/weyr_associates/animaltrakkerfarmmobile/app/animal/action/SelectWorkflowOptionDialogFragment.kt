@@ -80,6 +80,7 @@ private class SelectWorkflowOptionDisplayTextProvider(context: Context) : ItemDi
                 WorkflowOption.WEIGH -> R.string.text_select_workflow_option_weighing
                 WorkflowOption.NOTE -> R.string.text_select_workflow_option_take_notes
                 WorkflowOption.ALERT -> R.string.text_select_workflow_option_add_alert
+                WorkflowOption.TISSUE_SAMPLE -> R.string.text_select_workflow_option_tissue_sample
             }
         )
     }

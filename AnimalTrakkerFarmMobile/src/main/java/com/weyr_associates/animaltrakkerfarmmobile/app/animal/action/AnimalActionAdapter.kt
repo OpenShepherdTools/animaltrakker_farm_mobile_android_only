@@ -15,12 +15,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.MenuOption
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.TissueSampleAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionCheckoffBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionDrugBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionHoofCheckBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionHornCheckBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionTissueSampleBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalActionWeightBinding
 
 class AnimalActionAdapter(
@@ -40,6 +42,7 @@ class AnimalActionAdapter(
         private const val VIEW_TYPE_SHEAR_ACTION = 6
         private const val VIEW_TYPE_ADD_ALERT_ACTION = 7
         private const val VIEW_TYPE_TAKE_NOTES_ACTION = 8
+        private const val VIEW_TYPE_TISSUE_SAMPLE_ACTION = 9
 
         private val ITEM_CALLBACK = object : DiffUtil.ItemCallback<AnimalAction>() {
             override fun areItemsTheSame(oldItem: AnimalAction, newItem: AnimalAction): Boolean {
@@ -59,7 +62,9 @@ class AnimalActionAdapter(
         val listToSubmit = actionSet?.let {
             it.vaccines + it.dewormers + it.otherDrugs +
                     it.hoofCheck + it.hornCheck + it.weaning +
-                    it.shoeing + it.shearing + it.weight + it.alerts + it.notes
+                    it.shoeing + it.shearing + it.weight + it.alerts +
+                    it.notes + it.tissueSamples
+
         }?.filterNotNull() ?: emptyList()
         asyncListDiffer.submitList(listToSubmit, callback)
     }
@@ -79,6 +84,7 @@ class AnimalActionAdapter(
             is WeanAction -> VIEW_TYPE_WEAN_ACTION
             is AddAlertAction -> VIEW_TYPE_ADD_ALERT_ACTION
             is TakeNotesAction -> VIEW_TYPE_TAKE_NOTES_ACTION
+            is TissueSampleAction -> VIEW_TYPE_TISSUE_SAMPLE_ACTION
             else -> throw IllegalStateException("Unsupported action type.")
         }
     }
@@ -132,6 +138,12 @@ class AnimalActionAdapter(
                 onActionActivated = onActionActivated,
                 onActionMenuActivated = onActionMenuActivated
             )
+            VIEW_TYPE_TISSUE_SAMPLE_ACTION -> TissueSampleActionViewHolder(
+                binding = ItemAnimalActionTissueSampleBinding.inflate(layoutInflater),
+                onActionActivated = onActionActivated,
+                onActionMenuActivated = onActionMenuActivated,
+                onActionMenuOptionTriggered = onActionMenuOptionTriggered
+            )
             else -> throw IllegalStateException("Unknown View Type")
         }
     }
@@ -181,6 +193,11 @@ class AnimalActionAdapter(
             VIEW_TYPE_TAKE_NOTES_ACTION -> holder.takeAs<TakeNotesActionViewHolder>()?.let { takeNotesActionVH ->
                 asyncListDiffer.currentList[position]?.takeAs<TakeNotesAction>()?.let { takeNotesAction ->
                     takeNotesActionVH.bind(takeNotesAction)
+                }
+            }
+            VIEW_TYPE_TISSUE_SAMPLE_ACTION -> holder.takeAs<TissueSampleActionViewHolder>()?.let { tissueSampleActionVH ->
+                asyncListDiffer.currentList[position]?.takeAs<TissueSampleAction>()?.let { tissueSampleAction ->
+                    tissueSampleActionVH.bind(tissueSampleAction)
                 }
             }
         }

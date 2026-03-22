@@ -9,7 +9,6 @@ class TakeNotesActionViewHolder(
     private val binding: ItemAnimalActionCheckoffBinding,
     private val onActionActivated: (TakeNotesAction) -> Unit,
     private val onActionMenuActivated: (TakeNotesAction) -> Unit
-
 ) : AnimalActionViewHolder(binding.root) {
 
     fun bind(action: TakeNotesAction) {

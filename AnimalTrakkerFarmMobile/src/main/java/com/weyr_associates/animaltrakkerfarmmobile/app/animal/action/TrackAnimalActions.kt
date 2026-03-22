@@ -1,6 +1,8 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.TissueSampleAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.DrugRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
@@ -60,6 +62,7 @@ class TrackAnimalActions(
 
         val alertsToAdd = actions.alerts.filter { it.shouldAddAlert }
         val notesToAdd = actions.notes.filter { it.shouldTakeNotes }
+        val tissueSamplesToAdd = actions.tissueSamples.filter { it.isComplete }
 
         val weightAction = actions.weight
         val hoovesAction = actions.hoofCheck
@@ -71,6 +74,7 @@ class TrackAnimalActions(
         val hasCompletedActions = completedDrugActions.isNotEmpty() ||
                 alertsToAdd.isNotEmpty() ||
                 notesToAdd.isNotEmpty() ||
+                tissueSamplesToAdd.isNotEmpty() ||
                 weightAction?.isComplete ?: false ||
                 hoovesAction?.isComplete ?: false ||
                 hornsAction?.isComplete ?: false ||
@@ -191,6 +195,20 @@ class TrackAnimalActions(
                                 animalId,
                                 notesToAdd.configuration.customNote,
                                 notesToAdd.configuration.predefinedNotes.map { it.id },
+                                timeStamp
+                            )
+                        }
+                    }
+                    if (tissueSamplesToAdd.isNotEmpty()) {
+                        tissueSamplesToAdd.forEach { tissueSample ->
+                            animalRepository.addTissueTestForAnimal(
+                                animalId,
+                                tissueSample.configuration.type.id,
+                                tissueSample.configuration.container.id,
+                                tissueSample.sampleCollection.takeAs<TissueSampleAction.Collected>()?.containerId ?: "",
+                                tissueSample.sampleCollection.takeAs<TissueSampleAction.Collected>()?.expirationDate,
+                                tissueSample.configuration.test.id,
+                                tissueSample.configuration.laboratory.id,
                                 timeStamp
                             )
                         }

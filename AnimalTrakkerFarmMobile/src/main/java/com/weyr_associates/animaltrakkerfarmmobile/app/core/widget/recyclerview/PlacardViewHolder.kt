@@ -55,6 +55,16 @@ abstract class PlacardViewHolder(itemView: View) : RecyclerView.ViewHolder(itemV
             )
         )
     }
+
+    protected val backgroundDrawableBlocked: Drawable by lazy {
+        requireNotNull(
+            ContextCompat.getDrawable(
+                itemView.context,
+                R.drawable.background_placard_item_blocked
+            )
+        )
+    }
+
     protected val backgroundDrawableDisabled: Drawable by lazy {
         requireNotNull(
             ContextCompat.getDrawable(

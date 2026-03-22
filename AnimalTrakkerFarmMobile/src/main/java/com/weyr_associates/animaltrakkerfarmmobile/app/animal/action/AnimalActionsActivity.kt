@@ -35,6 +35,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAc
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.AnimalActionMenuBottomSheetDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.MenuOption
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.CollectTissueSampleData
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.ConfigureTissueSample
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.TissueSampleAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
@@ -48,6 +51,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelection
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.GridSpacerItemDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceConnection
+import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
+import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabel
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
@@ -58,6 +63,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalActionsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
@@ -164,6 +170,25 @@ class AnimalActionsActivity : AppCompatActivity() {
         if (result != null) { viewModel.onTakeNotesActionConfigurationEdited(result.actionId, result.configuration) }
     }
 
+    private val configureTissueSampleLauncher = registerForActivityResult(ConfigureTissueSample.ConfigureContract()) { result ->
+        if (result != null) { viewModel.onTissueSampleConfigured(result) }
+    }
+
+    private val editTissueSampleConfigurationLauncher = registerForActivityResult(ConfigureTissueSample.EditConfigurationContract()) { result ->
+        if (result != null) { viewModel.onTissueSampleConfigurationEdited(result.actionId, result.configuration) }
+    }
+
+    private val printLabelLauncher = registerForActivityResult(PrintLabel.Contract()) { result ->
+        if (result.success) {
+            startActivity(PrintLabel.newIntentToPrint(this, autoPrint))
+            viewModel.onTissueSampleLabelPrinted(result.identifier)
+        }
+    }
+
+    private val collectTissueSampleDataLauncher = registerForActivityResult(CollectTissueSampleData.CollectDataContract()) { result ->
+        if (result != null) { viewModel.onTissueSampleDataCollected(result.actionId, result.sampleCollection) }
+    }
+
     private val editHoofCheckLauncher = registerForActivityResult(EditHoofCheck.Contract()) { result ->
         if (result != null) { viewModel.onHoofCheckCompleted(result) }
     }
@@ -185,11 +210,14 @@ class AnimalActionsActivity : AppCompatActivity() {
     private var selectedDrugType: DrugType? = null
     private var selectedWorkflowOption: WorkflowOption? = null
 
+    private var autoPrint = false
+
     private data class ActionsUpdate(val isConfigured: Boolean, val actions: ActionSet?)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        loadPreferences()
         eidReaderConnection = EIDReaderConnection(this, lifecycle)
             .also { lifecycle.addObserver(it) }
         scaleDeviceConnection = ScaleDeviceConnection(this, lifecycle)
@@ -381,6 +409,7 @@ class AnimalActionsActivity : AppCompatActivity() {
             is HornCheckAction -> showHornCheckActionMenuBottomSheet(action)
             is AddAlertAction -> showAddAlertActionMenuBottomSheet(action)
             is TakeNotesAction -> showTakeNotesActionMenuBottomSheet(action)
+            is TissueSampleAction -> showTissueSampleActionMenuBottomSheet(action)
             else -> showGeneralActionMenuBottomSheet(action)
         }
     }
@@ -388,6 +417,9 @@ class AnimalActionsActivity : AppCompatActivity() {
     private fun onAnimalActionMenuOptionTriggered(action: AnimalAction, menuOption: MenuOption) {
         if (action is WeightAction && menuOption == MenuOption.EDIT) {
             showManualWeightEntryDialog(action)
+        }
+        else if (action is TissueSampleAction && menuOption == MenuOption.PRINT) {
+            viewModel.onPrintTissueSampleLabel(action)
         }
     }
 
@@ -430,6 +462,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                 MenuOption.DELETE -> {
                     viewModel.onRemoveAction(weightAction)
                 }
+                else -> Unit
             }
         }.show()
     }
@@ -457,6 +490,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                 MenuOption.DELETE -> {
                     viewModel.onRemoveAction(hoofCheckAction)
                 }
+                else -> Unit
             }
         }.show()
     }
@@ -478,6 +512,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                 MenuOption.DELETE -> {
                     viewModel.onRemoveAction(action)
                 }
+                else -> Unit
             }
         }.show()
     }
@@ -499,6 +534,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                 MenuOption.DELETE -> {
                     viewModel.onRemoveAction(action)
                 }
+                else -> Unit
             }
         }.show()
     }
@@ -514,6 +550,31 @@ class AnimalActionsActivity : AppCompatActivity() {
             when (menuOption) {
                 MenuOption.EDIT -> {
                     viewModel.onEditTakeNotesAction(action)
+                }
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(action)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(action)
+                }
+                else -> Unit
+            }
+        }.show()
+    }
+
+    private fun showTissueSampleActionMenuBottomSheet(action: TissueSampleAction) {
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = getString(R.string.text_take_notes),
+            subtitle = "${action.configuration.test.name}\n${action.configuration.laboratory.name}",
+            menuOptions = listOf(MenuOption.EDIT, MenuOption.PRINT, MenuOption.CLEAR, MenuOption.DELETE)
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.EDIT -> {
+                    viewModel.onEditTissueSampleConfiguration(action)
+                }
+                MenuOption.PRINT -> {
+                    viewModel.onPrintTissueSampleLabel(action)
                 }
                 MenuOption.CLEAR -> {
                     viewModel.onClearAction(action)
@@ -607,6 +668,35 @@ class AnimalActionsActivity : AppCompatActivity() {
                     TakeNotes.EditConfigRequest(event.actionId, event.configuration)
                 )
             }
+            is AnimalActionsViewModel.TissueSampleConfigurationEvent -> {
+                configureTissueSampleLauncher.launch(Unit)
+            }
+            is AnimalActionsViewModel.EditTissueSampleConfigurationEvent -> {
+                editTissueSampleConfigurationLauncher.launch(
+                    ConfigureTissueSample.EditConfigRequest(event.actionId, event.configuration)
+                )
+            }
+            is AnimalActionsViewModel.CollectTissueSampleDataEvent -> {
+                collectTissueSampleDataLauncher.launch(
+                    CollectTissueSampleData.Request(
+                        actionId = event.actionId,
+                        requireContainerId = event.configuration.requireContainerId,
+                        requireContainerExpDate = event.configuration.requireContainerExpDate,
+                        sampleCollection = event.sampleCollection)
+                )
+            }
+            is AnimalActionsViewModel.PrintTissueSampleLabelEvent -> {
+                printLabelLauncher.launch(
+                    PrintLabel.Request(
+                        identifier = event.actionId.toString(),
+                        printLabelData = event.printLabelData,
+                        autoPrint = autoPrint
+                    )
+                )
+            }
+            is AnimalActionsViewModel.PrintTissueSampleLabelError -> {
+                showEIDRequiredToPrintError()
+            }
             AnimalActionsViewModel.UpdateDatabaseEvent.Success -> {
                 Toast.makeText(
                     this,
@@ -668,6 +758,20 @@ class AnimalActionsActivity : AppCompatActivity() {
         }
     }
 
+    private fun loadPreferences() {
+        val preferences = android.preference.PreferenceManager.getDefaultSharedPreferences(baseContext)
+        autoPrint = preferences.getBoolean("autop", false)
+    }
+
+    private fun showEIDRequiredToPrintError() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_eid_required_to_print_label)
+            .setMessage(R.string.dialog_message_eid_required_to_print_label)
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
     private fun showExitConfirmationDialog() {
         AlertDialog.Builder(this)
             .setTitle(R.string.dialog_title_confirm_exit)
@@ -696,6 +800,13 @@ class AnimalActionsActivity : AppCompatActivity() {
                     val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
                         databaseHandler, ActiveDefaultSettings.from(appContext)
                     )
+                    val sharedPreferences = android.preference.PreferenceManager.getDefaultSharedPreferences(appContext)
+                    val activeDefSettings = ActiveDefaultSettings(sharedPreferences)
+                    val loadActiveDefaults = LoadActiveDefaultSettings(
+                        activeDefaultSettings = activeDefSettings,
+                        defaultSettingsRepo
+                    )
+                    val loadDefaultIdTypeIds = LoadDefaultIdTypeIds(loadActiveDefaults)
                     val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
                     val drugRepo = DrugRepositoryImpl(databaseHandler)
                     val unitsRepo = UnitOfMeasureRepositoryImpl(databaseHandler)
@@ -717,6 +828,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                         animalRepo = animalRepo,
                         unitsRepo = unitsRepo,
                         loadDefaultSettings = loadDefaultSettings,
+                        extractPrintLabelData = ExtractPrintLabelData(sharedPreferences, loadDefaultIdTypeIds),
                         trackAnimalActions = trackAnimalActions
                     ) as T
                 }

@@ -8,5 +8,6 @@ enum class MenuOption(
 ) {
     EDIT(R.string.text_edit, R.drawable.ic_edit),
     CLEAR(R.string.text_clear, R.drawable.ic_remove),
-    DELETE(R.string.text_delete, R.drawable.ic_delete)
+    DELETE(R.string.text_delete, R.drawable.ic_delete),
+    PRINT(R.string.text_print, R.drawable.ic_print)
 }

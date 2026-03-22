@@ -271,6 +271,18 @@
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.action.tissue.ConfigureTissueSampleActivity"
+            android:label="@string/title_activity_configure_tissue_sample"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.action.tissue.CollectTissueSampleDataActivity"
+            android:label="@string/title_activity_collect_tissue_sample_data"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize"/>
         <service
             android:name=".app.device.eid.EIDReaderService"
             android:exported="false" >

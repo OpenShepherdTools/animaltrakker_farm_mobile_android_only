@@ -84,7 +84,10 @@ public final class EncodeActivity extends AppCompatActivity {
   public void onCreate(Bundle icicle) {
     super.onCreate(icicle);
     Intent intent = getIntent();
-      Log.d(TAG, "Encoding create");
+    Log.d(TAG, "Encoding create");
+
+    Intent result = createResultIntent();
+    setResult(RESULT_CANCELED, result);
     if (intent == null) {
       finish();
     } else {
@@ -178,7 +181,7 @@ public final class EncodeActivity extends AppCompatActivity {
         }
             Log.d(TAG, "Encoding at share5");
 
-        Intent encodex = new Intent(this, EncodeActivity.class);
+        Intent encodex = createResultIntent();
         Bundle data1 = new Bundle();
         encodex.putExtra(encodex.EXTRA_STREAM, Uri.parse("content://" + barcodeFile.getAbsolutePath()));
         data1.putString("NAME",  barcodeFile.getAbsolutePath());
@@ -203,7 +206,7 @@ public final class EncodeActivity extends AppCompatActivity {
     int height = display.getHeight();
     int smallerDimension = width < height ? width : height;
     smallerDimension = smallerDimension * 7 / 8;
-      Log.w(TAG, "At onresume");
+    Log.w(TAG, "At onresume");
     Intent intent = getIntent();
 
     if (intent == null) {
@@ -211,6 +214,12 @@ public final class EncodeActivity extends AppCompatActivity {
     }
   }
 
+  private Intent createResultIntent() {
+    Intent resultIntent = new Intent(this, EncodeActivity.class);
+    resultIntent.putExtra("EXTRA_REQUEST_IDENTIFIER", getIntent().getStringExtra("EXTRA_REQUEST_IDENTIFIER"));
+    return resultIntent;
+
+  }
 
   private void showErrorMessage(int message) {
     AlertDialog.Builder builder = new AlertDialog.Builder(this);

@@ -8,6 +8,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.S
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.TissueSampleAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
@@ -26,7 +27,8 @@ data class ActionSet(
     val weaning: WeanAction? = null,
     val shearing: ShearAction? = null,
     val alerts: List<AddAlertAction> = emptyList(),
-    val notes: List<TakeNotesAction> = emptyList()
+    val notes: List<TakeNotesAction> = emptyList(),
+    val tissueSamples: List<TissueSampleAction> = emptyList()
 ) {
     companion object {
         const val MAX_NUM_DEWORMERS = 4
@@ -54,7 +56,8 @@ data class ActionSet(
                 shearing != null ||
                 weaning != null ||
                 alerts.isNotEmpty() ||
-                notes.isNotEmpty()
+                notes.isNotEmpty() ||
+                tissueSamples.isNotEmpty()
 
     val isAnimalCareConfigured: Boolean
         get() = weight != null ||
@@ -68,6 +71,20 @@ data class ActionSet(
         get() = dewormers.isNotEmpty() ||
                 vaccines.isNotEmpty() ||
                 otherDrugs.isNotEmpty()
+
+    val isBlocked: Boolean
+        get() = dewormers.any { it.isBlocked } ||
+                vaccines.any { it.isBlocked } ||
+                otherDrugs.any { it.isBlocked } ||
+                alerts.any { it.isBlocked } ||
+                notes.any { it.isBlocked } ||
+                tissueSamples.any { it.isBlocked } ||
+                weight?.isBlocked ?: false ||
+                hoofCheck?.isBlocked ?: false ||
+                hornCheck?.isBlocked ?: false ||
+                shoeing?.isBlocked ?: false ||
+                shearing?.isBlocked ?: false ||
+                weaning?.isBlocked ?: false
 
     val canAddDewormers: Boolean
         get() = dewormers.size < MAX_NUM_DEWORMERS
@@ -196,6 +213,60 @@ data class ActionSet(
         } else this
     }
 
+    fun addTissueSampleAction(configuration: TissueSampleAction.Configuration): ActionSet {
+        return copy(tissueSamples = tissueSamples + TissueSampleAction(configuration))
+    }
+
+    fun updateTissueSampleAction(actionId: UUID, configuration: TissueSampleAction.Configuration): ActionSet {
+        val index = tissueSamples.indexOfFirst { it.actionId == actionId }
+        if (index == -1) {
+            return this
+        }
+        val action = tissueSamples[index]
+        if (action.configuration == configuration) {
+            return this
+        }
+        return copy(tissueSamples = tissueSamples.toMutableList().apply {
+            this[index] = action.copy(
+                configuration = configuration,
+                sampleCollection = if (configuration.shouldAutoMarkCollected) {
+                    TissueSampleAction.Collected()
+                } else { TissueSampleAction.NotCollected }
+            )
+        })
+    }
+
+    fun removeTissueSampleAction(tissueSampleAction: TissueSampleAction): ActionSet {
+        return copy(tissueSamples = tissueSamples.toMutableList().apply {
+            removeIf { it.actionId == tissueSampleAction.actionId }
+        }.toList())
+    }
+
+    fun updateTissueSampleCollectionForAction(actionId: UUID, sampleCollection: TissueSampleAction.SampleCollection): ActionSet {
+        val index = tissueSamples.indexOfFirst { it.actionId == actionId }
+        if (index == -1) {
+            return this
+        }
+        val action = tissueSamples[index]
+        if (action.sampleCollection == sampleCollection) {
+            return this
+        }
+        return copy(tissueSamples = this.tissueSamples.toMutableList().apply {
+            this[index] = action.copy(sampleCollection = sampleCollection)
+        })
+    }
+
+    fun markTissueSampleLabelPrinted(actionId: UUID): ActionSet {
+        val index = tissueSamples.indexOfFirst { it.actionId == actionId }
+        if (index == -1) {
+            return this
+        }
+        val action = tissueSamples[index]
+        return copy(tissueSamples = this.tissueSamples.toMutableList().apply {
+            this[index] = action.copy(labelPrinted = true)
+        })
+    }
+
     fun resetAllActions(): ActionSet {
         return copy(
             vaccines = vaccines.resetDrugActions(),
@@ -208,7 +279,8 @@ data class ActionSet(
             shearing = shearing?.copy(isComplete = false),
             weaning = weaning?.copy(isComplete = false),
             alerts = alerts.resetAddAlertActions(),
-            notes = notes.resetAllNoteActions()
+            notes = notes.resetAllNoteActions(),
+            tissueSamples = tissueSamples.resetAllTissueSamples()
         )
     }
 
@@ -307,6 +379,18 @@ data class ActionSet(
 
     private fun List<TakeNotesAction>.resetAllNoteActions(): List<TakeNotesAction> {
         return map { it.reset() }
+    }
+
+    private fun List<TissueSampleAction>.resetAllTissueSamples(): List<TissueSampleAction> {
+        return map {
+            it.copy(
+                sampleCollection = when {
+                    it.configuration.shouldAutoMarkCollected -> TissueSampleAction.Collected()
+                    else -> TissueSampleAction.NotCollected
+                },
+                labelPrinted = false
+            )
+        }
     }
 
     private fun drugActionsForDrug(drugTypeId: EntityId): List<DrugAction> = when (drugTypeId) {

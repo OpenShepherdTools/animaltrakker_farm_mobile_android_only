@@ -755,10 +755,20 @@
     <string name="text_select_workflow_option_weighing">Weighing</string>
     <string name="text_select_workflow_option_take_notes">Take Notes</string>
     <string name="text_select_workflow_option_add_alert">Add Alert</string>
+    <string name="text_select_workflow_option_tissue_sample">Tissue Sample</string>
     <string name="title_configure_animal_alert">Configure Animal Alert</string>
     <string name="text_add_alert">Add Alert</string>
     <string name="text_animal_action_auto_select_add_alert">Auto select to add alert</string>
     <string name="text_take_notes">Take Notes</string>
     <string name="text_animal_action_auto_select_take_notes">Auto select to take notes</string>
     <string name="title_activity_take_notes_configuration">Configure Notes</string>
+    <string name="text_animal_action_auto_select_tissue_sample">Auto select tissue sample taken</string>
+    <string name="text_animal_action_require_container_id">Require container ID</string>
+    <string name="text_animal_action_require_container_exp_date">Require container expiration date</string>
+    <string name="title_activity_configure_tissue_sample">Configure Tissue Sample</string>
+    <string name="text_tissue_sample">Tissue Sample</string>
+    <string name="text_animal_action_require_printed_label">Require printed label</string>
+    <string name="title_activity_collect_tissue_sample_data">Collect Tissue Sample Data</string>
+    <string name="text_required_field_indicator">*</string>
+    <string name="text_print">Print</string>
 </resources>
