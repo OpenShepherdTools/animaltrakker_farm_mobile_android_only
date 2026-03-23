@@ -20,7 +20,9 @@ import java.time.LocalDateTime
 
 class TakeNotesViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val animalRepo: AnimalRepository
+    private val animalRepo: AnimalRepository,
+    initCustomNote: String?,
+    initPredefinedNotes: List<PredefinedNote>?
 ) : ViewModel() {
 
     sealed interface Event
@@ -33,12 +35,12 @@ class TakeNotesViewModel(
         val ids = items.map { it.id }.toSet()
     }
 
-    private val _customNoteText = MutableStateFlow("")
+    private val _customNoteText = MutableStateFlow(initCustomNote ?: "")
     var customNoteText: String
         get() = _customNoteText.value
         set(value) { _customNoteText.update { value } }
 
-    private val _notes = MutableStateFlow(Notes(emptyList()))
+    private val _notes = MutableStateFlow(Notes(initPredefinedNotes ?: emptyList()))
     val notes = _notes.asStateFlow()
 
     private val eventsChannel = Channel<Event>()

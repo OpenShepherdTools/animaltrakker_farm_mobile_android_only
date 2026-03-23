@@ -7,5 +7,6 @@ import kotlinx.parcelize.Parcelize
 enum class AnimalActionsFeature : Parcelable {
     VACCINES_AND_DEWORMERS,
     ADMINISTER_DRUGS,
-    GENERAL_ANIMAL_CARE
+    GENERAL_ANIMAL_CARE,
+    OPEN_WORK_FLOW,
 }

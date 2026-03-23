@@ -58,6 +58,12 @@
             android:text="@string/menu_option_text_animal_history" />
         <Button
             style="?atrkkrMenuCTAButtonStyle"
+            android:id="@+id/btn_animal_workflow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_option_text_animal_workflow" />
+        <Button
+            style="?atrkkrMenuCTAButtonStyle"
             android:id="@+id/btn_setup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

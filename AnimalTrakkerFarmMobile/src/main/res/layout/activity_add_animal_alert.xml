@@ -25,5 +25,39 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/button_panel_top"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintBottom_toTopOf="@id/divider_configuration_controls"/>
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+        android:id="@+id/divider_configuration_controls"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/divider_thickness"
+        android:layout_marginBottom="@dimen/activity_margin"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/input_animal_alert"
+        app:layout_constraintBottom_toTopOf="@id/button_configure_alert"/>
+    <CheckBox
+        style="?atrkkrCheckBoxStyle"
+        android:id="@+id/checkbox_auto_select_alert"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+        android:text="@string/text_animal_action_auto_select_add_alert"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/button_configure_alert"
+        app:layout_constraintBottom_toBottomOf="@id/button_configure_alert"/>
+    <Button
+        style="?atrkkrActionButtonStyle"
+        android:id="@+id/button_configure_alert"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+        android:layout_marginBottom="@dimen/activity_margin"
+        android:text="@string/button_configure"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/group_configuration_controls"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:constraint_referenced_ids="divider_configuration_controls,checkbox_auto_select_alert,button_configure_alert"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

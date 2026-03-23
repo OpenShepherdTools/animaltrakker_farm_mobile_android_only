@@ -49,6 +49,17 @@ class DrugRepositoryImpl(private val databaseHandler: DatabaseHandler) : DrugRep
         }
     }
 
+    override suspend fun queryDrugTypeById(drugTypeId: EntityId): DrugType? {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                DrugTypeTable.Sql.QUERY_DRUG_TYPE_BY_ID,
+                arrayOf(drugTypeId.toString())
+            ).use { cursor ->
+                cursor.readFirstItem(DrugTypeTable::drugTypeFromCursor)
+            }
+        }
+    }
+
     override suspend fun queryAllDrugs(): List<Drug> {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(

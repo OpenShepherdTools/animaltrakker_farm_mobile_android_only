@@ -109,8 +109,8 @@ class TissueSampleActivity : AppCompatActivity() {
         result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
-    private val printLabelLauncher = registerForActivityResult(PrintLabel.Contract()) { success ->
-        if (success) {
+    private val printLabelLauncher = registerForActivityResult(PrintLabel.Contract()) { result ->
+        if (result.success) {
             startActivity(PrintLabel.newIntentToPrint(this, autoPrint))
         }
     }
@@ -292,7 +292,13 @@ class TissueSampleActivity : AppCompatActivity() {
     }
 
     private fun handlePrintLabelRequestedEvent(event: PrintLabelRequestedEvent) {
-        printLabelLauncher.launch(PrintLabel.Request(event.printLabelData, autoPrint))
+        printLabelLauncher.launch(
+            PrintLabel.Request(
+                identifier = "TISSUE_SAMPLE_ACTIVITY",
+                printLabelData = event.printLabelData,
+                autoPrint = autoPrint
+            )
+        )
     }
 
     private fun loadPreferences() {

@@ -2,6 +2,7 @@ package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.alert.AddAlertAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.AnimalCareConfiguration
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
@@ -9,6 +10,8 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.ShoeAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.TissueSampleAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.EmitsAnimalAlerts
@@ -21,6 +24,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channel.eventEmitter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
+import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
+import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelDataError
+import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabelData
 import com.weyr_associates.animaltrakkerfarmmobile.app.model.summarizeForErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.UnitOfMeasureRepository
@@ -32,6 +38,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.HoofCheck
 import com.weyr_associates.animaltrakkerfarmmobile.model.HornCheck
 import com.weyr_associates.animaltrakkerfarmmobile.model.UnitOfMeasure
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -60,6 +67,7 @@ class AnimalActionsViewModel(
     private val animalRepo: AnimalRepository,
     private val unitsRepo: UnitOfMeasureRepository,
     private val loadDefaultSettings: LoadActiveDefaultSettings,
+    private val extractPrintLabelData: ExtractPrintLabelData,
     private val trackAnimalActions: TrackAnimalActions
 ) : ViewModel(), LookupAnimalInfo, EmitsAnimalAlerts {
 
@@ -72,7 +80,7 @@ class AnimalActionsViewModel(
     ) : Event
 
     data class AddDrugConfigurationEvent(
-        val drugTypeId: EntityId,
+        val drugTypeId: EntityId?,
         val excludedDrugIds: Set<EntityId>
     ) : Event
 
@@ -80,6 +88,42 @@ class AnimalActionsViewModel(
         val actionId: UUID,
         val configuration: DrugAction.Configuration,
         val excludedDrugIds: Set<EntityId>
+    ) : Event
+
+    data object AddAlertConfigurationEvent : Event
+
+    data object TakeNotesConfigurationEvent : Event
+
+    data object TissueSampleConfigurationEvent : Event
+
+    data class PrintTissueSampleLabelEvent(
+        val actionId: UUID,
+        val printLabelData: PrintLabelData
+    ) : Event
+
+    data class PrintTissueSampleLabelError(
+        val error: ExtractPrintLabelDataError
+    ) : Event
+
+    data class CollectTissueSampleDataEvent(
+        val actionId: UUID,
+        val configuration: TissueSampleAction.Configuration,
+        val sampleCollection: TissueSampleAction.SampleCollection
+    ) : Event
+
+    data class EditAlertConfigurationEvent(
+        val actionId: UUID,
+        val configuration: AddAlertAction.Configuration
+    ) : Event
+
+    data class EditTakeNotesConfigurationEvent(
+        val actionId: UUID,
+        val configuration: TakeNotesAction.Configuration
+    ) : Event
+
+    data class EditTissueSampleConfigurationEvent(
+        val actionId: UUID,
+        val configuration: TissueSampleAction.Configuration
     ) : Event
 
     sealed interface UpdateDatabaseEvent : Event {
@@ -115,6 +159,7 @@ class AnimalActionsViewModel(
     val animalInfo = animalInfoState.map { it.takeAs<Loaded>()?.animalBasicInfo }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val animalWeight = animalInfoState.flatMapConcat {
         flow {
             emit(null)
@@ -144,6 +189,9 @@ class AnimalActionsViewModel(
                     AnimalActionsFeature.VACCINES_AND_DEWORMERS -> {
                         actionSet.areDrugsConfigured
                 }
+                AnimalActionsFeature.OPEN_WORK_FLOW -> {
+                    actionSet.isConfigured
+                }
             }
         } ?: false
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
@@ -163,6 +211,16 @@ class AnimalActionsViewModel(
         val canClearOtherDrugs = actionSet?.otherDrugs
             ?.any { it.isComplete != it.configuration.autoApplyDrug } ?: false
         val canClearAnyDrugs = canClearVaccines || canClearDewormers || canClearOtherDrugs
+        val canClearAlerts = actionSet?.alerts?.any {
+            it.isComplete != it.configuration.shouldAutomaticallyAdd
+        } ?: false
+        val canClearNotes = actionSet?.notes?.any {
+            it.isComplete != it.configuration.shouldAutomaticallyTake
+        } ?: false
+        val canClearTissueSamples = actionSet?.tissueSamples?.any {
+            (it.configuration.shouldAutoMarkCollected && it.sampleCollection is TissueSampleAction.NotCollected) ||
+                    (!it.configuration.shouldAutoMarkCollected && it.sampleCollection is TissueSampleAction.Collected)
+        } ?: false
         val canClearWeight = actionSet?.weight?.isComplete ?: false
         val canClearHooves = actionSet?.hoofCheck?.isComplete ?: false
         val canClearHorns = actionSet?.hornCheck?.isComplete ?: false
@@ -171,7 +229,8 @@ class AnimalActionsViewModel(
         val canClearWeaning = actionSet?.weaning?.isComplete ?: false
         val canClearAnyData = canClearAnyDrugs || canClearWeight ||
                 canClearHooves || canClearHorns || canClearShoeing ||
-                canClearShearing || canClearWeaning
+                canClearShearing || canClearWeaning || canClearAlerts ||
+                canClearNotes || canClearTissueSamples
         actionSetIsConfigured && canClearAnyData
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
@@ -193,11 +252,15 @@ class AnimalActionsViewModel(
         dataSaved,
         actions
     ) { animalInfoState, isUpdatingDatabase, dataSaved, actionSet ->
-        val actionSetIsConfigured = actionSet?.isAnimalCareConfigured ?: false
+        val anyBlocked = actionSet?.isBlocked ?: false
+        val actionSetIsConfigured = actionSet?.isConfigured ?: false
         val animalInfoLoaded = animalInfoState is Loaded
         val hasCompletedVaccines = actionSet?.vaccines?.any { it.isComplete } ?: false
         val hasCompletedDewormers = actionSet?.dewormers?.any { it.isComplete } ?: false
         val hasCompletedOtherDrugs = actionSet?.otherDrugs?.any { it.isComplete } ?: false
+        val hasAlertsToAdd = actionSet?.alerts?.any { it.isComplete } ?: false
+        val hasNotesToAdd = actionSet?.notes?.any { it.isComplete } ?: false
+        val hasTissueSamplesToAdd = actionSet?.tissueSamples?.any { it.isComplete } ?: false
         val hasCompletedHoofCheck = actionSet?.hoofCheck?.isComplete ?: false
         val hasCompletedHornCheck = actionSet?.hornCheck?.isComplete ?: false
         val hasCompletedShoeing = actionSet?.shoeing?.isComplete ?: false
@@ -207,8 +270,10 @@ class AnimalActionsViewModel(
         val hasCompletedAnimalCare = hasCompletedHoofCheck || hasCompletedHornCheck ||
                 hasCompletedShoeing || hasCompletedShearing || hasCompletedWeaning ||
                 hasCompletedWeight
-        !dataSaved && !isUpdatingDatabase && animalInfoLoaded && actionSetIsConfigured &&
-                (hasCompletedVaccines || hasCompletedDewormers || hasCompletedOtherDrugs || hasCompletedAnimalCare)
+        !dataSaved && !isUpdatingDatabase && animalInfoLoaded && actionSetIsConfigured && !anyBlocked &&
+                (hasCompletedVaccines || hasCompletedDewormers || hasCompletedOtherDrugs ||
+                        hasCompletedAnimalCare || hasAlertsToAdd || hasNotesToAdd ||
+                        hasTissueSamplesToAdd)
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     init {
@@ -310,7 +375,7 @@ class AnimalActionsViewModel(
         }
     }
 
-    fun onConfigureDrugAction(drugTypeId: EntityId) {
+    fun onConfigureDrugAction(drugTypeId: EntityId?) {
         val excludedDrugIds = collectExcludedDrugIdsForDrugType(drugTypeId)
         viewModelScope.launch {
             eventsChannel.send(
@@ -360,6 +425,139 @@ class AnimalActionsViewModel(
         _actions.update { it?.removeDrugAction(drugAction) }
     }
 
+    fun onAddAlertActionConfigured(configuration: AddAlertAction.Configuration) {
+        _actions.update {
+            it?.addAddAlertAction(configuration)
+        }
+    }
+
+    fun onEditAddAlertAction(addAlertAction: AddAlertAction) {
+        _actions.value?.let {
+            if (it.alerts.contains(addAlertAction)) {
+                viewModelScope.launch {
+                    eventsChannel.send(
+                        EditAlertConfigurationEvent(
+                            addAlertAction.actionId,
+                            addAlertAction.configuration
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    fun onAddAlertActionConfigurationEdited(actionId: UUID, configuration: AddAlertAction.Configuration) {
+        _actions.update {
+            it?.updateAddAlertAction(
+                actionId,
+                configuration
+            )
+        }
+    }
+
+    fun onTakeNotesActionConfigured(configuration: TakeNotesAction.Configuration) {
+        _actions.update {
+            it?.addTakeNotesAction(configuration)
+        }
+    }
+
+    fun onEditTakeNotesAction(takeNotesAction: TakeNotesAction) {
+        _actions.value?.let {
+            if (it.notes.contains(takeNotesAction)) {
+                viewModelScope.launch {
+                    eventsChannel.send(
+                        EditTakeNotesConfigurationEvent(
+                            takeNotesAction.actionId,
+                            takeNotesAction.configuration
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    fun onTakeNotesActionConfigurationEdited(actionId: UUID, configuration: TakeNotesAction.Configuration) {
+        _actions.update {
+            it?.updateTakeNotesAction(actionId, configuration)
+        }
+    }
+
+    fun onTissueSampleConfigured(configuration: TissueSampleAction.Configuration) {
+        _actions.update {
+            it?.addTissueSampleAction(configuration)
+        }
+    }
+
+    fun onEditTissueSampleConfiguration(action: TissueSampleAction) {
+        _actions.value?.let {
+            if (it.tissueSamples.contains(action)) {
+                viewModelScope.launch {
+                    eventsChannel.send(
+                        EditTissueSampleConfigurationEvent(
+                            actionId = action.actionId,
+                            configuration = action.configuration
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    fun onTissueSampleConfigurationEdited(actionId: UUID, configuration: TissueSampleAction.Configuration) {
+        _actions.update { it?.updateTissueSampleAction(actionId, configuration) }
+    }
+
+    fun onPrintTissueSampleLabel(action: TissueSampleAction) {
+        if (actions.value?.tissueSamples?.contains(action) ?: false) {
+            animalInfo.value?.let { animalInfo ->
+                viewModelScope.launch {
+                    when (val result = extractPrintLabelData.forStandardLabel(animalInfo.ids)) {
+                        is Result.Success -> eventsChannel.send(
+                            PrintTissueSampleLabelEvent(
+                                actionId = action.actionId,
+                                printLabelData = result.data,
+                            )
+                        )
+                        is Result.Failure -> eventsChannel.send(
+                            PrintTissueSampleLabelError(result.error)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun onConfigureWorkflowOption(workflowOption: WorkflowOption) {
+        when (workflowOption) {
+            WorkflowOption.DRUG -> {
+                onConfigureDrugAction(null)
+            }
+            WorkflowOption.CHECK_HOOVES,
+                WorkflowOption.CHECK_HORNS,
+                WorkflowOption.SHOE,
+                WorkflowOption.SHEAR,
+                WorkflowOption.WEAN,
+                WorkflowOption.WEIGH -> {
+                onAnimalCareWorkflowOptionConfigured(workflowOption)
+            }
+            WorkflowOption.ALERT -> {
+                viewModelScope.launch {
+                    eventsChannel.send(AddAlertConfigurationEvent)
+                }
+            }
+            WorkflowOption.NOTE -> {
+                viewModelScope.launch {
+                    eventsChannel.send(TakeNotesConfigurationEvent)
+                }
+            }
+            WorkflowOption.TISSUE_SAMPLE -> {
+                viewModelScope.launch {
+                    eventsChannel.send(TissueSampleConfigurationEvent)
+                }
+            }
+        }
+    }
+
     fun onAnimalActionActivated(action: AnimalAction) {
         when (action) {
             is DrugAction -> {
@@ -391,12 +589,62 @@ class AnimalActionsViewModel(
                     )
                 }
             }
+            is AddAlertAction -> {
+                _actions.update { actionSet ->
+                    actionSet?.markShouldAddAlertForAction(action, !action.shouldAddAlert)
+                }
+            }
+            is TakeNotesAction -> {
+                _actions.update { actionSet ->
+                    actionSet?.markShouldTakeNotesForAction(action, !action.shouldTakeNotes)
+                }
+            }
+            is TissueSampleAction -> {
+                if (_actions.value?.tissueSamples?.contains(action) ?: false) {
+                    if (action.configuration.hasSampleCollectionRequirements) {
+                        viewModelScope.launch {
+                            eventsChannel.send(
+                                CollectTissueSampleDataEvent(
+                                    actionId = action.actionId,
+                                    configuration = action.configuration,
+                                    sampleCollection = action.sampleCollection
+                                )
+                            )
+                        }
+                    } else {
+                        _actions.update { actionSet ->
+                            actionSet?.updateTissueSampleCollectionForAction(
+                                actionId = action.actionId,
+                                sampleCollection = when (action.sampleCollection) {
+                                    is TissueSampleAction.NotCollected -> TissueSampleAction.Collected()
+                                    is TissueSampleAction.Collected -> TissueSampleAction.NotCollected
+                                }
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 
     fun onWeightValueEntered(weight: Float?) {
         _actions.update {
             it?.copy(weight = it.weight?.copy(weight = weight))
+        }
+    }
+
+    fun onTissueSampleDataCollected(actionId: UUID, sampleCollection: TissueSampleAction.SampleCollection) {
+        _actions.update {
+            it?.updateTissueSampleCollectionForAction(actionId, sampleCollection)
+        }
+    }
+
+    fun onTissueSampleLabelPrinted(actionId: String) {
+        val actionUUID = try { UUID.fromString(actionId) } catch (_: Exception) { null }
+        if (actionUUID != null) {
+            _actions.update {
+                it?.markTissueSampleLabelPrinted(actionUUID)
+            }
         }
     }
 
@@ -449,6 +697,16 @@ class AnimalActionsViewModel(
                     it?.copy(weight = it.weight?.copy(weight = null))
                 }
             }
+            is AddAlertAction -> {
+                _actions.update {
+                    it?.markShouldAddAlertForAction(action, action.configuration.shouldAutomaticallyAdd)
+                }
+            }
+            is TakeNotesAction -> {
+                _actions.update {
+                    it?.markShouldTakeNotesForAction(action, action.configuration.shouldAutomaticallyTake)
+                }
+            }
         }
     }
 
@@ -487,6 +745,16 @@ class AnimalActionsViewModel(
             is WeightAction -> {
                 _actions.update {
                     it?.copy(weight = null)
+                }
+            }
+            is AddAlertAction -> {
+                _actions.update {
+                    it?.removeAddAlertAction(action)
+                }
+            }
+            is TakeNotesAction -> {
+                _actions.update {
+                    it?.removeTakeNotesAction(action)
                 }
             }
         }
@@ -534,7 +802,7 @@ class AnimalActionsViewModel(
 
     private fun AnimalBasicInfo?.canBeWeaned(): Boolean = this == null || !isWeaned
 
-    private fun collectExcludedDrugIdsForDrugType(drugTypeId: EntityId): Set<EntityId> {
+    private fun collectExcludedDrugIdsForDrugType(drugTypeId: EntityId?): Set<EntityId> {
         return when (drugTypeId) {
             DrugType.ID_VACCINE -> actions.value?.vaccines
             DrugType.ID_DEWORMER -> actions.value?.dewormers
@@ -542,6 +810,48 @@ class AnimalActionsViewModel(
         }?.map {
             it.configuration.drugApplicationInfo.id
         }?.toSet() ?: emptySet()
+    }
+
+    private fun onAnimalCareWorkflowOptionConfigured(workflowOption: WorkflowOption) {
+        viewModelScope.launch {
+            _actions.update { actionSet ->
+                (actionSet ?: ActionSet(targetSpeciesId = speciesIdForDrugDoses.value)).let {
+                    when (workflowOption) {
+                        WorkflowOption.CHECK_HOOVES -> {
+                            if (it.hoofCheck == null) {
+                                it.copy(hoofCheck = HoofCheckAction())
+                            } else it
+                        }
+                        WorkflowOption.CHECK_HORNS -> {
+                            if (it.hornCheck == null) {
+                                it.copy(hornCheck = HornCheckAction())
+                            } else it
+                        }
+                        WorkflowOption.SHOE -> {
+                            if (it.shoeing == null) {
+                                it.copy(shoeing = ShoeAction())
+                            } else it
+                        }
+                        WorkflowOption.SHEAR -> {
+                            if (it.shearing == null) {
+                                it.copy(shearing = ShearAction())
+                            } else it
+                        }
+                        WorkflowOption.WEAN -> {
+                            if (it.weaning == null) {
+                                it.copy(weaning = WeanAction(isActionable = animalInfo.value.canBeWeaned()))
+                            } else it
+                        }
+                        WorkflowOption.WEIGH -> {
+                            if (it.weight == null) {
+                                it.copy(weight = WeightAction(units = queryWeightUnits()))
+                            } else it
+                        }
+                        else -> it
+                    }
+                }
+            }
+        }
     }
 
     private fun executeClearData() {

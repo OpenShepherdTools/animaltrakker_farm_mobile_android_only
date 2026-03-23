@@ -6,21 +6,46 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="16dp">
+    <ImageView
+        android:id="@+id/image_action_icon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/text_action_name"
+        app:layout_constraintBottom_toBottomOf="@id/text_action_name"/>
     <TextView
         style="?atrkkrItemTitleStyle"
         android:id="@+id/text_action_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/interior_spacing_margin"
         android:layout_marginEnd="@dimen/interior_spacing_margin"
         android:singleLine="true"
+        app:layout_goneMarginStart="0dp"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintVertical_bias="0.0"
         app:layout_constraintVertical_chainStyle="packed"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@id/image_action_icon"
         app:layout_constraintEnd_toStartOf="@id/image_more_options"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         tools:text="Action Name"/>
+    <TextView
+        style="?atrkkrItemContentStyle"
+        android:id="@+id/text_action_description"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/interior_spacing_margin"
+        android:maxLines="4"
+        android:ellipsize="end"
+        android:visibility="gone"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/image_completeness"
+        app:layout_constraintTop_toBottomOf="@id/text_action_name"
+        app:layout_constraintBottom_toBottomOf="@id/image_completeness"
+        tools:text="Action Description"/>
    <ImageView
         android:id="@+id/image_more_options"
         android:layout_width="32dp"

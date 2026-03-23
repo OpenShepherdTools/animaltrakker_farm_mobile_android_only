@@ -5,4 +5,6 @@ import java.util.UUID
 interface AnimalAction {
     val actionId: UUID
     val isComplete: Boolean
+    val isBlocked: Boolean
+        get() = false
 }

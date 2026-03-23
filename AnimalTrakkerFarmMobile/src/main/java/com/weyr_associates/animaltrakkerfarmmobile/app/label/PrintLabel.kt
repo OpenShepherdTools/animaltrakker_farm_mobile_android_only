@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContract
 object PrintLabel {
 
     const val ACTION_ENCODE_LABEL_DATA = "weyr.LT.ENCODE"
+    const val EXTRA_REQUEST_IDENTIFIER = "EXTRA_REQUEST_IDENTIFIER"
     const val EXTRA_ENCODE_FORMAT = "ENCODE_FORMAT"
     const val EXTRA_ENCODE_SHOW_CONTENTS = "ENCODE_SHOW_CONTENTS"
     const val EXTRA_ENCODE_AUTOPRINT = "ENCODE_AUTOPRINT"
@@ -22,10 +23,11 @@ object PrintLabel {
 
     const val RESULT_CODE_SUCCESS = 444
 
-    fun newIntentToEncode(printLabelData: PrintLabelData, autoPrint: Boolean): Intent {
+    fun newIntentToEncode(identifier: String, printLabelData: PrintLabelData, autoPrint: Boolean): Intent {
         return Intent().apply {
             action = ACTION_ENCODE_LABEL_DATA
             addCategory(Intent.CATEGORY_DEFAULT)
+            putExtra(EXTRA_REQUEST_IDENTIFIER, identifier)
             putExtra(EXTRA_ENCODE_FORMAT, ENCODE_FORMAT_CODE_128)
             putExtra(EXTRA_ENCODE_SHOW_CONTENTS, false)
             putExtra(EXTRA_ENCODE_AUTOPRINT, if (autoPrint) "true" else "false")
@@ -49,17 +51,26 @@ object PrintLabel {
     }
 
     data class Request(
+        val identifier: String,
         val printLabelData: PrintLabelData,
         val autoPrint: Boolean
     )
 
-    class Contract : ActivityResultContract<Request, Boolean>() {
+    data class Result(
+        val identifier: String,
+        val success: Boolean
+    )
+
+    class Contract : ActivityResultContract<Request, Result>() {
         override fun createIntent(context: Context, input: Request): Intent {
-            return newIntentToEncode(input.printLabelData, input.autoPrint)
+            return newIntentToEncode(input.identifier, input.printLabelData, input.autoPrint)
         }
 
-        override fun parseResult(resultCode: Int, intent: Intent?): Boolean {
-            return resultCode == RESULT_CODE_SUCCESS
+        override fun parseResult(resultCode: Int, intent: Intent?): Result {
+            return Result(
+                identifier = requireNotNull(intent?.getStringExtra(EXTRA_REQUEST_IDENTIFIER)),
+                resultCode == RESULT_CODE_SUCCESS
+            )
         }
     }
 }
