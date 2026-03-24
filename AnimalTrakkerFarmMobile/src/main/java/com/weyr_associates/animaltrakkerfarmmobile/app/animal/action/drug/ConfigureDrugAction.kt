@@ -18,14 +18,15 @@ object ConfigureDrugAction {
     const val EXTRA_DRUG_ACTION_CONFIGURATION = "EXTRA_DRUG_ACTION_CONFIGURATION"
 
     data class ConfigureRequest(
-        val drugTypeId: EntityId,
+        val drugTypeId: EntityId?,
         val excludedDrugIds: Set<EntityId>
     )
 
     data class EditRequest(
         val actionId: UUID,
         val configuration: DrugAction.Configuration,
-        val excludedDrugIds: Set<EntityId>
+        val excludedDrugIds: Set<EntityId>,
+        val allowDrugTypeSelection: Boolean
     )
 
     data class EditResult(
@@ -53,7 +54,8 @@ object ConfigureDrugAction {
                 context,
                 input.actionId,
                 input.configuration,
-                input.excludedDrugIds
+                input.excludedDrugIds,
+                input.allowDrugTypeSelection
             )
         }
 

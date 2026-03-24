@@ -71,7 +71,7 @@ class AnimalInfoHeaderPresenter(binding: ViewAnimalInfoHeaderBinding? = null) {
                         animalBasicInfo.name
                     )
                 ) ?: context.startActivity(
-                    AddAnimalAlertActivity.newIntent(
+                    AddAnimalAlertActivity.newIntentToAddForAnimal(
                         context,
                         animalBasicInfo.id,
                         animalBasicInfo.name

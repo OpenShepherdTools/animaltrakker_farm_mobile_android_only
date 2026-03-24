@@ -74,6 +74,7 @@
     <string name="menu_option_text_birthing">Birthing</string>
     <string name="menu_option_text_animal_movements">Animal Movements</string>
     <string name="menu_option_text_animal_history">Animal History</string>
+    <string name="menu_option_text_animal_workflow">Animal Workflow</string>
     <string name="menu_option_text_setup">Setup</string>
     <string name="menu_option_text_manage_database">Database Management</string>
     <string name="menu_option_text_quit_app">Quit</string>
@@ -311,6 +312,7 @@
     <string name="title_select_drug">Select Drug</string>
     <string name="title_select_drug_format">Select %s</string>
     <string name="title_select_drug_location">Select Location</string>
+    <string name="title_select_workflow_option">Select Workflow Option</string>
 
     <string name="format_age_years">%d %s</string>
 
@@ -480,9 +482,11 @@
     <string name="toast_administer_vaccine_dewormer_success">Administered vaccines and dewormers successfully saved to the database.</string>
     <string name="toast_administer_drugs_success">Administered drugs successfully saved to the database.</string>
     <string name="toast_general_animal_care_success">Animal care actions successfully saved to the database.</string>
+    <string name="toast_open_workflow_success">Workflow results successfully saved to the database.</string>
     <string name="toast_administer_vaccine_dewormer_error">An error occurred while saving administered vaccines and dewormers to the database.</string>
     <string name="toast_administer_drugs_error">An error occurred while saving administered drugs to the database.</string>
     <string name="toast_general_animal_care_error">An error occurred while saving animal care actions to the database.</string>
+    <string name="toast_open_workflow_error">An error occurred while saving results of workflow execution.</string>
     <string name="dialog_message_confirm_exit">Are you sure you would like to leave this screen?\n\nAny configuration performed here will be lost.</string>
     <string name="dialog_title_confirm_exit">Exit?</string>
     <string name="title_select_drug_type">Select a Drug Type</string>
@@ -605,6 +609,8 @@
     <string name="text_configure">Configure</string>
     <string name="text_animal_care_configuration_required">No configuration present.\n\nPlease configure animal care actions.</string>
     <string name="title_activity_general_animal_care">General Animal Care</string>
+    <string name="title_activity_open_workflow">Animal Action Workflow</string>
+    <string name="text_open_workflow_configuration_required">No configuration present.\n\nPlease configure a workflow.</string>
     <string name="text_clear">Clear</string>
     <string name="text_action">Action</string>
     <string name="text_already_weaned">Already Weaned</string>
@@ -738,4 +744,31 @@
     <string name="text_test_results">Test Results</string>
     <string name="text_lab_accession_id">Lab Accession ID</string>
     <string name="text_asterisk_corrected">***Corrected</string>
+    <string name="text_select_workflow_option_drug">Give Drug</string>
+    <string name="text_select_workflow_option_vaccine">Give Vaccine</string>
+    <string name="text_select_workflow_option_dewormer">Give Dewormer</string>
+    <string name="text_select_workflow_option_check_hooves">Check Hooves</string>
+    <string name="text_select_workflow_option_check_horns">Check Horns</string>
+    <string name="text_select_workflow_option_shoeing">Shoeing</string>
+    <string name="text_select_workflow_option_shearing">Shearing</string>
+    <string name="text_select_workflow_option_weaning">Weaning</string>
+    <string name="text_select_workflow_option_weighing">Weighing</string>
+    <string name="text_select_workflow_option_take_notes">Take Notes</string>
+    <string name="text_select_workflow_option_add_alert">Add Alert</string>
+    <string name="text_select_workflow_option_tissue_sample">Tissue Sample</string>
+    <string name="title_configure_animal_alert">Configure Animal Alert</string>
+    <string name="text_add_alert">Add Alert</string>
+    <string name="text_animal_action_auto_select_add_alert">Auto select to add alert</string>
+    <string name="text_take_notes">Take Notes</string>
+    <string name="text_animal_action_auto_select_take_notes">Auto select to take notes</string>
+    <string name="title_activity_take_notes_configuration">Configure Notes</string>
+    <string name="text_animal_action_auto_select_tissue_sample">Auto select tissue sample taken</string>
+    <string name="text_animal_action_require_container_id">Require container ID</string>
+    <string name="text_animal_action_require_container_exp_date">Require container expiration date</string>
+    <string name="title_activity_configure_tissue_sample">Configure Tissue Sample</string>
+    <string name="text_tissue_sample">Tissue Sample</string>
+    <string name="text_animal_action_require_printed_label">Require printed label</string>
+    <string name="title_activity_collect_tissue_sample_data">Collect Tissue Sample Data</string>
+    <string name="text_required_field_indicator">*</string>
+    <string name="text_print">Print</string>
 </resources>

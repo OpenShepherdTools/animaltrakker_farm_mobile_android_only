@@ -19,7 +19,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.ADMINISTER_DRUGS
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.GENERAL_ANIMAL_CARE
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.OPEN_WORK_FLOW
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.AnimalActionsFeature.VACCINES_AND_DEWORMERS
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.alert.AddAlertAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.ConfigureAnimalCare
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.EditHoofCheck
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
@@ -32,18 +34,25 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.Config
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.AnimalActionMenuBottomSheetDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.MenuOption
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.CollectTissueSampleData
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.ConfigureTissueSample
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.TissueSampleAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotes
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.recyclerview.GridSpacerItemDecoration
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.eid.EIDReaderConnection
 import com.weyr_associates.animaltrakkerfarmmobile.app.device.scale.ScaleDeviceConnection
+import com.weyr_associates.animaltrakkerfarmmobile.app.label.ExtractPrintLabelData
+import com.weyr_associates.animaltrakkerfarmmobile.app.label.PrintLabel
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermissionsWatcher
 import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
@@ -54,6 +63,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.drugTypeSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
+import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadDefaultIdTypeIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityAnimalActionsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugType
@@ -76,6 +86,11 @@ class AnimalActionsActivity : AppCompatActivity() {
         fun newIntentForGeneralAnimalCare(context: Context) =
             Intent(context, AnimalActionsActivity::class.java).apply {
                 putExtra(EXTRA_ANIMAL_ACTIONS_FEATURE, GENERAL_ANIMAL_CARE as Parcelable)
+            }
+
+        fun newIntentForWorkFlow(context: Context) =
+            Intent(context, AnimalActionsActivity::class.java).apply {
+                putExtra(EXTRA_ANIMAL_ACTIONS_FEATURE, OPEN_WORK_FLOW as Parcelable)
             }
 
         private const val EXTRA_ANIMAL_ACTIONS_FEATURE = "EXTRA_ANIMAL_ACTIONS_FEATURE"
@@ -139,6 +154,41 @@ class AnimalActionsActivity : AppCompatActivity() {
         result?.let { viewModel.onDrugActionConfigurationEdited(it.actionId, it.configuration) }
     }
 
+    private val configureAddAlertConfigurationLauncher = registerForActivityResult(AddAnimalAlert.ConfigureContract()) { result ->
+        if (result != null) { viewModel.onAddAlertActionConfigured(result) }
+    }
+
+    private val editAddAlertConfigurationLauncher = registerForActivityResult(AddAnimalAlert.EditConfigurationContract()) { result ->
+        if (result != null) { viewModel.onAddAlertActionConfigurationEdited(result.actionId, result.configuration) }
+    }
+
+    private val configureTakeNotesLauncher = registerForActivityResult(TakeNotes.NewConfigurationContract()) { result ->
+        if (result != null) { viewModel.onTakeNotesActionConfigured(result) }
+    }
+
+    private val editTakeNotesConfigurationLauncher = registerForActivityResult(TakeNotes.EditConfigurationContract()) { result ->
+        if (result != null) { viewModel.onTakeNotesActionConfigurationEdited(result.actionId, result.configuration) }
+    }
+
+    private val configureTissueSampleLauncher = registerForActivityResult(ConfigureTissueSample.ConfigureContract()) { result ->
+        if (result != null) { viewModel.onTissueSampleConfigured(result) }
+    }
+
+    private val editTissueSampleConfigurationLauncher = registerForActivityResult(ConfigureTissueSample.EditConfigurationContract()) { result ->
+        if (result != null) { viewModel.onTissueSampleConfigurationEdited(result.actionId, result.configuration) }
+    }
+
+    private val printLabelLauncher = registerForActivityResult(PrintLabel.Contract()) { result ->
+        if (result.success) {
+            startActivity(PrintLabel.newIntentToPrint(this, autoPrint))
+            viewModel.onTissueSampleLabelPrinted(result.identifier)
+        }
+    }
+
+    private val collectTissueSampleDataLauncher = registerForActivityResult(CollectTissueSampleData.CollectDataContract()) { result ->
+        if (result != null) { viewModel.onTissueSampleDataCollected(result.actionId, result.sampleCollection) }
+    }
+
     private val editHoofCheckLauncher = registerForActivityResult(EditHoofCheck.Contract()) { result ->
         if (result != null) { viewModel.onHoofCheckCompleted(result) }
     }
@@ -154,13 +204,20 @@ class AnimalActionsActivity : AppCompatActivity() {
     private lateinit var actionsAdapter: AnimalActionAdapter
 
     private lateinit var drugTypeSelectionPresenter: ItemSelectionPresenter<DrugType>
+
+    private lateinit var workflowOptionSelectionPresenter: ItemSelectionPresenter<WorkflowOption>
+
     private var selectedDrugType: DrugType? = null
+    private var selectedWorkflowOption: WorkflowOption? = null
+
+    private var autoPrint = false
 
     private data class ActionsUpdate(val isConfigured: Boolean, val actions: ActionSet?)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        loadPreferences()
         eidReaderConnection = EIDReaderConnection(this, lifecycle)
             .also { lifecycle.addObserver(it) }
         scaleDeviceConnection = ScaleDeviceConnection(this, lifecycle)
@@ -266,6 +323,19 @@ class AnimalActionsActivity : AppCompatActivity() {
             viewModel.onConfigureAnimalCare()
         }
 
+        workflowOptionSelectionPresenter = workflowOptionSelectionPresenter(
+            button = binding.spinnerWorkflowOptionSelection
+        ) { workflowOption ->
+            selectedWorkflowOption = workflowOption
+            workflowOptionSelectionPresenter.displaySelectedItem(workflowOption)
+        }
+
+        binding.buttonAddWorkflowOption.setOnClickListener {
+            selectedWorkflowOption?.let { workflowOption ->
+                viewModel.onConfigureWorkflowOption(workflowOption)
+            }
+        }
+
         onBackPressedDispatcher.addCallback(this, backConfirmationHandler)
 
         configureDisplayForAction()
@@ -281,6 +351,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                 binding.containerAnimalCare.isVisible = false
                 binding.containerAddOtherDrugs.isVisible = false
                 binding.containerAddVaccinesDewormers.isVisible = true
+                binding.containerAddWorkflowOption.isVisible = false
             }
             ADMINISTER_DRUGS -> {
                 title = getString(R.string.title_activity_give_drugs)
@@ -290,6 +361,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                 binding.containerAnimalCare.isVisible = false
                 binding.containerAddOtherDrugs.isVisible = true
                 binding.containerAddVaccinesDewormers.isVisible = false
+                binding.containerAddWorkflowOption.isVisible = false
             }
             GENERAL_ANIMAL_CARE -> {
                 title = getString(R.string.title_activity_general_animal_care)
@@ -299,6 +371,17 @@ class AnimalActionsActivity : AppCompatActivity() {
                 binding.containerAnimalCare.isVisible = true
                 binding.containerAddOtherDrugs.isVisible = false
                 binding.containerAddVaccinesDewormers.isVisible = false
+                binding.containerAddWorkflowOption.isVisible = false
+            }
+            OPEN_WORK_FLOW -> {
+                title = getString(R.string.title_activity_open_workflow)
+                binding.textConfigurationRequired.text = getString(
+                    R.string.text_open_workflow_configuration_required
+                )
+                binding.containerAnimalCare.isVisible = false
+                binding.containerAddOtherDrugs.isVisible = false
+                binding.containerAddVaccinesDewormers.isVisible = false
+                binding.containerAddWorkflowOption.isVisible = true
             }
         }
     }
@@ -324,6 +407,9 @@ class AnimalActionsActivity : AppCompatActivity() {
             is WeightAction -> showWeightActionMenuBottomSheet(action)
             is HoofCheckAction -> showHoofCheckActionMenuBottomSheet(action)
             is HornCheckAction -> showHornCheckActionMenuBottomSheet(action)
+            is AddAlertAction -> showAddAlertActionMenuBottomSheet(action)
+            is TakeNotesAction -> showTakeNotesActionMenuBottomSheet(action)
+            is TissueSampleAction -> showTissueSampleActionMenuBottomSheet(action)
             else -> showGeneralActionMenuBottomSheet(action)
         }
     }
@@ -331,6 +417,9 @@ class AnimalActionsActivity : AppCompatActivity() {
     private fun onAnimalActionMenuOptionTriggered(action: AnimalAction, menuOption: MenuOption) {
         if (action is WeightAction && menuOption == MenuOption.EDIT) {
             showManualWeightEntryDialog(action)
+        }
+        else if (action is TissueSampleAction && menuOption == MenuOption.PRINT) {
+            viewModel.onPrintTissueSampleLabel(action)
         }
     }
 
@@ -373,6 +462,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                 MenuOption.DELETE -> {
                     viewModel.onRemoveAction(weightAction)
                 }
+                else -> Unit
             }
         }.show()
     }
@@ -400,6 +490,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                 MenuOption.DELETE -> {
                     viewModel.onRemoveAction(hoofCheckAction)
                 }
+                else -> Unit
             }
         }.show()
     }
@@ -414,6 +505,76 @@ class AnimalActionsActivity : AppCompatActivity() {
             when (menuOption) {
                 MenuOption.EDIT -> {
                     editHornCheckLauncher.launch(action.hornCheck)
+                }
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(action)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(action)
+                }
+                else -> Unit
+            }
+        }.show()
+    }
+
+    private fun showAddAlertActionMenuBottomSheet(action: AddAlertAction) {
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = getString(R.string.text_add_alert),
+            subtitle = action.configuration.alertText,
+            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.EDIT -> {
+                    viewModel.onEditAddAlertAction(action)
+                }
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(action)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(action)
+                }
+                else -> Unit
+            }
+        }.show()
+    }
+
+    private fun showTakeNotesActionMenuBottomSheet(action: TakeNotesAction) {
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = getString(R.string.text_take_notes),
+            subtitle = action.configuration.customNote?.takeIf { it.isNotBlank() } ?:
+                action.configuration.predefinedNotes.joinToString { it.text },
+            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.EDIT -> {
+                    viewModel.onEditTakeNotesAction(action)
+                }
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(action)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(action)
+                }
+                else -> Unit
+            }
+        }.show()
+    }
+
+    private fun showTissueSampleActionMenuBottomSheet(action: TissueSampleAction) {
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = getString(R.string.text_take_notes),
+            subtitle = "${action.configuration.test.name}\n${action.configuration.laboratory.name}",
+            menuOptions = listOf(MenuOption.EDIT, MenuOption.PRINT, MenuOption.CLEAR, MenuOption.DELETE)
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.EDIT -> {
+                    viewModel.onEditTissueSampleConfiguration(action)
+                }
+                MenuOption.PRINT -> {
+                    viewModel.onPrintTissueSampleLabel(action)
                 }
                 MenuOption.CLEAR -> {
                     viewModel.onClearAction(action)
@@ -486,9 +647,55 @@ class AnimalActionsActivity : AppCompatActivity() {
                     ConfigureDrugAction.EditRequest(
                         event.actionId,
                         event.configuration,
-                        event.excludedDrugIds
+                        event.excludedDrugIds,
+                        animalActionsFeature == OPEN_WORK_FLOW
                     )
                 )
+            }
+            is AnimalActionsViewModel.AddAlertConfigurationEvent -> {
+                configureAddAlertConfigurationLauncher.launch(Unit)
+            }
+            is AnimalActionsViewModel.EditAlertConfigurationEvent -> {
+                editAddAlertConfigurationLauncher.launch(
+                    AddAnimalAlert.EditConfigRequest(event.actionId, event.configuration)
+                )
+            }
+            is AnimalActionsViewModel.TakeNotesConfigurationEvent -> {
+                configureTakeNotesLauncher.launch(Unit)
+            }
+            is AnimalActionsViewModel.EditTakeNotesConfigurationEvent -> {
+                editTakeNotesConfigurationLauncher.launch(
+                    TakeNotes.EditConfigRequest(event.actionId, event.configuration)
+                )
+            }
+            is AnimalActionsViewModel.TissueSampleConfigurationEvent -> {
+                configureTissueSampleLauncher.launch(Unit)
+            }
+            is AnimalActionsViewModel.EditTissueSampleConfigurationEvent -> {
+                editTissueSampleConfigurationLauncher.launch(
+                    ConfigureTissueSample.EditConfigRequest(event.actionId, event.configuration)
+                )
+            }
+            is AnimalActionsViewModel.CollectTissueSampleDataEvent -> {
+                collectTissueSampleDataLauncher.launch(
+                    CollectTissueSampleData.Request(
+                        actionId = event.actionId,
+                        requireContainerId = event.configuration.requireContainerId,
+                        requireContainerExpDate = event.configuration.requireContainerExpDate,
+                        sampleCollection = event.sampleCollection)
+                )
+            }
+            is AnimalActionsViewModel.PrintTissueSampleLabelEvent -> {
+                printLabelLauncher.launch(
+                    PrintLabel.Request(
+                        identifier = event.actionId.toString(),
+                        printLabelData = event.printLabelData,
+                        autoPrint = autoPrint
+                    )
+                )
+            }
+            is AnimalActionsViewModel.PrintTissueSampleLabelError -> {
+                showEIDRequiredToPrintError()
             }
             AnimalActionsViewModel.UpdateDatabaseEvent.Success -> {
                 Toast.makeText(
@@ -497,6 +704,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                         VACCINES_AND_DEWORMERS -> R.string.toast_administer_vaccine_dewormer_success
                         ADMINISTER_DRUGS -> R.string.toast_administer_drugs_success
                         GENERAL_ANIMAL_CARE -> R.string.toast_general_animal_care_success
+                        OPEN_WORK_FLOW -> R.string.toast_open_workflow_success
                     },
                     Toast.LENGTH_SHORT
                 ).show()
@@ -508,6 +716,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                         VACCINES_AND_DEWORMERS -> R.string.toast_administer_vaccine_dewormer_error
                         ADMINISTER_DRUGS -> R.string.toast_administer_drugs_error
                         GENERAL_ANIMAL_CARE -> R.string.toast_general_animal_care_error
+                        OPEN_WORK_FLOW -> R.string.toast_open_workflow_error
                     },
                     Toast.LENGTH_SHORT
                 ).show()
@@ -549,6 +758,20 @@ class AnimalActionsActivity : AppCompatActivity() {
         }
     }
 
+    private fun loadPreferences() {
+        val preferences = android.preference.PreferenceManager.getDefaultSharedPreferences(baseContext)
+        autoPrint = preferences.getBoolean("autop", false)
+    }
+
+    private fun showEIDRequiredToPrintError() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_eid_required_to_print_label)
+            .setMessage(R.string.dialog_message_eid_required_to_print_label)
+            .setPositiveButton(R.string.ok) { _, _ -> /*NO-OP*/ }
+            .create()
+            .show()
+    }
+
     private fun showExitConfirmationDialog() {
         AlertDialog.Builder(this)
             .setTitle(R.string.dialog_title_confirm_exit)
@@ -577,6 +800,13 @@ class AnimalActionsActivity : AppCompatActivity() {
                     val defaultSettingsRepo = DefaultSettingsRepositoryImpl(
                         databaseHandler, ActiveDefaultSettings.from(appContext)
                     )
+                    val sharedPreferences = android.preference.PreferenceManager.getDefaultSharedPreferences(appContext)
+                    val activeDefSettings = ActiveDefaultSettings(sharedPreferences)
+                    val loadActiveDefaults = LoadActiveDefaultSettings(
+                        activeDefaultSettings = activeDefSettings,
+                        defaultSettingsRepo
+                    )
+                    val loadDefaultIdTypeIds = LoadDefaultIdTypeIds(loadActiveDefaults)
                     val animalRepo = AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo)
                     val drugRepo = DrugRepositoryImpl(databaseHandler)
                     val unitsRepo = UnitOfMeasureRepositoryImpl(databaseHandler)
@@ -598,6 +828,7 @@ class AnimalActionsActivity : AppCompatActivity() {
                         animalRepo = animalRepo,
                         unitsRepo = unitsRepo,
                         loadDefaultSettings = loadDefaultSettings,
+                        extractPrintLabelData = ExtractPrintLabelData(sharedPreferences, loadDefaultIdTypeIds),
                         trackAnimalActions = trackAnimalActions
                     ) as T
                 }

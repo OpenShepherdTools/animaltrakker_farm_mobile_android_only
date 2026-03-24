@@ -61,7 +61,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:barrierDirection="top"
-            app:constraint_referenced_ids="container_add_vaccines_dewormers,container_add_other_drugs,container_animal_care"/>
+            app:constraint_referenced_ids="container_add_vaccines_dewormers,container_add_other_drugs,container_animal_care,container_add_workflow_option"/>
         <LinearLayout
             android:id="@+id/container_add_vaccines_dewormers"
             android:layout_width="wrap_content"
@@ -136,6 +136,34 @@
                 android:layout_marginEnd="@dimen/activity_horizontal_margin"
                 android:layout_marginVertical="@dimen/interior_spacing_margin"
                 android:text="@string/text_configure"/>
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/container_add_workflow_option"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            tools:visibility="visible">
+            <Button
+                style="?atrkkrSpinnerButtonStyle"
+                android:id="@+id/spinner_workflow_option_selection"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/height_spinner_button"
+                android:layout_weight="1"
+                android:maxWidth="@dimen/width_max_spinner_button"
+                android:layout_marginStart="@dimen/activity_margin"
+                android:layout_marginEnd="@dimen/interior_spacing_margin"
+                android:layout_marginVertical="@dimen/interior_spacing_margin"/>
+            <Button
+                style="?atrkkrActionButtonStyle"
+                android:id="@+id/button_add_workflow_option"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginEnd="@dimen/activity_horizontal_margin"
+                android:layout_marginVertical="@dimen/interior_spacing_margin"
+                android:text="@string/button_add"/>
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </LinearLayout>

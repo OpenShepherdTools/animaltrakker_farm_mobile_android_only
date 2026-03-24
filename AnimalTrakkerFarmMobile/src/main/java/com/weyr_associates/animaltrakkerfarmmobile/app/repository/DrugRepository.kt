@@ -14,6 +14,7 @@ import java.time.LocalDateTime
 interface DrugRepository {
 
     suspend fun queryDrugTypes(): List<DrugType>
+    suspend fun queryDrugTypeById(drugTypeId: EntityId): DrugType?
     suspend fun queryAllDrugs(): List<Drug>
     suspend fun queryDrugsByType(drugTypeId: EntityId): List<Drug>
     suspend fun queryDrugById(drugId: EntityId): Drug?
