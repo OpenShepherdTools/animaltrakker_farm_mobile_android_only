@@ -756,6 +756,12 @@
     <string name="text_select_workflow_option_take_notes">Take Notes</string>
     <string name="text_select_workflow_option_add_alert">Add Alert</string>
     <string name="text_select_workflow_option_tissue_sample">Tissue Sample</string>
+    <string name="text_select_workflow_option_evaluation">Evaluation</string>
+    <string name="label_select_evaluation">Evaluation</string>
+    <string name="text_evaluation_action_required">Require completion</string>
+    <string name="title_activity_configure_evaluation_action">Configure Evaluation</string>
+    <string name="title_activity_collect_evaluation_data">Collect Evaluation Data</string>
+    <string name="button_done">Done</string>
     <string name="title_configure_animal_alert">Configure Animal Alert</string>
     <string name="text_add_alert">Add Alert</string>
     <string name="text_animal_action_auto_select_add_alert">Auto select to add alert</string>

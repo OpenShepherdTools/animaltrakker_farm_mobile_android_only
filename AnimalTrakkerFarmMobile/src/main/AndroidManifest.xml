@@ -278,6 +278,18 @@
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
         <activity
+            android:name=".app.animal.action.evaluation.ConfigureEvaluationActionActivity"
+            android:label="@string/title_activity_configure_evaluation_action"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".app.animal.action.evaluation.CollectEvaluationDataActivity"
+            android:label="@string/title_activity_collect_evaluation_data"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
             android:name=".app.animal.action.tissue.CollectTissueSampleDataActivity"
             android:label="@string/title_activity_collect_tissue_sample_data"
             android:configChanges="orientation"

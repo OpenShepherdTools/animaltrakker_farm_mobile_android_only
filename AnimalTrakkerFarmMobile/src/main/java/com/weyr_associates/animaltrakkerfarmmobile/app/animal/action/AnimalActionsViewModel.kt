@@ -10,7 +10,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.ShoeAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.evaluation.EvaluationAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEntries
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.TissueSampleAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AnimalAlertEvent
@@ -126,6 +128,19 @@ class AnimalActionsViewModel(
         val configuration: TissueSampleAction.Configuration
     ) : Event
 
+    data object EvaluationConfigurationEvent : Event
+
+    data class EditEvaluationConfigurationEvent(
+        val actionId: UUID,
+        val configuration: EvaluationAction.Configuration
+    ) : Event
+
+    data class CollectEvaluationDataEvent(
+        val actionId: UUID,
+        val savedEvaluationId: EntityId,
+        val existingEntries: EvaluationEntries?
+    ) : Event
+
     sealed interface UpdateDatabaseEvent : Event {
         data object Success : UpdateDatabaseEvent
         data object AnimalDoesNotExist : UpdateDatabaseEvent
@@ -227,10 +242,13 @@ class AnimalActionsViewModel(
         val canClearShoeing = actionSet?.shoeing?.isComplete ?: false
         val canClearShearing = actionSet?.shearing?.isComplete ?: false
         val canClearWeaning = actionSet?.weaning?.isComplete ?: false
+        val canClearEvaluations = actionSet?.evaluations?.any {
+            it.data != null
+        } ?: false
         val canClearAnyData = canClearAnyDrugs || canClearWeight ||
                 canClearHooves || canClearHorns || canClearShoeing ||
                 canClearShearing || canClearWeaning || canClearAlerts ||
-                canClearNotes || canClearTissueSamples
+                canClearNotes || canClearTissueSamples || canClearEvaluations
         actionSetIsConfigured && canClearAnyData
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
@@ -261,6 +279,7 @@ class AnimalActionsViewModel(
         val hasAlertsToAdd = actionSet?.alerts?.any { it.isComplete } ?: false
         val hasNotesToAdd = actionSet?.notes?.any { it.isComplete } ?: false
         val hasTissueSamplesToAdd = actionSet?.tissueSamples?.any { it.isComplete } ?: false
+        val hasCompletedEvaluations = actionSet?.evaluations?.any { it.isComplete } ?: false
         val hasCompletedHoofCheck = actionSet?.hoofCheck?.isComplete ?: false
         val hasCompletedHornCheck = actionSet?.hornCheck?.isComplete ?: false
         val hasCompletedShoeing = actionSet?.shoeing?.isComplete ?: false
@@ -273,7 +292,7 @@ class AnimalActionsViewModel(
         !dataSaved && !isUpdatingDatabase && animalInfoLoaded && actionSetIsConfigured && !anyBlocked &&
                 (hasCompletedVaccines || hasCompletedDewormers || hasCompletedOtherDrugs ||
                         hasCompletedAnimalCare || hasAlertsToAdd || hasNotesToAdd ||
-                        hasTissueSamplesToAdd)
+                        hasTissueSamplesToAdd || hasCompletedEvaluations)
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     init {
@@ -507,6 +526,39 @@ class AnimalActionsViewModel(
         _actions.update { it?.updateTissueSampleAction(actionId, configuration) }
     }
 
+    fun onEvaluationActionConfigured(configuration: EvaluationAction.Configuration) {
+        _actions.update {
+            it?.addEvaluationAction(configuration)
+        }
+    }
+
+    fun onEditEvaluationAction(evaluationAction: EvaluationAction) {
+        _actions.value?.let {
+            if (it.evaluations.any { e -> e.actionId == evaluationAction.actionId }) {
+                viewModelScope.launch {
+                    eventsChannel.send(
+                        EditEvaluationConfigurationEvent(
+                            evaluationAction.actionId,
+                            evaluationAction.configuration
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    fun onEvaluationConfigurationEdited(actionId: UUID, configuration: EvaluationAction.Configuration) {
+        _actions.update {
+            it?.updateEvaluationAction(actionId, configuration)
+        }
+    }
+
+    fun onEvaluationDataCollected(actionId: UUID, data: EvaluationAction.EvaluationActionData) {
+        _actions.update {
+            it?.updateEvaluationData(actionId, data)
+        }
+    }
+
     fun onPrintTissueSampleLabel(action: TissueSampleAction) {
         if (actions.value?.tissueSamples?.contains(action) ?: false) {
             animalInfo.value?.let { animalInfo ->
@@ -553,6 +605,11 @@ class AnimalActionsViewModel(
             WorkflowOption.TISSUE_SAMPLE -> {
                 viewModelScope.launch {
                     eventsChannel.send(TissueSampleConfigurationEvent)
+                }
+            }
+            WorkflowOption.EVALUATION -> {
+                viewModelScope.launch {
+                    eventsChannel.send(EvaluationConfigurationEvent)
                 }
             }
         }
@@ -621,6 +678,19 @@ class AnimalActionsViewModel(
                                 }
                             )
                         }
+                    }
+                }
+            }
+            is EvaluationAction -> {
+                if (_actions.value?.evaluations?.any { it.actionId == action.actionId } == true) {
+                    viewModelScope.launch {
+                        eventsChannel.send(
+                            CollectEvaluationDataEvent(
+                                actionId = action.actionId,
+                                savedEvaluationId = action.configuration.savedEvaluationId,
+                                existingEntries = action.data?.entries
+                            )
+                        )
                     }
                 }
             }
@@ -707,6 +777,11 @@ class AnimalActionsViewModel(
                     it?.markShouldTakeNotesForAction(action, action.configuration.shouldAutomaticallyTake)
                 }
             }
+            is EvaluationAction -> {
+                _actions.update {
+                    it?.clearEvaluationData(action.actionId)
+                }
+            }
         }
     }
 
@@ -755,6 +830,11 @@ class AnimalActionsViewModel(
             is TakeNotesAction -> {
                 _actions.update {
                     it?.removeTakeNotesAction(action)
+                }
+            }
+            is EvaluationAction -> {
+                _actions.update {
+                    it?.removeEvaluationAction(action)
                 }
             }
         }

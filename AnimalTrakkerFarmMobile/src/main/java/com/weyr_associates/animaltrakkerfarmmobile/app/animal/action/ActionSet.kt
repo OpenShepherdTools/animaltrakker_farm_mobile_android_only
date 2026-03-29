@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shear.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.ShoeAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.evaluation.EvaluationAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.TissueSampleAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.WeightAction
@@ -28,7 +29,8 @@ data class ActionSet(
     val shearing: ShearAction? = null,
     val alerts: List<AddAlertAction> = emptyList(),
     val notes: List<TakeNotesAction> = emptyList(),
-    val tissueSamples: List<TissueSampleAction> = emptyList()
+    val tissueSamples: List<TissueSampleAction> = emptyList(),
+    val evaluations: List<EvaluationAction> = emptyList()
 ) {
     companion object {
         const val MAX_NUM_DEWORMERS = 4
@@ -57,7 +59,8 @@ data class ActionSet(
                 weaning != null ||
                 alerts.isNotEmpty() ||
                 notes.isNotEmpty() ||
-                tissueSamples.isNotEmpty()
+                tissueSamples.isNotEmpty() ||
+                evaluations.isNotEmpty()
 
     val isAnimalCareConfigured: Boolean
         get() = weight != null ||
@@ -79,6 +82,7 @@ data class ActionSet(
                 alerts.any { it.isBlocked } ||
                 notes.any { it.isBlocked } ||
                 tissueSamples.any { it.isBlocked } ||
+                evaluations.any { it.isBlocked } ||
                 weight?.isBlocked ?: false ||
                 hoofCheck?.isBlocked ?: false ||
                 hornCheck?.isBlocked ?: false ||
@@ -256,6 +260,49 @@ data class ActionSet(
         })
     }
 
+    fun addEvaluationAction(configuration: EvaluationAction.Configuration): ActionSet {
+        return copy(evaluations = evaluations + EvaluationAction(configuration))
+    }
+
+    fun updateEvaluationAction(actionId: UUID, configuration: EvaluationAction.Configuration): ActionSet {
+        return copy(evaluations = evaluations.toMutableList().apply {
+            replaceAll { evaluationAction ->
+                if (evaluationAction.actionId != actionId) {
+                    evaluationAction
+                } else {
+                    val evaluationChanged =
+                        evaluationAction.configuration.savedEvaluationId != configuration.savedEvaluationId
+                    evaluationAction.copy(
+                        configuration = configuration,
+                        data = if (evaluationChanged) null else evaluationAction.data
+                    )
+                }
+            }
+        }.toList())
+    }
+
+    fun removeEvaluationAction(evaluationAction: EvaluationAction): ActionSet {
+        return copy(evaluations = evaluations.toMutableList().apply {
+            removeIf { it.actionId == evaluationAction.actionId }
+        }.toList())
+    }
+
+    fun updateEvaluationData(actionId: UUID, data: EvaluationAction.EvaluationActionData): ActionSet {
+        val index = evaluations.indexOfFirst { it.actionId == actionId }
+        if (index == -1) return this
+        return copy(evaluations = evaluations.toMutableList().apply {
+            this[index] = this[index].copy(data = data)
+        })
+    }
+
+    fun clearEvaluationData(actionId: UUID): ActionSet {
+        val index = evaluations.indexOfFirst { it.actionId == actionId }
+        if (index == -1) return this
+        return copy(evaluations = evaluations.toMutableList().apply {
+            this[index] = this[index].reset()
+        })
+    }
+
     fun markTissueSampleLabelPrinted(actionId: UUID): ActionSet {
         val index = tissueSamples.indexOfFirst { it.actionId == actionId }
         if (index == -1) {
@@ -280,7 +327,8 @@ data class ActionSet(
             weaning = weaning?.copy(isComplete = false),
             alerts = alerts.resetAddAlertActions(),
             notes = notes.resetAllNoteActions(),
-            tissueSamples = tissueSamples.resetAllTissueSamples()
+            tissueSamples = tissueSamples.resetAllTissueSamples(),
+            evaluations = evaluations.map { it.reset() }
         )
     }
 

@@ -13,6 +13,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.W
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.hooves.HoofCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.horns.HornCheckAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.evaluation.EvaluationAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.MenuOption
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.TissueSampleAction
@@ -43,6 +44,7 @@ class AnimalActionAdapter(
         private const val VIEW_TYPE_ADD_ALERT_ACTION = 7
         private const val VIEW_TYPE_TAKE_NOTES_ACTION = 8
         private const val VIEW_TYPE_TISSUE_SAMPLE_ACTION = 9
+        private const val VIEW_TYPE_EVALUATION_ACTION = 10
 
         private val ITEM_CALLBACK = object : DiffUtil.ItemCallback<AnimalAction>() {
             override fun areItemsTheSame(oldItem: AnimalAction, newItem: AnimalAction): Boolean {
@@ -63,7 +65,7 @@ class AnimalActionAdapter(
             it.vaccines + it.dewormers + it.otherDrugs +
                     it.hoofCheck + it.hornCheck + it.weaning +
                     it.shoeing + it.shearing + it.weight + it.alerts +
-                    it.notes + it.tissueSamples
+                    it.notes + it.tissueSamples + it.evaluations
 
         }?.filterNotNull() ?: emptyList()
         asyncListDiffer.submitList(listToSubmit, callback)
@@ -85,6 +87,7 @@ class AnimalActionAdapter(
             is AddAlertAction -> VIEW_TYPE_ADD_ALERT_ACTION
             is TakeNotesAction -> VIEW_TYPE_TAKE_NOTES_ACTION
             is TissueSampleAction -> VIEW_TYPE_TISSUE_SAMPLE_ACTION
+            is EvaluationAction -> VIEW_TYPE_EVALUATION_ACTION
             else -> throw IllegalStateException("Unsupported action type.")
         }
     }
@@ -144,6 +147,11 @@ class AnimalActionAdapter(
                 onActionMenuActivated = onActionMenuActivated,
                 onActionMenuOptionTriggered = onActionMenuOptionTriggered
             )
+            VIEW_TYPE_EVALUATION_ACTION -> EvaluationActionViewHolder(
+                binding = ItemAnimalActionCheckoffBinding.inflate(layoutInflater),
+                onActionActivated = onActionActivated,
+                onActionMenuActivated = onActionMenuActivated
+            )
             else -> throw IllegalStateException("Unknown View Type")
         }
     }
@@ -198,6 +206,11 @@ class AnimalActionAdapter(
             VIEW_TYPE_TISSUE_SAMPLE_ACTION -> holder.takeAs<TissueSampleActionViewHolder>()?.let { tissueSampleActionVH ->
                 asyncListDiffer.currentList[position]?.takeAs<TissueSampleAction>()?.let { tissueSampleAction ->
                     tissueSampleActionVH.bind(tissueSampleAction)
+                }
+            }
+            VIEW_TYPE_EVALUATION_ACTION -> holder.takeAs<EvaluationActionViewHolder>()?.let { evaluationActionVH ->
+                asyncListDiffer.currentList[position]?.takeAs<EvaluationAction>()?.let { evaluationAction ->
+                    evaluationActionVH.bind(evaluationAction)
                 }
             }
         }
