@@ -1,6 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
-sealed interface EvalTrait {
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
+sealed interface EvalTrait : Parcelable {
     val id: EntityId
     val name: String
     val typeId: EntityId
@@ -45,6 +48,7 @@ sealed interface EvalTrait {
     }
 }
 
+@Parcelize
 data class BasicEvalTrait(
     override val id: EntityId,
     override val name: String,
@@ -83,6 +87,7 @@ data class BasicEvalTrait(
     }
 }
 
+@Parcelize
 data class UnitsEvalTrait(
     override val id: EntityId,
     override val name: String,
@@ -134,6 +139,7 @@ data class UnitsEvalTrait(
     }
 }
 
+@Parcelize
 data class CustomEvalTrait(
     override val id: EntityId,
     override val name: String,

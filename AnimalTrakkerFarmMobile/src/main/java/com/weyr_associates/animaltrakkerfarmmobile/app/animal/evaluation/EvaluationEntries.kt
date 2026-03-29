@@ -1,7 +1,10 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation
 
+import android.os.Parcelable
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
+import kotlinx.parcelize.Parcelize
 
+@Parcelize
 data class EvaluationEntries(
     val trait01Id: EntityId?,
     val trait01Score: Int?,
@@ -48,7 +51,7 @@ data class EvaluationEntries(
     val trait19OptionId: EntityId?,
     val trait20Id: EntityId?,
     val trait20OptionId: EntityId?
-) {
+) : Parcelable {
     fun extractScoreForTraitId(traitId: EntityId): Int? = when (traitId) {
         trait01Id -> trait01Score
         trait02Id -> trait02Score

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        style="?atrkkrInputLabelStyle"
+        android:id="@+id/label_evaluation"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/activity_horizontal_margin"
+        android:layout_marginTop="@dimen/interior_spacing_margin"
+        android:text="@string/label_select_evaluation"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <Button
+        style="?atrkkrSpinnerButtonStyle"
+        android:id="@+id/spinner_evaluation_selection"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/height_spinner_button"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/label_evaluation"/>
+
+    <CheckBox
+        style="?atrkkrCheckBoxStyle"
+        android:id="@+id/checkbox_required"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+        android:layout_marginTop="@dimen/activity_margin"
+        android:text="@string/text_evaluation_action_required"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/spinner_evaluation_selection"/>
+
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+        android:id="@+id/divider_configuration_controls"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/divider_thickness"
+        android:layout_marginBottom="@dimen/activity_margin"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/button_configure"/>
+
+    <Button
+        style="?atrkkrActionButtonStyle"
+        android:id="@+id/button_configure"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+        android:layout_marginVertical="@dimen/activity_margin"
+        android:text="@string/button_configure"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
