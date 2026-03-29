@@ -370,6 +370,65 @@ class EvaluationManager(private val coroutineScope: CoroutineScope) : Evaluation
         customTraitPreselectedOptions.clear()
     }
 
+    fun populateFromEntries(entries: EvaluationEntries) {
+        val evaluation = currentEvaluation ?: return
+        evaluation.trait01?.let { entries.trait01Score?.let { score -> setTrait01(score) } }
+        evaluation.trait02?.let { entries.trait02Score?.let { score -> setTrait02(score) } }
+        evaluation.trait03?.let { entries.trait03Score?.let { score -> setTrait03(score) } }
+        evaluation.trait04?.let { entries.trait04Score?.let { score -> setTrait04(score) } }
+        evaluation.trait05?.let { entries.trait05Score?.let { score -> setTrait05(score) } }
+        evaluation.trait06?.let { entries.trait06Score?.let { score -> setTrait06(score) } }
+        evaluation.trait07?.let { entries.trait07Score?.let { score -> setTrait07(score) } }
+        evaluation.trait08?.let { entries.trait08Score?.let { score -> setTrait08(score) } }
+        evaluation.trait09?.let { entries.trait09Score?.let { score -> setTrait09(score) } }
+        evaluation.trait10?.let { entries.trait10Score?.let { score -> setTrait10(score) } }
+        evaluation.trait11?.let { entries.trait11Score?.let { score -> setTrait11(score) } }
+        evaluation.trait12?.let { entries.trait12Score?.let { score -> setTrait12(score) } }
+        evaluation.trait13?.let { entries.trait13Score?.let { score -> setTrait13(score) } }
+        evaluation.trait14?.let { entries.trait14Score?.let { score -> setTrait14(score) } }
+        evaluation.trait15?.let { entries.trait15Score?.let { score -> setTrait15(score) } }
+        evaluation.trait16?.let { trait ->
+            entries.trait16OptionId?.let { optionId ->
+                trait.options.firstOrNull { it.id == optionId }?.let { setTrait16(it) }
+            }
+        }
+        evaluation.trait17?.let { trait ->
+            entries.trait17OptionId?.let { optionId ->
+                trait.options.firstOrNull { it.id == optionId }?.let { setTrait17(it) }
+            }
+        }
+        evaluation.trait18?.let { trait ->
+            entries.trait18OptionId?.let { optionId ->
+                trait.options.firstOrNull { it.id == optionId }?.let { setTrait18(it) }
+            }
+        }
+        evaluation.trait19?.let { trait ->
+            entries.trait19OptionId?.let { optionId ->
+                trait.options.firstOrNull { it.id == optionId }?.let { setTrait19(it) }
+            }
+        }
+        evaluation.trait20?.let { trait ->
+            entries.trait20OptionId?.let { optionId ->
+                trait.options.firstOrNull { it.id == optionId }?.let { setTrait20(it) }
+            }
+        }
+        evaluation.trait01?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_01) }
+        evaluation.trait02?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_02) }
+        evaluation.trait03?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_03) }
+        evaluation.trait04?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_04) }
+        evaluation.trait05?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_05) }
+        evaluation.trait06?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_06) }
+        evaluation.trait07?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_07) }
+        evaluation.trait08?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_08) }
+        evaluation.trait09?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_09) }
+        evaluation.trait10?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_10) }
+        evaluation.trait11?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_11) }
+        evaluation.trait12?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_12) }
+        evaluation.trait13?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_13) }
+        evaluation.trait14?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_14) }
+        evaluation.trait15?.let { sendFieldValueChanged(EvaluationFieldId.TRAIT_15) }
+    }
+
     fun clearEvaluation() {
         setTrait01(null)
         setTrait02(null)

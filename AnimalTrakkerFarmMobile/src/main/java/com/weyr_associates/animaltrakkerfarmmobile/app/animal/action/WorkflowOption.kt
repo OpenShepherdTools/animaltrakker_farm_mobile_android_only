@@ -14,5 +14,6 @@ enum class WorkflowOption : Parcelable {
     WEIGH,
     NOTE,
     ALERT,
-    TISSUE_SAMPLE
+    TISSUE_SAMPLE,
+    EVALUATION
 }

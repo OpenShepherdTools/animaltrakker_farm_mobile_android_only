@@ -1,5 +1,9 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
+@Parcelize
 data class SavedEvaluation(
     override val id: EntityId,
     override val name: String,
@@ -26,7 +30,7 @@ data class SavedEvaluation(
     val trait18: CustomEvalTrait? = null,
     val trait19: CustomEvalTrait? = null,
     val trait20: CustomEvalTrait? = null
-): HasIdentity, HasName {
+): HasIdentity, HasName, Parcelable {
     companion object {
 
         const val ID_SIMPLE_LAMBING_RAW = "f5efab5f-d4e1-48dc-b122-5e2ef7fc36f9" //LEGACY ID = 1

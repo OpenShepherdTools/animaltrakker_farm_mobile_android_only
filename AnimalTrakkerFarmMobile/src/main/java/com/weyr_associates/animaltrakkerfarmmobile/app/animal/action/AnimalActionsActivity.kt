@@ -32,6 +32,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.shoe.S
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.care.wean.WeanAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.ConfigureDrugAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.drug.DrugAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.evaluation.CollectEvaluationData
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.evaluation.ConfigureEvaluationAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.evaluation.EvaluationAction
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.AnimalActionMenuBottomSheetDialog
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.menu.MenuOption
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.notes.TakeNotesAction
@@ -187,6 +190,18 @@ class AnimalActionsActivity : AppCompatActivity() {
 
     private val collectTissueSampleDataLauncher = registerForActivityResult(CollectTissueSampleData.CollectDataContract()) { result ->
         if (result != null) { viewModel.onTissueSampleDataCollected(result.actionId, result.sampleCollection) }
+    }
+
+    private val configureEvaluationLauncher = registerForActivityResult(ConfigureEvaluationAction.ConfigureContract()) { result ->
+        if (result != null) { viewModel.onEvaluationActionConfigured(result) }
+    }
+
+    private val editEvaluationConfigurationLauncher = registerForActivityResult(ConfigureEvaluationAction.EditConfigurationContract()) { result ->
+        if (result != null) { viewModel.onEvaluationConfigurationEdited(result.actionId, result.configuration) }
+    }
+
+    private val collectEvaluationDataLauncher = registerForActivityResult(CollectEvaluationData.Contract()) { result ->
+        if (result != null) { viewModel.onEvaluationDataCollected(result.actionId, result.data) }
     }
 
     private val editHoofCheckLauncher = registerForActivityResult(EditHoofCheck.Contract()) { result ->
@@ -410,6 +425,7 @@ class AnimalActionsActivity : AppCompatActivity() {
             is AddAlertAction -> showAddAlertActionMenuBottomSheet(action)
             is TakeNotesAction -> showTakeNotesActionMenuBottomSheet(action)
             is TissueSampleAction -> showTissueSampleActionMenuBottomSheet(action)
+            is EvaluationAction -> showEvaluationActionMenuBottomSheet(action)
             else -> showGeneralActionMenuBottomSheet(action)
         }
     }
@@ -586,6 +602,28 @@ class AnimalActionsActivity : AppCompatActivity() {
         }.show()
     }
 
+    private fun showEvaluationActionMenuBottomSheet(action: EvaluationAction) {
+        AnimalActionMenuBottomSheetDialog(
+            this,
+            title = action.configuration.savedEvaluationName,
+            subtitle = "",
+            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+        ) { menuOption ->
+            when (menuOption) {
+                MenuOption.EDIT -> {
+                    viewModel.onEditEvaluationAction(action)
+                }
+                MenuOption.CLEAR -> {
+                    viewModel.onClearAction(action)
+                }
+                MenuOption.DELETE -> {
+                    viewModel.onRemoveAction(action)
+                }
+                else -> Unit
+            }
+        }.show()
+    }
+
     private fun showGeneralActionMenuBottomSheet(action: AnimalAction) {
         AnimalActionMenuBottomSheetDialog(
             this,
@@ -696,6 +734,23 @@ class AnimalActionsActivity : AppCompatActivity() {
             }
             is AnimalActionsViewModel.PrintTissueSampleLabelError -> {
                 showEIDRequiredToPrintError()
+            }
+            is AnimalActionsViewModel.EvaluationConfigurationEvent -> {
+                configureEvaluationLauncher.launch(Unit)
+            }
+            is AnimalActionsViewModel.EditEvaluationConfigurationEvent -> {
+                editEvaluationConfigurationLauncher.launch(
+                    ConfigureEvaluationAction.EditConfigRequest(event.actionId, event.configuration)
+                )
+            }
+            is AnimalActionsViewModel.CollectEvaluationDataEvent -> {
+                collectEvaluationDataLauncher.launch(
+                    CollectEvaluationData.Request(
+                        actionId = event.actionId,
+                        savedEvaluationId = event.savedEvaluationId,
+                        existingEntries = event.existingEntries
+                    )
+                )
             }
             AnimalActionsViewModel.UpdateDatabaseEvent.Success -> {
                 Toast.makeText(

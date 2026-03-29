@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.action
 
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.tissue.TissueSampleAction
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationAlerts
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.takeAs
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
@@ -63,6 +64,7 @@ class TrackAnimalActions(
         val alertsToAdd = actions.alerts.filter { it.shouldAddAlert }
         val notesToAdd = actions.notes.filter { it.shouldTakeNotes }
         val tissueSamplesToAdd = actions.tissueSamples.filter { it.isComplete }
+        val evaluationsToSave = actions.evaluations.filter { it.isComplete && it.data != null }
 
         val weightAction = actions.weight
         val hoovesAction = actions.hoofCheck
@@ -75,6 +77,7 @@ class TrackAnimalActions(
                 alertsToAdd.isNotEmpty() ||
                 notesToAdd.isNotEmpty() ||
                 tissueSamplesToAdd.isNotEmpty() ||
+                evaluationsToSave.isNotEmpty() ||
                 weightAction?.isComplete ?: false ||
                 hoovesAction?.isComplete ?: false ||
                 hornsAction?.isComplete ?: false ||
@@ -211,6 +214,76 @@ class TrackAnimalActions(
                                 tissueSample.configuration.laboratory.id,
                                 timeStamp
                             )
+                        }
+                    }
+                    if (evaluationsToSave.isNotEmpty()) {
+                        evaluationsToSave.forEach { evaluationAction ->
+                            val data = evaluationAction.data ?: return@forEach
+                            val entries = data.entries
+                            val animalEvaluationId = animalRepository.addEvaluationForAnimal(
+                                animalId = animalId,
+                                ageInDays = ageInDays,
+                                timeStamp = timeStamp,
+                                trait01Id = entries.trait01Id,
+                                trait01Score = entries.trait01Score,
+                                trait02Id = entries.trait02Id,
+                                trait02Score = entries.trait02Score,
+                                trait03Id = entries.trait03Id,
+                                trait03Score = entries.trait03Score,
+                                trait04Id = entries.trait04Id,
+                                trait04Score = entries.trait04Score,
+                                trait05Id = entries.trait05Id,
+                                trait05Score = entries.trait05Score,
+                                trait06Id = entries.trait06Id,
+                                trait06Score = entries.trait06Score,
+                                trait07Id = entries.trait07Id,
+                                trait07Score = entries.trait07Score,
+                                trait08Id = entries.trait08Id,
+                                trait08Score = entries.trait08Score,
+                                trait09Id = entries.trait09Id,
+                                trait09Score = entries.trait09Score,
+                                trait10Id = entries.trait10Id,
+                                trait10Score = entries.trait10Score,
+                                trait11Id = entries.trait11Id,
+                                trait11Score = entries.trait11Score,
+                                trait11UnitsId = entries.trait11UnitsId,
+                                trait12Id = entries.trait12Id,
+                                trait12Score = entries.trait12Score,
+                                trait12UnitsId = entries.trait12UnitsId,
+                                trait13Id = entries.trait13Id,
+                                trait13Score = entries.trait13Score,
+                                trait13UnitsId = entries.trait13UnitsId,
+                                trait14Id = entries.trait14Id,
+                                trait14Score = entries.trait14Score,
+                                trait14UnitsId = entries.trait14UnitsId,
+                                trait15Id = entries.trait15Id,
+                                trait15Score = entries.trait15Score,
+                                trait15UnitsId = entries.trait15UnitsId,
+                                trait16Id = entries.trait16Id,
+                                trait16OptionId = entries.trait16OptionId,
+                                trait17Id = entries.trait17Id,
+                                trait17OptionId = entries.trait17OptionId,
+                                trait18Id = entries.trait18Id,
+                                trait18OptionId = entries.trait18OptionId,
+                                trait19Id = entries.trait19Id,
+                                trait19OptionId = entries.trait19OptionId,
+                                trait20Id = entries.trait20Id,
+                                trait20OptionId = entries.trait20OptionId
+                            )
+                            if (data.savedEvaluation.summarizeInAlert) {
+                                val evaluationSummary = EvaluationAlerts.evaluationSummaryFor(
+                                    animalEvaluationId,
+                                    data.savedEvaluation,
+                                    entries
+                                )
+                                if (evaluationSummary != null) {
+                                    animalRepository.addEvaluationSummaryAlertForAnimal(
+                                        animalId,
+                                        evaluationSummary,
+                                        timeStamp
+                                    )
+                                }
+                            }
                         }
                     }
                     if (weightAction != null && weightAction.isComplete && weightAction.weight != null) {
