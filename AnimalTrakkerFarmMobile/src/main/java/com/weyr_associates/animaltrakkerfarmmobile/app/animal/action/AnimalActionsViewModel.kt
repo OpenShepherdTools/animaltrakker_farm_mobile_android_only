@@ -777,6 +777,11 @@ class AnimalActionsViewModel(
                     it?.markShouldTakeNotesForAction(action, action.configuration.shouldAutomaticallyTake)
                 }
             }
+            is TissueSampleAction -> {
+                _actions.update {
+                    it?.updateTissueSampleCollectionForAction(action.actionId, TissueSampleAction.NotCollected)
+                }
+            }
             is EvaluationAction -> {
                 _actions.update {
                     it?.clearEvaluationData(action.actionId)
@@ -830,6 +835,11 @@ class AnimalActionsViewModel(
             is TakeNotesAction -> {
                 _actions.update {
                     it?.removeTakeNotesAction(action)
+                }
+            }
+            is TissueSampleAction -> {
+                _actions.update {
+                    it?.removeTissueSampleAction(action)
                 }
             }
             is EvaluationAction -> {
