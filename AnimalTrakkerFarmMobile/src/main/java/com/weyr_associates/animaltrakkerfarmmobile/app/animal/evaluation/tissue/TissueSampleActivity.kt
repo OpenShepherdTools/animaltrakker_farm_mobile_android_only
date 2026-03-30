@@ -25,6 +25,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedError
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.PrintLabelRequestedEvent
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleViewModel.UpdateDatabaseEvent
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.ScannerButtonPresenter
@@ -105,6 +106,10 @@ class TissueSampleActivity : AppCompatActivity() {
         if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
+    private val manageAnimalIdsLauncher = registerForActivityResult(ManageAnimalIds.Contract()) { result ->
+        if (result != null && result.idsChanged) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
     private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
         result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
     }
@@ -118,6 +123,7 @@ class TissueSampleActivity : AppCompatActivity() {
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
             addAnimalAlertLauncher = this@TissueSampleActivity.addAnimalAlertLauncher
+            manageAnimalIdsLauncher = this@TissueSampleActivity.manageAnimalIdsLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 AnimalDialogs.promptToAddAnimalWithEID(
                     this@TissueSampleActivity, eidNumber, addAndSelectAnimalLauncher

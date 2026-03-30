@@ -26,6 +26,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.DetailedL
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.DetailedLambingViewModel.BirthingStatus
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.DetailedLambingViewModel.Event
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.breeding.DetailedLambingViewModel.UnableToBirth
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
@@ -71,6 +72,7 @@ class DetailedLambingActivity : AppCompatActivity() {
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
             addAnimalAlertLauncher = this@DetailedLambingActivity.addAnimalAlertLauncher
+            manageAnimalIdsLauncher = this@DetailedLambingActivity.manageAnimalIdsLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 addAndSelectAnimalLauncher.launch(AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber))
             }
@@ -91,6 +93,10 @@ class DetailedLambingActivity : AppCompatActivity() {
 
     private val addAnimalAlertLauncher = registerForActivityResult(AddAnimalAlert.Contract()) { result ->
         if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
+    private val manageAnimalIdsLauncher = registerForActivityResult(ManageAnimalIds.Contract()) { result ->
+        if (result != null && result.idsChanged) { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

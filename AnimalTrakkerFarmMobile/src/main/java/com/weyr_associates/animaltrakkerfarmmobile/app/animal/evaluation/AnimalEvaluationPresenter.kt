@@ -7,6 +7,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAle
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalEvaluationBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 class AnimalEvaluationPresenter(binding: ViewAnimalEvaluationBinding? = null) {
 
@@ -34,6 +35,10 @@ class AnimalEvaluationPresenter(binding: ViewAnimalEvaluationBinding? = null) {
     var addAnimalAlertLauncher: ActivityResultLauncher<AddAnimalAlert.Request>?
         get() = lookupAnimalInfoPresenter.addAnimalAlertLauncher
         set(value) { lookupAnimalInfoPresenter.addAnimalAlertLauncher = value }
+
+    var manageAnimalIdsLauncher: ActivityResultLauncher<EntityId>?
+        get() = lookupAnimalInfoPresenter.manageAnimalIdsLauncher
+        set(value) { lookupAnimalInfoPresenter.manageAnimalIdsLauncher = value }
 
     private fun bindViews() {
         val binding = binding ?: return

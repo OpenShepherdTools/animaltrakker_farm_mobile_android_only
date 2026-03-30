@@ -24,6 +24,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.Ani
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueSampleHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueTestHistoryFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueTestHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
@@ -69,6 +70,10 @@ class AnimalHistoryActivity : AppCompatActivity() {
         if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
+    private val manageAnimalIdsLauncher = registerForActivityResult(ManageAnimalIds.Contract()) { result ->
+        if (result != null && result.idsChanged) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
     private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
         result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
     }
@@ -76,6 +81,7 @@ class AnimalHistoryActivity : AppCompatActivity() {
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
             addAnimalAlertLauncher = this@AnimalHistoryActivity.addAnimalAlertLauncher
+            manageAnimalIdsLauncher = this@AnimalHistoryActivity.manageAnimalIdsLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 addAndSelectAnimalLauncher.launch(AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber))
             }

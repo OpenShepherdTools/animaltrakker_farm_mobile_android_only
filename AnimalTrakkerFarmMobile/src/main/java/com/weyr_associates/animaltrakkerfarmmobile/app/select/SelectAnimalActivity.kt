@@ -197,7 +197,9 @@ private class ViewHolder(
     private val onItemClicked: (AnimalBasicInfo) -> Unit
 ) : RecyclerView.ViewHolder(binding.root) {
 
-    private val animalBasicInfoPresenter = AnimalBasicInfoPresenter(binding.animalBasicInfo)
+    private val animalBasicInfoPresenter = AnimalBasicInfoPresenter(binding.animalBasicInfo).apply {
+        displayManageAnimalIds = false
+    }
 
     fun bind(item: AnimalBasicInfo) {
         binding.root.setOnClickListener { onItemClicked.invoke(item) }
