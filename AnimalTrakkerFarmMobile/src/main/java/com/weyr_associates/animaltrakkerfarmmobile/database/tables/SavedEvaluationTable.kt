@@ -6,6 +6,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.database.tables.SavedEvaluati
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.TableSpec
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.database.core.getString
+import com.weyr_associates.animaltrakkerfarmmobile.model.Company
 import com.weyr_associates.animaltrakkerfarmmobile.model.ItemEntry
 
 object SavedEvaluationTable : TableSpec<Columns> {
@@ -99,14 +100,20 @@ object SavedEvaluationTable : TableSpec<Columns> {
         val QUERY_SAVED_EVALUATIONS_FOR_CONTACT_USER get() =
             """SELECT * FROM ${NAME}
                 WHERE ${SavedEvaluationTable.Columns.IS_SYSTEM_ONLY} = 0 
-                AND ${SavedEvaluationTable.Columns.CONTACT_ID} = ?
+                AND (
+                    ${SavedEvaluationTable.Columns.CONTACT_ID} = ? OR
+                    ${SavedEvaluationTable.Columns.COMPANY_ID} = '${Company.ID_GENERIC_RAW}'
+                )
                 ORDER BY ${SavedEvaluationTable.Columns.NAME}
             """
 
         val QUERY_SAVED_EVALUATIONS_FOR_COMPANY_USER get() =
             """SELECT * FROM ${NAME}
                 WHERE ${SavedEvaluationTable.Columns.IS_SYSTEM_ONLY} = 0 
-                AND ${SavedEvaluationTable.Columns.COMPANY_ID} = ?
+                AND (
+                    ${SavedEvaluationTable.Columns.COMPANY_ID} = ? OR
+                    ${SavedEvaluationTable.Columns.COMPANY_ID} = '${Company.ID_GENERIC_RAW}'
+                )
                 ORDER BY ${SavedEvaluationTable.Columns.NAME}
             """
     }
