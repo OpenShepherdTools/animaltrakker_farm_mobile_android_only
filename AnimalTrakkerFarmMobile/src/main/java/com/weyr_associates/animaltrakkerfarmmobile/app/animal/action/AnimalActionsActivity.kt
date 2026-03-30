@@ -45,6 +45,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.action.weight.Weig
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.note.TakeNotes
@@ -123,6 +124,7 @@ class AnimalActionsActivity : AppCompatActivity() {
             displayAnimalWeight = true
             displayFlockAndBreed = false
             addAnimalAlertLauncher = this@AnimalActionsActivity.addAnimalAlertLauncher
+            manageAnimalIdsLauncher = this@AnimalActionsActivity.manageAnimalIdsLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 addAndSelectAnimalLauncher.launch(AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber))
             }
@@ -143,6 +145,10 @@ class AnimalActionsActivity : AppCompatActivity() {
 
     private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
         result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
+    private val manageAnimalIdsLauncher = registerForActivityResult(ManageAnimalIds.Contract()) { result ->
+        if (result != null && result.idsChanged) { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
     private val configureAnimalCareLauncher = registerForActivityResult(ConfigureAnimalCare.Contract()) { result ->

@@ -26,6 +26,16 @@ class AnimalIdsPresenter(binding: ViewAnimalInfoSectionIdsBinding? = null) {
             bindAnimalIdViews()
         }
 
+    var displayManageAnimalIds: Boolean = true
+        set(value) {
+            if (field != value) {
+                field = value
+                bindAnimalIdViews()
+            }
+        }
+
+    var manageIdsLauncher: (() -> Unit)? = null
+
     private fun bindAnimalIdViews() {
         val binding = binding ?: return
         binding.textNoIdsFound.isVisible = idInfoItems.isNullOrEmpty()
@@ -48,6 +58,10 @@ class AnimalIdsPresenter(binding: ViewAnimalInfoSectionIdsBinding? = null) {
                 textIdLocationName.text = idInfo?.location?.abbreviation ?: ""
                 root.isGone = idInfo == null
             }
+        }
+        with(binding.idColumnHeaders.imageEditIds) {
+            isVisible = displayManageAnimalIds
+            setOnClickListener { manageIdsLauncher?.invoke() }
         }
     }
 

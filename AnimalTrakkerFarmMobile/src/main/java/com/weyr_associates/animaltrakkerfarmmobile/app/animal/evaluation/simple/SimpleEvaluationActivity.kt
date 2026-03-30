@@ -18,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertBut
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalEvaluationPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationFieldId
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
@@ -92,6 +93,10 @@ class SimpleEvaluationActivity : AppCompatActivity() {
         if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
+    private val manageAnimalIdsLauncher = registerForActivityResult(ManageAnimalIds.Contract()) { result ->
+        if (result != null && result.idsChanged) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
     private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
         result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
     }
@@ -99,6 +104,7 @@ class SimpleEvaluationActivity : AppCompatActivity() {
     private val animalEvaluationPresenter by lazy {
         AnimalEvaluationPresenter(binding.animalEvaluation).apply {
             addAnimalAlertLauncher = this@SimpleEvaluationActivity.addAnimalAlertLauncher
+            manageAnimalIdsLauncher = this@SimpleEvaluationActivity.manageAnimalIdsLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 AnimalDialogs.promptToAddAnimalWithEID(
                     this@SimpleEvaluationActivity,

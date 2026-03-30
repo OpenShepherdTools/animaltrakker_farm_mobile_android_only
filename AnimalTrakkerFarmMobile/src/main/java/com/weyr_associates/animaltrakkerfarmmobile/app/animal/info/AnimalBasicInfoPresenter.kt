@@ -4,9 +4,12 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.core.view.isGone
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIdsActivity
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoBasicBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 
 class AnimalBasicInfoPresenter(binding: ViewAnimalInfoBasicBinding? = null) {
@@ -72,6 +75,14 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalInfoBasicBinding? = null) {
             }
         }
 
+    var displayManageAnimalIds: Boolean = true
+        set(value) {
+            if (field != value) {
+                field = value
+                bindViews()
+            }
+        }
+
     var animalBasicInfo: AnimalBasicInfo? = null
         set(value) {
             field = value
@@ -94,8 +105,11 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalInfoBasicBinding? = null) {
         get() = animalHeaderPresenter.addAnimalAlertLauncher
         set(value) { animalHeaderPresenter.addAnimalAlertLauncher = value }
 
+    var manageAnimalIdsLauncher: ActivityResultLauncher<EntityId>? = null
+
     private fun bindViews() {
         val binding = binding ?: return
+        val context = binding.root.context
         animalHeaderPresenter.animalBasicInfo = animalBasicInfo
         animalFlockBreedPresenter.animalBasicInfo = if (displayFlockAndBreed)
             animalBasicInfo else null
@@ -111,6 +125,18 @@ class AnimalBasicInfoPresenter(binding: ViewAnimalInfoBasicBinding? = null) {
         binding.animalPremise.root.isGone = !displayAnimalPremise
         animalIdsPresenter.idInfoItems = if (displayAnimalIdInfo)
             animalBasicInfo?.ids else null
+        animalIdsPresenter.displayManageAnimalIds = displayManageAnimalIds
+        animalIdsPresenter.manageIdsLauncher = {
+            animalBasicInfo?.let { animalBasicInfo ->
+                manageAnimalIdsLauncher?.launch(animalBasicInfo.id)
+                    ?: context.startActivity(
+                        ManageAnimalIdsActivity.newIntentForAnimal(
+                            context,
+                            animalBasicInfo.id
+                        )
+                    )
+            }
+        }
         binding.animalIds.root.isGone = !displayAnimalIdInfo
     }
 }

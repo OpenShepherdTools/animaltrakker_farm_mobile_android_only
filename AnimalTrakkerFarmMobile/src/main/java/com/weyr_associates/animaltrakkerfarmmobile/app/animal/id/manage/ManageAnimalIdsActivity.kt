@@ -1,6 +1,7 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,6 +14,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.preference.PreferenceManager
@@ -57,8 +59,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.D
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityManageAnimalIdsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalIdEditableBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewNoAnimalIdsFoundBinding
-import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdColor
+import com.weyr_associates.animaltrakkerfarmmobile.model.IdInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdLocation
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdRemoveReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
@@ -66,6 +69,14 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 class ManageAnimalIdsActivity : AppCompatActivity() {
 
     companion object {
+
+        fun newIntent(context: Context) = Intent(context, ManageAnimalIdsActivity::class.java)
+
+        fun newIntentForAnimal(context: Context, animalId: EntityId) =
+            Intent(context, ManageAnimalIdsActivity::class.java).apply {
+                putExtra(ManageAnimalIds.EXTRA_ANIMAL_ID, animalId)
+            }
+
         private const val EXTRA_SELECTED_ID = "EXTRA_SELECTED_ANIMAL_ID"
         private const val TAG_FRAGMENT_SELECT_ID_REMOVE_REASON = "TAG_FRAGMENT_SELECT_ID_REMOVE_REASON"
     }
@@ -101,6 +112,7 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
             displayAnimalIdInfo = false
             addAnimalAlertLauncher = this@ManageAnimalIdsActivity.addAnimalAlertLauncher
+            displayManageAnimalIds = false
             onAddAnimalWithEIDClicked = { eidNumber ->
                 AnimalDialogs.promptToAddAnimalWithEID(
                     this@ManageAnimalIdsActivity,
@@ -120,18 +132,24 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
 
     private lateinit var eidReaderConnection: EIDReaderConnection
 
+    private val animalIdExtra by lazy {
+        intent?.getParcelableExtra<EntityId>(ManageAnimalIds.EXTRA_ANIMAL_ID)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
-
+        val allowAnimalLookup = animalIdExtra == null
         with(binding.buttonPanelTop) {
-            show(
-                TopButtonBar.UI_SCANNER_STATUS or
-                        TopButtonBar.UI_SCAN_EID or
-                        TopButtonBar.UI_LOOKUP_ANIMAL or
-                        TopButtonBar.UI_SHOW_ALERT or
-                        TopButtonBar.UI_CLEAR_DATA
-            )
+            val topButtonBarMask = TopButtonBar.UI_SCANNER_STATUS or
+                    TopButtonBar.UI_SCAN_EID or
+                    TopButtonBar.UI_SHOW_ALERT or
+                    TopButtonBar.UI_CLEAR_DATA
+            show(topButtonBarMask.let { mask ->
+                if (allowAnimalLookup) {
+                    mask or TopButtonBar.UI_LOOKUP_ANIMAL
+                } else mask
+            })
 
             scanEIDButton.setOnClickListener { onScanEID() }
             lookupAnimalButton.setOnClickListener { onLookupAnimal() }
@@ -319,6 +337,9 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             is ManageAnimalIdsViewModel.ValidationError.ScannedEIDAlreadyUsed -> {
                 IdValidationErrorDialog.showEIDAlreadyInUseError(this, event.error)
             }
+            ManageAnimalIdsViewModel.IdsChanged -> {
+                setResultToIdsChanged()
+            }
             ManageAnimalIdsViewModel.IdAdditionFailed -> {
                 showIdAdditionFailed()
             }
@@ -371,6 +392,15 @@ class ManageAnimalIdsActivity : AppCompatActivity() {
             .create()
             .show()
     }
+
+    private fun setResultToIdsChanged() {
+        val animalId = animalIdExtra
+        if (animalId != null) {
+            setResult(RESULT_OK, Intent().apply {
+                putExtra(ManageAnimalIds.EXTRA_ANIMAL_ID, animalId)
+            })
+        }
+    }
 }
 
 private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvider.Factory {
@@ -396,6 +426,7 @@ private class ManageAnimalIdsViewModelFactory(context: Context) : ViewModelProvi
                 val idTypeRepo = IdTypeRepositoryImpl(databaseHandler)
                 @Suppress("UNCHECKED_CAST")
                 ManageAnimalIdsViewModel(
+                    savedState = extras.createSavedStateHandle(),
                     animalRepo = animalRepo,
                     idTypeRepo = idTypeRepo,
                     idValidations = IdValidations(animalRepo),

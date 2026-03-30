@@ -8,6 +8,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAle
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalBasicInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewLookupAnimalInfoBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Premise
 
 class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
@@ -43,6 +44,10 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
         get() = animalBasicInfoPresenter.displayAnimalIdInfo
         set(value) { animalBasicInfoPresenter.displayAnimalIdInfo = value }
 
+    var displayManageAnimalIds: Boolean
+        get() = animalBasicInfoPresenter.displayManageAnimalIds
+        set(value) { animalBasicInfoPresenter.displayManageAnimalIds = value }
+
     var animalInfoState: LookupAnimalInfo.AnimalInfoState? = null
         set(value) {
             field = value
@@ -70,6 +75,10 @@ class LookupAnimalInfoPresenter(binding: ViewLookupAnimalInfoBinding? = null) {
     var addAnimalAlertLauncher: ActivityResultLauncher<AddAnimalAlert.Request>?
         get() = animalBasicInfoPresenter.addAnimalAlertLauncher
         set(value) { animalBasicInfoPresenter.addAnimalAlertLauncher = value }
+
+    var manageAnimalIdsLauncher: ActivityResultLauncher<EntityId>?
+        get() = animalBasicInfoPresenter.manageAnimalIdsLauncher
+        set(value) { animalBasicInfoPresenter.manageAnimalIdsLauncher = value }
 
     private fun bindViews() {
         val binding = binding ?: return
