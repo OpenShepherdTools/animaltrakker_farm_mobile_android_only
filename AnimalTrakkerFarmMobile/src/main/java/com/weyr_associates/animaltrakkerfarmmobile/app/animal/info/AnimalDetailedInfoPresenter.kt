@@ -1,8 +1,10 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.info
 
+import androidx.activity.result.ActivityResultLauncher
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.AnimalIdsPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ViewAnimalInfoDetailedBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalDetails
+import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 
 class AnimalDetailedInfoPresenter(binding: ViewAnimalInfoDetailedBinding? = null) {
 
@@ -33,6 +35,14 @@ class AnimalDetailedInfoPresenter(binding: ViewAnimalInfoDetailedBinding? = null
         set(value) {
             field = value
             spreadValues()
+        }
+
+    var manageAnimalIdsLauncher: ActivityResultLauncher<EntityId>? = null
+        set(value) {
+            field = value
+            animalIdsPresenter.manageIdsLauncher = field?.let { launcher ->
+                { animalDetails?.let { animalDetails -> launcher.launch(animalDetails.id) } }
+            }
         }
 
     private fun spreadValues() {

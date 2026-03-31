@@ -44,6 +44,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.Ani
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueSampleHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueTestHistoryFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueTestHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalDetailedInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.requireAs
@@ -167,7 +168,13 @@ class AnimalDetailsInfoFragment : Fragment(R.layout.fragment_animal_details_info
         ViewModelFactory(requireContext(), extractAnimalIdFrom(requireActivity()))
     }
 
-    private val animalDetailsInfoPresenter = AnimalDetailedInfoPresenter()
+    private val manageAnimalIdsLauncher = registerForActivityResult(ManageAnimalIds.Contract()) { result ->
+        if (result != null && result.idsChanged) { viewModel.refresh() }
+    }
+
+    private val animalDetailsInfoPresenter = AnimalDetailedInfoPresenter().apply {
+        manageAnimalIdsLauncher = this@AnimalDetailsInfoFragment.manageAnimalIdsLauncher
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

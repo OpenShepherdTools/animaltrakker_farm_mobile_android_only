@@ -18,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.premise.MoveToPremiseViewModel.AnimalRequiredToBeAlive
@@ -65,6 +66,10 @@ class MoveToPremiseActivity : AppCompatActivity() {
         if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
+    private val manageAnimalIdsLauncher = registerForActivityResult(ManageAnimalIds.Contract()) { result ->
+        if (result != null && result.idsChanged) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
     private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
         result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
     }
@@ -76,6 +81,7 @@ class MoveToPremiseActivity : AppCompatActivity() {
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
             addAnimalAlertLauncher = this@MoveToPremiseActivity.addAnimalAlertLauncher
+            manageAnimalIdsLauncher = this@MoveToPremiseActivity.manageAnimalIdsLauncher
             displayAnimalPremise = true
             onAddAnimalWithEIDClicked = { eidNumber ->
                 addAndSelectAnimalLauncher.launch(AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber))

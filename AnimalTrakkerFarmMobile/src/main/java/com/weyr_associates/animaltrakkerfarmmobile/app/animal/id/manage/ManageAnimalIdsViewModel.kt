@@ -1,5 +1,6 @@
 package com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.input.IdEntry
@@ -41,6 +42,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 class ManageAnimalIdsViewModel(
+    private val savedState: SavedStateHandle,
     private val animalRepo: AnimalRepository,
     private val idTypeRepo: IdTypeRepository,
     private val idValidations: IdValidations,
@@ -60,6 +62,8 @@ class ManageAnimalIdsViewModel(
     data object IdNumberChanged : Event
     data object IdAdditionFailed : Event
     data object IdRemovalFailed : Event
+
+    data object IdsChanged : Event
 
     sealed interface ValidationError : Event {
         data object IdEntryRequired : ValidationError
@@ -126,17 +130,23 @@ class ManageAnimalIdsViewModel(
     val errorReportFlow = errorReportChannel.receiveAsFlow()
 
     init {
+        val animalIdExtra: EntityId? = savedState[ManageAnimalIds.EXTRA_ANIMAL_ID]
         viewModelScope.launch {
             autoUpdateTrichId.configureFromSettings()
         }
-        viewModelScope.launch {
-            animalInfoLookup.animalInfoState.filterIsInstance<LookupAnimalInfo.AnimalInfoState.Loaded>()
-                .map { it.animalBasicInfo }
-                .collectLatest {
-                    if (it.alerts.isNotEmpty()) {
-                        _eventChannel.send(AnimalAlertEvent(it.alerts))
+        if (animalIdExtra == null) {
+            viewModelScope.launch {
+                animalInfoLookup.animalInfoState.filterIsInstance<LookupAnimalInfo.AnimalInfoState.Loaded>()
+                    .map { it.animalBasicInfo }
+                    .collectLatest {
+                        if (it.alerts.isNotEmpty()) {
+                            _eventChannel.send(AnimalAlertEvent(it.alerts))
+                        }
                     }
-                }
+            }
+        }
+        if (animalIdExtra != null) {
+            animalInfoLookup.lookupAnimalInfoById(animalIdExtra)
         }
     }
 
@@ -219,6 +229,7 @@ class ManageAnimalIdsViewModel(
             ?: return
         viewModelScope.launch {
             animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
+            _eventChannel.send(IdsChanged)
         }
     }
 
@@ -286,6 +297,7 @@ class ManageAnimalIdsViewModel(
             if (resultingId != EntityId.UNKNOWN) {
                 autoUpdateTrichId.autoIncrementIfRequired(idEntry)
                 animalInfoLookup.lookupAnimalInfoById(animalInfo.id)
+                _eventChannel.send(IdsChanged)
                 clearData()
             } else {
                 _eventChannel.send(IdAdditionFailed)
@@ -300,6 +312,7 @@ class ManageAnimalIdsViewModel(
             val success = animalRepo.removeIdFromAnimal(id, removeReasonId, LocalDateTime.now())
             if (success) {
                 animalInfoLookup.lookupAnimalInfoById(animalId)
+                _eventChannel.send(IdsChanged)
             } else {
                 _eventChannel.send(IdRemovalFailed)
             }

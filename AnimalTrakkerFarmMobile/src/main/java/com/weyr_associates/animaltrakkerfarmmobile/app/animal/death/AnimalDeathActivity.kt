@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.registerForActivityResult
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isGone
@@ -16,6 +17,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.AnimalDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.add.AddAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.AddAnimalAlert
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertButtonPresenter
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
@@ -58,6 +60,10 @@ class AnimalDeathActivity : AppCompatActivity() {
         if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
+    private val manageAnimalIdsLauncher = registerForActivityResult(ManageAnimalIds.Contract()) { result ->
+        if (result != null && result.idsChanged) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
     private val showAlertButtonPresenter by lazy {
         ShowAlertButtonPresenter(this, binding.buttonPanelTop.showAlertButton)
     }
@@ -65,6 +71,7 @@ class AnimalDeathActivity : AppCompatActivity() {
     private val lookupAnimalInfoPresenter by lazy {
         LookupAnimalInfoPresenter(binding.lookupAnimalInfo).apply {
             addAnimalAlertLauncher = this@AnimalDeathActivity.addAnimalAlertLauncher
+            manageAnimalIdsLauncher = this@AnimalDeathActivity.manageAnimalIdsLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 addScannedAnimalLauncher.launch(
                     AddAnimal.Request(IdType.ID_TYPE_ID_EID, eidNumber)

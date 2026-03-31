@@ -17,6 +17,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.alert.ShowAlertBut
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.AnimalEvaluationPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.EvaluationEditorPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.evaluation.tissue.TissueSampleActivity
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.lookup.LookupAnimalInfo.AnimalInfoState
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
@@ -58,6 +59,10 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
         if (result.success) { viewModel.lookupAnimalInfoById(result.animalId) }
     }
 
+    private val manageAnimalIdsLauncher = registerForActivityResult(ManageAnimalIds.Contract()) { result ->
+        if (result != null && result.idsChanged) { viewModel.lookupAnimalInfoById(result.animalId) }
+    }
+
     private val addAndSelectAnimalLauncher = registerForActivityResult(AddAnimal.Contract()) { result ->
         result?.let { viewModel.lookupAnimalInfoById(result.animalId) }
     }
@@ -65,6 +70,7 @@ class OptAgRamBreedingSoundnessActivity : AppCompatActivity() {
     private val animalEvaluationPresenter by lazy {
         AnimalEvaluationPresenter(binding.animalEvaluation).apply {
             addAnimalAlertLauncher = this@OptAgRamBreedingSoundnessActivity.addAnimalAlertLauncher
+            manageAnimalIdsLauncher = this@OptAgRamBreedingSoundnessActivity.manageAnimalIdsLauncher
             onAddAnimalWithEIDClicked = { eidNumber ->
                 AnimalDialogs.promptToAddAnimalWithEID(
                     this@OptAgRamBreedingSoundnessActivity,

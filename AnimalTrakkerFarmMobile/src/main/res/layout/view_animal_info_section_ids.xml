@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
-    <include layout="@layout/view_animal_id_column_headers"/>
+    <include android:id="@+id/id_column_headers" layout="@layout/view_animal_id_column_headers"/>
     <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
         style="?atrkkrDividerStyleVertical"
         android:layout_marginVertical="@dimen/interior_spacing_margin_half"/>
