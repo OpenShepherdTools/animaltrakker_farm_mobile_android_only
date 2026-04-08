@@ -88,14 +88,14 @@ class DatabaseManager(context: Context) {
         private var INSTANCE: DatabaseManager? = null
         private val INSTANCE_LOCK = Any()
 
-        private const val FILE_NAME_ATRKKR_SEED_DATABASE = "AnimalTrakker_V6.0.0_seed_database.sqlite"
+        private const val FILE_NAME_ATRKKR_SEED_DATABASE = "AnimalTrakker_V6.1.0_seed_database.sqlite"
 
         private const val DIRECTORY_PRELOAD_DATABASE = "preload-databases"
         private const val FILE_NAME_ATRKKR_WORKING_DATABASE = "animaltrakker_db.sqlite"
         private const val FILE_NAME_ATRKKR_WORKING_DATABASE_JOURNAL = "$FILE_NAME_ATRKKR_WORKING_DATABASE-journal"
 
         private const val REQUIRED_MAJOR_VERSION = 6
-        private const val REQUIRED_MINOR_VERSION = 0
+        private const val REQUIRED_MINOR_VERSION = 1
         private const val SUGGESTED_PATCH_VERSION = 0
 
         private val SUPPORTED_DATABASE_VERSION by lazy {
