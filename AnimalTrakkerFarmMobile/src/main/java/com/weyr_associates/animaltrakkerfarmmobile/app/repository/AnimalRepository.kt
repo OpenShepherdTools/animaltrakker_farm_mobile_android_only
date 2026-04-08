@@ -18,6 +18,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedPart
+import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
 import com.weyr_associates.animaltrakkerfarmmobile.model.BreedingSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
@@ -77,6 +78,8 @@ interface AnimalRepository {
     suspend fun queryAnimalDetailsByAnimalId(animalId: EntityId): AnimalDetails?
 
     fun queryAnimalSpeciesId(animalId: EntityId): EntityId?
+
+    fun queryAnimalDeathDate(animalId: EntityId): LocalDate?
 
     suspend fun queryEIDExistence(eidNumber: String): Boolean
 
@@ -392,4 +395,44 @@ interface AnimalRepository {
 
     fun idsOfOffspringBornInYear(damId: EntityId, year: Int): List<EntityId>
     fun numberOfStillbornsForDamInYear(damId: EntityId, sexId: EntityId, year: Int): Int
+
+    // region Edit Animal Details
+
+    fun queryHasBeenUsedAsSire(animalId: EntityId): Boolean
+    fun queryHasBeenUsedAsDam(animalId: EntityId): Boolean
+
+    fun queryDirectOffspringOf(parentAnimalId: EntityId): List<EntityId>
+
+    fun queryAnimalNameExists(name: String, excludeAnimalId: EntityId): Boolean
+
+    fun queryParentBreedsKnown(sireId: EntityId, damId: EntityId): Boolean
+    fun queryDerivedBreedFromParents(sireId: EntityId, damId: EntityId): List<AnimalBreed>
+    fun queryUnknownBreedIdForSpecies(speciesId: EntityId): EntityId?
+
+    fun updateAnimalName(animalId: EntityId, name: String, timeStamp: LocalDateTime)
+    fun updateAnimalSex(animalId: EntityId, sexId: EntityId, timeStamp: LocalDateTime)
+    fun updateAnimalBirthDate(animalId: EntityId, birthDate: LocalDate, timeStamp: LocalDateTime)
+    fun updateAnimalSire(animalId: EntityId, sireId: EntityId, timeStamp: LocalDateTime)
+    fun updateAnimalDam(animalId: EntityId, damId: EntityId, timeStamp: LocalDateTime)
+    fun updateAnimalBreeder(
+        animalId: EntityId,
+        breederId: EntityId,
+        breederType: Breeder.Type,
+        timeStamp: LocalDateTime
+    )
+    fun updateAnimalOwnership(
+        animalId: EntityId,
+        newOwnerId: EntityId,
+        ownerType: Owner.Type,
+        transferReasonId: EntityId,
+        transferDate: LocalDate,
+        timeStamp: LocalDateTime
+    )
+
+    suspend fun propagateBreedThroughDescendants(
+        changedAnimalId: EntityId,
+        timeStamp: LocalDateTime
+    ): Int
+
+    // endregion
 }

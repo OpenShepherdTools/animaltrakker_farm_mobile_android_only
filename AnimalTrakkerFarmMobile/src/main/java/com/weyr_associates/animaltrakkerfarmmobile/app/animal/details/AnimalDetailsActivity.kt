@@ -8,6 +8,8 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
@@ -44,6 +46,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.Ani
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueSampleHistoryViewModelContract
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueTestHistoryFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.history.tissue.AnimalTissueTestHistoryViewModelContract
+import com.weyr_associates.animaltrakkerfarmmobile.app.animal.details.edit.EditAnimalDetailsActivity
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.id.manage.ManageAnimalIds
 import com.weyr_associates.animaltrakkerfarmmobile.app.animal.info.AnimalDetailedInfoPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
@@ -79,6 +82,13 @@ class AnimalDetailsActivity : AppCompatActivity() {
     private val viewModel by viewModels<AnimalDetailsViewModel> {
         ViewModelFactory(this, extractAnimalIdFrom(this))
     }
+
+    private val editAnimalLauncher: ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                viewModel.refresh()
+            }
+        }
 
     private val drawerCloseBackPressHandler = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
@@ -121,11 +131,26 @@ class AnimalDetailsActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.menu_item_drawer) {
-            binding.drawerLayout.toggle(GravityCompat.END)
-            return true
+        return when (item.itemId) {
+            R.id.menu_item_edit -> {
+                launchEditAnimalDetails()
+                true
+            }
+            R.id.menu_item_drawer -> {
+                binding.drawerLayout.toggle(GravityCompat.END)
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
         }
-        return super.onOptionsItemSelected(item)
+    }
+
+    private fun launchEditAnimalDetails() {
+        val animalId = extractAnimalIdFrom(this)
+        if (animalId.isValid) {
+            editAnimalLauncher.launch(
+                EditAnimalDetailsActivity.newIntent(this, animalId)
+            )
+        }
     }
 
     private fun updateTitle(navController: NavController) {
@@ -168,13 +193,7 @@ class AnimalDetailsInfoFragment : Fragment(R.layout.fragment_animal_details_info
         ViewModelFactory(requireContext(), extractAnimalIdFrom(requireActivity()))
     }
 
-    private val manageAnimalIdsLauncher = registerForActivityResult(ManageAnimalIds.Contract()) { result ->
-        if (result != null && result.idsChanged) { viewModel.refresh() }
-    }
-
-    private val animalDetailsInfoPresenter = AnimalDetailedInfoPresenter().apply {
-        manageAnimalIdsLauncher = this@AnimalDetailsInfoFragment.manageAnimalIdsLauncher
-    }
+    private val animalDetailsInfoPresenter = AnimalDetailedInfoPresenter()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

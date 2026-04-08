@@ -1,0 +1,1 @@
+../../claude/animaltrakker-db-schema.sql
