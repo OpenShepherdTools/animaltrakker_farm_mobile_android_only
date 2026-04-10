@@ -553,9 +553,39 @@ class AnimalActionsViewModel(
         }
     }
 
+    fun onCollectEvaluationData(action: EvaluationAction) {
+        _actions.value?.let {
+            if (it.evaluations.any { e -> e.actionId == action.actionId} ) {
+                viewModelScope.launch {
+                    eventsChannel.send(
+                        CollectEvaluationDataEvent(
+                            actionId = action.actionId,
+                            savedEvaluationId = action.configuration.savedEvaluationId,
+                            existingEntries = action.data?.entries
+                        )
+                    )
+                }
+            }
+        }
+    }
+
     fun onEvaluationDataCollected(actionId: UUID, data: EvaluationAction.EvaluationActionData) {
         _actions.update {
             it?.updateEvaluationData(actionId, data)
+        }
+    }
+
+    fun onCollectTissueSampleData(action: TissueSampleAction) {
+        if (actions.value?.tissueSamples?.contains(action) ?: false) {
+            viewModelScope.launch {
+                eventsChannel.send(
+                    CollectTissueSampleDataEvent(
+                        actionId = action.actionId,
+                        configuration = action.configuration,
+                        sampleCollection = action.sampleCollection
+                    )
+                )
+            }
         }
     }
 

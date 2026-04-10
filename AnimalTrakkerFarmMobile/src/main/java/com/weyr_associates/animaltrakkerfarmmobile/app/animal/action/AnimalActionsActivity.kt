@@ -450,10 +450,10 @@ class AnimalActionsActivity : AppCompatActivity() {
             this,
             title = drugAction.configuration.drugApplicationInfo.name,
             subtitle = drugAction.configuration.location.name,
-            menuOptions = listOf(MenuOption.EDIT, MenuOption.DELETE)
+            menuOptions = listOf(MenuOption.CONFIGURE, MenuOption.DELETE)
         ) { menuOption ->
             when (menuOption) {
-                MenuOption.EDIT -> {
+                MenuOption.CONFIGURE -> {
                     viewModel.onEditDrugAction(drugAction)
                 }
                 MenuOption.DELETE -> {
@@ -500,7 +500,11 @@ class AnimalActionsActivity : AppCompatActivity() {
             this,
             title = getString(R.string.text_hoof_check),
             subtitle = "",
-            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+            menuOptions = listOf(
+                MenuOption.EDIT,
+                MenuOption.CLEAR,
+                MenuOption.DELETE
+            )
         ) { menuOption ->
             when (menuOption) {
                 MenuOption.EDIT -> {
@@ -522,7 +526,11 @@ class AnimalActionsActivity : AppCompatActivity() {
             this,
             title = getString(R.string.text_horn_check),
             subtitle = "",
-            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+            menuOptions = listOf(
+                MenuOption.EDIT,
+                MenuOption.CLEAR,
+                MenuOption.DELETE
+            )
         ) { menuOption ->
             when (menuOption) {
                 MenuOption.EDIT -> {
@@ -544,14 +552,14 @@ class AnimalActionsActivity : AppCompatActivity() {
             this,
             title = getString(R.string.text_add_alert),
             subtitle = action.configuration.alertText,
-            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+            menuOptions = listOf(
+                MenuOption.CONFIGURE,
+                MenuOption.DELETE
+            )
         ) { menuOption ->
             when (menuOption) {
-                MenuOption.EDIT -> {
+                MenuOption.CONFIGURE -> {
                     viewModel.onEditAddAlertAction(action)
-                }
-                MenuOption.CLEAR -> {
-                    viewModel.onClearAction(action)
                 }
                 MenuOption.DELETE -> {
                     viewModel.onRemoveAction(action)
@@ -567,14 +575,14 @@ class AnimalActionsActivity : AppCompatActivity() {
             title = getString(R.string.text_take_notes),
             subtitle = action.configuration.customNote?.takeIf { it.isNotBlank() } ?:
                 action.configuration.predefinedNotes.joinToString { it.text },
-            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+            menuOptions = listOf(
+                MenuOption.CONFIGURE,
+                MenuOption.DELETE
+            )
         ) { menuOption ->
             when (menuOption) {
-                MenuOption.EDIT -> {
+                MenuOption.CONFIGURE -> {
                     viewModel.onEditTakeNotesAction(action)
-                }
-                MenuOption.CLEAR -> {
-                    viewModel.onClearAction(action)
                 }
                 MenuOption.DELETE -> {
                     viewModel.onRemoveAction(action)
@@ -587,16 +595,25 @@ class AnimalActionsActivity : AppCompatActivity() {
     private fun showTissueSampleActionMenuBottomSheet(action: TissueSampleAction) {
         AnimalActionMenuBottomSheetDialog(
             this,
-            title = getString(R.string.text_take_notes),
+            title = getString(R.string.text_tissue_sample),
             subtitle = "${action.configuration.test.name}\n${action.configuration.laboratory.name}",
-            menuOptions = listOf(MenuOption.EDIT, MenuOption.PRINT, MenuOption.CLEAR, MenuOption.DELETE)
+            menuOptions = listOf(
+                MenuOption.EDIT,
+                MenuOption.PRINT,
+                MenuOption.CLEAR,
+                MenuOption.CONFIGURE,
+                MenuOption.DELETE
+            )
         ) { menuOption ->
             when (menuOption) {
                 MenuOption.EDIT -> {
-                    viewModel.onEditTissueSampleConfiguration(action)
+                    viewModel.onCollectTissueSampleData(action)
                 }
                 MenuOption.PRINT -> {
                     viewModel.onPrintTissueSampleLabel(action)
+                }
+                MenuOption.CONFIGURE -> {
+                    viewModel.onEditTissueSampleConfiguration(action)
                 }
                 MenuOption.CLEAR -> {
                     viewModel.onClearAction(action)
@@ -613,10 +630,18 @@ class AnimalActionsActivity : AppCompatActivity() {
             this,
             title = action.configuration.savedEvaluationName,
             subtitle = "",
-            menuOptions = listOf(MenuOption.EDIT, MenuOption.CLEAR, MenuOption.DELETE)
+            menuOptions = listOf(
+                MenuOption.EDIT,
+                MenuOption.CLEAR,
+                MenuOption.CONFIGURE,
+                MenuOption.DELETE
+            )
         ) { menuOption ->
             when (menuOption) {
                 MenuOption.EDIT -> {
+                    viewModel.onCollectEvaluationData(action)
+                }
+                MenuOption.CONFIGURE -> {
                     viewModel.onEditEvaluationAction(action)
                 }
                 MenuOption.CLEAR -> {
@@ -635,12 +660,9 @@ class AnimalActionsActivity : AppCompatActivity() {
             this,
             title = nameForAnimalAction(action),
             subtitle = "",
-            menuOptions = listOf(MenuOption.CLEAR, MenuOption.DELETE)
+            menuOptions = listOf(MenuOption.DELETE)
         ) { menuOption ->
             when (menuOption) {
-                MenuOption.CLEAR -> {
-                    viewModel.onClearAction(action)
-                }
                 MenuOption.DELETE -> {
                     viewModel.onRemoveAction(action)
                 }
