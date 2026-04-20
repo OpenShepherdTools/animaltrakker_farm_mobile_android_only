@@ -446,14 +446,14 @@ class EditAnimalDetailsViewModel(
         }
     }
 
-    fun selectBreeder(breederId: EntityId, breederType: Breeder.Type, breederName: String) {
+    fun selectBreeder(breeder: Breeder) {
         if (breederLockedByRegistration.value) return
         _breederInfo.update {
             BreederInfo(
                 animalId = animalId,
-                breederId = breederId,
-                breederType = breederType,
-                breederName = breederName
+                breederId = breeder.id,
+                breederType = breeder.type,
+                breederName = breeder.name
             )
         }
     }

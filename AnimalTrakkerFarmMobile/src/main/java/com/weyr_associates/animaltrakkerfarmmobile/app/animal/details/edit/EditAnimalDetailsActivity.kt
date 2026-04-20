@@ -40,6 +40,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SexRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectBreedDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectBreedDialogFragment.Companion.REQUEST_KEY_SELECT_BREED
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.breederSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.dateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
@@ -82,7 +83,7 @@ class EditAnimalDetailsActivity : AppCompatActivity() {
     // Presenters held as members for lifecycle safety
     private lateinit var birthDatePresenter: ItemSelectionPresenter<LocalDate>
     private lateinit var ownerPresenter: ItemSelectionPresenter<Owner>
-    private lateinit var breederPresenter: ItemSelectionPresenter<Owner>
+    private lateinit var breederPresenter: ItemSelectionPresenter<Breeder>
     private var sexPresenter: ItemSelectionPresenter<Sex>? = null
 
     // Activity result launchers for parent selection
@@ -211,14 +212,9 @@ class EditAnimalDetailsActivity : AppCompatActivity() {
     }
 
     private fun setupBreederPresenter() {
-        breederPresenter = ownerSelectionPresenter(
+        breederPresenter = breederSelectionPresenter(
             button = binding.spinnerBreeder,
-            requestKey = "REQUEST_KEY_SELECT_BREEDER",
-            onItemSelected = { owner ->
-                val breederType = if (owner.type == Owner.Type.CONTACT)
-                    Breeder.Type.CONTACT else Breeder.Type.COMPANY
-                viewModel.selectBreeder(owner.id, breederType, owner.name)
-            }
+            onItemSelected = { breeder -> viewModel.selectBreeder(breeder) }
         )
         collectLatestOnStart(viewModel.breederInfo) { info ->
             binding.spinnerBreeder.text = info?.breederName

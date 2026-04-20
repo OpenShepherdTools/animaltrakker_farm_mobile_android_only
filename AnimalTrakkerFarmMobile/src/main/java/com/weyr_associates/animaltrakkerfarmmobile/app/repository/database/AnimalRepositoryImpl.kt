@@ -3053,9 +3053,9 @@ class AnimalRepositoryImpl(
                         ${AnimalRegistrationTable.Columns.ID},
                         CASE
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            THEN ${Breeder.Type.TYPE_ID_CONTACT}
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            THEN ${Breeder.Type.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                         CASE
@@ -3077,9 +3077,9 @@ class AnimalRepositoryImpl(
                         ${AnimalRegistrationTable.Columns.ID},
                         CASE
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            THEN ${Breeder.Type.TYPE_ID_CONTACT}
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            THEN ${Breeder.Type.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                         CASE
@@ -3101,9 +3101,9 @@ class AnimalRepositoryImpl(
                         ${AnimalRegistrationTable.Columns.ID},
                         CASE
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            THEN ${Breeder.Type.TYPE_ID_CONTACT}
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            THEN ${Breeder.Type.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                         CASE
@@ -3129,7 +3129,7 @@ class AnimalRepositoryImpl(
                     ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                     ${AnimalRegistrationTable.Columns.BREEDER_ID},
                     CASE
-                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_CONTACT}
+                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_CONTACT}
                         THEN (
                             SELECT 
                                 CASE 
@@ -3140,7 +3140,7 @@ class AnimalRepositoryImpl(
                             FROM ${ContactTable.NAME}
                             WHERE ${ContactTable.Columns.ID} = ${AnimalRegistrationTable.Columns.BREEDER_ID}
                         )
-                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_COMPANY}
+                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME} 
                             FROM ${CompanyTable.NAME} 
@@ -3150,13 +3150,13 @@ class AnimalRepositoryImpl(
                     _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                     _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID},
                     CASE
-                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_CONTACT}
+                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_CONTACT}
                         THEN (
                             SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
                             FROM ${ContactTable.NAME} 
                             WHERE ${ContactTable.Columns.ID} = _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}
                         )
-                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_COMPANY}
+                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME} 
                             FROM ${CompanyTable.NAME} 
@@ -3166,12 +3166,12 @@ class AnimalRepositoryImpl(
                     _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                     _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID},
                     CASE 
-                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_CONTACT}
+                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_CONTACT}
                         THEN (
                             SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME} 
                             FROM ${ContactTable.NAME} 
                             WHERE ${ContactTable.Columns.ID} = _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID})
-                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_COMPANY}
+                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME}
                             FROM ${CompanyTable.NAME} 

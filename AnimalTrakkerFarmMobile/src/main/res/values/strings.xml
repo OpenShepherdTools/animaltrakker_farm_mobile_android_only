@@ -302,6 +302,7 @@
     <string name="title_select_breed">Select Breed</string>
     <string name="title_select_sex">Select Sex</string>
     <string name="title_select_owner">Select Owner</string>
+    <string name="title_select_breeder">Select Breeder</string>
     <string name="title_select_age_in_years">Select Age in Years</string>
     <string name="title_select_age_in_months">Select Age in Months</string>
     <string name="title_select_tissue_sample_type">Select Tissue Sample Type</string>
