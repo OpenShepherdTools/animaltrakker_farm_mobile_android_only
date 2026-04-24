@@ -823,4 +823,6 @@
     <string name="dialog_title_confirm_clear_data">Clear data?</string>
     <string name="dialog_message_confirm_clear_data">Any unsaved changes will be lost. Do you want to continue?</string>
     <string name="btn_continue">Continue</string>
+    <string name="dialog_title_confirm_breed_propagation">Updates Descendants</string>
+    <string name="dialog_message_confirm_breed_propagation">These changes include updates to lineage or breeding and will replace breed percentages for this animal\'s descendants with values computed based on their lineage.\n\nDo you want to continue?</string>
 </resources>

@@ -53,6 +53,7 @@ class EditAnimalDetailsViewModel(
     data class SaveFailed(val errors: List<String>) : Event
     data object EditsDiscarded : Event
     data class ConfirmSaveWithWarnings(val warnings: List<SaveWarning>) : Event
+    data object ConfirmSaveWithBreedPropagation : Event
 
     sealed interface BirthDateWarning {
         data object OutsideDamGestation : BirthDateWarning
@@ -612,14 +613,37 @@ class EditAnimalDetailsViewModel(
                 _eventsChannel.send(ConfirmSaveWithWarnings(warnings))
             }
         } else {
-            executeSaveFlow()
+            proceedToPropagationCheck()
         }
     }
 
     fun confirmSave() {
         if (_loadState.value !is LoadState.Loaded) return
         if (!canSave.value) return
+        proceedToPropagationCheck()
+    }
+
+    fun confirmSaveWithBreedPropagation() {
+        if (_loadState.value !is LoadState.Loaded) return
+        if (!canSave.value) return
         executeSaveFlow()
+    }
+
+    private fun proceedToPropagationCheck() {
+        val loaded = _loadState.value as? LoadState.Loaded ?: return
+        if (wouldPropagateBreedToDescendants(loaded.original)) {
+            viewModelScope.launch {
+                _eventsChannel.send(ConfirmSaveWithBreedPropagation)
+            }
+        } else {
+            executeSaveFlow()
+        }
+    }
+
+    private fun wouldPropagateBreedToDescendants(original: OriginalValues): Boolean {
+        val parentChanged = _sireId.value != original.sireId || _damId.value != original.damId
+        val breedChanged = hasBreedsChanged(original.breedInfo)
+        return parentChanged || breedChanged
     }
 
     private fun executeSaveFlow() {

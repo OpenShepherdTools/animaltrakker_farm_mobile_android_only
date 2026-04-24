@@ -432,7 +432,22 @@ class EditAnimalDetailsActivity : AppCompatActivity() {
             is EditAnimalDetailsViewModel.ConfirmSaveWithWarnings -> {
                 showConfirmSaveDialog(event.warnings)
             }
+            EditAnimalDetailsViewModel.ConfirmSaveWithBreedPropagation -> {
+                showConfirmBreedPropagationDialog()
+            }
         }
+    }
+
+    private fun showConfirmBreedPropagationDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_confirm_breed_propagation)
+            .setMessage(R.string.dialog_message_confirm_breed_propagation)
+            .setPositiveButton(R.string.btn_continue) { _, _ ->
+                viewModel.confirmSaveWithBreedPropagation()
+            }
+            .setNegativeButton(R.string.btn_cancel) { _, _ -> }
+            .create()
+            .show()
     }
 
     private fun showConfirmSaveDialog(warnings: List<EditAnimalDetailsViewModel.SaveWarning>) {
