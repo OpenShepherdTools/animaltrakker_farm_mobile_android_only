@@ -125,6 +125,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.BreedingSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.CoatColorCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
@@ -2870,14 +2871,14 @@ class AnimalRepositoryImpl(
                             THEN ${Owner.Type.TYPE_ID_CONTACT}
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${Owner.Type.TYPE_ID_COMPANY}
-                            ELSE -1
+                            ELSE ${Owner.Type.TYPE_ID_CONTACT}
                         END AS _SIRE_${OwnerUnion.Columns.TYPE},
                         CASE
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID}
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID}
-                            ELSE -1
+                            ELSE '${Contact.ID_UNKNOWN_RAW}'
                         END AS _SIRE_${OwnerUnion.Columns.ID}
                     FROM ${AnimalOwnershipHistoryTable.NAME} 
                     WHERE ${AnimalOwnershipHistoryTable.Columns.ANIMAL_ID} = 
@@ -2893,14 +2894,14 @@ class AnimalRepositoryImpl(
                             THEN ${Owner.Type.TYPE_ID_CONTACT}
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${Owner.Type.TYPE_ID_COMPANY}
-                            ELSE -1
+                            ELSE ${Owner.Type.TYPE_ID_CONTACT}
                         END AS _DAM_${OwnerUnion.Columns.TYPE},
                         CASE
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID}
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID}
-                            ELSE -1
+                            ELSE '${Contact.ID_UNKNOWN_RAW}'
                         END AS _DAM_${OwnerUnion.Columns.ID}
                     FROM ${AnimalOwnershipHistoryTable.NAME} 
                     WHERE ${AnimalOwnershipHistoryTable.Columns.ANIMAL_ID} = 
@@ -4016,9 +4017,9 @@ class AnimalRepositoryImpl(
                     ownerType = cursor.getOptInt(Column.Nullable("_SIRE_${OwnerUnion.Columns.TYPE}"))?.let {
                         Owner.Type.fromCode(it)
                     },
-                    ownerId = cursor.getOptInt(Column.Nullable("_SIRE_${OwnerUnion.Columns.ID}")),
+                    ownerId = cursor.getOptEntityId(Column.Nullable("_SIRE_${OwnerUnion.Columns.ID}")),
                     ownerName = cursor.getOptString(Column.Nullable("_SIRE_${OwnerUnion.Columns.NAME}")),
-                    flockPrefixId = cursor.getOptInt(Column.Nullable("_SIRE_${FlockPrefixTable.Columns.ID}")),
+                    flockPrefixId = cursor.getOptEntityId(Column.Nullable("_SIRE_${FlockPrefixTable.Columns.ID}")),
                     flockPrefix = cursor.getOptString(Column.Nullable("_SIRE_${FlockPrefixTable.Columns.PREFIX}"))
                 ),
                 damInfo = ParentInfo.from(
@@ -4027,9 +4028,9 @@ class AnimalRepositoryImpl(
                     ownerType = cursor.getOptInt(Column.Nullable("_DAM_${OwnerUnion.Columns.TYPE}"))?.let {
                         Owner.Type.fromCode(it)
                     },
-                    ownerId = cursor.getOptInt(Column.Nullable("_DAM_${OwnerUnion.Columns.ID}")),
+                    ownerId = cursor.getOptEntityId(Column.Nullable("_DAM_${OwnerUnion.Columns.ID}")),
                     ownerName = cursor.getOptString(Column.Nullable("_DAM_${OwnerUnion.Columns.NAME}")),
-                    flockPrefixId = cursor.getOptInt(Column.Nullable("_DAM_${FlockPrefixTable.Columns.ID}")),
+                    flockPrefixId = cursor.getOptEntityId(Column.Nullable("_DAM_${FlockPrefixTable.Columns.ID}")),
                     flockPrefix = cursor.getOptString(Column.Nullable("_DAM_${FlockPrefixTable.Columns.PREFIX}"))
                 )
             )
