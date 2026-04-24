@@ -630,6 +630,7 @@ class AnimalRepositoryImpl(
         breedInfo: List<BreedPart>,
         timeStamp: LocalDateTime
     ) {
+        if (Animal.isUnknownAnimal(animalId)) return
         val timeStampString = Sql.formatDateTime(timeStamp)
         databaseHandler.writableDatabase.run {
             beginTransaction()
@@ -2429,6 +2430,7 @@ class AnimalRepositoryImpl(
         changedAnimalId: EntityId,
         timeStamp: LocalDateTime
     ): Int {
+        if (Animal.isUnknownAnimal(changedAnimalId)) return 0
         return withContext(Dispatchers.IO) {
             val breedCache = mutableMapOf<EntityId, List<BreedPart>>()
             val queue = ArrayDeque<EntityId>()
