@@ -111,6 +111,8 @@ interface AnimalRepository {
 
     suspend fun queryAnimalBreeders(animalId: EntityId): AnimalBreeders?
 
+    suspend fun isAnimalRegistered(animalId: EntityId): Boolean
+
     fun queryAnimalBreedInfo(animalId: EntityId): List<AnimalBreed>
 
     fun updateAnimalBreedInfo(

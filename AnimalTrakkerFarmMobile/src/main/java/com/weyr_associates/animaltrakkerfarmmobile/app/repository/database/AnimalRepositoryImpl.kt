@@ -616,6 +616,17 @@ class AnimalRepositoryImpl(
         }
     }
 
+    override suspend fun isAnimalRegistered(animalId: EntityId): Boolean {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_REGISTRATION_EXISTS,
+                arrayOf(animalId.toString())
+            ).use { cursor ->
+                cursor.moveToFirst() && cursor.getBoolean(COLUMN_ANIMAL_IS_REGISTERED)
+            }
+        }
+    }
+
     override fun queryAnimalBreedInfo(animalId: EntityId): List<AnimalBreed> {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_ANIMAL_BREEDING_FOR_ANIMAL,
@@ -2615,6 +2626,7 @@ class AnimalRepositoryImpl(
 
         private val COLUMN_NAME_EID_EXISTS = Column.NotNull("eid_exists")
         private val COLUMN_FEMALE_BREEDING_EXISTS = Column.NotNull("female_breeding_exists")
+        private val COLUMN_ANIMAL_IS_REGISTERED = Column.NotNull("animal_is_registered")
 
         private val SQL_QUERY_ANIMAL_NAME get() =
             """SELECT
@@ -2673,6 +2685,13 @@ class AnimalRepositoryImpl(
                 SELECT 1 FROM ${AnimalFemaleBreedingTable.NAME}
                 WHERE ${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?)
                 AS ${COLUMN_FEMALE_BREEDING_EXISTS}"""
+
+        private val SQL_QUERY_ANIMAL_REGISTRATION_EXISTS get() =
+            """SELECT EXISTS (
+                SELECT 1 FROM ${AnimalRegistrationTable.NAME}
+                WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = ?
+                    AND ${AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID} IS NOT NULL)
+                AS ${COLUMN_ANIMAL_IS_REGISTERED}"""
 
         private val SQL_PREPEND_BIRTHED_ANIMAL_SEX_ABBR_TO_BIRTHING_NOTES get() =
             """UPDATE ${AnimalFemaleBreedingTable.NAME}

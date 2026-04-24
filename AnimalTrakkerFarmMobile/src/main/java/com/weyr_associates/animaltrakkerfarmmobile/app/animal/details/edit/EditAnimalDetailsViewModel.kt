@@ -81,6 +81,7 @@ class EditAnimalDetailsViewModel(
         val details: AnimalBasicInfo,
         val breedInfo: List<AnimalBreed>,
         val breederInfo: BreederInfo?,
+        val isRegistered: Boolean,
         val ownership: AnimalOwnership?,
         val sireId: EntityId?,
         val damId: EntityId?
@@ -167,7 +168,7 @@ class EditAnimalDetailsViewModel(
     val breederInfo = _breederInfo.asStateFlow()
 
     val breederLockedByRegistration: StateFlow<Boolean> = _loadState.map { state ->
-        (state as? LoadState.Loaded)?.original?.breederInfo != null
+        (state as? LoadState.Loaded)?.original?.isRegistered == true
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val _birthDateWarnings = MutableStateFlow<Set<BirthDateWarning>>(emptySet())
@@ -307,6 +308,7 @@ class EditAnimalDetailsViewModel(
             val breeders = withContext(Dispatchers.IO) {
                 animalRepository.queryAnimalBreeders(animalId)
             }
+            val isRegistered = animalRepository.isAnimalRegistered(animalId)
             val ownership = withContext(Dispatchers.IO) {
                 animalRepository.queryAnimalCurrentOwnership(animalId)
             }
@@ -322,6 +324,7 @@ class EditAnimalDetailsViewModel(
                 details = details,
                 breedInfo = breedInfo,
                 breederInfo = breederInfo,
+                isRegistered = isRegistered,
                 ownership = ownership,
                 sireId = originalSireId,
                 damId = originalDamId
