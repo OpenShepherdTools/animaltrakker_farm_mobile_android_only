@@ -820,4 +820,7 @@
     <string name="dialog_message_breed_mismatch">The breed percentages for this animal do not match what would be inferred from its parents. Would you like to update them to match the parents or leave them as-is?</string>
     <string name="btn_update_to_match_parents">Update</string>
     <string name="btn_leave_as_is">Leave</string>
+    <string name="dialog_title_confirm_clear_data">Clear data?</string>
+    <string name="dialog_message_confirm_clear_data">Any unsaved changes will be lost. Do you want to continue?</string>
+    <string name="btn_continue">Continue</string>
 </resources>
