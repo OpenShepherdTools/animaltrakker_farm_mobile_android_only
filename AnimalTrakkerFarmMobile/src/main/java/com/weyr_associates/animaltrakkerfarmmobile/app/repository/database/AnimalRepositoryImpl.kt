@@ -112,6 +112,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalMovement
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalName
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalNote
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalOwnership
+import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentIds
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalParentage
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalRearing
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalWeight
@@ -124,6 +125,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.BreedingSummary
 import com.weyr_associates.animaltrakkerfarmmobile.model.CoatColorCharacteristic
 import com.weyr_associates.animaltrakkerfarmmobile.model.Codon
 import com.weyr_associates.animaltrakkerfarmmobile.model.CodonCharacteristic
+import com.weyr_associates.animaltrakkerfarmmobile.model.Contact
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.DeathReason
 import com.weyr_associates.animaltrakkerfarmmobile.model.DrugWithdrawal
@@ -566,6 +568,10 @@ class AnimalRepositoryImpl(
         }
     }
 
+    override fun queryAnimalDeathDate(animalId: EntityId): LocalDate? {
+        return databaseHandler.readableDatabase.queryAnimalDeathDate(animalId)
+    }
+
     override suspend fun queryAnimalLifetime(animalId: EntityId): AnimalLifetime? {
         return withContext(Dispatchers.IO) {
             databaseHandler.readableDatabase.rawQuery(
@@ -610,6 +616,17 @@ class AnimalRepositoryImpl(
         }
     }
 
+    override suspend fun isAnimalRegistered(animalId: EntityId): Boolean {
+        return withContext(Dispatchers.IO) {
+            databaseHandler.readableDatabase.rawQuery(
+                SQL_QUERY_ANIMAL_REGISTRATION_EXISTS,
+                arrayOf(animalId.toString())
+            ).use { cursor ->
+                cursor.moveToFirst() && cursor.getBoolean(COLUMN_ANIMAL_IS_REGISTERED)
+            }
+        }
+    }
+
     override fun queryAnimalBreedInfo(animalId: EntityId): List<AnimalBreed> {
         return databaseHandler.readableDatabase.rawQuery(
             SQL_QUERY_ANIMAL_BREEDING_FOR_ANIMAL,
@@ -624,6 +641,7 @@ class AnimalRepositoryImpl(
         breedInfo: List<BreedPart>,
         timeStamp: LocalDateTime
     ) {
+        if (Animal.isUnknownAnimal(animalId)) return
         val timeStampString = Sql.formatDateTime(timeStamp)
         databaseHandler.writableDatabase.run {
             beginTransaction()
@@ -2140,6 +2158,363 @@ class AnimalRepositoryImpl(
         }
     }
 
+    // region Edit Animal Details
+
+    override fun queryAnimalNameExists(name: String, excludeAnimalId: EntityId): Boolean {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_ANIMAL_NAME_EXISTS,
+            arrayOf(name, excludeAnimalId.toString())
+        ).use { cursor ->
+            cursor.takeIf { it.moveToFirst() }
+                ?.getInt(Sql.Columns.COUNT) ?: 0
+        } > 0
+    }
+
+    override fun queryHasBeenUsedAsSire(animalId: EntityId): Boolean {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_COUNT_OFFSPRING_AS_SIRE,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            cursor.takeIf { it.moveToFirst() }
+                ?.getInt(Sql.Columns.COUNT) ?: 0
+        } > 0
+    }
+
+    override fun queryHasBeenUsedAsDam(animalId: EntityId): Boolean {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_COUNT_OFFSPRING_AS_DAM,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            cursor.takeIf { it.moveToFirst() }
+                ?.getInt(Sql.Columns.COUNT) ?: 0
+        } > 0
+    }
+
+    override fun queryDirectOffspringOf(parentAnimalId: EntityId): List<EntityId> {
+        val idString = parentAnimalId.toString()
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_DIRECT_OFFSPRING_OF_PARENT,
+            arrayOf(idString, idString)
+        ).use { cursor ->
+            cursor.readAllItems { it.getEntityId(AnimalTable.Columns.ID) }
+        }
+    }
+
+    override fun queryParentBreedsKnown(sireId: EntityId, damId: EntityId): Boolean {
+        if (Animal.isUnknownAnimal(sireId) || Animal.isUnknownAnimal(damId)) {
+            return false
+        }
+        val sireBreedCount = databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_COUNT_BREED_RECORDS_FOR_ANIMAL,
+            arrayOf(sireId.toString())
+        ).use { cursor ->
+            cursor.takeIf { it.moveToFirst() }
+                ?.getInt(Sql.Columns.COUNT) ?: 0
+        }
+        if (sireBreedCount == 0) return false
+        val damBreedCount = databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_COUNT_BREED_RECORDS_FOR_ANIMAL,
+            arrayOf(damId.toString())
+        ).use { cursor ->
+            cursor.takeIf { it.moveToFirst() }
+                ?.getInt(Sql.Columns.COUNT) ?: 0
+        }
+        return damBreedCount > 0
+    }
+
+    override fun queryDerivedBreedFromParents(
+        sireId: EntityId,
+        damId: EntityId
+    ): List<AnimalBreed> {
+        val sireBreeds = queryAnimalBreedInfo(sireId)
+        val damBreeds = queryAnimalBreedInfo(damId)
+        return deriveBreedFromParentBreeds(sireBreeds, damBreeds)
+    }
+
+    override fun queryUnknownBreedIdForSpecies(speciesId: EntityId): EntityId? {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_UNKNOWN_BREED_ID_FOR_SPECIES,
+            arrayOf(speciesId.toString())
+        ).use { cursor ->
+            cursor.takeIf { it.moveToFirst() }
+                ?.getEntityId(BreedTable.Columns.ID)
+        }
+    }
+
+    override fun updateAnimalName(
+        animalId: EntityId,
+        name: String,
+        timeStamp: LocalDateTime
+    ) {
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        databaseHandler.writableDatabase.run {
+            beginTransaction()
+            try {
+                update(
+                    AnimalTable.NAME,
+                    ContentValues().apply {
+                        put(AnimalTable.Columns.NAME, name)
+                        put(AnimalTable.Columns.MODIFIED, timeStampString)
+                    },
+                    "${AnimalTable.Columns.ID} = ?",
+                    arrayOf(animalId.toString())
+                )
+                update(
+                    AnimalRegistrationTable.NAME,
+                    ContentValues().apply {
+                        put(AnimalRegistrationTable.Columns.ANIMAL_NAME, name)
+                        put(AnimalRegistrationTable.Columns.MODIFIED, timeStampString)
+                    },
+                    "${AnimalRegistrationTable.Columns.ANIMAL_ID} = ?",
+                    arrayOf(animalId.toString())
+                )
+                setTransactionSuccessful()
+                notifyTopicChanges.tryEmit(
+                    topicChange(animalId) { add(Topic.Animal.INFO) }
+                )
+            } finally {
+                endTransaction()
+            }
+        }
+    }
+
+    override fun updateAnimalSex(
+        animalId: EntityId,
+        sexId: EntityId,
+        timeStamp: LocalDateTime
+    ) {
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        databaseHandler.writableDatabase.update(
+            AnimalTable.NAME,
+            ContentValues().apply {
+                put(AnimalTable.Columns.SEX_ID, sexId)
+                put(AnimalTable.Columns.SEX_CHANGE_DATE, Sql.formatDate(timeStamp))
+                put(AnimalTable.Columns.MODIFIED, timeStampString)
+            },
+            "${AnimalTable.Columns.ID} = ?",
+            arrayOf(animalId.toString())
+        )
+        notifyTopicChanges.tryEmit(
+            topicChange(animalId) { add(Topic.Animal.INFO) }
+        )
+    }
+
+    override fun updateAnimalBirthDate(
+        animalId: EntityId,
+        birthDate: LocalDate,
+        timeStamp: LocalDateTime
+    ) {
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        databaseHandler.writableDatabase.update(
+            AnimalTable.NAME,
+            ContentValues().apply {
+                put(AnimalTable.Columns.BIRTH_DATE, Sql.formatDate(birthDate))
+                put(AnimalTable.Columns.MODIFIED, timeStampString)
+            },
+            "${AnimalTable.Columns.ID} = ?",
+            arrayOf(animalId.toString())
+        )
+        notifyTopicChanges.tryEmit(
+            topicChange(animalId) { add(Topic.Animal.INFO) }
+        )
+    }
+
+    override fun updateAnimalSire(
+        animalId: EntityId,
+        sireId: EntityId,
+        timeStamp: LocalDateTime
+    ) {
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        databaseHandler.writableDatabase.update(
+            AnimalTable.NAME,
+            ContentValues().apply {
+                put(AnimalTable.Columns.SIRE_ID, sireId)
+                put(AnimalTable.Columns.MODIFIED, timeStampString)
+            },
+            "${AnimalTable.Columns.ID} = ?",
+            arrayOf(animalId.toString())
+        )
+        notifyTopicChanges.tryEmit(
+            topicChange(animalId) { add(Topic.Animal.INFO) }
+        )
+    }
+
+    override fun updateAnimalDam(
+        animalId: EntityId,
+        damId: EntityId,
+        timeStamp: LocalDateTime
+    ) {
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        databaseHandler.writableDatabase.update(
+            AnimalTable.NAME,
+            ContentValues().apply {
+                put(AnimalTable.Columns.DAM_ID, damId)
+                put(AnimalTable.Columns.MODIFIED, timeStampString)
+            },
+            "${AnimalTable.Columns.ID} = ?",
+            arrayOf(animalId.toString())
+        )
+        notifyTopicChanges.tryEmit(
+            topicChange(animalId) { add(Topic.Animal.INFO) }
+        )
+    }
+
+    override fun updateAnimalBreeder(
+        animalId: EntityId,
+        breederId: EntityId,
+        breederType: Breeder.Type,
+        timeStamp: LocalDateTime
+    ) {
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        databaseHandler.writableDatabase.update(
+            AnimalRegistrationTable.NAME,
+            ContentValues().apply {
+                if (breederType == Breeder.Type.CONTACT) {
+                    put(AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID, breederId)
+                    putNull(AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID)
+                } else {
+                    putNull(AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID)
+                    put(AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID, breederId)
+                }
+                put(AnimalRegistrationTable.Columns.MODIFIED, timeStampString)
+            },
+            "${AnimalRegistrationTable.Columns.ANIMAL_ID} = ?",
+            arrayOf(animalId.toString())
+        )
+        notifyTopicChanges.tryEmit(
+            topicChange(animalId) { add(Topic.Animal.INFO) }
+        )
+    }
+
+    override fun updateAnimalOwnership(
+        animalId: EntityId,
+        newOwnerId: EntityId,
+        ownerType: Owner.Type,
+        transferReasonId: EntityId,
+        transferDate: LocalDate,
+        timeStamp: LocalDateTime
+    ) {
+        val currentOwnership = queryAnimalCurrentOwnership(animalId)
+        val timeStampString = Sql.formatDateTime(timeStamp)
+        val transferDateString = Sql.formatDate(transferDate)
+        databaseHandler.writableDatabase.run {
+            insertWithPKOrThrow(
+                AnimalOwnershipHistoryTable,
+                null,
+                ContentValues().apply {
+                    put(AnimalOwnershipHistoryTable.Columns.ANIMAL_ID, animalId)
+                    put(AnimalOwnershipHistoryTable.Columns.TRANSFER_DATE, transferDateString)
+                    if (currentOwnership?.ownerType == Owner.Type.CONTACT) {
+                        put(AnimalOwnershipHistoryTable.Columns.FROM_CONTACT_ID, currentOwnership.ownerId)
+                    } else {
+                        putNull(AnimalOwnershipHistoryTable.Columns.FROM_CONTACT_ID)
+                    }
+                    if (currentOwnership?.ownerType == Owner.Type.COMPANY) {
+                        put(AnimalOwnershipHistoryTable.Columns.FROM_COMPANY_ID, currentOwnership.ownerId)
+                    } else {
+                        putNull(AnimalOwnershipHistoryTable.Columns.FROM_COMPANY_ID)
+                    }
+                    if (ownerType.isContact) {
+                        put(AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID, newOwnerId)
+                    } else {
+                        putNull(AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID)
+                    }
+                    if (ownerType.isCompany) {
+                        put(AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID, newOwnerId)
+                    } else {
+                        putNull(AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID)
+                    }
+                    put(AnimalOwnershipHistoryTable.Columns.TRANSFER_REASON_ID, transferReasonId)
+                    putNull(AnimalOwnershipHistoryTable.Columns.SALE_PRICE)
+                    putNull(AnimalOwnershipHistoryTable.Columns.SALE_PRICE_UNITS_ID)
+                    put(AnimalOwnershipHistoryTable.Columns.CREATED, timeStampString)
+                    put(AnimalOwnershipHistoryTable.Columns.MODIFIED, timeStampString)
+                }
+            )
+        }
+        notifyTopicChanges.tryEmit(
+            topicChange(animalId) { add(Topic.Animal.INFO) }
+        )
+    }
+
+    override suspend fun propagateBreedThroughDescendants(
+        changedAnimalId: EntityId,
+        timeStamp: LocalDateTime
+    ): Int {
+        if (Animal.isUnknownAnimal(changedAnimalId)) return 0
+        return withContext(Dispatchers.IO) {
+            val breedCache = mutableMapOf<EntityId, List<BreedPart>>()
+            val queue = ArrayDeque<EntityId>()
+            val visited = mutableSetOf<EntityId>()
+            var updateCount = 0
+
+            queue.add(changedAnimalId)
+            visited.add(changedAnimalId)
+
+            while (queue.isNotEmpty()) {
+                val currentId = queue.removeFirst()
+                val offspring = queryDirectOffspringOf(currentId)
+
+                for (childId in offspring) {
+                    if (!visited.add(childId)) continue
+
+                    val parentIds = querySireAndDamIds(childId) ?: continue
+
+                    if (Animal.isUnknownAnimal(parentIds.sireId) ||
+                        Animal.isUnknownAnimal(parentIds.damId)
+                    ) continue
+
+                    val sireId = parentIds.sireId
+                    val damId = parentIds.damId
+
+                    val sireBreeds = breedCache.getOrPut(sireId) { queryBreedPartsForAnimal(sireId) }
+                    val damBreeds = breedCache.getOrPut(damId) { queryBreedPartsForAnimal(damId) }
+
+                    if (sireBreeds.isEmpty() || damBreeds.isEmpty()) continue
+
+                    val derivedBreeds = deriveBreedFromParents(sireBreeds, damBreeds)
+                    updateAnimalBreedInfo(childId, derivedBreeds, timeStamp)
+                    breedCache[childId] = derivedBreeds
+                    updateCount++
+
+                    queue.add(childId)
+                }
+            }
+            updateCount
+        }
+    }
+
+    private fun queryBreedPartsForAnimal(animalId: EntityId): List<BreedPart> {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_BREED_PARTS_FOR_ANIMAL,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            cursor.readAllItems { c ->
+                BreedPart(
+                    breedId = c.getEntityId(AnimalBreedTable.Columns.BREED_ID),
+                    percentage = c.getFloat(AnimalBreedTable.Columns.BREED_PERCENTAGE)
+                )
+            }
+        }
+    }
+
+    private fun querySireAndDamIds(animalId: EntityId): AnimalParentIds? {
+        return databaseHandler.readableDatabase.rawQuery(
+            SQL_QUERY_SIRE_AND_DAM_IDS,
+            arrayOf(animalId.toString())
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                val sireId = cursor.getOptEntityId(AnimalTable.Columns.SIRE_ID)
+                    ?: return@use null
+                val damId = cursor.getOptEntityId(AnimalTable.Columns.DAM_ID)
+                    ?: return@use null
+                AnimalParentIds(sireId = sireId, damId = damId)
+            } else null
+        }
+    }
+
+    // endregion
+
     private fun appendOptionalSexStandardParam(arguments: Array<String>, sexStandard: SexStandard?): Array<String> {
         return sexStandard?.let {
             buildList{ addAll(arguments); add(it.code) }.toTypedArray()
@@ -2251,6 +2626,7 @@ class AnimalRepositoryImpl(
 
         private val COLUMN_NAME_EID_EXISTS = Column.NotNull("eid_exists")
         private val COLUMN_FEMALE_BREEDING_EXISTS = Column.NotNull("female_breeding_exists")
+        private val COLUMN_ANIMAL_IS_REGISTERED = Column.NotNull("animal_is_registered")
 
         private val SQL_QUERY_ANIMAL_NAME get() =
             """SELECT
@@ -2309,6 +2685,13 @@ class AnimalRepositoryImpl(
                 SELECT 1 FROM ${AnimalFemaleBreedingTable.NAME}
                 WHERE ${AnimalFemaleBreedingTable.Columns.ANIMAL_ID} = ?)
                 AS ${COLUMN_FEMALE_BREEDING_EXISTS}"""
+
+        private val SQL_QUERY_ANIMAL_REGISTRATION_EXISTS get() =
+            """SELECT EXISTS (
+                SELECT 1 FROM ${AnimalRegistrationTable.NAME}
+                WHERE ${AnimalRegistrationTable.Columns.ANIMAL_ID} = ?
+                    AND ${AnimalRegistrationTable.Columns.ID_REGISTRY_COMPANY_ID} IS NOT NULL)
+                AS ${COLUMN_ANIMAL_IS_REGISTERED}"""
 
         private val SQL_PREPEND_BIRTHED_ANIMAL_SEX_ABBR_TO_BIRTHING_NOTES get() =
             """UPDATE ${AnimalFemaleBreedingTable.NAME}
@@ -2509,14 +2892,14 @@ class AnimalRepositoryImpl(
                             THEN ${Owner.Type.TYPE_ID_CONTACT}
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${Owner.Type.TYPE_ID_COMPANY}
-                            ELSE -1
+                            ELSE ${Owner.Type.TYPE_ID_CONTACT}
                         END AS _SIRE_${OwnerUnion.Columns.TYPE},
                         CASE
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID}
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID}
-                            ELSE -1
+                            ELSE '${Contact.ID_UNKNOWN_RAW}'
                         END AS _SIRE_${OwnerUnion.Columns.ID}
                     FROM ${AnimalOwnershipHistoryTable.NAME} 
                     WHERE ${AnimalOwnershipHistoryTable.Columns.ANIMAL_ID} = 
@@ -2532,14 +2915,14 @@ class AnimalRepositoryImpl(
                             THEN ${Owner.Type.TYPE_ID_CONTACT}
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${Owner.Type.TYPE_ID_COMPANY}
-                            ELSE -1
+                            ELSE ${Owner.Type.TYPE_ID_CONTACT}
                         END AS _DAM_${OwnerUnion.Columns.TYPE},
                         CASE
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_CONTACT_ID}
                             WHEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID} IS NOT NULL
                             THEN ${AnimalOwnershipHistoryTable.Columns.TO_COMPANY_ID}
-                            ELSE -1
+                            ELSE '${Contact.ID_UNKNOWN_RAW}'
                         END AS _DAM_${OwnerUnion.Columns.ID}
                     FROM ${AnimalOwnershipHistoryTable.NAME} 
                     WHERE ${AnimalOwnershipHistoryTable.Columns.ANIMAL_ID} = 
@@ -2692,9 +3075,9 @@ class AnimalRepositoryImpl(
                         ${AnimalRegistrationTable.Columns.ID},
                         CASE
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            THEN ${Breeder.Type.TYPE_ID_CONTACT}
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            THEN ${Breeder.Type.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                         CASE
@@ -2716,9 +3099,9 @@ class AnimalRepositoryImpl(
                         ${AnimalRegistrationTable.Columns.ID},
                         CASE
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            THEN ${Breeder.Type.TYPE_ID_CONTACT}
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            THEN ${Breeder.Type.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                         CASE
@@ -2740,9 +3123,9 @@ class AnimalRepositoryImpl(
                         ${AnimalRegistrationTable.Columns.ID},
                         CASE
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_CONTACT_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_CONTACT}
+                            THEN ${Breeder.Type.TYPE_ID_CONTACT}
                             WHEN ${AnimalRegistrationTable.Columns.BREEDER_COMPANY_ID} IS NOT NULL
-                            THEN ${Breeder.TYPE_ID_COMPANY}
+                            THEN ${Breeder.Type.TYPE_ID_COMPANY}
                             ELSE -1
                         END AS _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                         CASE
@@ -2768,7 +3151,7 @@ class AnimalRepositoryImpl(
                     ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                     ${AnimalRegistrationTable.Columns.BREEDER_ID},
                     CASE
-                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_CONTACT}
+                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_CONTACT}
                         THEN (
                             SELECT 
                                 CASE 
@@ -2779,7 +3162,7 @@ class AnimalRepositoryImpl(
                             FROM ${ContactTable.NAME}
                             WHERE ${ContactTable.Columns.ID} = ${AnimalRegistrationTable.Columns.BREEDER_ID}
                         )
-                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_COMPANY}
+                        WHEN ${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME} 
                             FROM ${CompanyTable.NAME} 
@@ -2789,13 +3172,13 @@ class AnimalRepositoryImpl(
                     _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                     _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID},
                     CASE
-                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_CONTACT}
+                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_CONTACT}
                         THEN (
                             SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME}
                             FROM ${ContactTable.NAME} 
                             WHERE ${ContactTable.Columns.ID} = _SIRE_${AnimalRegistrationTable.Columns.BREEDER_ID}
                         )
-                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_COMPANY}
+                        WHEN _SIRE_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME} 
                             FROM ${CompanyTable.NAME} 
@@ -2805,12 +3188,12 @@ class AnimalRepositoryImpl(
                     _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID},
                     _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID},
                     CASE 
-                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_CONTACT}
+                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_CONTACT}
                         THEN (
                             SELECT ${ContactTable.Columns.FIRST_NAME} || ' ' || ${ContactTable.Columns.LAST_NAME} 
                             FROM ${ContactTable.NAME} 
                             WHERE ${ContactTable.Columns.ID} = _DAM_${AnimalRegistrationTable.Columns.BREEDER_ID})
-                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.TYPE_ID_COMPANY}
+                        WHEN _DAM_${AnimalRegistrationTable.Columns.BREEDER_TYPE_ID} == ${Breeder.Type.TYPE_ID_COMPANY}
                         THEN (
                             SELECT ${CompanyTable.Columns.NAME}
                             FROM ${CompanyTable.NAME} 
@@ -2982,6 +3365,100 @@ class AnimalRepositoryImpl(
         private val SQL_QUERY_COAT_COLOR_CHARACTERISTIC get() =
             """SELECT * FROM ${GeneticCoatColorTable.NAME}
                 WHERE ${GeneticCoatColorTable.Columns.ID} = ?"""
+
+        // region Edit Animal Details SQL
+
+        private val SQL_QUERY_ANIMAL_NAME_EXISTS get() =
+            """SELECT COUNT(*) AS ${Sql.Columns.COUNT}
+                FROM ${AnimalTable.NAME}
+                WHERE ${AnimalTable.Columns.NAME} = ?
+                AND ${AnimalTable.Columns.ID} != ?
+                AND ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}"""
+
+        private val SQL_QUERY_COUNT_OFFSPRING_AS_SIRE get() =
+            """SELECT COUNT(*) AS ${Sql.Columns.COUNT}
+                FROM ${AnimalTable.NAME}
+                WHERE ${AnimalTable.Columns.SIRE_ID} = ?
+                AND ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}"""
+
+        private val SQL_QUERY_COUNT_OFFSPRING_AS_DAM get() =
+            """SELECT COUNT(*) AS ${Sql.Columns.COUNT}
+                FROM ${AnimalTable.NAME}
+                WHERE ${AnimalTable.Columns.DAM_ID} = ?
+                AND ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}"""
+
+        private val SQL_QUERY_DIRECT_OFFSPRING_OF_PARENT get() =
+            """SELECT ${AnimalTable.Columns.ID}
+                FROM ${AnimalTable.NAME}
+                WHERE (${AnimalTable.Columns.SIRE_ID} = ? OR ${AnimalTable.Columns.DAM_ID} = ?)
+                AND ${QUALIFIER_TO_FILTER_SPECIAL_MARKER_ANIMALS}"""
+
+        private val SQL_QUERY_COUNT_BREED_RECORDS_FOR_ANIMAL get() =
+            """SELECT COUNT(*) AS ${Sql.Columns.COUNT}
+                FROM ${AnimalBreedTable.NAME}
+                WHERE ${AnimalBreedTable.Columns.ANIMAL_ID} = ?"""
+
+        private val SQL_QUERY_BREED_PARTS_FOR_ANIMAL get() =
+            """SELECT ${AnimalBreedTable.Columns.BREED_ID},
+                    ${AnimalBreedTable.Columns.BREED_PERCENTAGE}
+                FROM ${AnimalBreedTable.NAME}
+                WHERE ${AnimalBreedTable.Columns.ANIMAL_ID} = ?
+                ORDER BY ${AnimalBreedTable.Columns.BREED_PERCENTAGE} DESC"""
+
+        private val SQL_QUERY_UNKNOWN_BREED_ID_FOR_SPECIES get() =
+            """SELECT ${BreedTable.Columns.ID}
+                FROM ${BreedTable.NAME}
+                WHERE ${BreedTable.Columns.NAME} = '${BreedPart.BREED_NAME_UNKNOWN}'
+                AND ${BreedTable.Columns.SPECIES_ID} = ?
+                LIMIT 1"""
+
+        private val SQL_QUERY_SIRE_AND_DAM_IDS get() =
+            """SELECT ${AnimalTable.Columns.SIRE_ID},
+                    ${AnimalTable.Columns.DAM_ID}
+                FROM ${AnimalTable.NAME}
+                WHERE ${AnimalTable.Columns.ID} = ?"""
+
+        private fun deriveBreedFromParents(
+            sireBreeds: List<BreedPart>,
+            damBreeds: List<BreedPart>
+        ): List<BreedPart> {
+            val combined = mutableMapOf<EntityId, Float>()
+            sireBreeds.forEach {
+                combined[it.breedId] = (combined[it.breedId] ?: 0f) + it.percentage * 0.5f
+            }
+            damBreeds.forEach {
+                combined[it.breedId] = (combined[it.breedId] ?: 0f) + it.percentage * 0.5f
+            }
+            return combined.map { BreedPart(it.key, it.value) }
+                .sortedByDescending { it.percentage }
+        }
+
+        private fun deriveBreedFromParentBreeds(
+            sireBreeds: List<AnimalBreed>,
+            damBreeds: List<AnimalBreed>
+        ): List<AnimalBreed> {
+            val combinedPercentages = mutableMapOf<EntityId, Float>()
+            val breedInfo = mutableMapOf<EntityId, AnimalBreed>()
+            val allBreeds = sireBreeds + damBreeds
+            allBreeds.forEach { breed ->
+                combinedPercentages[breed.breedId] =
+                    (combinedPercentages[breed.breedId] ?: 0f) + breed.percentage * 0.5f
+                breedInfo.putIfAbsent(breed.breedId, breed)
+            }
+            return combinedPercentages.map { (breedId, percentage) ->
+                val source = breedInfo[breedId]
+                AnimalBreed(
+                    id = EntityId.UNKNOWN,
+                    animalId = EntityId.UNKNOWN,
+                    breedId = breedId,
+                    breedName = source?.breedName ?: BreedPart.BREED_NAME_UNKNOWN,
+                    breedAbbreviation = source?.breedAbbreviation ?: BreedPart.BREED_ABBREVIATION_UNKNOWN,
+                    percentage = percentage
+                )
+            }.sortedByDescending { it.percentage }
+        }
+
+        // endregion
 
         private val SQL_QUERY_ANIMAL_BREEDS_PARTITIONED_ANIMAL_ID get() =
             """SELECT
@@ -3561,9 +4038,9 @@ class AnimalRepositoryImpl(
                     ownerType = cursor.getOptInt(Column.Nullable("_SIRE_${OwnerUnion.Columns.TYPE}"))?.let {
                         Owner.Type.fromCode(it)
                     },
-                    ownerId = cursor.getOptInt(Column.Nullable("_SIRE_${OwnerUnion.Columns.ID}")),
+                    ownerId = cursor.getOptEntityId(Column.Nullable("_SIRE_${OwnerUnion.Columns.ID}")),
                     ownerName = cursor.getOptString(Column.Nullable("_SIRE_${OwnerUnion.Columns.NAME}")),
-                    flockPrefixId = cursor.getOptInt(Column.Nullable("_SIRE_${FlockPrefixTable.Columns.ID}")),
+                    flockPrefixId = cursor.getOptEntityId(Column.Nullable("_SIRE_${FlockPrefixTable.Columns.ID}")),
                     flockPrefix = cursor.getOptString(Column.Nullable("_SIRE_${FlockPrefixTable.Columns.PREFIX}"))
                 ),
                 damInfo = ParentInfo.from(
@@ -3572,9 +4049,9 @@ class AnimalRepositoryImpl(
                     ownerType = cursor.getOptInt(Column.Nullable("_DAM_${OwnerUnion.Columns.TYPE}"))?.let {
                         Owner.Type.fromCode(it)
                     },
-                    ownerId = cursor.getOptInt(Column.Nullable("_DAM_${OwnerUnion.Columns.ID}")),
+                    ownerId = cursor.getOptEntityId(Column.Nullable("_DAM_${OwnerUnion.Columns.ID}")),
                     ownerName = cursor.getOptString(Column.Nullable("_DAM_${OwnerUnion.Columns.NAME}")),
-                    flockPrefixId = cursor.getOptInt(Column.Nullable("_DAM_${FlockPrefixTable.Columns.ID}")),
+                    flockPrefixId = cursor.getOptEntityId(Column.Nullable("_DAM_${FlockPrefixTable.Columns.ID}")),
                     flockPrefix = cursor.getOptString(Column.Nullable("_DAM_${FlockPrefixTable.Columns.PREFIX}"))
                 )
             )

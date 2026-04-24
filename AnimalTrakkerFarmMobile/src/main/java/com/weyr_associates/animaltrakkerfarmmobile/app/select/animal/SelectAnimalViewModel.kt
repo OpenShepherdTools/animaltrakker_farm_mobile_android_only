@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.select
+package com.weyr_associates.animaltrakkerfarmmobile.app.select.animal
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,12 +9,12 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.channe
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.mapToResult
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.IdTypeRepository
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.SexRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseHandler
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
-import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.Species
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -42,9 +42,10 @@ import kotlinx.coroutines.withContext
 
 class SelectAnimalViewModel(
     private val databaseHandler: DatabaseHandler,
-    private val sexStandard: SexStandard?,
+    private val params: SelectAnimalParams,
     private val animalRepository: AnimalRepository,
     private val idTypesRepository: IdTypeRepository,
+    private val sexRepository: SexRepository,
     private val loadDefaultSettings: LoadActiveDefaultSettings
 ) : ViewModel() {
 
@@ -61,8 +62,6 @@ class SelectAnimalViewModel(
             abbreviation = "",
             order = 0
         )
-        //TODO: Discuss this value. Is it appropriate to make it larger?
-        private const val MINIMUM_SEARCH_TERM_LENGTH = 1
 
         private val ERROR_REPORT_ACTION_LOAD_DEFAULTS = "Load Defaults"
         private val ERROR_REPORT_SUMMARY_LOAD_DEFAULTS by lazy {
@@ -72,6 +71,7 @@ class SelectAnimalViewModel(
 
     data class ViewState(
         val isLoading: Boolean = false,
+        val showIdTypeFilter: Boolean = true,
         val searchTerm: String = "",
         val idType: IdType = ID_TYPE_PLACEHOLDER,
         val animalInfo: List<AnimalBasicInfo>? = null
@@ -82,20 +82,30 @@ class SelectAnimalViewModel(
         val defaultIdType: IdType
     )
 
-    private data class Search(
+    private data class SearchCriteria(
         val searchTerm: String,
-        val idType: IdType,
         val speciesId: EntityId,
     )
 
     private data class SearchResults(
-        val search: Search,
+        val criteria: SearchCriteria,
         val animalInfo: List<AnimalBasicInfo>?
     )
 
+    private data class SearchAction(
+        val criteria: SearchCriteria,
+        val dataSource: SearchDataSource,
+        val idType: IdType
+    )
+
     private data class SearchError(
-        val search: Search,
+        val criteria: SearchCriteria,
+        val dataSource: String,
         val error: Throwable
+    )
+
+    private val dataSourceFlow = MutableStateFlow<SearchDataSource>(
+        createInitialDataSource(ID_TYPE_PLACEHOLDER)
     )
 
     private val defaultsFlow: Flow<Defaults> = flow { emit(loadDefaults()) }
@@ -132,17 +142,20 @@ class SelectAnimalViewModel(
         isLoadingDefaults || isLoadingSearchResults
     }
 
-    private val searchFlow = combine(
+    private val criteriaFlow = combine(
         defaultsFlow,
-        searchTermFlow,
-        searchIdTypeFlow
-    ) { defaults, term, idType ->
-        Search(term, idType, defaults.speciesId)
+        searchTermFlow
+    ) { defaults, term ->
+        SearchCriteria(term, defaults.speciesId)
     }
 
-    private val searchResultsFlow: Flow<Result<SearchResults, SearchError>> = searchFlow.flatMapLatest { search ->
-        performSearch(search).mapToResult { SearchError(search, it) }
-    }.shareIn(viewModelScope, SharingStarted.Lazily)
+    private val searchResultsFlow: Flow<Result<SearchResults, SearchError>> =
+        combine(criteriaFlow, dataSourceFlow, searchIdTypeFlow) { criteria, dataSource, idType ->
+            SearchAction(criteria, dataSource, idType)
+        }.flatMapLatest { action ->
+            performSearch(action.criteria, action.dataSource)
+                .mapToResult { SearchError(action.criteria, action.dataSource.dataSourceName, it) }
+        }.shareIn(viewModelScope, SharingStarted.Lazily)
 
     private val searchErrorFlow: Flow<ErrorReport> =
         searchResultsFlow.filterIsInstance<Result.Failure<SearchResults, SearchError>>()
@@ -156,15 +169,23 @@ class SelectAnimalViewModel(
     }
 
     val viewStateFlow: StateFlow<ViewState> = combine(
-        isLoadingFlow, searchTermFlow, searchIdTypeFlow, animalInfoFlow
-    ) { isLoading, searchTerm, searchIdType, animalInfo ->
+        isLoadingFlow, dataSourceFlow, searchTermFlow, searchIdTypeFlow, animalInfoFlow
+    ) { isLoading, dataSource, searchTerm, searchIdType, animalInfo ->
         ViewState(
             isLoading = isLoading,
+            showIdTypeFilter = dataSource.showIdTypeFilter,
             searchTerm = searchTerm,
             idType = searchIdType,
             animalInfo = animalInfo
         )
-    }.stateIn(viewModelScope, SharingStarted.Lazily, ViewState(isLoading = true))
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Lazily,
+        ViewState(
+            isLoading = true,
+            showIdTypeFilter = dataSourceFlow.value.showIdTypeFilter
+        )
+    )
 
     private val _errorReportChannel = Channel<ErrorReport>()
     val errorReportFlow = _errorReportChannel.receiveAsFlow()
@@ -172,6 +193,19 @@ class SelectAnimalViewModel(
     init {
         viewModelScope.launch {
             searchErrorFlow.collectLatest { notifyOfError(it) }
+        }
+        viewModelScope.launch {
+            if (params is SelectAnimalParams.Default) {
+                searchIdTypeFlow.collectLatest { idType ->
+                    dataSourceFlow.update {
+                        DefaultSearchDataSource(
+                            params.sexStandard,
+                            idType,
+                            animalRepository
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -188,6 +222,17 @@ class SelectAnimalViewModel(
         databaseHandler.close()
     }
 
+    private fun createInitialDataSource(defaultIdType: IdType): SearchDataSource {
+        return when (params) {
+            is SelectAnimalParams.Default -> DefaultSearchDataSource(
+                params.sexStandard, defaultIdType, animalRepository
+            )
+            is SelectAnimalParams.ParentSelection -> ParentSelectionSearchDataSource(
+                params.speciesId, params.sexStandard, animalRepository, sexRepository
+            )
+        }
+    }
+
     private suspend fun loadDefaults(): Defaults {
 
         isLoadingDefaults.update { true }
@@ -201,7 +246,13 @@ class SelectAnimalViewModel(
             idTypesRepository.queryForIdType(ID_TYPE_DEFAULT)
         }
         val defaults = awaitAll(defaultSettingsAsync, defaultIdTypeAsync) { defaultSettings, defaultIdType ->
-            Defaults(defaultSettings.speciesId, requireNotNull(defaultIdType))
+            val idType = requireNotNull(defaultIdType)
+            val dataSource = dataSourceFlow.value
+            val speciesId = dataSource.resolveSpeciesId(defaultSettings.speciesId)
+            if (dataSource is DefaultSearchDataSource) {
+                dataSourceFlow.update { dataSource.withIdType(idType) }
+            }
+            Defaults(speciesId, idType)
         }
 
         isLoadingDefaults.update { false }
@@ -209,40 +260,26 @@ class SelectAnimalViewModel(
         return defaults
     }
 
-    private fun performSearch(search: Search): Flow<SearchResults> = flow {
+    private fun performSearch(
+        criteria: SearchCriteria,
+        dataSource: SearchDataSource
+    ): Flow<SearchResults> = flow {
         try {
             isLoadingSearchResults.update { true }
-            if (search.searchTerm.length < MINIMUM_SEARCH_TERM_LENGTH) {
-                emit(SearchResults(search, null))
-            } else {
-                val results = when (search.idType.id) {
-                    IdType.ID_TYPE_ID_NAME -> withContext(Dispatchers.IO) {
-                        animalRepository.searchAnimalsByName(
-                            partialName = search.searchTerm,
-                            speciesId = search.speciesId,
-                            sexStandard = sexStandard
-                        )
-                    }
-
-                    else -> animalRepository.searchAnimalsByIdType(
-                        partialId = search.searchTerm,
-                        idTypeId = search.idType.id,
-                        speciesId = search.speciesId,
-                        sexStandard = sexStandard
-                    )
-                }
-                emit(SearchResults(search, results))
+            val results = withContext(Dispatchers.IO) {
+                dataSource.search(criteria.searchTerm, criteria.speciesId)
             }
+            emit(SearchResults(criteria, results))
         } finally {
             isLoadingSearchResults.update { false }
         }
     }
 
     private fun createSearchErrorReport(searchError: SearchError): ErrorReport {
-        val search = searchError.search
+        val criteria = searchError.criteria
         val summary = """
             |The search for an animal failed.
-            |searchTerm=${search.searchTerm}, speciesId=${search.speciesId}, idTypeId=${search.idType.id}
+            |dataSource=${searchError.dataSource}, searchTerm=${criteria.searchTerm}, speciesId=${criteria.speciesId}
             """.trimMargin()
         return ErrorReport(
             action = "Lookup Animal",

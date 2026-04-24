@@ -46,4 +46,25 @@ data class Owner(
         val isCompany: Boolean
             get() = this == COMPANY
     }
+
+    companion object {
+        fun from(
+            ownerId: EntityId?,
+            ownerType: Type?,
+            ownerName: String?
+        ): Owner? {
+            return if (ownerId == null ||
+                ownerType == null ||
+                ownerName == null) {
+                null
+            } else {
+                Owner(
+                    id = ownerId,
+                    type = ownerType,
+                    name = ownerName,
+                    order = 0
+                )
+            }
+        }
+    }
 }

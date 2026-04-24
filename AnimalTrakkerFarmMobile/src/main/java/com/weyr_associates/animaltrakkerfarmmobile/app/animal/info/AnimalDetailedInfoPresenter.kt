@@ -56,9 +56,9 @@ class AnimalDetailedInfoPresenter(binding: ViewAnimalInfoDetailedBinding? = null
         val binding = binding ?: return
         binding.textOwnerName.text = animalDetails?.basicInfo?.ownerName ?: ""
         binding.textAnimalBreederName.text = animalDetails?.breeders?.animalBreederInfo?.breederName ?: ""
-        binding.textSireOwnerName.text = animalDetails?.parentage?.sireInfo?.ownerName ?: ""
+        binding.textSireOwnerName.text = animalDetails?.parentage?.sireInfo?.owner?.name ?: ""
         binding.textSireBreederName.text = animalDetails?.breeders?.sireBreederInfo?.breederName ?: ""
-        binding.textDamOwnerName.text = animalDetails?.parentage?.damInfo?.ownerName ?: ""
+        binding.textDamOwnerName.text = animalDetails?.parentage?.damInfo?.owner?.name ?: ""
         binding.textDamBreederName.text = animalDetails?.breeders?.damBreederInfo?.breederName ?: ""
     }
 }

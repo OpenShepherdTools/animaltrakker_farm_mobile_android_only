@@ -33,7 +33,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeE
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.PremiseRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.animal.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager

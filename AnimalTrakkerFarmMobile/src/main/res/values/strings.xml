@@ -119,6 +119,7 @@
     <string name="text_sex_standard_male">Male</string>
     <string name="text_sex_standard_female">Female</string>
     <string name="text_sex_standard_castrate">Castrate</string>
+    <string name="text_sex_standard_spayed">Spayed</string>
     <string name="text_sex_ram">Ram</string>
     <string name="text_sex_ewe">Ewe</string>
     <string name="text_sex_wether">Wether</string>
@@ -301,6 +302,7 @@
     <string name="title_select_breed">Select Breed</string>
     <string name="title_select_sex">Select Sex</string>
     <string name="title_select_owner">Select Owner</string>
+    <string name="title_select_breeder">Select Breeder</string>
     <string name="title_select_age_in_years">Select Age in Years</string>
     <string name="title_select_age_in_months">Select Age in Months</string>
     <string name="title_select_tissue_sample_type">Select Tissue Sample Type</string>
@@ -777,4 +779,50 @@
     <string name="title_activity_collect_tissue_sample_data">Collect Tissue Sample Data</string>
     <string name="text_required_field_indicator">*</string>
     <string name="text_print">Print</string>
+
+    <!-- Edit Animal Details -->
+    <string name="title_edit_animal_details">Edit Animal Details</string>
+    <string name="label_animal_name">Name</string>
+    <string name="label_sex">Sex</string>
+    <string name="label_birth_date">Birth Date</string>
+    <string name="label_sire">Sire</string>
+    <string name="label_dam">Dam</string>
+    <string name="label_breed">Breed</string>
+    <string name="label_breeder">Breeder</string>
+    <string name="label_owner">Owner</string>
+    <string name="label_unknown_breed_percentage">Unknown: %1$.0f%%</string>
+    <string name="title_select_sire">Select a Sire</string>
+    <string name="title_select_dam">Select a Dam</string>
+    <string name="hint_select_sire">Select Sire</string>
+    <string name="hint_select_dam">Select Dam</string>
+    <string name="hint_select_breeder">Select Breeder</string>
+    <string name="btn_add_breed">Add Breed</string>
+    <string name="error_animal_name_taken">This name is already in use by another animal</string>
+    <string name="text_breed_locked">Breed is derived from sire and dam</string>
+    <string name="text_breeder_locked">Breeder is locked because this animal is registered</string>
+    <string name="text_sex_restricted">Sex options restricted because this animal has offspring</string>
+    <string name="error_breed_total_exceeds_100">Total breed percentage exceeds 100%</string>
+    <string name="dialog_title_save_failed">Save Failed</string>
+    <string name="dialog_title_parent_date_warning">Date Warning</string>
+    <string name="btn_breed_warning_description">Breed percentages do not match parents</string>
+    <string name="btn_birth_date_warning_description">Birth date validation warnings</string>
+    <string name="dialog_title_birth_date_warnings">Birth Date Warnings</string>
+    <string name="warning_birth_date_outside_dam_gestation">Birth date is outside the plausible offspring window for the dam (based on breeding age and gestation).</string>
+    <string name="warning_birth_date_outside_dam_lifetime">Birth date is outside the dam\'s lifetime.</string>
+    <string name="warning_birth_date_outside_sire_lifetime">Birth date is outside the sire\'s lifetime for the dam\'s gestation window.</string>
+    <string name="warning_breed_mismatches_parents">Breed percentages do not match what is inferred from the parents.</string>
+    <string name="dialog_title_confirm_save_with_warnings">Save with warnings?</string>
+    <string name="dialog_message_confirm_save_with_warnings_prefix">The following issues were detected with this animal\'s data:</string>
+    <string name="dialog_message_confirm_save_with_warnings_suffix">Save anyway?</string>
+    <string name="btn_save_anyway">Save</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="dialog_title_breed_mismatch">Breed Mismatch</string>
+    <string name="dialog_message_breed_mismatch">The breed percentages for this animal do not match what would be inferred from its parents. Would you like to update them to match the parents or leave them as-is?</string>
+    <string name="btn_update_to_match_parents">Update</string>
+    <string name="btn_leave_as_is">Leave</string>
+    <string name="dialog_title_confirm_clear_data">Clear data?</string>
+    <string name="dialog_message_confirm_clear_data">Any unsaved changes will be lost. Do you want to continue?</string>
+    <string name="btn_continue">Continue</string>
+    <string name="dialog_title_confirm_breed_propagation">Updates Descendants</string>
+    <string name="dialog_message_confirm_breed_propagation">These changes include updates to lineage or breeding and will replace breed percentages for this animal\'s descendants with values computed based on their lineage.\n\nDo you want to continue?</string>
 </resources>

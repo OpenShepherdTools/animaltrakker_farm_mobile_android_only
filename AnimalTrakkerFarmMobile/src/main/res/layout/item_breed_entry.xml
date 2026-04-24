@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
+    <Button
+        style="?atrkkrSpinnerButtonStyle"
+        android:id="@+id/button_spinner_breed"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/height_spinner_button"
+        android:layout_weight="1"
+        android:layout_gravity="center"/>
+    <EditText
+        android:id="@+id/input_percentage"
+        android:layout_width="80dp"
+        android:layout_height="@dimen/height_spinner_button"
+        android:layout_marginStart="@dimen/interior_spacing_margin_half"
+        android:inputType="numberDecimal"
+        android:imeOptions="actionDone"
+        android:textSize="@dimen/text_size_input_field"
+        android:gravity="center"
+        android:hint="%"
+        android:maxLength="5"/>
+    <ImageButton
+        android:id="@+id/button_clear_breed"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/interior_spacing_margin_half"
+        android:layout_gravity="center"
+        android:src="@drawable/ic_close"
+        android:contentDescription="@string/btn_add_breed"/>
+</LinearLayout>

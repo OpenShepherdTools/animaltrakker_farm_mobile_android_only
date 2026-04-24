@@ -194,11 +194,18 @@
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateAlwaysHidden"/>
         <activity
-            android:name=".app.select.SelectAnimalActivity"
+            android:name=".app.select.animal.SelectAnimalActivity"
             android:theme="@style/Theme.AnimalTrakkerMobile.Modal"
             android:configChanges="orientation"
             android:screenOrientation="sensorPortrait"
             android:windowSoftInputMode="stateVisible|adjustResize"/>
+        <activity
+            android:name=".app.animal.details.edit.EditAnimalDetailsActivity"
+            android:label="@string/title_edit_animal_details"
+            android:theme="@style/Theme.AnimalTrakkerMobile.Modal"
+            android:configChanges="orientation"
+            android:screenOrientation="sensorPortrait"
+            android:windowSoftInputMode="adjustResize"/>
         <activity
             android:name=".app.animal.death.AnimalDeathActivity"
             android:label="@string/title_activity_animal_death"

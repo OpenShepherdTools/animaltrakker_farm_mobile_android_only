@@ -22,6 +22,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SexRe
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectSexDialogFragment.Companion.REQUEST_KEY_SELECT_SEX
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
+import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
 import com.weyr_associates.animaltrakkerfarmmobile.model.filterByName
 
 class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
@@ -32,31 +33,52 @@ class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
 
     companion object {
         @JvmStatic
-        fun newInstance(speciesId: EntityId, requestKey: String = REQUEST_KEY_SELECT_SEX) =
-            SelectSexDialogFragment().apply {
+        fun newInstance(
+            speciesId: EntityId,
+            allowedSexStandards: Set<SexStandard> = emptySet(),
+            requestKey: String = REQUEST_KEY_SELECT_SEX
+        ) = SelectSexDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
                     putEntityId(EXTRA_SPECIES_ID, speciesId)
+                    putStringArrayList(
+                        EXTRA_ALLOWED_SEX_STANDARDS,
+                        ArrayList(allowedSexStandards.map { it.code })
+                    )
                 }
             }
 
         const val REQUEST_KEY_SELECT_SEX = "REQUEST_KEY_SELECT_SEX"
         private const val EXTRA_SPECIES_ID = "EXTRA_SPECIES_ID"
+        private const val EXTRA_ALLOWED_SEX_STANDARDS = "EXTRA_ALLOWED_SEX_STANDARDS"
     }
 
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<Sex> {
-        return Factory(context, requireArguments().getEntityId(EXTRA_SPECIES_ID))
+        val allowedCodes = requireArguments()
+            .getStringArrayList(EXTRA_ALLOWED_SEX_STANDARDS)
+            ?.toSet() ?: emptySet()
+        return Factory(
+            context,
+            requireArguments().getEntityId(EXTRA_SPECIES_ID),
+            allowedCodes
+        )
     }
 
     private class Factory(
         context: Context,
-        private val speciesId: EntityId
+        private val speciesId: EntityId,
+        private val allowedStandardCodes: Set<String>
     ) : EntityItemDelegateFactory<Sex>(context) {
         override fun createDataSource(): ItemDataSource<Sex> {
             return object : EntityItemDataSource<Sex>(appContext) {
                 private val sexRepo = SexRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<Sex> {
-                    return sexRepo.querySexesForSpeciesId(speciesId).filterByName(filterText)
+                    return sexRepo.querySexesForSpeciesId(speciesId)
+                        .let { sexes ->
+                            if (allowedStandardCodes.isEmpty()) sexes
+                            else sexes.filter { allowedStandardCodes.contains(it.standardAbbreviation) }
+                        }
+                        .filterByName(filterText)
                 }
             }
         }
@@ -67,6 +89,7 @@ class SelectSexDialogFragment : SelectItemDialogFragment<Sex>(
 
 fun FragmentActivity.sexSelectionPresenter(
     speciesId: EntityId,
+    allowedSexStandards: Set<SexStandard> = emptySet(),
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -76,6 +99,7 @@ fun FragmentActivity.sexSelectionPresenter(
     return sexSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
         speciesId,
+        allowedSexStandards,
         button,
         requestKey,
         hintText,
@@ -86,6 +110,7 @@ fun FragmentActivity.sexSelectionPresenter(
 
 fun Fragment.sexSelectionPresenter(
     speciesId: EntityId,
+    allowedSexStandards: Set<SexStandard> = emptySet(),
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -95,6 +120,7 @@ fun Fragment.sexSelectionPresenter(
     return sexSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
         speciesId,
+        allowedSexStandards,
         button,
         requestKey,
         hintText,
@@ -106,6 +132,7 @@ fun Fragment.sexSelectionPresenter(
 private fun sexSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
     speciesId: EntityId,
+    allowedSexStandards: Set<SexStandard>,
     button: Button?,
     requestKey: String?,
     hintText: String?,
@@ -120,7 +147,7 @@ private fun sexSelectionPresenter(
         hintText,
         itemDisplayTextProvider.orNameAsDefault(),
         onItemSelected
-    ) { SelectSexDialogFragment.newInstance(speciesId, requestKeyActual) }
+    ) { SelectSexDialogFragment.newInstance(speciesId, allowedSexStandards, requestKeyActual) }
 }
 
 // endregion

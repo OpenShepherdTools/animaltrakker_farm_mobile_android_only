@@ -1,15 +1,37 @@
 package com.weyr_associates.animaltrakkerfarmmobile.model
 
-object Breeder {
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+import kotlinx.serialization.Serializable
 
-    const val TYPE_ID_CONTACT = 0
-    const val TYPE_ID_COMPANY = 1
+@Parcelize
+@Serializable
+data class BreederId(
+    val id: EntityId,
+    val type: Breeder.Type
+) : Parcelable
 
+/**
+ * Breeder is not uniquely identified by its id field,
+ * but rather its id and type fields.
+ */
+@Parcelize
+data class Breeder(
+    override val id: EntityId,
+    val type: Type,
+    override val name: String,
+    val order: Int
+) : Parcelable, HasIdentity, HasName {
     enum class Type(val code: Int) {
-        CONTACT(TYPE_ID_CONTACT),
-        COMPANY(TYPE_ID_COMPANY);
+
+        CONTACT(0),
+        COMPANY(1);
 
         companion object {
+
+            const val TYPE_ID_CONTACT = 0
+            const val TYPE_ID_COMPANY = 1
+
             fun fromCode(code: Int): Type = when(code) {
                 CONTACT.code -> CONTACT
                 COMPANY.code -> COMPANY
@@ -18,5 +40,10 @@ object Breeder {
                 )
             }
         }
+        val isContact: Boolean
+            get() = this == CONTACT
+
+        val isCompany: Boolean
+            get() = this == COMPANY
     }
 }
