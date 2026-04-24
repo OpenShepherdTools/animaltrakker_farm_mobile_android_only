@@ -19,44 +19,43 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.weyr_associates.animaltrakkerfarmmobile.R
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.ConfirmationDialogs
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.collectLatestOnStart
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.android.lifecycle.observeOneTimeEventsOnStart
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.hideKeyboard
-import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityId
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.SelectItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.selectedItem
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar.Companion.UI_ACTION_UPDATE_DATABASE
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar.Companion.UI_CLEAR_DATA
-import androidx.recyclerview.widget.DiffUtil
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.OwnerRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SexRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectBreedDialogFragment
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectBreedDialogFragment.Companion.REQUEST_KEY_SELECT_BREED
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.animal.SelectAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.animal.SelectAnimalParams
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.breederSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.dateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.ownerSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.sexSelectionPresenter
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.animal.SelectAnimal
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.animal.SelectAnimalParams
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivityEditAnimalDetailsBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemBreedEntryBinding
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breed
 import com.weyr_associates.animaltrakkerfarmmobile.model.Breeder
-import kotlinx.coroutines.flow.combine
 import com.weyr_associates.animaltrakkerfarmmobile.model.EntityId
 import com.weyr_associates.animaltrakkerfarmmobile.model.Owner
 import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
+import kotlinx.coroutines.flow.combine
 import java.time.LocalDate
 
 class EditAnimalDetailsActivity : AppCompatActivity() {
@@ -142,7 +141,11 @@ class EditAnimalDetailsActivity : AppCompatActivity() {
         with(binding.buttonPanelTop) {
             show(UI_CLEAR_DATA or UI_ACTION_UPDATE_DATABASE)
             mainActionButton.setOnClickListener { viewModel.save() }
-            clearDataButton.setOnClickListener { viewModel.discardEdits() }
+            clearDataButton.setOnClickListener {
+                ConfirmationDialogs.confirmClearData(this@EditAnimalDetailsActivity) {
+                    viewModel.discardEdits()
+                }
+            }
         }
         collectLatestOnStart(viewModel.canSave) { canSave ->
             binding.buttonPanelTop.mainActionButton.isEnabled = canSave
