@@ -9,7 +9,9 @@ import com.weyr_associates.animaltrakkerfarmmobile.R
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.FragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.asFragmentResultListenerRegistrar
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.getEntityIdSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityId
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.putEntityIdSet
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.EntityItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDataSource
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.select.ItemDelegateFactory
@@ -31,31 +33,44 @@ class SelectBreedDialogFragment : SelectItemDialogFragment<Breed>(
 
     companion object {
         @JvmStatic
-        fun newInstance(speciesId: EntityId, requestKey: String = REQUEST_KEY_SELECT_BREED) =
-            SelectBreedDialogFragment().apply {
+        fun newInstance(
+            speciesId: EntityId,
+            excludedBreedIds: Set<EntityId> = emptySet(),
+            associatedData: Bundle? = null,
+            requestKey: String = REQUEST_KEY_SELECT_BREED
+        ) = SelectBreedDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(SelectItem.EXTRA_REQUEST_KEY, requestKey)
                     putEntityId(EXTRA_SPECIES_ID, speciesId)
+                    putEntityIdSet(EXTRA_EXCLUDED_BREED_IDS, excludedBreedIds)
+                    putBundle(SelectItem.EXTRA_ASSOCIATED_DATA, associatedData)
                 }
             }
 
         const val REQUEST_KEY_SELECT_BREED = "REQUEST_KEY_SELECT_BREED"
         private const val EXTRA_SPECIES_ID = "EXTRA_SPECIES_ID"
+        private const val EXTRA_EXCLUDED_BREED_IDS = "EXTRA_EXCLUDED_BREED_IDS"
     }
 
     override fun createItemDelegateFactory(context: Context): ItemDelegateFactory<Breed> {
-        return Factory(context, requireArguments().getEntityId(EXTRA_SPECIES_ID))
+        return Factory(
+            context,
+            requireArguments().getEntityId(EXTRA_SPECIES_ID),
+            requireArguments().getEntityIdSet(EXTRA_EXCLUDED_BREED_IDS)
+        )
     }
 
     private class Factory(
         context: Context,
-        private val speciesId: EntityId
+        private val speciesId: EntityId,
+        private val excludedBreedIds: Set<EntityId>
     ) : EntityItemDelegateFactory<Breed>(context) {
         override fun createDataSource(): ItemDataSource<Breed> {
             return object : EntityItemDataSource<Breed>(appContext) {
                 private val breedRepo = BreedRepositoryImpl(databaseHandler)
                 override suspend fun queryItems(filterText: String): List<Breed> {
                     return breedRepo.queryBreedsForSpecies(speciesId)
+                        .filter { !excludedBreedIds.contains(it.id) }
                         .filterByName(filterText)
                 }
             }
@@ -67,6 +82,7 @@ class SelectBreedDialogFragment : SelectItemDialogFragment<Breed>(
 
 fun FragmentActivity.breedSelectionPresenter(
     speciesId: EntityId,
+    excludedBreedIds: Set<EntityId> = emptySet(),
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -76,6 +92,7 @@ fun FragmentActivity.breedSelectionPresenter(
     return breedSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
         speciesId,
+        excludedBreedIds,
         button,
         requestKey,
         hintText,
@@ -86,6 +103,7 @@ fun FragmentActivity.breedSelectionPresenter(
 
 fun Fragment.breedSelectionPresenter(
     speciesId: EntityId,
+    excludedBreedIds: Set<EntityId> = emptySet(),
     button: Button? = null,
     requestKey: String? = null,
     hintText: String? = null,
@@ -95,6 +113,7 @@ fun Fragment.breedSelectionPresenter(
     return breedSelectionPresenter(
         this.asFragmentResultListenerRegistrar(),
         speciesId,
+        excludedBreedIds,
         button,
         requestKey,
         hintText,
@@ -106,6 +125,7 @@ fun Fragment.breedSelectionPresenter(
 private fun breedSelectionPresenter(
     registrar: FragmentResultListenerRegistrar,
     speciesId: EntityId,
+    excludedBreedIds: Set<EntityId>,
     button: Button?,
     requestKey: String?,
     hintText: String?,
@@ -120,7 +140,7 @@ private fun breedSelectionPresenter(
         hintText,
         itemDisplayTextProvider.orNameAsDefault(),
         onItemSelected
-    ) { SelectBreedDialogFragment.newInstance(speciesId, requestKeyActual) }
+    ) { SelectBreedDialogFragment.newInstance(speciesId, excludedBreedIds, requestKey = requestKeyActual) }
 }
 
 // endregion

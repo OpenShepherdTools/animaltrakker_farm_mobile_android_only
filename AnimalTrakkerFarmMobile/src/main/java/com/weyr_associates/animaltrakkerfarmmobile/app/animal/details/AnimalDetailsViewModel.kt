@@ -39,7 +39,6 @@ import com.weyr_associates.animaltrakkerfarmmobile.model.Sex
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueSampleEvent
 import com.weyr_associates.animaltrakkerfarmmobile.model.TissueTestEvent
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -79,8 +78,7 @@ class AnimalDetailsViewModel(
 
     private val premiseNicknameCache = mutableMapOf<EntityId, String?>()
 
-    private val refreshTrigger = MutableSharedFlow<Unit>(replay = 0)
-
+    private val refreshTrigger = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     val animalDetails = refreshTrigger.onStart { emit(Unit) }
         .flatMapLatest {

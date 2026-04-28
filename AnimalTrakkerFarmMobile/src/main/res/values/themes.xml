@@ -9,8 +9,9 @@
         <item name="atrkkrActionImageButtonStyle">@style/Widget.AnimalTrakker.ActionImageButton</item>
         <item name="atrkkrTopButtonStyle">@style/Widget.AnimalTrakker.TopButton</item>
         <item name="atrkkrSectionLabelStyle">@style/Widget.AnimalTrakker.SectionLabel</item>
-        <item name="atrkkrSubSectionLabelStyle">@style/Widget.AnimalTrakker.SubSectionLabel</item>"
+        <item name="atrkkrSubSectionLabelStyle">@style/Widget.AnimalTrakker.SubSectionLabel</item>
         <item name="atrkkrInputLabelStyle">@style/Widget.AnimalTrakker.InputLabel</item>
+        <item name="atrkkrInputCaptionStyle">@style/Widget.AnimalTrakker.InputCaption</item>
         <item name="atrkkrInputFieldStyle">@style/Widget.AnimalTrakker.InputField</item>
         <item name="atrkkrSpinnerButtonStyle">@style/Widget.AnimalTrakker.SpinnerButton</item>
         <item name="atrkkrDisclaimerTextStyle">@style/Widget.AnimalTrakker.DisclaimerTextStyle</item>

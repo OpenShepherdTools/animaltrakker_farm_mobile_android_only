@@ -29,7 +29,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.RequiredPermi
 import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeErrorReports
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.animal.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.dateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.deathReasonSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings

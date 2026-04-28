@@ -25,11 +25,12 @@
                 android:hint="@string/hint_search_animal"
                 app:layout_constraintWidth_max="@dimen/width_max_spinner_button"
                 app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintHorizontal_bias="1.0"
+                app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/spinner_id_type"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"/>
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_goneMarginEnd="@dimen/activity_horizontal_margin"/>
             <Button
                 style="?atrkkrSpinnerButtonStyle"
                 android:id="@+id/spinner_id_type"

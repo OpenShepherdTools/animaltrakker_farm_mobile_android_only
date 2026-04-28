@@ -7,4 +7,18 @@ import kotlinx.parcelize.Parcelize
 data class ItemEntry(
     override val id: EntityId,
     override val name: String
-) : Parcelable, HasIdentity, HasName
+) : Parcelable, HasIdentity, HasName {
+    companion object {
+        fun from(entityId: EntityId?, entityName: String?): ItemEntry? {
+            return if (entityId == null ||
+                entityName == null) {
+                null
+            } else {
+                ItemEntry(
+                    id = entityId,
+                    name = entityName
+                )
+            }
+        }
+    }
+}

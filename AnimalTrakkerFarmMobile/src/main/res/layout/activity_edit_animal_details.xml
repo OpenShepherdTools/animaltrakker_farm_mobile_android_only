@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.TopButtonBar
+        android:id="@+id/button_panel_top"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <ProgressBar
+        android:id="@+id/progress_loading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone"/>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/activity_vertical_margin">
+
+            <!-- Name -->
+            <TextView
+                style="?atrkkrInputLabelStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"
+                android:text="@string/label_animal_name"/>
+            <EditText
+                style="?atrkkrInputFieldStyle"
+                android:id="@+id/input_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:inputType="textPersonName"/>
+            <TextView
+                style="?atrkkrInputCaptionStyle"
+                android:id="@+id/text_name_error"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:text="@string/error_animal_name_taken"
+                android:textColor="@color/status_error"
+                android:visibility="gone"/>
+
+            <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_thickness"
+                android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"/>
+
+            <!-- Sex -->
+            <TextView
+                style="?atrkkrInputLabelStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"
+                android:text="@string/label_sex"/>
+            <TextView
+                style="?atrkkrInputCaptionStyle"
+                android:id="@+id/text_sex_restricted"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin_half"
+                android:text="@string/text_sex_restricted"
+                android:visibility="gone"/>
+            <Button
+                style="?atrkkrSpinnerButtonStyle"
+                android:id="@+id/spinner_sex"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/height_spinner_button"
+                android:layout_marginHorizontal="@dimen/activity_margin"/>
+
+            <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_thickness"
+                android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"/>
+
+            <!-- Birth Date -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin">
+                <TextView
+                    style="?atrkkrInputLabelStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/label_birth_date"/>
+                <ImageButton
+                    android:id="@+id/button_birth_date_warning"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_warning"
+                    app:tint="@color/status_error"
+                    android:contentDescription="@string/btn_birth_date_warning_description"
+                    android:visibility="gone"/>
+            </LinearLayout>
+            <Button
+                style="?atrkkrSpinnerButtonStyle"
+                android:id="@+id/spinner_birth_date"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/height_spinner_button"
+                android:layout_marginHorizontal="@dimen/activity_margin"/>
+
+            <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_thickness"
+                android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"/>
+
+            <!-- Sire -->
+            <TextView
+                style="?atrkkrInputLabelStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"
+                android:text="@string/label_sire"/>
+            <Button
+                style="?atrkkrSpinnerButtonStyle"
+                android:id="@+id/spinner_sire"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/height_spinner_button"
+                android:layout_marginHorizontal="@dimen/activity_margin"/>
+
+            <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_thickness"
+                android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"/>
+
+            <!-- Dam -->
+            <TextView
+                style="?atrkkrInputLabelStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"
+                android:text="@string/label_dam"/>
+            <Button
+                style="?atrkkrSpinnerButtonStyle"
+                android:id="@+id/spinner_dam"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/height_spinner_button"
+                android:layout_marginHorizontal="@dimen/activity_margin"/>
+
+            <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_thickness"
+                android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"/>
+
+            <!-- Breed -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin">
+                <TextView
+                    style="?atrkkrInputLabelStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/label_breed"/>
+                <ImageButton
+                    android:id="@+id/button_breed_warning"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_warning"
+                    app:tint="@color/status_error"
+                    android:contentDescription="@string/btn_breed_warning_description"
+                    android:visibility="gone"/>
+            </LinearLayout>
+            <TextView
+                style="?atrkkrInputCaptionStyle"
+                android:id="@+id/text_breed_locked"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin_half"
+                android:text="@string/text_breed_locked"
+                android:visibility="gone"/>
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_breeds"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:nestedScrollingEnabled="false"/>
+            <TextView
+                style="?atrkkrBasicInfoTextStyle"
+                android:id="@+id/text_unknown_breed_percentage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin_half"
+                android:visibility="gone"/>
+            <TextView
+                android:id="@+id/text_breed_percentage_error"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin_half"
+                android:text="@string/error_breed_total_exceeds_100"
+                android:textColor="@android:color/holo_red_dark"
+                android:textSize="14sp"
+                android:visibility="gone"/>
+            <Button
+                style="?atrkkrActionButtonStyle"
+                android:id="@+id/button_add_breed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin_half"
+                android:text="@string/btn_add_breed"/>
+
+            <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_thickness"
+                android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"/>
+
+            <!-- Breeder -->
+            <TextView
+                style="?atrkkrInputLabelStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"
+                android:text="@string/label_breeder"/>
+            <TextView
+                style="?atrkkrInputCaptionStyle"
+                android:id="@+id/text_breeder_locked"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin_half"
+                android:text="@string/text_breeder_locked"
+                android:visibility="gone"/>
+            <Button
+                style="?atrkkrSpinnerButtonStyle"
+                android:id="@+id/spinner_breeder"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/height_spinner_button"
+                android:layout_marginHorizontal="@dimen/activity_margin"/>
+
+            <com.weyr_associates.animaltrakkerfarmmobile.app.core.widget.Divider
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_thickness"
+                android:layout_marginHorizontal="@dimen/activity_horizontal_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"/>
+
+            <!-- Owner -->
+            <TextView
+                style="?atrkkrInputLabelStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/interior_spacing_margin"
+                android:text="@string/label_owner"/>
+            <Button
+                style="?atrkkrSpinnerButtonStyle"
+                android:id="@+id/spinner_owner"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/height_spinner_button"
+                android:layout_marginHorizontal="@dimen/activity_margin"/>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

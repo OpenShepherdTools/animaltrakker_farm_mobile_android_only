@@ -15,6 +15,7 @@ object SexPresentation {
                 SexStandard.MALE -> R.string.text_sex_standard_male
                 SexStandard.FEMALE -> R.string.text_sex_standard_female
                 SexStandard.CASTRATE -> R.string.text_sex_standard_castrate
+                SexStandard.SPAYED -> R.string.text_sex_standard_spayed
             }
         )
     }

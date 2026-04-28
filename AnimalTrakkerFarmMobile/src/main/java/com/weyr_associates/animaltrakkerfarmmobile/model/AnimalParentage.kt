@@ -13,41 +13,30 @@ data class AnimalParentage(
 data class ParentInfo(
     val animalId: EntityId,
     val name: String,
-    val ownerType: Owner.Type,
-    val ownerId: Int,
-    val ownerName: String,
-    val flockPrefixId: Int,
-    val flockPrefix: String,
+    val owner: Owner?,
+    val flockPrefix: ItemEntry?
 ) : Parcelable {
     companion object {
         fun from(
             animalId: EntityId?,
             name: String?,
             ownerType: Owner.Type?,
-            ownerId: Int?,
+            ownerId: EntityId?,
             ownerName: String?,
-            flockPrefixId: Int?,
+            flockPrefixId: EntityId?,
             flockPrefix: String?,
         ): ParentInfo? {
             return if (
                 animalId == null ||
-                name == null ||
-                ownerId == null ||
-                ownerType == null ||
-                ownerName == null ||
-                flockPrefixId == null ||
-                flockPrefix == null
+                name == null
             ) {
                 null
             } else {
                 ParentInfo(
                     animalId = animalId,
                     name = name,
-                    ownerId = ownerId,
-                    ownerType = ownerType,
-                    ownerName = ownerName,
-                    flockPrefixId = flockPrefixId,
-                    flockPrefix = flockPrefix
+                    owner = Owner.from(ownerId, ownerType, ownerName),
+                    flockPrefix = ItemEntry.from(flockPrefixId, flockPrefix)
                 )
             }
         }

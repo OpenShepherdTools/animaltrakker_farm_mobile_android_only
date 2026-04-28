@@ -8,5 +8,6 @@ enum class SexStandard(val code: String): Parcelable {
     UNKNOWN("U"),
     MALE("M"),
     FEMALE("F"),
-    CASTRATE("C")
+    CASTRATE("C"),
+    SPAYED("SP")
 }

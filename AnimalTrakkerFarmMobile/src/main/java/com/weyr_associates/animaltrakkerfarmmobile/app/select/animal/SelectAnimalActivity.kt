@@ -1,4 +1,4 @@
-package com.weyr_associates.animaltrakkerfarmmobile.app.select
+package com.weyr_associates.animaltrakkerfarmmobile.app.select.animal
 
 import android.content.Context
 import android.content.Intent
@@ -31,11 +31,15 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.reporting.errors.observeE
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.AnimalRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.DefaultSettingsRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.IdTypeRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.SexRepositoryImpl
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.idTypeSelectionForSearchPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.ActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.settings.LoadActiveDefaultSettings
 import com.weyr_associates.animaltrakkerfarmmobile.app.storage.database.system.DatabaseManager
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ActivitySelectAnimalBinding
 import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemAnimalBasicInfoBinding
+import com.weyr_associates.animaltrakkerfarmmobile.databinding.ItemUnknownAnimalBinding
+import com.weyr_associates.animaltrakkerfarmmobile.model.Animal
 import com.weyr_associates.animaltrakkerfarmmobile.model.AnimalBasicInfo
 import com.weyr_associates.animaltrakkerfarmmobile.model.IdType
 import com.weyr_associates.animaltrakkerfarmmobile.model.SexStandard
@@ -46,15 +50,9 @@ class SelectAnimalActivity : AppCompatActivity() {
 
     companion object {
         @JvmStatic
-        @JvmOverloads
-        fun newIntent(context: Context, sexStandard: SexStandard? = null) =
+        fun newIntent(context: Context, params: SelectAnimalParams) =
             Intent(context, SelectAnimalActivity::class.java).apply {
-                if (sexStandard != null) {
-                    putExtra(
-                        SelectAnimal.EXTRA_SEX_STANDARD,
-                        sexStandard as Parcelable
-                    )
-                }
+                putExtra(SelectAnimal.EXTRA_PARAMS, params as Parcelable)
             }
     }
 
@@ -62,7 +60,8 @@ class SelectAnimalActivity : AppCompatActivity() {
         by viewModels<SelectAnimalViewModel> {
             ViewModelProviderFactory(
                 this@SelectAnimalActivity,
-                intent?.extras?.getParcelable(SelectAnimal.EXTRA_SEX_STANDARD)
+                intent?.extras?.getParcelable(SelectAnimal.EXTRA_PARAMS)
+                    ?: SelectAnimalParams.Default()
             )
         }
 
@@ -82,7 +81,7 @@ class SelectAnimalActivity : AppCompatActivity() {
             binding.inputAnimalSearch.requestFocus()
         }
         supportActionBar?.apply {
-            setTitle(R.string.title_select_animal)
+            setTitle(titleResIdForParams())
             setDisplayHomeAsUpEnabled(true)
         }
         idTypeSelectionPresenter = idTypeSelectionForSearchPresenter(
@@ -128,9 +127,23 @@ class SelectAnimalActivity : AppCompatActivity() {
         finish()
     }
 
+    private fun titleResIdForParams(): Int {
+        return when (val params = intent?.extras?.getParcelable<SelectAnimalParams>(SelectAnimal.EXTRA_PARAMS)) {
+            is SelectAnimalParams.ParentSelection -> when (params.sexStandard) {
+                SexStandard.MALE -> R.string.title_select_sire
+                SexStandard.FEMALE -> R.string.title_select_dam
+                else -> R.string.title_select_animal
+            }
+            else -> R.string.title_select_animal
+        }
+    }
+
     private fun renderViewState(viewState: SelectAnimalViewModel.ViewState) {
         binding.progressSpinnerLoading.isVisible = viewState.isLoading
-        idTypeSelectionPresenter.displaySelectedItem(viewState.idType)
+        binding.spinnerIdType.isGone = !viewState.showIdTypeFilter
+        if (viewState.showIdTypeFilter) {
+            idTypeSelectionPresenter.displaySelectedItem(viewState.idType)
+        }
         animalInfoAdapter.submitList(viewState.animalInfo) {
             binding.recyclerAnimals.isGone = viewState.animalInfo.isNullOrEmpty()
             binding.textNoResults.isVisible = viewState.animalInfo?.isEmpty() == true
@@ -139,7 +152,8 @@ class SelectAnimalActivity : AppCompatActivity() {
 }
 
 private class ViewModelProviderFactory(
-    context: Context, private val sexStandard: SexStandard?
+    context: Context,
+    private val params: SelectAnimalParams
 ) : ViewModelProvider.Factory {
 
     private val appContext = context.applicationContext
@@ -156,9 +170,10 @@ private class ViewModelProviderFactory(
             )
             SelectAnimalViewModel(
                 databaseHandler,
-                sexStandard,
+                params,
                 AnimalRepositoryImpl(databaseHandler, defaultSettingsRepo),
                 IdTypeRepositoryImpl(databaseHandler),
+                SexRepositoryImpl(databaseHandler),
                 LoadActiveDefaultSettings(
                     ActiveDefaultSettings(
                         PreferenceManager.getDefaultSharedPreferences(appContext)
@@ -175,24 +190,45 @@ private class ViewModelProviderFactory(
 
 private class AnimalBasicInfoAdapter(
     private val onItemClicked: (AnimalBasicInfo) -> Unit
-) : ListAdapter<AnimalBasicInfo, ViewHolder>(AnimalBasicInfoDiff) {
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        return ViewHolder(
-            ItemAnimalBasicInfoBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            ),
-            onItemClicked
-        )
+) : ListAdapter<AnimalBasicInfo, RecyclerView.ViewHolder>(AnimalBasicInfoDiff) {
+
+    companion object {
+        private const val VIEW_TYPE_STANDARD = 0
+        private const val VIEW_TYPE_UNKNOWN = 1
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(currentList[position])
+    override fun getItemViewType(position: Int): Int {
+        return if (Animal.isUnknownAnimal(currentList[position].id)) {
+            VIEW_TYPE_UNKNOWN
+        } else {
+            VIEW_TYPE_STANDARD
+        }
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        return when (viewType) {
+            VIEW_TYPE_UNKNOWN -> UnknownAnimalViewHolder(
+                ItemUnknownAnimalBinding.inflate(inflater, parent, false),
+                onItemClicked
+            )
+            else -> AnimalInfoViewHolder(
+                ItemAnimalBasicInfoBinding.inflate(inflater, parent, false),
+                onItemClicked
+            )
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val item = currentList[position]
+        when (holder) {
+            is AnimalInfoViewHolder -> holder.bind(item)
+            is UnknownAnimalViewHolder -> holder.bind(item)
+        }
     }
 }
 
-private class ViewHolder(
+private class AnimalInfoViewHolder(
     private val binding: ItemAnimalBasicInfoBinding,
     private val onItemClicked: (AnimalBasicInfo) -> Unit
 ) : RecyclerView.ViewHolder(binding.root) {
@@ -204,6 +240,18 @@ private class ViewHolder(
     fun bind(item: AnimalBasicInfo) {
         binding.root.setOnClickListener { onItemClicked.invoke(item) }
         animalBasicInfoPresenter.animalBasicInfo = item
+    }
+}
+
+private class UnknownAnimalViewHolder(
+    private val binding: ItemUnknownAnimalBinding,
+    private val onItemClicked: (AnimalBasicInfo) -> Unit
+) : RecyclerView.ViewHolder(binding.root) {
+
+    fun bind(item: AnimalBasicInfo) {
+        binding.textUnknownAnimalName.text = item.name
+        binding.textUnknownAnimalSex.text = item.sexName
+        binding.root.setOnClickListener { onItemClicked.invoke(item) }
     }
 }
 

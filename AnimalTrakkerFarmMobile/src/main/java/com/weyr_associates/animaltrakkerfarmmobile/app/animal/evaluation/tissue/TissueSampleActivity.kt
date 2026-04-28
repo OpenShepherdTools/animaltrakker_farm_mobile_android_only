@@ -48,7 +48,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.Speci
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueSampleContainerTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueSampleTypeRepositoryImpl
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.database.TissueTestRepositoryImpl
-import com.weyr_associates.animaltrakkerfarmmobile.app.select.SelectAnimal
+import com.weyr_associates.animaltrakkerfarmmobile.app.select.animal.SelectAnimal
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.laboratorySelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.optionalDateSelectionPresenter
 import com.weyr_associates.animaltrakkerfarmmobile.app.select.tissueSampleContainerTypeSelectionPresenter
