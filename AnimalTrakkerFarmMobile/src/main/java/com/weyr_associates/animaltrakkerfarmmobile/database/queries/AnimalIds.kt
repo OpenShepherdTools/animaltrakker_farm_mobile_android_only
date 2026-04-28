@@ -28,7 +28,7 @@ private val QUERY_ANIMAL_IDS get() =
             ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ID_TYPE_ID} = ${IdTypeTable.NAME}.${IdTypeTable.Columns.ID}
         LEFT OUTER JOIN ${IdRemoveReasonTable.NAME}
             ON ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.REMOVE_REASON_ID} = ${IdRemoveReasonTable.NAME}.${IdRemoveReasonTable.Columns.ID}
-        WHERE ${AnimalIdInfoTable.Columns.ANIMAL_ID} = ?
-        AND ${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
-        AND ${AnimalIdInfoTable.Columns.REMOVE_REASON_ID} IS NULL
+        WHERE ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.ANIMAL_ID} = ?
+        AND ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.DATE_OFF} IS NULL
+        AND ${AnimalIdInfoTable.NAME}.${AnimalIdInfoTable.Columns.REMOVE_REASON_ID} IS NULL
         ORDER BY ${IdTypeTable.NAME}.${IdTypeTable.Columns.ORDER} DESC"""
