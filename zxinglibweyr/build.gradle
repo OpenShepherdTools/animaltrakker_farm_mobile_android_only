@@ -23,7 +23,7 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
-    namespace 'com.google.zxing.client.android'
+    namespace 'com.weyr_associates.zxing.client.android'
 }
 
 dependencies {

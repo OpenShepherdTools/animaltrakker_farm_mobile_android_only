@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package com.google.zxing.client.android.encode;
+package com.weyr_associates.zxing.client.android.encode;
 
 
 
@@ -25,8 +25,8 @@ import com.google.zxing.MultiFormatWriter;
 
 import com.google.zxing.WriterException;
 
-import com.google.zxing.client.android.Intents;
-import com.google.zxing.client.android.R;
+import com.weyr_associates.zxing.client.android.Intents;
+import com.weyr_associates.zxing.client.android.R;
 
 import com.google.zxing.common.BitMatrix;
 

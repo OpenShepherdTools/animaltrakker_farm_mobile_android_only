@@ -46,7 +46,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.google.zxing.client.android.encode.EncodeActivity"
+            android:name="com.weyr_associates.zxing.client.android.encode.EncodeActivity"
             android:exported="true"
             android:stateNotNeeded="true">
             <intent-filter>

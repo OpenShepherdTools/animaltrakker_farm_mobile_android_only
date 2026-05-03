@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package com.google.zxing.client.android.encode;
+package com.weyr_associates.zxing.client.android.encode;
 
 import android.app.AlertDialog;
 import android.content.Context;
@@ -23,7 +23,6 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.util.Log;
 import android.view.Display;
 import android.view.WindowManager;
@@ -31,9 +30,9 @@ import android.view.WindowManager;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.zxing.WriterException;
-import com.google.zxing.client.android.FinishListener;
-import com.google.zxing.client.android.Intents;
-import com.google.zxing.client.android.R;
+import com.weyr_associates.zxing.client.android.FinishListener;
+import com.weyr_associates.zxing.client.android.Intents;
+import com.weyr_associates.zxing.client.android.R;
 
 import java.io.File;
 import java.io.FileNotFoundException;
