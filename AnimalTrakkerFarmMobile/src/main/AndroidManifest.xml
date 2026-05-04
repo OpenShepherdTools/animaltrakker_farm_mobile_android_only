@@ -32,7 +32,6 @@
         android:hasFragileUserData="true"
         android:theme="@style/Theme.AnimalTrakkerMobile"
         android:label="@string/app_name">
-
         <activity
             android:name=".app.main.MainActivity"
             android:configChanges="orientation"
@@ -43,27 +42,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <activity
-            android:name="com.google.zxing.client.android.encode.EncodeActivity"
-            android:exported="true"
-            android:stateNotNeeded="true">
-            <intent-filter>
-                <action android:name="weyr.LT.ENCODE" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <!-- This allows us to handle the Share button in Contacts. -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/x-vcard" />
-            </intent-filter>
-            <!-- This allows us to handle sharing any plain text . -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
         <activity

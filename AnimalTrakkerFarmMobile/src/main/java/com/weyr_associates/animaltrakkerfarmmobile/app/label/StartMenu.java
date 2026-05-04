@@ -44,7 +44,7 @@ import com.dantsu.escposprinter.connection.bluetooth.BluetoothPrintersConnection
 import com.dantsu.escposprinter.textparser.PrinterTextParserImg;
 import com.dantsu.thermalprinter.async.AsyncBluetoothEscPosPrint;
 import com.dantsu.thermalprinter.async.AsyncEscPosPrinter;
-import com.google.zxing.client.android.encode.EncodeActivity;
+import com.weyr_associates.zxing.client.android.encode.EncodeActivity;
 import com.weyr_associates.animaltrakkerfarmmobile.R;
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Sdk;
 import com.weyr_associates.animaltrakkerfarmmobile.app.permissions.Permissions;
