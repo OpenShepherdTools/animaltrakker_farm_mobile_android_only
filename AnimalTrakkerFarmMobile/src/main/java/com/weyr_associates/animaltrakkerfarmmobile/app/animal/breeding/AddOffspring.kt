@@ -48,7 +48,7 @@ class AddOffspring(
         sireId: EntityId,
         sexId: EntityId,
         sexAbbreviation: String,
-        rearTypeId: EntityId,
+        rearTypeId: EntityId?,
         birthWeight: Float?,
         birthWeightUnitsId: EntityId?,
         lambEaseId: EntityId,

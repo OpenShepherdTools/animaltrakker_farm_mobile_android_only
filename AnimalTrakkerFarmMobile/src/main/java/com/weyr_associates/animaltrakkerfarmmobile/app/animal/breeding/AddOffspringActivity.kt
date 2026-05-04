@@ -126,6 +126,9 @@ class AddOffspringActivity : AppCompatActivity() {
         }.also {
             it.bindToFlow(this, lifecycleScope, viewModel.selectedRearType)
         }
+        collectLatestOnStart(viewModel.canSelectRearType) { canSelect ->
+            binding.spinnerRearType.isEnabled = canSelect
+        }
         sexTypeSelectionPresenter = sexSelectionPresenter(
             Species.ID_SHEEP,
             button = binding.spinnerSex
