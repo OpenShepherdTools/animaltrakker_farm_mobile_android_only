@@ -22,6 +22,7 @@ import com.weyr_associates.animaltrakkerfarmmobile.app.core.ErrorReport
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.Result
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.awaitAll
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine7
+import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine8
 import com.weyr_associates.animaltrakkerfarmmobile.app.core.kt.coroutines.flow.combine9
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.AnimalRepository
 import com.weyr_associates.animaltrakkerfarmmobile.app.repository.EvaluationRepository
@@ -52,6 +53,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -169,6 +171,9 @@ class AddOffspringViewModel(
         idType3?.id == IdType.ID_TYPE_ID_PAINT
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
+    val canSelectRearType = isStillBorn.map { !it }
+        .stateIn(viewModelScope, SharingStarted.Lazily, initialValue = true)
+
     val canClearData = combine9(
         selectedRearType, selectedSex,
         selectedLambEase, selectedSuckReflex, selectedCoatColor,
@@ -184,13 +189,14 @@ class AddOffspringViewModel(
 
     private val _isUpdatingDatabase = MutableStateFlow(false)
 
-    val canUpdateDatabase = combine7(
+    val canUpdateDatabase = combine8(
         _isUpdatingDatabase, selectedServiceType,
         selectedRearType, selectedSex, selectedLambEase,
-        selectedSuckReflex, selectedCoatColor
-    ) { isUpdatingDb, serviceType, rearType, sex, lambEase, suckReflex, coatColor ->
-        !isUpdatingDb && serviceType != null && rearType != null && sex != null &&
-        lambEase != null && suckReflex != null && coatColor != null
+        selectedSuckReflex, selectedCoatColor, isStillBorn
+    ) { isUpdatingDb, serviceType, rearType, sex, lambEase, suckReflex, coatColor, isStillborn ->
+        !isUpdatingDb && serviceType != null && sex != null &&
+        lambEase != null && suckReflex != null && coatColor != null &&
+        ((rearType != null && !isStillborn) || (rearType == null && isStillborn))
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val _eventsChannel = Channel<Event>()
@@ -265,6 +271,13 @@ class AddOffspringViewModel(
             canMarkDam.collectLatest { canMark ->
                 if (!canMark) {
                     _shouldMarkDam.update { false }
+                }
+            }
+        }
+        viewModelScope.launch {
+            isStillBorn.collectLatest { isStillborn ->
+                if (isStillborn) {
+                    _selectedRearType.update { null }
                 }
             }
         }
@@ -343,7 +356,7 @@ class AddOffspringViewModel(
         val sireId = sireAnimalName.value?.id ?: return
         val sexId = selectedSex.value?.id ?: return
         val sexAbbr = selectedSex.value?.abbreviation ?: return
-        val rearTypeId = selectedRearType.value?.id ?: return
+        val rearTypeId = selectedRearType.value?.id
         val birthWeight = currentWeight.value
         val birthWeightUnitsId = weightUnits.value?.id
         val lambEaseId = selectedLambEase.value?.id ?: return
@@ -353,6 +366,10 @@ class AddOffspringViewModel(
         val shouldMarkDam = shouldMarkDam.value
 
         val idInputs = idEntryManager.captureIdInputs()
+
+        if (!isStillborn && rearTypeId == null) {
+            return
+        }
 
         val idEntries = when (val idValidationResult = validateIdInputs(idInputs, isStillborn)) {
             is Result.Failure -> {
