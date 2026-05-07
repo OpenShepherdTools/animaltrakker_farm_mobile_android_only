@@ -11,3 +11,9 @@ build
 local.properties
 release
 
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.claude-logs/
+.mcp.json
+
