@@ -315,7 +315,7 @@ class AnimalActionsViewModel(
             animalInfoState.filter { it is Loaded }
                 .map { it.requireAs<Loaded>().animalBasicInfo }
                 .collectLatest {
-                    if (it.isDead) {
+                    if (AnimalActionsFeature.OPEN_WORK_FLOW != animalActionsFeature && it.isDead) {
                         viewModelScope.launch {
                             eventsChannel.send(AnimalRequiredToBeAlive)
                         }
